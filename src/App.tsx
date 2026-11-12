@@ -8,6 +8,7 @@ import {
   Outlet,
   useOutletContext,
 } from 'react-router-dom';
+import './App.css';
 
 import Sidebar from './components/layout/sidebar';
 import SidebarAdmin from './components/layout/admin/sidebaradmin';
@@ -59,6 +60,12 @@ import PendaftaranProgram from './pages/PendaftaranProgram/PendaftaranProgram';
 import Profil from './pages/Profil/Profiuser';
 
 // ======================================================
+// HALAMAN UMUM ADMIN
+// ======================================================
+
+import ProfilAdmin from './pages/ProfilAdmin/ProfilAdmin';
+
+// ======================================================
 // ADMIN - MAGANG
 // ======================================================
 
@@ -93,7 +100,6 @@ import LogbookBimbingan from './pages/magang/Admin/LogbookBimbingan/LogbookBimbi
 import DetailLogbookBimbingan from './pages/magang/Admin/LogbookBimbingan/DetailLogbookBimbingan';
 
 import Pengaturan from './pages/magang/Admin/Pengaturan/Pengaturan';
-import LogAktivitas from './pages/magang/Admin/LogAktivitas/LogAktivitas';
 
 // ======================================================
 // ADMIN - KKN
@@ -128,6 +134,7 @@ import DesaKelurahan from './pages/KKN/Admin/Lokasi/DesaKelurahan';
 // ADMIN - ASISTENSI MENGAJAR
 // ======================================================
 
+import DashboardAM from './pages/AM/Admin/DashboardAM/Dashboard';
 import UserAM from './pages/AM/Admin/User/User';
 import AdminUser from './pages/AM/Admin/User/Admin';
 import MahasiswaAM from './pages/AM/Admin/User/Mahasisswa';
@@ -138,6 +145,23 @@ import MasterData from './pages/AM/Admin/MasterData/Masterdataa';
 import Fakultas from './pages/AM/Admin/MasterData/Fakultas';
 import Jurusan from './pages/AM/Admin/MasterData/Jurusan';
 import Prodi from './pages/AM/Admin/MasterData/Prodi';
+
+import Sekolah from './pages/AM/Admin/DataSekolah/Sekolah';
+import Provinsi from './pages/AM/Admin/DataSekolah/LokasiSekolah/Provinsi';
+import Kabupatensekolah from './pages/AM/Admin/DataSekolah/LokasiSekolah/Kabupaten';
+import KecamatanSekolah from './pages/AM/Admin/DataSekolah/LokasiSekolah/Kecamatan';
+import JenisAM from './pages/AM/Admin/MasterAM/JenisAM';
+import FlagAM from './pages/AM/Admin/MasterAM/FlagAM';
+import PrasyaratAM from './pages/AM/Admin/PrasyaratAM/PrasyaratAM';
+import JenisBerkas from './pages/AM/Admin/JenisBerkas/JenisBerkas';
+import SuratPerjalanan from './pages/AM/Admin/SuratPerjalanan/SuratPerjalanan';
+import PeriodeAM from './pages/AM/Admin/Periode/PeriodeAM';
+import DetailPeriodeAM from './pages/AM/Admin/Periode/DetailPeriodeAM.tsx';
+import PemetaanSekolah from './pages/AM/Admin/PemetaanSekolah/PemetaanSekolah';
+import PengaturanIndikator from './pages/AM/Admin/PengaturanPenilaian/PengaturanIndikator';
+import InstrumenPenilaianAM from './pages/AM/Admin/PengaturanPenilaian/InstrumenPenilaian';
+import PengumumanAM from './pages/AM/Admin/PengumumanAM/PengumumanAM';
+import LogActAM from './pages/AM/Admin/LogActAM/LogActAM';
 
 // ======================================================
 // ROUTE PENDUKUNG HALAMAN DESA KKN
@@ -248,7 +272,7 @@ function AdminLayout({ program }: AdminLayoutProps) {
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Header onToggleSidebar={() => setSidebarOpen((prev) => !prev)} />
 
-        <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8">
+        <main className="hide-scrollbar flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8">
           <div className="mx-auto max-w-[1500px]">
             <Outlet />
           </div>
@@ -268,24 +292,6 @@ function AdminKKNLayout() {
 
 function AdminAMLayout() {
   return <AdminLayout program="am" />;
-}
-
-// ======================================================
-// HALAMAN SEMENTARA ADMIN AM
-// ======================================================
-
-function AMPagePlaceholder() {
-  return (
-    <div className="rounded-xl border border-[#E2E8F0] bg-white p-8">
-      <h1 className="text-lg font-semibold text-[#093060]">
-        Halaman Asistensi Mengajar
-      </h1>
-
-      <p className="mt-2 text-sm text-slate-500">
-        Halaman ini belum dihubungkan dengan komponen frontend.
-      </p>
-    </div>
-  );
 }
 
 // ======================================================
@@ -389,8 +395,9 @@ function AppContent() {
           />
 
           <Route path="dashboard" element={<DashboardAdminMagang />} />
-          <Route path="periode" element={<PeriodeMagangAdmin />} />
+          <Route path="profil" element={<ProfilAdmin />} />
 
+          <Route path="periode" element={<PeriodeMagangAdmin />} />
           <Route path="tempat-magang" element={<TempatMagangAdmin />} />
           <Route path="manajemen" element={<ManajemenMagangAdmin />} />
           <Route path="set-mahasiswa" element={<SetMahasiswa />} />
@@ -431,7 +438,6 @@ function AppContent() {
           />
 
           <Route path="pengaturan" element={<Pengaturan />} />
-          <Route path="log-aktivitas" element={<LogAktivitas />} />
 
           <Route
             path="*"
@@ -448,6 +454,7 @@ function AppContent() {
             index
             element={<Navigate to="/admin/kkn/dashboard" replace />}
           />
+          <Route path="profil" element={<ProfilAdmin />} />
 
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="periode" element={<Periode />} />
@@ -493,7 +500,11 @@ function AppContent() {
             element={<Navigate to="/admin/am/dashboard" replace />}
           />
 
-          <Route path="dashboard" element={<Dashboard />} />
+          {/* DASHBOARD */}
+          <Route path="dashboard" element={<DashboardAM />} />
+
+          {/* PROFIL ADMIN AM */}
+          <Route path="profil" element={<ProfilAdmin />} />
 
           {/* MASTER DATA USER */}
           <Route path="user" element={<UserAM />}>
@@ -513,40 +524,49 @@ function AppContent() {
           </Route>
 
           {/* DATA SEKOLAH */}
-          <Route path="kabupaten" element={<AMPagePlaceholder />} />
-          <Route path="kecamatan" element={<AMPagePlaceholder />} />
-          <Route path="sekolah" element={<AMPagePlaceholder />} />
-
-          {/* HALAMAN UMUM AM */}
-          <Route path="pengumuman" element={<AMPagePlaceholder />} />
-          <Route path="log-aktivitas" element={<AMPagePlaceholder />} />
+          <Route path="sekolah" element={<Sekolah />} />
+          <Route path="provinsi" element={<Provinsi />} />
+          <Route path="kabupaten" element={<Kabupatensekolah />} />
+          <Route path="kecamatan" element={<KecamatanSekolah />} />
+          <Route path="sekolah" element={<Sekolah />} />
 
           {/* PPL DALAM NEGERI */}
+          <Route path="Jenis-Asistensi-Mengajar" element={<JenisAM />} />
+          <Route path="Flag-Jenis-Asistensi-Mengajar" element={<FlagAM />} />
           <Route
-            path="ppl-dalam-negeri/jenis-asistensi"
-            element={<AMPagePlaceholder />}
+            path="Prasyarat-Asistensi-Mengajar"
+            element={<PrasyaratAM />}
           />
           <Route
-            path="ppl-dalam-negeri/prasyarat"
-            element={<AMPagePlaceholder />}
+            path="Jenis-Berkas-Asistensi-Mengajar"
+            element={<JenisBerkas />}
           />
+          <Route path="Surat-Perjalanan-Dinas" element={<SuratPerjalanan />} />
+          <Route path="periode-asistensi-mengajar" element={<PeriodeAM />} />
+
           <Route
-            path="ppl-dalam-negeri/jenis-berkas"
-            element={<AMPagePlaceholder />}
+            path="periode-asistensi-mengajar/:id"
+            element={<DetailPeriodeAM />}
           />
-          <Route path="ppl-dalam-negeri/spd" element={<AMPagePlaceholder />} />
+          <Route path="Pemetaan-Sekolah" element={<PemetaanSekolah />} />
+
           <Route
-            path="ppl-dalam-negeri/periode"
-            element={<AMPagePlaceholder />}
+            path="pengaturan-penilaian/indikator"
+            element={<PengaturanIndikator />}
           />
+
           <Route
-            path="ppl-dalam-negeri/pemetaan-sekolah"
-            element={<AMPagePlaceholder />}
+            path="pengaturan-penilaian/instrumen"
+            element={<InstrumenPenilaianAM />}
           />
+
+          {/* PENGATURAN */}
           <Route
-            path="ppl-dalam-negeri/instrumen-penilaian"
-            element={<AMPagePlaceholder />}
+            path="pengumuman-asistensi-mengajar"
+            element={<PengumumanAM />}
           />
+
+          <Route path="log-activity" element={<LogActAM />} />
 
           <Route
             path="*"

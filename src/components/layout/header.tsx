@@ -1,4 +1,5 @@
 import { Menu } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import ProfileDropdown from './profildropdown';
 import { useProfile } from '../../context/useprofile';
 
@@ -8,7 +9,21 @@ interface HeaderProps {
 
 export default function Header({ onToggleSidebar }: HeaderProps) {
   const { profile } = useProfile();
+  const location = useLocation();
+
   const isAdmin = sessionStorage.getItem('user-role') === 'admin';
+
+  const isAM = location.pathname.startsWith('/admin/am');
+  const isMagang = location.pathname.startsWith('/admin/magang');
+  const isKKN = location.pathname.startsWith('/admin/kkn');
+
+  const adminName = isAM
+    ? 'Admin AM'
+    : isMagang
+      ? 'Admin Magang'
+      : isKKN
+        ? 'Admin KKN'
+        : 'Administrator';
 
   return (
     <header className="sticky top-0 z-20 flex h-16 w-full items-center justify-between border-b border-slate-200 bg-white px-6 shadow-sm">
@@ -29,7 +44,7 @@ export default function Header({ onToggleSidebar }: HeaderProps) {
       </div>
 
       <div className="flex items-center">
-        <ProfileDropdown name={isAdmin ? 'Admin Magang' : profile.fullName} />
+        <ProfileDropdown name={isAdmin ? adminName : profile.fullName} />
       </div>
     </header>
   );

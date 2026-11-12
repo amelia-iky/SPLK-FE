@@ -5,7 +5,16 @@ import {
   UsersRound,
   Database,
   School,
-  GraduationCap,
+  MapPin,
+  FolderCog,
+  BookOpen,
+  Flag,
+  ClipboardCheck,
+  FileText,
+  FileCheck,
+  CalendarDays,
+  MapPinned,
+  ClipboardList,
 } from 'lucide-react';
 
 export const menuAMAdmin = [
@@ -15,13 +24,14 @@ export const menuAMAdmin = [
     label: 'Dashboard',
     icon: Home,
   },
+  //PENGATURAN
   {
-    section: 'MAIN',
+    section: 'PENGATURAN',
     label: 'Pengumuman Asistensi Mengajar',
     icon: Megaphone,
   },
   {
-    section: 'MAIN',
+    section: 'PENGATURAN',
     label: 'Log Activity',
     icon: FileClock,
   },
@@ -45,22 +55,68 @@ export const menuAMAdmin = [
     section: 'DATA SEKOLAH',
     label: 'Sekolah',
     icon: School,
-    children: ['Kabupaten', 'Kecamatan', 'Sekolah'],
+  },
+  {
+    section: 'DATA SEKOLAH',
+    label: 'Lokasi Sekolah',
+    icon: MapPin,
+    children: ['Provinsi', 'Kabupaten', 'Kecamatan'],
   },
 
   // PPL DALAM NEGERI
   {
     section: 'PPL DALAM NEGERI',
-    label: 'PPL Dalam Negeri',
-    icon: GraduationCap,
+    label: 'Master Asistensi Mengajar',
+    icon: FolderCog,
     children: [
-      'Jenis Asistensi Mengajar',
-      'Prasyarat Asistensi Mengajar',
-      'Jenis Berkas Asistensi Mengajar',
-      'Surat Perjalanan Dinas',
-      'Periode Asistensi Mengajar',
-      'Pemetaan Sekolah',
-      'Instrumen Penilaian Asistensi Mengajar',
+      {
+        label: 'Jenis Asistensi Mengajar',
+        icon: BookOpen,
+      },
+      {
+        label: 'Flag Jenis Asistensi Mengajar',
+        icon: Flag,
+      },
+    ],
+  },
+  {
+    section: 'PPL DALAM NEGERI',
+    label: 'Prasyarat Asistensi Mengajar',
+    icon: ClipboardCheck,
+  },
+  {
+    section: 'PPL DALAM NEGERI',
+    label: 'Jenis Berkas Asistensi Mengajar',
+    icon: FileText,
+  },
+  {
+    section: 'PPL DALAM NEGERI',
+    label: 'Surat Perjalanan Dinas',
+    icon: FileCheck,
+  },
+  {
+    section: 'PPL DALAM NEGERI',
+    label: 'Periode Asistensi Mengajar',
+    icon: CalendarDays,
+  },
+  {
+    section: 'PPL DALAM NEGERI',
+    label: 'Pemetaan Sekolah',
+    icon: MapPinned,
+  },
+  {
+    section: 'PPL DALAM NEGERI',
+    label: 'Pengaturan Penilaian',
+    icon: ClipboardList,
+    children: [
+      {
+        label: 'Pengaturan Indikator',
+        icon: ClipboardCheck,
+      },
+      {
+        label: 'Instrumen Penilaian Asistensi Mengajar',
+        icon: ClipboardList,
+      },
     ],
   },
 ];

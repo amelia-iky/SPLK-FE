@@ -11,7 +11,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 
-type Jenjang = 'SD' | 'SMP' | 'SMA' | 'SMK';
+type Jenjang = 'TK' | 'SD' | 'SMP' | 'SMA' | 'SMK';
 type Status = 'Aktif' | 'Tidak Aktif';
 
 type ProdiItem = {
@@ -20,16 +20,18 @@ type ProdiItem = {
   namaProdi: string;
   jurusan: string;
   fakultas: string;
-  jenjang: Jenjang;
+  jenjang: Jenjang[];
   status: Status;
 };
 
 type ProdiForm = {
   namaProdi: string;
   jurusan: string;
-  jenjang: Jenjang | '';
+  jenjang: Jenjang[];
   status: Status;
 };
+
+const daftarJenjang: Jenjang[] = ['TK', 'SD', 'SMP', 'SMA', 'SMK'];
 
 const daftarJurusan = [
   {
@@ -65,7 +67,7 @@ const initialData: ProdiItem[] = [
     namaProdi: 'Pendidikan Guru Sekolah Dasar',
     jurusan: 'Pendidikan Guru Sekolah Dasar',
     fakultas: 'Fakultas Ilmu Pendidikan',
-    jenjang: 'SD',
+    jenjang: ['TK', 'SD', 'SMP', 'SMA', 'SMK'],
     status: 'Aktif',
   },
   {
@@ -74,7 +76,7 @@ const initialData: ProdiItem[] = [
     namaProdi: 'Pendidikan Anak Usia Dini',
     jurusan: 'Pendidikan Anak Usia Dini',
     fakultas: 'Fakultas Ilmu Pendidikan',
-    jenjang: 'SD',
+    jenjang: ['TK', 'SD'],
     status: 'Aktif',
   },
   {
@@ -83,7 +85,7 @@ const initialData: ProdiItem[] = [
     namaProdi: 'Pendidikan Bahasa Indonesia',
     jurusan: 'Pendidikan Bahasa dan Sastra Indonesia',
     fakultas: 'Fakultas Bahasa dan Seni',
-    jenjang: 'SMA',
+    jenjang: ['SMP', 'SMA'],
     status: 'Aktif',
   },
   {
@@ -92,7 +94,7 @@ const initialData: ProdiItem[] = [
     namaProdi: 'Pendidikan Bahasa Inggris',
     jurusan: 'Pendidikan Bahasa Inggris',
     fakultas: 'Fakultas Bahasa dan Seni',
-    jenjang: 'SMA',
+    jenjang: ['SMP', 'SMA', 'SMK'],
     status: 'Aktif',
   },
   {
@@ -101,7 +103,7 @@ const initialData: ProdiItem[] = [
     namaProdi: 'Pendidikan Matematika',
     jurusan: 'Pendidikan Matematika',
     fakultas: 'Fakultas Matematika dan Ilmu Pengetahuan Alam',
-    jenjang: 'SMA',
+    jenjang: ['SMP', 'SMA'],
     status: 'Aktif',
   },
   {
@@ -110,7 +112,7 @@ const initialData: ProdiItem[] = [
     namaProdi: 'Pendidikan Biologi',
     jurusan: 'Pendidikan Biologi',
     fakultas: 'Fakultas Matematika dan Ilmu Pengetahuan Alam',
-    jenjang: 'SMA',
+    jenjang: ['SMP', 'SMA'],
     status: 'Tidak Aktif',
   },
 ];
@@ -118,7 +120,7 @@ const initialData: ProdiItem[] = [
 const emptyForm: ProdiForm = {
   namaProdi: '',
   jurusan: '',
-  jenjang: '',
+  jenjang: [],
   status: 'Aktif',
 };
 
@@ -157,7 +159,7 @@ export default function Prodi() {
         item.namaProdi,
         item.jurusan,
         item.fakultas,
-        item.jenjang,
+        item.jenjang.join(' '),
         item.status,
       ]
         .join(' ')
@@ -181,7 +183,7 @@ export default function Prodi() {
 
   function openAdd() {
     setEditingId(null);
-    setForm({ ...emptyForm });
+    setForm({ ...emptyForm, jenjang: [] });
     setError('');
     setModalOpen(true);
   }
@@ -191,7 +193,7 @@ export default function Prodi() {
     setForm({
       namaProdi: item.namaProdi,
       jurusan: item.jurusan,
-      jenjang: item.jenjang,
+      jenjang: [...item.jenjang],
       status: item.status,
     });
     setError('');
@@ -201,8 +203,17 @@ export default function Prodi() {
   function closeModal() {
     setModalOpen(false);
     setEditingId(null);
-    setForm({ ...emptyForm });
+    setForm({ ...emptyForm, jenjang: [] });
     setError('');
+  }
+
+  function toggleJenjang(jenjang: Jenjang) {
+    setForm((current) => ({
+      ...current,
+      jenjang: current.jenjang.includes(jenjang)
+        ? current.jenjang.filter((item) => item !== jenjang)
+        : [...current.jenjang, jenjang],
+    }));
   }
 
   function saveData(event: FormEvent<HTMLFormElement>) {
@@ -210,8 +221,8 @@ export default function Prodi() {
 
     const namaProdi = form.namaProdi.trim();
 
-    if (!namaProdi || !form.jurusan || !form.jenjang) {
-      setError('Semua data wajib diisi.');
+    if (!namaProdi || !form.jurusan || form.jenjang.length === 0) {
+      setError('Lengkapi semua data dan pilih minimal satu jenjang.');
       return;
     }
 
@@ -246,7 +257,7 @@ export default function Prodi() {
                 namaProdi,
                 jurusan: form.jurusan,
                 fakultas,
-                jenjang: form.jenjang as Jenjang,
+                jenjang: [...form.jenjang],
                 status: form.status,
               }
             : item,
@@ -263,7 +274,7 @@ export default function Prodi() {
           namaProdi,
           jurusan: form.jurusan,
           fakultas,
-          jenjang: form.jenjang as Jenjang,
+          jenjang: [...form.jenjang],
           status: form.status,
         },
       ]);
@@ -299,276 +310,304 @@ export default function Prodi() {
   }
 
   return (
-    <div className="space-y-5">
-      {/* PENCARIAN DAN AKSI */}
-      <div className="rounded-[10px] border border-[#B8CCFF] bg-white shadow-sm">
-        <div className="px-5 pb-3 pt-4">
-          <h2 className="text-[13px] font-bold text-[#172943]">
+    <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
+      <div className="mx-auto w-full max-w-[1200px] space-y-5">
+        {/* HEADER */}
+        <div>
+          <h1 className="text-[22px] font-bold text-[#183B65]">
             Data Program Studi
-          </h2>
-
-          <p className="mt-1 text-[11px] text-[#71819B]">
-            Cari data prodi berdasarkan kode, nama prodi, jurusan, atau
-            fakultas.
+          </h1>
+          <p className="mt-2 text-[12px] text-[#71839B]">
+            Kelola dan lihat data program studi yang terdaftar pada sistem.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-4">
-          <div className="flex h-9 w-full max-w-[520px] min-w-0 items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3">
-            <Search size={15} className="shrink-0 text-[#8EA3C0]" />
-
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setPage(1);
-              }}
-              placeholder="Cari kode, nama prodi, jurusan, atau fakultas..."
-              className="w-full bg-transparent text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF]"
-            />
-          </div>
-
-          <div className="ml-auto flex items-center gap-2">
-            <button
-              type="button"
-              onClick={openAdd}
-              className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-3.5 text-[10px] font-semibold text-white hover:bg-blue-700"
-            >
-              <Plus size={15} />
-              Tambah Data
-            </button>
-
-            <button
-              type="button"
-              onClick={handleSync}
-              disabled={syncing}
-              title="Sinkronisasi data"
-              className="flex h-9 w-9 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#3569F6] hover:bg-[#EEF4FF] disabled:opacity-50"
-            >
-              <RefreshCw size={15} className={syncing ? 'animate-spin' : ''} />
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* TABEL PRODI */}
-      <div className="overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[1050px] border-collapse text-left">
-            <thead>
-              <tr className="border-y border-[#DCE7F8] bg-[#EEF4FF] text-[9px] font-bold text-[#52627A]">
-                <th className="w-[7%] px-3 py-3 text-center">NO.</th>
-                <th className="w-[11%] px-3 py-3">KODE PRODI</th>
-                <th className="w-[18%] px-3 py-3">PRODI</th>
-                <th className="w-[17%] px-3 py-3">JURUSAN</th>
-                <th className="w-[21%] px-3 py-3">FAKULTAS</th>
-                <th className="w-[9%] px-3 py-3 text-center">JENJANG</th>
-                <th className="w-[9%] px-3 py-3 text-center">STATUS</th>
-                <th className="w-[8%] px-3 py-3 text-center">AKSI</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {visibleData.map((item, index) => (
-                <tr
-                  key={item.id}
-                  className="border-b border-[#EDF1F7] hover:bg-[#FCFDFF]"
-                >
-                  <td className="px-3 py-4 text-center text-[10px] text-[#465670]">
-                    {(safePage - 1) * pageSize + index + 1}
-                  </td>
-
-                  <td className="px-3 py-4 text-[10px] font-semibold text-[#465670]">
-                    {item.kodeProdi}
-                  </td>
-
-                  <td className="px-3 py-4 text-[10px] font-semibold text-[#273750]">
-                    {item.namaProdi}
-                  </td>
-
-                  <td className="px-3 py-4 text-[10px] text-[#465670]">
-                    {item.jurusan}
-                  </td>
-
-                  <td className="px-3 py-4 text-[10px] text-[#465670]">
-                    {item.fakultas}
-                  </td>
-
-                  <td className="px-3 py-4 text-center">
-                    <span className="inline-flex items-center rounded-full bg-[#E7F0FC] px-2.5 py-1 text-[9px] font-semibold text-[#3569F6]">
-                      {item.jenjang}
-                    </span>
-                  </td>
-
-                  <td className="px-3 py-4 text-center">
-                    <span
-                      className={`inline-flex items-center rounded-full px-2.5 py-1 text-[9px] font-semibold ${
-                        item.status === 'Aktif'
-                          ? 'bg-[#E7F8EE] text-[#239653]'
-                          : 'bg-[#FDECEC] text-[#DC4545]'
-                      }`}
-                    >
-                      {item.status}
-                    </span>
-                  </td>
-
-                  <td className="px-2 py-3">
-                    <div className="flex justify-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => openEdit(item)}
-                        title="Edit prodi"
-                        className="flex h-8 w-8 items-center justify-center rounded-md border border-[#B8CCFF] text-[#3569F6] hover:bg-[#EEF4FF]"
-                      >
-                        <Pencil size={14} />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => deleteData(item.id)}
-                        title="Hapus prodi"
-                        className="flex h-8 w-8 items-center justify-center rounded-md border border-[#FFB8B8] text-[#FF3333] hover:bg-red-50"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-
-              {visibleData.length === 0 && (
-                <tr>
-                  <td
-                    colSpan={8}
-                    className="px-4 py-12 text-center text-[11px] text-[#91A0B5]"
-                  >
-                    Tidak ada data prodi yang ditemukan.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {/* PAGINATION */}
-        <div className="flex items-center justify-between gap-3 border-t border-[#E8EEF7] px-4 py-3">
-          <p className="text-[10px] text-[#8291A8]">
-            Menampilkan{' '}
-            {filteredData.length ? (safePage - 1) * pageSize + 1 : 0}–
-            {Math.min(safePage * pageSize, filteredData.length)} dari{' '}
-            {filteredData.length} prodi
-          </p>
-
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              disabled={safePage === 1}
-              onClick={() => setPage((current) => current - 1)}
-              className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] disabled:opacity-40"
-            >
-              <ChevronLeft size={14} />
-            </button>
-
-            {Array.from({ length: totalPages }, (_, index) => index + 1).map(
-              (number) => (
-                <button
-                  key={number}
-                  type="button"
-                  onClick={() => setPage(number)}
-                  className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold ${
-                    safePage === number
-                      ? 'bg-[#3569F6] text-white'
-                      : 'border border-[#DCE5F1] text-[#71819B]'
-                  }`}
-                >
-                  {number}
-                </button>
-              ),
-            )}
-
-            <button
-              type="button"
-              disabled={safePage === totalPages}
-              onClick={() => setPage((current) => current + 1)}
-              className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] disabled:opacity-40"
-            >
-              <ChevronRight size={14} />
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* NOTIFIKASI */}
-      {notice && (
-        <div
-          role="status"
-          className="fixed right-5 top-5 z-[100] flex w-[326px] max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-lg"
-        >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-            <Check size={19} />
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <p className="text-[12px] font-semibold text-[#24334D]">
-              Informasi
-            </p>
-
-            <p className="mt-1 text-[11px] leading-4 text-[#71819B]">
-              {notice}
+        {/* SEARCH CARD */}
+        <div className="rounded-[10px] border border-[#B8CCFF] bg-white shadow-sm">
+          <div className="px-5 pb-3 pt-4">
+            <h2 className="text-[13px] font-bold text-[#172943]">
+              Data Program Studi
+            </h2>
+            <p className="mt-1 text-[11px] text-[#71819B]">
+              Cari data prodi berdasarkan kode, nama prodi, jurusan, atau
+              fakultas.
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setNotice('')}
-            className="text-[#52627A]"
-          >
-            <X size={16} />
-          </button>
-        </div>
-      )}
+          <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-4">
+            <div className="flex h-9 w-full max-w-[520px] min-w-0 items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3">
+              <Search size={15} className="shrink-0 text-[#8EA3C0]" />
+              <input
+                type="search"
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setPage(1);
+                }}
+                placeholder="Cari kode, nama prodi, jurusan, atau fakultas..."
+                className="w-full bg-transparent text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF]"
+              />
+            </div>
 
-      {/* MODAL TAMBAH DAN EDIT */}
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/45 p-3 sm:p-5"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) closeModal();
-          }}
-        >
-          <div className="max-h-[92vh] w-full max-w-[520px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
-            <div className="flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4 sm:px-6">
-              <div>
-                <h2 className="text-[14px] font-bold text-[#172943]">
-                  {editingId !== null ? 'Edit Data Prodi' : 'Tambah Data Prodi'}
-                </h2>
-
-                <p className="mt-1 text-[10px] text-[#8291A8]">
-                  Lengkapi informasi program studi.
-                </p>
-              </div>
+            <div className="ml-auto flex items-center gap-2">
+              <button
+                type="button"
+                onClick={openAdd}
+                className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-3.5 text-[10px] font-semibold text-white hover:bg-blue-700"
+              >
+                <Plus size={15} />
+                Tambah Data
+              </button>
 
               <button
                 type="button"
-                onClick={closeModal}
-                className="rounded-md p-1 text-slate-500 hover:bg-slate-100"
+                onClick={handleSync}
+                disabled={syncing}
+                title="Sinkronisasi data"
+                className="flex h-9 w-9 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#3569F6] hover:bg-[#EEF4FF] disabled:opacity-50"
               >
-                <X size={17} />
+                <RefreshCw
+                  size={15}
+                  className={syncing ? 'animate-spin' : ''}
+                />
               </button>
             </div>
+          </div>
+        </div>
 
-            <form onSubmit={saveData}>
-              <div className="px-5 py-4 sm:px-6">
-                <div className="space-y-4">
+        {/* TABLE CARD */}
+        <div className="overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[1100px] table-fixed border-collapse text-left">
+              <colgroup>
+                <col className="w-[5%]" />
+                <col className="w-[9%]" />
+                <col className="w-[18%]" />
+                <col className="w-[18%]" />
+                <col className="w-[19%]" />
+                <col className="w-[15%]" />
+                <col className="w-[8%]" />
+                <col className="w-[8%]" />
+              </colgroup>
+
+              <thead>
+                <tr className="border-y border-[#DCE7F8] bg-[#EEF4FF] text-[9px] font-bold text-[#52627A]">
+                  <th className="px-2 py-3 text-center">NO.</th>
+                  <th className="px-3 py-3">KODE PRODI</th>
+                  <th className="px-3 py-3">PRODI</th>
+                  <th className="px-3 py-3">JURUSAN</th>
+                  <th className="px-3 py-3">FAKULTAS</th>
+                  <th className="px-2 py-3 text-center">JENJANG</th>
+                  <th className="px-2 py-3 text-center">STATUS</th>
+                  <th className="px-2 py-3 text-center">AKSI</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {visibleData.map((item, index) => (
+                  <tr
+                    key={item.id}
+                    className="border-b border-[#EDF1F7] transition hover:bg-[#FCFDFF]"
+                  >
+                    <td className="px-2 py-4 text-center text-[10px] text-[#465670]">
+                      {(safePage - 1) * pageSize + index + 1}
+                    </td>
+
+                    <td className="px-3 py-4 text-[10px] font-semibold text-[#465670]">
+                      {item.kodeProdi}
+                    </td>
+
+                    <td className="break-words px-3 py-4 text-[10px] font-semibold leading-5 text-[#273750]">
+                      {item.namaProdi}
+                    </td>
+
+                    <td className="break-words px-3 py-4 text-[10px] leading-5 text-[#465670]">
+                      {item.jurusan}
+                    </td>
+
+                    <td className="break-words px-3 py-4 text-[10px] leading-5 text-[#465670]">
+                      {item.fakultas}
+                    </td>
+
+                    <td className="px-2 py-4">
+                      <div className="mx-auto flex max-w-[150px] flex-wrap items-center justify-center gap-1">
+                        {item.jenjang.map((jenjang) => (
+                          <span
+                            key={jenjang}
+                            className="inline-flex shrink-0 items-center rounded-full bg-[#E7F0FC] px-2.5 py-1 text-[9px] font-semibold text-[#3569F6]"
+                          >
+                            {jenjang}
+                          </span>
+                        ))}
+                      </div>
+                    </td>
+
+                    <td className="px-2 py-4 text-center">
+                      <span
+                        className={`inline-flex items-center justify-center whitespace-nowrap rounded-full px-2.5 py-1 text-[9px] font-semibold ${
+                          item.status === 'Aktif'
+                            ? 'bg-[#E7F8EE] text-[#239653]'
+                            : 'bg-[#FDECEC] text-[#DC4545]'
+                        }`}
+                      >
+                        {item.status}
+                      </span>
+                    </td>
+
+                    <td className="px-2 py-4">
+                      <div className="flex items-center justify-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => openEdit(item)}
+                          title="Edit prodi"
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#B8CCFF] text-[#3569F6] transition hover:bg-[#EEF4FF]"
+                        >
+                          <Pencil size={14} />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => deleteData(item.id)}
+                          title="Hapus prodi"
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#FFB8B8] text-[#FF3333] transition hover:bg-red-50"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+
+                {visibleData.length === 0 && (
+                  <tr>
+                    <td
+                      colSpan={8}
+                      className="px-4 py-12 text-center text-[11px] text-[#91A0B5]"
+                    >
+                      Tidak ada data prodi yang ditemukan.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {/* PAGINATION */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E8EEF7] px-4 py-3">
+            <p className="text-[10px] text-[#8291A8]">
+              Menampilkan{' '}
+              {filteredData.length ? (safePage - 1) * pageSize + 1 : 0}–
+              {Math.min(safePage * pageSize, filteredData.length)} dari{' '}
+              {filteredData.length} prodi
+            </p>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={safePage === 1}
+                onClick={() => setPage((current) => current - 1)}
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] disabled:opacity-40"
+              >
+                <ChevronLeft size={14} />
+              </button>
+
+              {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+                (number) => (
+                  <button
+                    key={number}
+                    type="button"
+                    onClick={() => setPage(number)}
+                    className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold ${
+                      safePage === number
+                        ? 'bg-[#3569F6] text-white'
+                        : 'border border-[#DCE5F1] text-[#71819B]'
+                    }`}
+                  >
+                    {number}
+                  </button>
+                ),
+              )}
+
+              <button
+                type="button"
+                disabled={safePage === totalPages}
+                onClick={() => setPage((current) => current + 1)}
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] disabled:opacity-40"
+              >
+                <ChevronRight size={14} />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* NOTIFICATION */}
+        {notice && (
+          <div
+            role="status"
+            className="fixed right-5 top-5 z-[100] flex w-[326px] max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-lg"
+          >
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+              <Check size={19} />
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <p className="text-[12px] font-semibold text-[#24334D]">
+                Informasi
+              </p>
+              <p className="mt-1 text-[11px] leading-4 text-[#71819B]">
+                {notice}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setNotice('')}
+              className="text-[#52627A]"
+            >
+              <X size={16} />
+            </button>
+          </div>
+        )}
+
+        {/* MODAL TAMBAH / EDIT */}
+        {modalOpen && (
+          <div
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/45 p-3 sm:p-5"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) closeModal();
+            }}
+          >
+            <div className="max-h-[92vh] w-full max-w-[520px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
+              <div className="flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4 sm:px-6">
+                <div>
+                  <h2 className="text-[14px] font-bold text-[#172943]">
+                    {editingId !== null
+                      ? 'Edit Data Prodi'
+                      : 'Tambah Data Prodi'}
+                  </h2>
+                  <p className="mt-1 text-[10px] text-[#8291A8]">
+                    Lengkapi informasi program studi.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  className="rounded-md p-1 text-slate-500 hover:bg-slate-100"
+                >
+                  <X size={17} />
+                </button>
+              </div>
+
+              <form onSubmit={saveData}>
+                <div className="space-y-4 px-5 py-4 sm:px-6">
                   <div>
                     <label
                       htmlFor="kode-prodi"
                       className="text-[10px] font-semibold text-[#43536B]"
                     >
-                      Kode Prodi <span className="text-red-500">*</span>
+                      Kode Prodi
                     </label>
-
                     <input
                       id="kode-prodi"
                       type="text"
@@ -581,7 +620,6 @@ export default function Prodi() {
                       readOnly
                       className={`${inputClass} cursor-not-allowed bg-[#F1F5F9]`}
                     />
-
                     <p className="mt-1 text-[9px] text-[#8291A8]">
                       Kode dibuat otomatis oleh sistem.
                     </p>
@@ -594,7 +632,6 @@ export default function Prodi() {
                     >
                       Nama Prodi <span className="text-red-500">*</span>
                     </label>
-
                     <input
                       id="nama-prodi"
                       type="text"
@@ -618,7 +655,6 @@ export default function Prodi() {
                     >
                       Jurusan <span className="text-red-500">*</span>
                     </label>
-
                     <select
                       id="jurusan-prodi"
                       required
@@ -632,7 +668,6 @@ export default function Prodi() {
                       className={inputClass}
                     >
                       <option value="">Pilih Jurusan</option>
-
                       {daftarJurusan.map((item) => (
                         <option key={item.nama} value={item.nama}>
                           {item.nama}
@@ -648,7 +683,6 @@ export default function Prodi() {
                     >
                       Fakultas
                     </label>
-
                     <input
                       id="fakultas-prodi"
                       type="text"
@@ -665,34 +699,42 @@ export default function Prodi() {
                     />
                   </div>
 
+                  {/* PILIHAN MULTI JENJANG */}
                   <div>
-                    <label
-                      htmlFor="jenjang-prodi"
-                      className="text-[10px] font-semibold text-[#43536B]"
-                    >
+                    <label className="text-[10px] font-semibold text-[#43536B]">
                       Jenjang <span className="text-red-500">*</span>
                     </label>
+                    <p className="mt-1 text-[9px] text-[#8291A8]">
+                      Pilih satu atau lebih jenjang.
+                    </p>
 
-                    <select
-                      id="jenjang-prodi"
-                      required
-                      value={form.jenjang}
-                      onChange={(event) =>
-                        setForm((current) => ({
-                          ...current,
-                          jenjang: event.target.value as Jenjang | '',
-                        }))
-                      }
-                      className={inputClass}
-                    >
-                      <option value="">Pilih Jenjang</option>
-                      <option value="SD">SD</option>
-                      <option value="SMP">SMP</option>
-                      <option value="SMA">SMA</option>
-                      <option value="SMK">SMK</option>
-                    </select>
+                    <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                      {daftarJenjang.map((jenjang) => {
+                        const checked = form.jenjang.includes(jenjang);
+
+                        return (
+                          <label
+                            key={jenjang}
+                            className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2.5 text-[11px] font-medium transition ${
+                              checked
+                                ? 'border-[#3569F6] bg-[#EEF4FF] text-[#3569F6]'
+                                : 'border-[#DCE5F1] bg-white text-[#52627A] hover:bg-[#F8FAFD]'
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleJenjang(jenjang)}
+                              className="h-3.5 w-3.5 accent-[#3569F6]"
+                            />
+                            {jenjang}
+                          </label>
+                        );
+                      })}
+                    </div>
                   </div>
 
+                  {/* STATUS */}
                   <div>
                     <label
                       htmlFor="status-prodi"
@@ -700,7 +742,6 @@ export default function Prodi() {
                     >
                       Status <span className="text-red-500">*</span>
                     </label>
-
                     <select
                       id="status-prodi"
                       required
@@ -717,36 +758,36 @@ export default function Prodi() {
                       <option value="Tidak Aktif">Tidak Aktif</option>
                     </select>
                   </div>
+
+                  {error && (
+                    <p className="rounded-md border border-red-100 bg-red-50 px-3 py-2 text-[10px] text-red-600">
+                      {error}
+                    </p>
+                  )}
                 </div>
 
-                {error && (
-                  <p className="mt-4 rounded-md border border-red-100 bg-red-50 px-3 py-2 text-[10px] text-red-600">
-                    {error}
-                  </p>
-                )}
-              </div>
+                <div className="flex justify-end gap-2 border-t border-[#E8EEF7] bg-white px-5 py-4 sm:px-6">
+                  <button
+                    type="button"
+                    onClick={closeModal}
+                    className="h-9 rounded-md border border-[#DCE5F1] px-4 text-[10px] font-semibold text-[#52627A] hover:bg-slate-50"
+                  >
+                    Batal
+                  </button>
 
-              <div className="flex justify-end gap-2 border-t border-[#E8EEF7] bg-white px-5 py-4 sm:px-6">
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="h-9 rounded-md border border-[#DCE5F1] px-4 text-[10px] font-semibold text-[#52627A] hover:bg-slate-50"
-                >
-                  Batal
-                </button>
-
-                <button
-                  type="submit"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white hover:bg-blue-700"
-                >
-                  <Check size={14} />
-                  {editingId !== null ? 'Simpan Perubahan' : 'Simpan Data'}
-                </button>
-              </div>
-            </form>
+                  <button
+                    type="submit"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white hover:bg-blue-700"
+                  >
+                    <Check size={14} />
+                    {editingId !== null ? 'Simpan Perubahan' : 'Simpan Data'}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
