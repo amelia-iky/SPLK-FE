@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Process_AuthRBAC" targetNamespace="http://bpmn.io/schema/bpmn" exporter="SPLK Architecture Analyzer" exporterVersion="1.0">
+  <bpmn:process id="Process_AuthRBAC" name="Authentication and Role-Based Access Control Flow" isExecutable="false">
+    <bpmn:startEvent id="Start_Auth" name="Akses Halaman Login (/login)">
+      <bpmn:outgoing>F1_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_Input" name="Masukkan Username &amp; Password">
+      <bpmn:incoming>F1_1</bpmn:incoming>
+      <bpmn:incoming>F1_Err</bpmn:incoming>
+      <bpmn:outgoing>F1_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_Verify" name="Verifikasi Kredensial via Mock Auth Map">
+      <bpmn:incoming>F1_2</bpmn:incoming>
+      <bpmn:outgoing>F1_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_Valid" name="Kredensial Valid?">
+      <bpmn:incoming>F1_3</bpmn:incoming>
+      <bpmn:outgoing>F1_No</bpmn:outgoing>
+      <bpmn:outgoing>F1_Yes</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_Error" name="Tampilkan Alert Pesan Error Kredensial">
+      <bpmn:incoming>F1_No</bpmn:incoming>
+      <bpmn:outgoing>F1_Err</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_Role" name="Cek Role Pengguna">
+      <bpmn:incoming>F1_Yes</bpmn:incoming>
+      <bpmn:outgoing>F1_RAdmin</bpmn:outgoing>
+      <bpmn:outgoing>F1_ROp</bpmn:outgoing>
+      <bpmn:outgoing>F1_RMhs</bpmn:outgoing>
+      <bpmn:outgoing>F1_RDos</bpmn:outgoing>
+      <bpmn:outgoing>F1_RGuru</bpmn:outgoing>
+      <bpmn:outgoing>F1_RPic</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_RAdmin" name="Redirect ke Admin Master (/admin/master-data/mahasiswa)">
+      <bpmn:incoming>F1_RAdmin</bpmn:incoming>
+      <bpmn:outgoing>F1_EndAdmin</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_ROp" name="Redirect Dashboard Operator (Magang/KKN/AM)">
+      <bpmn:incoming>F1_ROp</bpmn:incoming>
+      <bpmn:outgoing>F1_EndOp</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_RMhs" name="Redirect Pendaftaran Program / Dashboard Mahasiswa">
+      <bpmn:incoming>F1_RMhs</bpmn:incoming>
+      <bpmn:outgoing>F1_EndMhs</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_RDos" name="Redirect Dashboard Dosen (Magang/KKN/AM)">
+      <bpmn:incoming>F1_RDos</bpmn:incoming>
+      <bpmn:outgoing>F1_EndDos</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_RGuru" name="Redirect Dashboard Guru Pamong (/am/guru/dashboard)">
+      <bpmn:incoming>F1_RGuru</bpmn:incoming>
+      <bpmn:outgoing>F1_EndGuru</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_RPic" name="Redirect Dashboard PIC Magang (/magang/pic/dashboard)">
+      <bpmn:incoming>F1_RPic</bpmn:incoming>
+      <bpmn:outgoing>F1_EndPic</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_Auth" name="Sesi Pengguna Aktif Sesuai Hak Akses">
+      <bpmn:incoming>F1_EndAdmin</bpmn:incoming>
+      <bpmn:incoming>F1_EndOp</bpmn:incoming>
+      <bpmn:incoming>F1_EndMhs</bpmn:incoming>
+      <bpmn:incoming>F1_EndDos</bpmn:incoming>
+      <bpmn:incoming>F1_EndGuru</bpmn:incoming>
+      <bpmn:incoming>F1_EndPic</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F1_1" sourceRef="Start_Auth" targetRef="Task_Input" />
+    <bpmn:sequenceFlow id="F1_2" sourceRef="Task_Input" targetRef="Task_Verify" />
+    <bpmn:sequenceFlow id="F1_3" sourceRef="Task_Verify" targetRef="GW_Valid" />
+    <bpmn:sequenceFlow id="F1_No" name="Tidak Valid" sourceRef="GW_Valid" targetRef="Task_Error" />
+    <bpmn:sequenceFlow id="F1_Err" name="Coba Lagi" sourceRef="Task_Error" targetRef="Task_Input" />
+    <bpmn:sequenceFlow id="F1_Yes" name="Valid" sourceRef="GW_Valid" targetRef="GW_Role" />
+    <bpmn:sequenceFlow id="F1_RAdmin" name="admin" sourceRef="GW_Role" targetRef="Task_RAdmin" />
+    <bpmn:sequenceFlow id="F1_ROp" name="operator" sourceRef="GW_Role" targetRef="Task_ROp" />
+    <bpmn:sequenceFlow id="F1_RMhs" name="mahasiswa" sourceRef="GW_Role" targetRef="Task_RMhs" />
+    <bpmn:sequenceFlow id="F1_RDos" name="dosen" sourceRef="GW_Role" targetRef="Task_RDos" />
+    <bpmn:sequenceFlow id="F1_RGuru" name="guru_am" sourceRef="GW_Role" targetRef="Task_RGuru" />
+    <bpmn:sequenceFlow id="F1_RPic" name="pic_magang" sourceRef="GW_Role" targetRef="Task_RPic" />
+    <bpmn:sequenceFlow id="F1_EndAdmin" sourceRef="Task_RAdmin" targetRef="End_Auth" />
+    <bpmn:sequenceFlow id="F1_EndOp" sourceRef="Task_ROp" targetRef="End_Auth" />
+    <bpmn:sequenceFlow id="F1_EndMhs" sourceRef="Task_RMhs" targetRef="End_Auth" />
+    <bpmn:sequenceFlow id="F1_EndDos" sourceRef="Task_RDos" targetRef="End_Auth" />
+    <bpmn:sequenceFlow id="F1_EndGuru" sourceRef="Task_RGuru" targetRef="End_Auth" />
+    <bpmn:sequenceFlow id="F1_EndPic" sourceRef="Task_RPic" targetRef="End_Auth" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Process_AuthRBAC">
+    <bpmndi:BPMNPlane id="BPMNPlane_Process_AuthRBAC" bpmnElement="Process_AuthRBAC">
+      <bpmndi:BPMNShape id="Start_Auth_di" bpmnElement="Start_Auth">
+        <dc:Bounds x="80" y="220" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Input_di" bpmnElement="Task_Input">
+        <dc:Bounds x="160" y="200" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Verify_di" bpmnElement="Task_Verify">
+        <dc:Bounds x="340" y="200" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Valid_di" bpmnElement="GW_Valid">
+        <dc:Bounds x="520" y="218" width="40" height="40" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Error_di" bpmnElement="Task_Error">
+        <dc:Bounds x="470" y="90" width="140" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Role_di" bpmnElement="GW_Role">
+        <dc:Bounds x="620" y="218" width="40" height="40" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RAdmin_di" bpmnElement="Task_RAdmin">
+        <dc:Bounds x="740" y="80" width="160" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ROp_di" bpmnElement="Task_ROp">
+        <dc:Bounds x="740" y="165" width="160" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RMhs_di" bpmnElement="Task_RMhs">
+        <dc:Bounds x="740" y="250" width="160" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RDos_di" bpmnElement="Task_RDos">
+        <dc:Bounds x="740" y="335" width="160" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RGuru_di" bpmnElement="Task_RGuru">
+        <dc:Bounds x="740" y="420" width="160" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RPic_di" bpmnElement="Task_RPic">
+        <dc:Bounds x="740" y="505" width="160" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Auth_di" bpmnElement="End_Auth">
+        <dc:Bounds x="980" y="285" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F1_1_di" bpmnElement="F1_1">
+        <di:waypoint x="116" y="238" />
+        <di:waypoint x="160" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F1_2_di" bpmnElement="F1_2">
+        <di:waypoint x="300" y="238" />
+        <di:waypoint x="340" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F1_3_di" bpmnElement="F1_3">
+        <di:waypoint x="480" y="238" />
+        <di:waypoint x="520" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F1_No_di" bpmnElement="F1_No">
+        <di:waypoint x="540" y="218" />
+        <di:waypoint x="540" y="155" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="540" y="171" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F1_Err_di" bpmnElement="F1_Err">
+        <di:waypoint x="470" y="122" />
+        <di:waypoint x="230" y="122" />
+        <di:waypoint x="230" y="200" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="350" y="146" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F1_Yes_di" bpmnElement="F1_Yes">
+        <di:waypoint x="560" y="238" />
+        <di:waypoint x="620" y="238" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="590" y="223" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F1_RAdmin_di" bpmnElement="F1_RAdmin">
+        <di:waypoint x="640" y="218" />
+        <di:waypoint x="640" y="112" />
+        <di:waypoint x="740" y="112" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="690" y="150" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F1_ROp_di" bpmnElement="F1_ROp">
+        <di:waypoint x="660" y="238" />
+        <di:waypoint x="700" y="238" />
+        <di:waypoint x="700" y="197" />
+        <di:waypoint x="740" y="197" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="700" y="202" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F1_RMhs_di" bpmnElement="F1_RMhs">
+        <di:waypoint x="660" y="238" />
+        <di:waypoint x="700" y="238" />
+        <di:waypoint x="700" y="282" />
+        <di:waypoint x="740" y="282" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="700" y="245" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F1_RDos_di" bpmnElement="F1_RDos">
+        <di:waypoint x="640" y="258" />
+        <di:waypoint x="640" y="367" />
+        <di:waypoint x="740" y="367" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="690" y="297" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F1_RGuru_di" bpmnElement="F1_RGuru">
+        <di:waypoint x="640" y="258" />
+        <di:waypoint x="640" y="452" />
+        <di:waypoint x="740" y="452" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="690" y="340" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F1_RPic_di" bpmnElement="F1_RPic">
+        <di:waypoint x="640" y="258" />
+        <di:waypoint x="640" y="537" />
+        <di:waypoint x="740" y="537" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="690" y="382" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F1_EndAdmin_di" bpmnElement="F1_EndAdmin">
+        <di:waypoint x="900" y="112" />
+        <di:waypoint x="950" y="112" />
+        <di:waypoint x="950" y="303" />
+        <di:waypoint x="980" y="303" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F1_EndOp_di" bpmnElement="F1_EndOp">
+        <di:waypoint x="900" y="197" />
+        <di:waypoint x="940" y="197" />
+        <di:waypoint x="940" y="303" />
+        <di:waypoint x="980" y="303" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F1_EndMhs_di" bpmnElement="F1_EndMhs">
+        <di:waypoint x="900" y="282" />
+        <di:waypoint x="980" y="303" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F1_EndDos_di" bpmnElement="F1_EndDos">
+        <di:waypoint x="900" y="367" />
+        <di:waypoint x="940" y="367" />
+        <di:waypoint x="940" y="303" />
+        <di:waypoint x="980" y="303" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F1_EndGuru_di" bpmnElement="F1_EndGuru">
+        <di:waypoint x="900" y="452" />
+        <di:waypoint x="950" y="452" />
+        <di:waypoint x="950" y="303" />
+        <di:waypoint x="980" y="303" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F1_EndPic_di" bpmnElement="F1_EndPic">
+        <di:waypoint x="900" y="537" />
+        <di:waypoint x="960" y="537" />
+        <di:waypoint x="960" y="303" />
+        <di:waypoint x="980" y="303" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

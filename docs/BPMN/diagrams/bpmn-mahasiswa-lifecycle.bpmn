@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Process_MahasiswaLifecycle" targetNamespace="http://bpmn.io/schema/bpmn" exporter="SPLK Architecture Analyzer" exporterVersion="1.0">
+  <bpmn:process id="Process_MahasiswaLifecycle" name="Student Lifecycle across MBKM Programs" isExecutable="false">
+    <bpmn:startEvent id="Start_Mhs" name="Mahasiswa Membuka /pendaftaran-program">
+      <bpmn:outgoing>F6_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_PilihProg" name="Pilih Salah Satu Program (Magang / KKN / AM)">
+      <bpmn:incoming>F6_1</bpmn:incoming>
+      <bpmn:outgoing>F6_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_ValProg" name="Validasi Status (Hanya 1 Program Aktif)">
+      <bpmn:incoming>F6_2</bpmn:incoming>
+      <bpmn:outgoing>F6_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_Prog" name="Program Aktif?">
+      <bpmn:incoming>F6_3</bpmn:incoming>
+      <bpmn:outgoing>F6_Mag</bpmn:outgoing>
+      <bpmn:outgoing>F6_KKN</bpmn:outgoing>
+      <bpmn:outgoing>F6_AM</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_M_Tempat" name="Pilih / Ajukan Tempat Magang (Mitra)">
+      <bpmn:incoming>F6_Mag</bpmn:incoming>
+      <bpmn:outgoing>F6_M1</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_M_Jurnal" name="Pengisian Jurnal Harian &amp; Logbook Mingguan">
+      <bpmn:incoming>F6_M1</bpmn:incoming>
+      <bpmn:outgoing>F6_M2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_M_Dokumen" name="Unggah Laporan Akhir &amp; Dokumen Magang">
+      <bpmn:incoming>F6_M2</bpmn:incoming>
+      <bpmn:outgoing>F6_EndM</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_K_Desa" name="Lihat Penempatan Desa &amp; Dosen DPL">
+      <bpmn:incoming>F6_KKN</bpmn:incoming>
+      <bpmn:outgoing>F6_K1</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_K_Jurnal" name="Isi Jurnal Kegiatan Harian &amp; Blog Kelompok">
+      <bpmn:incoming>F6_K1</bpmn:incoming>
+      <bpmn:outgoing>F6_K2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_K_Dokumen" name="Unggah Laporan Individu &amp; Rencana Program">
+      <bpmn:incoming>F6_K2</bpmn:incoming>
+      <bpmn:outgoing>F6_EndK</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_A_Sekolah" name="Lihat Penempatan Sekolah, Dosen &amp; Pamong">
+      <bpmn:incoming>F6_AM</bpmn:incoming>
+      <bpmn:outgoing>F6_A1</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_A_Aktivitas" name="Isi Jurnal AM &amp; Rancang Proker Kolaboratif">
+      <bpmn:incoming>F6_A1</bpmn:incoming>
+      <bpmn:outgoing>F6_A2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_A_Dokumen" name="Unggah Berkas Tagihan &amp; Laporan Observasi">
+      <bpmn:incoming>F6_A2</bpmn:incoming>
+      <bpmn:outgoing>F6_EndA</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_LihatNilai" name="Lihat Rekapitulasi Nilai Akhir &amp; Konversi SKS">
+      <bpmn:incoming>F6_EndM</bpmn:incoming>
+      <bpmn:incoming>F6_EndK</bpmn:incoming>
+      <bpmn:incoming>F6_EndA</bpmn:incoming>
+      <bpmn:outgoing>F6_Finish</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_Mhs" name="Siklus Pembelajaran Luar Kampus Selesai">
+      <bpmn:incoming>F6_Finish</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F6_1" sourceRef="Start_Mhs" targetRef="Task_PilihProg" />
+    <bpmn:sequenceFlow id="F6_2" sourceRef="Task_PilihProg" targetRef="Task_ValProg" />
+    <bpmn:sequenceFlow id="F6_3" sourceRef="Task_ValProg" targetRef="GW_Prog" />
+    <bpmn:sequenceFlow id="F6_Mag" name="Magang" sourceRef="GW_Prog" targetRef="Task_M_Tempat" />
+    <bpmn:sequenceFlow id="F6_M1" sourceRef="Task_M_Tempat" targetRef="Task_M_Jurnal" />
+    <bpmn:sequenceFlow id="F6_M2" sourceRef="Task_M_Jurnal" targetRef="Task_M_Dokumen" />
+    <bpmn:sequenceFlow id="F6_EndM" sourceRef="Task_M_Dokumen" targetRef="Task_LihatNilai" />
+    <bpmn:sequenceFlow id="F6_KKN" name="KKN" sourceRef="GW_Prog" targetRef="Task_K_Desa" />
+    <bpmn:sequenceFlow id="F6_K1" sourceRef="Task_K_Desa" targetRef="Task_K_Jurnal" />
+    <bpmn:sequenceFlow id="F6_K2" sourceRef="Task_K_Jurnal" targetRef="Task_K_Dokumen" />
+    <bpmn:sequenceFlow id="F6_EndK" sourceRef="Task_K_Dokumen" targetRef="Task_LihatNilai" />
+    <bpmn:sequenceFlow id="F6_AM" name="AM" sourceRef="GW_Prog" targetRef="Task_A_Sekolah" />
+    <bpmn:sequenceFlow id="F6_A1" sourceRef="Task_A_Sekolah" targetRef="Task_A_Aktivitas" />
+    <bpmn:sequenceFlow id="F6_A2" sourceRef="Task_A_Aktivitas" targetRef="Task_A_Dokumen" />
+    <bpmn:sequenceFlow id="F6_EndA" sourceRef="Task_A_Dokumen" targetRef="Task_LihatNilai" />
+    <bpmn:sequenceFlow id="F6_Finish" sourceRef="Task_LihatNilai" targetRef="End_Mhs" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Process_MahasiswaLifecycle">
+    <bpmndi:BPMNPlane id="BPMNPlane_Process_MahasiswaLifecycle" bpmnElement="Process_MahasiswaLifecycle">
+      <bpmndi:BPMNShape id="Start_Mhs_di" bpmnElement="Start_Mhs">
+        <dc:Bounds x="50" y="240" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PilihProg_di" bpmnElement="Task_PilihProg">
+        <dc:Bounds x="120" y="220" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ValProg_di" bpmnElement="Task_ValProg">
+        <dc:Bounds x="290" y="220" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Prog_di" bpmnElement="GW_Prog">
+        <dc:Bounds x="460" y="238" width="40" height="40" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_M_Tempat_di" bpmnElement="Task_M_Tempat">
+        <dc:Bounds x="550" y="100" width="140" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_M_Jurnal_di" bpmnElement="Task_M_Jurnal">
+        <dc:Bounds x="720" y="100" width="140" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_M_Dokumen_di" bpmnElement="Task_M_Dokumen">
+        <dc:Bounds x="890" y="100" width="140" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_K_Desa_di" bpmnElement="Task_K_Desa">
+        <dc:Bounds x="550" y="225" width="140" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_K_Jurnal_di" bpmnElement="Task_K_Jurnal">
+        <dc:Bounds x="720" y="225" width="140" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_K_Dokumen_di" bpmnElement="Task_K_Dokumen">
+        <dc:Bounds x="890" y="225" width="140" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_A_Sekolah_di" bpmnElement="Task_A_Sekolah">
+        <dc:Bounds x="550" y="350" width="140" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_A_Aktivitas_di" bpmnElement="Task_A_Aktivitas">
+        <dc:Bounds x="720" y="350" width="140" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_A_Dokumen_di" bpmnElement="Task_A_Dokumen">
+        <dc:Bounds x="890" y="350" width="140" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_LihatNilai_di" bpmnElement="Task_LihatNilai">
+        <dc:Bounds x="1070" y="220" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Mhs_di" bpmnElement="End_Mhs">
+        <dc:Bounds x="1240" y="240" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F6_1_di" bpmnElement="F6_1">
+        <di:waypoint x="86" y="258" />
+        <di:waypoint x="120" y="258" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F6_2_di" bpmnElement="F6_2">
+        <di:waypoint x="260" y="258" />
+        <di:waypoint x="290" y="258" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F6_3_di" bpmnElement="F6_3">
+        <di:waypoint x="430" y="258" />
+        <di:waypoint x="460" y="258" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F6_Mag_di" bpmnElement="F6_Mag">
+        <di:waypoint x="480" y="238" />
+        <di:waypoint x="480" y="135" />
+        <di:waypoint x="550" y="135" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="515" y="171" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F6_M1_di" bpmnElement="F6_M1">
+        <di:waypoint x="690" y="135" />
+        <di:waypoint x="720" y="135" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F6_M2_di" bpmnElement="F6_M2">
+        <di:waypoint x="860" y="135" />
+        <di:waypoint x="890" y="135" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F6_EndM_di" bpmnElement="F6_EndM">
+        <di:waypoint x="1030" y="135" />
+        <di:waypoint x="1050" y="135" />
+        <di:waypoint x="1050" y="258" />
+        <di:waypoint x="1070" y="258" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F6_KKN_di" bpmnElement="F6_KKN">
+        <di:waypoint x="500" y="258" />
+        <di:waypoint x="550" y="258" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="525" y="243" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F6_K1_di" bpmnElement="F6_K1">
+        <di:waypoint x="690" y="258" />
+        <di:waypoint x="720" y="258" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F6_K2_di" bpmnElement="F6_K2">
+        <di:waypoint x="860" y="258" />
+        <di:waypoint x="890" y="258" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F6_EndK_di" bpmnElement="F6_EndK">
+        <di:waypoint x="1030" y="258" />
+        <di:waypoint x="1070" y="258" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F6_AM_di" bpmnElement="F6_AM">
+        <di:waypoint x="480" y="278" />
+        <di:waypoint x="480" y="385" />
+        <di:waypoint x="550" y="385" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="515" y="316" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F6_A1_di" bpmnElement="F6_A1">
+        <di:waypoint x="690" y="385" />
+        <di:waypoint x="720" y="385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F6_A2_di" bpmnElement="F6_A2">
+        <di:waypoint x="860" y="385" />
+        <di:waypoint x="890" y="385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F6_EndA_di" bpmnElement="F6_EndA">
+        <di:waypoint x="1030" y="385" />
+        <di:waypoint x="1050" y="385" />
+        <di:waypoint x="1050" y="258" />
+        <di:waypoint x="1070" y="258" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F6_Finish_di" bpmnElement="F6_Finish">
+        <di:waypoint x="1210" y="258" />
+        <di:waypoint x="1240" y="258" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

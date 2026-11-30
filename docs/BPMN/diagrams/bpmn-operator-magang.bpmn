@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Process_OperatorMagang" targetNamespace="http://bpmn.io/schema/bpmn" exporter="SPLK Architecture Analyzer" exporterVersion="1.0">
+  <bpmn:process id="Process_OperatorMagang" name="Operator Magang Workflow" isExecutable="false">
+    <bpmn:startEvent id="Start_OpMagang" name="Operator Magang Membuka Sistem">
+      <bpmn:outgoing>F3_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_PeriodeMag" name="Setup Periode Magang (Tanggal, Kuota, Status)">
+      <bpmn:incoming>F3_1</bpmn:incoming>
+      <bpmn:outgoing>F3_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_VerifTempat" name="Verifikasi Tempat Magang (Internal / Eksternal)">
+      <bpmn:incoming>F3_2</bpmn:incoming>
+      <bpmn:outgoing>F3_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_Tempat" name="Status Tempat?">
+      <bpmn:incoming>F3_3</bpmn:incoming>
+      <bpmn:outgoing>F3_Reject</bpmn:outgoing>
+      <bpmn:outgoing>F3_Approve</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_TolakTempat" name="Set Status Ditolak &amp; Catatan">
+      <bpmn:incoming>F3_Reject</bpmn:incoming>
+      <bpmn:outgoing>F3_EndTolak</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Ploting" name="Manajemen Magang (Assign Mhs, Dosen, Mentor, Penguji)">
+      <bpmn:incoming>F3_Approve</bpmn:incoming>
+      <bpmn:incoming>F3_Incomplete</bpmn:incoming>
+      <bpmn:outgoing>F3_4</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_Ploting" name="Status Lengkap?">
+      <bpmn:incoming>F3_4</bpmn:incoming>
+      <bpmn:outgoing>F3_Incomplete</bpmn:outgoing>
+      <bpmn:outgoing>F3_Complete</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_MonitorMag" name="Monitoring Jurnal Harian &amp; Logbook Mingguan">
+      <bpmn:incoming>F3_Complete</bpmn:incoming>
+      <bpmn:outgoing>F3_5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_RekapNilaiMag" name="Rekap &amp; Kunci Penilaian Magang (Mitra+Dosen+Penguji)">
+      <bpmn:incoming>F3_5</bpmn:incoming>
+      <bpmn:outgoing>F3_6</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_SuratSPD" name="Kelola Surat Pengantar &amp; Approval SPD Dosen">
+      <bpmn:incoming>F3_6</bpmn:incoming>
+      <bpmn:outgoing>F3_EndSuccess</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_OpMagang" name="Program Magang Selesai &amp; Nilai Terbit">
+      <bpmn:incoming>F3_EndSuccess</bpmn:incoming>
+      <bpmn:incoming>F3_EndTolak</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F3_1" sourceRef="Start_OpMagang" targetRef="Task_PeriodeMag" />
+    <bpmn:sequenceFlow id="F3_2" sourceRef="Task_PeriodeMag" targetRef="Task_VerifTempat" />
+    <bpmn:sequenceFlow id="F3_3" sourceRef="Task_VerifTempat" targetRef="GW_Tempat" />
+    <bpmn:sequenceFlow id="F3_Reject" name="Ditolak" sourceRef="GW_Tempat" targetRef="Task_TolakTempat" />
+    <bpmn:sequenceFlow id="F3_EndTolak" sourceRef="Task_TolakTempat" targetRef="End_OpMagang" />
+    <bpmn:sequenceFlow id="F3_Approve" name="Disetujui" sourceRef="GW_Tempat" targetRef="Task_Ploting" />
+    <bpmn:sequenceFlow id="F3_4" sourceRef="Task_Ploting" targetRef="GW_Ploting" />
+    <bpmn:sequenceFlow id="F3_Incomplete" name="Belum Lengkap" sourceRef="GW_Ploting" targetRef="Task_Ploting" />
+    <bpmn:sequenceFlow id="F3_Complete" name="Lengkap" sourceRef="GW_Ploting" targetRef="Task_MonitorMag" />
+    <bpmn:sequenceFlow id="F3_5" sourceRef="Task_MonitorMag" targetRef="Task_RekapNilaiMag" />
+    <bpmn:sequenceFlow id="F3_6" sourceRef="Task_RekapNilaiMag" targetRef="Task_SuratSPD" />
+    <bpmn:sequenceFlow id="F3_EndSuccess" sourceRef="Task_SuratSPD" targetRef="End_OpMagang" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Process_OperatorMagang">
+    <bpmndi:BPMNPlane id="BPMNPlane_Process_OperatorMagang" bpmnElement="Process_OperatorMagang">
+      <bpmndi:BPMNShape id="Start_OpMagang_di" bpmnElement="Start_OpMagang">
+        <dc:Bounds x="60" y="220" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PeriodeMag_di" bpmnElement="Task_PeriodeMag">
+        <dc:Bounds x="130" y="200" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_VerifTempat_di" bpmnElement="Task_VerifTempat">
+        <dc:Bounds x="300" y="200" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Tempat_di" bpmnElement="GW_Tempat">
+        <dc:Bounds x="470" y="218" width="40" height="40" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_TolakTempat_di" bpmnElement="Task_TolakTempat">
+        <dc:Bounds x="430" y="90" width="130" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Ploting_di" bpmnElement="Task_Ploting">
+        <dc:Bounds x="550" y="200" width="150" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Ploting_di" bpmnElement="GW_Ploting">
+        <dc:Bounds x="730" y="218" width="40" height="40" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_MonitorMag_di" bpmnElement="Task_MonitorMag">
+        <dc:Bounds x="810" y="200" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RekapNilaiMag_di" bpmnElement="Task_RekapNilaiMag">
+        <dc:Bounds x="980" y="200" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SuratSPD_di" bpmnElement="Task_SuratSPD">
+        <dc:Bounds x="980" y="320" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_OpMagang_di" bpmnElement="End_OpMagang">
+        <dc:Bounds x="1160" y="270" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F3_1_di" bpmnElement="F3_1">
+        <di:waypoint x="96" y="238" />
+        <di:waypoint x="130" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F3_2_di" bpmnElement="F3_2">
+        <di:waypoint x="270" y="238" />
+        <di:waypoint x="300" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F3_3_di" bpmnElement="F3_3">
+        <di:waypoint x="440" y="238" />
+        <di:waypoint x="470" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F3_Reject_di" bpmnElement="F3_Reject">
+        <di:waypoint x="490" y="218" />
+        <di:waypoint x="490" y="155" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="490" y="171" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F3_EndTolak_di" bpmnElement="F3_EndTolak">
+        <di:waypoint x="560" y="122" />
+        <di:waypoint x="1178" y="122" />
+        <di:waypoint x="1178" y="270" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F3_Approve_di" bpmnElement="F3_Approve">
+        <di:waypoint x="510" y="238" />
+        <di:waypoint x="550" y="238" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="530" y="223" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F3_4_di" bpmnElement="F3_4">
+        <di:waypoint x="700" y="238" />
+        <di:waypoint x="730" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F3_Incomplete_di" bpmnElement="F3_Incomplete">
+        <di:waypoint x="750" y="218" />
+        <di:waypoint x="750" y="160" />
+        <di:waypoint x="625" y="160" />
+        <di:waypoint x="625" y="200" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="687" y="194" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F3_Complete_di" bpmnElement="F3_Complete">
+        <di:waypoint x="770" y="238" />
+        <di:waypoint x="810" y="238" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="790" y="223" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F3_5_di" bpmnElement="F3_5">
+        <di:waypoint x="950" y="238" />
+        <di:waypoint x="980" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F3_6_di" bpmnElement="F3_6">
+        <di:waypoint x="1050" y="275" />
+        <di:waypoint x="1050" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F3_EndSuccess_di" bpmnElement="F3_EndSuccess">
+        <di:waypoint x="1120" y="357" />
+        <di:waypoint x="1178" y="357" />
+        <di:waypoint x="1178" y="306" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

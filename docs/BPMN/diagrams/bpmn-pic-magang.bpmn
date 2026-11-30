@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Process_PICMagang" targetNamespace="http://bpmn.io/schema/bpmn" exporter="SPLK Architecture Analyzer" exporterVersion="1.0">
+  <bpmn:process id="Process_PICMagang" name="PIC Magang / Kejur Workflow" isExecutable="false">
+    <bpmn:startEvent id="Start_PIC" name="PIC Magang / Kejur Membuka Dashboard">
+      <bpmn:outgoing>F8_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_ReviewTempat" name="Verifikasi Usulan Tempat Magang Mitra">
+      <bpmn:incoming>F8_1</bpmn:incoming>
+      <bpmn:outgoing>F8_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_Mitra" name="Mitra Layak?">
+      <bpmn:incoming>F8_2</bpmn:incoming>
+      <bpmn:outgoing>F8_Reject</bpmn:outgoing>
+      <bpmn:outgoing>F8_Approve</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_TolakMitra" name="Tolak Pengajuan &amp; Beri Alasan Penolakan">
+      <bpmn:incoming>F8_Reject</bpmn:incoming>
+      <bpmn:outgoing>F8_EndReject</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_AssignPemb" name="Tetapkan Dosen Pembimbing per Mahasiswa">
+      <bpmn:incoming>F8_Approve</bpmn:incoming>
+      <bpmn:outgoing>F8_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_AssignMentor" name="Tetapkan Mentor Lapangan dari Mitra">
+      <bpmn:incoming>F8_3</bpmn:incoming>
+      <bpmn:outgoing>F8_4</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_AssignPenguji" name="Tetapkan Dosen Penguji Sidang Magang">
+      <bpmn:incoming>F8_4</bpmn:incoming>
+      <bpmn:outgoing>F8_5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_LockPloting" name="Kunci &amp; Finalisasi Data Ploting Mahasiswa">
+      <bpmn:incoming>F8_5</bpmn:incoming>
+      <bpmn:outgoing>F8_6</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_MonitorLogPIC" name="Pengawasan Logbook Bimbingan Mahasiswa">
+      <bpmn:incoming>F8_6</bpmn:incoming>
+      <bpmn:outgoing>F8_7</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_RekapNilaiPIC" name="Manajemen &amp; Rekapitulasi Nilai Magang Prodi">
+      <bpmn:incoming>F8_7</bpmn:incoming>
+      <bpmn:outgoing>F8_Finish</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_PIC" name="Administrasi Magang Prodi Tuntas">
+      <bpmn:incoming>F8_Finish</bpmn:incoming>
+      <bpmn:incoming>F8_EndReject</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F8_1" sourceRef="Start_PIC" targetRef="Task_ReviewTempat" />
+    <bpmn:sequenceFlow id="F8_2" sourceRef="Task_ReviewTempat" targetRef="GW_Mitra" />
+    <bpmn:sequenceFlow id="F8_Reject" name="Ditolak" sourceRef="GW_Mitra" targetRef="Task_TolakMitra" />
+    <bpmn:sequenceFlow id="F8_EndReject" sourceRef="Task_TolakMitra" targetRef="End_PIC" />
+    <bpmn:sequenceFlow id="F8_Approve" name="Disetujui" sourceRef="GW_Mitra" targetRef="Task_AssignPemb" />
+    <bpmn:sequenceFlow id="F8_3" sourceRef="Task_AssignPemb" targetRef="Task_AssignMentor" />
+    <bpmn:sequenceFlow id="F8_4" sourceRef="Task_AssignMentor" targetRef="Task_AssignPenguji" />
+    <bpmn:sequenceFlow id="F8_5" sourceRef="Task_AssignPenguji" targetRef="Task_LockPloting" />
+    <bpmn:sequenceFlow id="F8_6" sourceRef="Task_LockPloting" targetRef="Task_MonitorLogPIC" />
+    <bpmn:sequenceFlow id="F8_7" sourceRef="Task_MonitorLogPIC" targetRef="Task_RekapNilaiPIC" />
+    <bpmn:sequenceFlow id="F8_Finish" sourceRef="Task_RekapNilaiPIC" targetRef="End_PIC" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Process_PICMagang">
+    <bpmndi:BPMNPlane id="BPMNPlane_Process_PICMagang" bpmnElement="Process_PICMagang">
+      <bpmndi:BPMNShape id="Start_PIC_di" bpmnElement="Start_PIC">
+        <dc:Bounds x="60" y="220" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReviewTempat_di" bpmnElement="Task_ReviewTempat">
+        <dc:Bounds x="130" y="200" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Mitra_di" bpmnElement="GW_Mitra">
+        <dc:Bounds x="300" y="218" width="40" height="40" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_TolakMitra_di" bpmnElement="Task_TolakMitra">
+        <dc:Bounds x="250" y="90" width="140" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AssignPemb_di" bpmnElement="Task_AssignPemb">
+        <dc:Bounds x="380" y="200" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AssignMentor_di" bpmnElement="Task_AssignMentor">
+        <dc:Bounds x="550" y="200" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AssignPenguji_di" bpmnElement="Task_AssignPenguji">
+        <dc:Bounds x="720" y="200" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_LockPloting_di" bpmnElement="Task_LockPloting">
+        <dc:Bounds x="890" y="200" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_MonitorLogPIC_di" bpmnElement="Task_MonitorLogPIC">
+        <dc:Bounds x="890" y="310" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RekapNilaiPIC_di" bpmnElement="Task_RekapNilaiPIC">
+        <dc:Bounds x="720" y="310" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_PIC_di" bpmnElement="End_PIC">
+        <dc:Bounds x="590" y="330" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F8_1_di" bpmnElement="F8_1">
+        <di:waypoint x="96" y="238" />
+        <di:waypoint x="130" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F8_2_di" bpmnElement="F8_2">
+        <di:waypoint x="270" y="238" />
+        <di:waypoint x="300" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F8_Reject_di" bpmnElement="F8_Reject">
+        <di:waypoint x="320" y="218" />
+        <di:waypoint x="320" y="155" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="320" y="171" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F8_EndReject_di" bpmnElement="F8_EndReject">
+        <di:waypoint x="390" y="122" />
+        <di:waypoint x="608" y="122" />
+        <di:waypoint x="608" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F8_Approve_di" bpmnElement="F8_Approve">
+        <di:waypoint x="340" y="238" />
+        <di:waypoint x="380" y="238" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="360" y="223" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F8_3_di" bpmnElement="F8_3">
+        <di:waypoint x="520" y="238" />
+        <di:waypoint x="550" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F8_4_di" bpmnElement="F8_4">
+        <di:waypoint x="690" y="238" />
+        <di:waypoint x="720" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F8_5_di" bpmnElement="F8_5">
+        <di:waypoint x="860" y="238" />
+        <di:waypoint x="890" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F8_6_di" bpmnElement="F8_6">
+        <di:waypoint x="960" y="275" />
+        <di:waypoint x="960" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F8_7_di" bpmnElement="F8_7">
+        <di:waypoint x="890" y="347" />
+        <di:waypoint x="860" y="347" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F8_Finish_di" bpmnElement="F8_Finish">
+        <di:waypoint x="720" y="347" />
+        <di:waypoint x="626" y="347" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

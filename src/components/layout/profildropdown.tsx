@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ChevronDown, UserRound, LogOut } from 'lucide-react';
+import { ChevronDown, UserRound, LogOut, ClipboardList } from 'lucide-react';
 
 interface ProfileDropdownProps {
   name?: string;
@@ -18,6 +18,17 @@ export default function ProfileDropdown({
   const ref = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const location = useLocation();
+
+  const userRole = sessionStorage.getItem('user-role');
+  const isPIC =
+    userRole === 'pic_magang' ||
+    userRole === 'kejur' ||
+    location.pathname.startsWith('/magang/pic');
+  const isDosen =
+    userRole === 'dosen' ||
+    userRole === 'dosen_magang' ||
+    location.pathname.startsWith('/magang/dosen') ||
+    location.pathname.startsWith('/dosen');
 
   // Menutup dropdown ketika klik di luar komponen
   useEffect(() => {
@@ -46,23 +57,69 @@ export default function ProfileDropdown({
   const handleOpenProfile = () => {
     setOpen(false);
 
-    const isAdmin = sessionStorage.getItem('user-role') === 'admin';
+    const isMasterAdmin =
+      sessionStorage.getItem('user-role') === 'admin' ||
+      location.pathname.startsWith('/admin/master-data');
+    const isDosenKKN =
+      sessionStorage.getItem('user-role') === 'dosen_kkn' ||
+      location.pathname.startsWith('/kkn/dosen');
+    const isGuruAM =
+      sessionStorage.getItem('user-role') === 'guru_am' ||
+      location.pathname.startsWith('/am/guru');
+    const isDosenAM =
+      sessionStorage.getItem('user-role') === 'dosen_am' ||
+      location.pathname.startsWith('/am/dosen');
 
-    if (isAdmin) {
-      if (location.pathname.startsWith('/admin/am')) {
-        navigate('/admin/am/profil');
+    if (isDosenKKN) {
+      navigate('/kkn/dosen/profile');
+      return;
+    }
+
+    if (isGuruAM) {
+      navigate('/am/guru/dashboard');
+      return;
+    }
+
+    if (isDosenAM) {
+      navigate('/am/dosen/profile');
+      return;
+    }
+    const isOperator =
+      sessionStorage.getItem('user-role') === 'operator' ||
+      location.pathname.startsWith('/operator') ||
+      (!isMasterAdmin &&
+        (location.pathname.startsWith('/admin/am') ||
+          location.pathname.startsWith('/admin/kkn') ||
+          location.pathname.startsWith('/admin/magang')));
+
+    if (isMasterAdmin) {
+      navigate('/admin/master-data/mahasiswa');
+      return;
+    }
+
+    if (isOperator) {
+      if (location.pathname.includes('/am')) {
+        navigate('/operator/am/profil');
         return;
       }
 
-      if (location.pathname.startsWith('/admin/kkn')) {
-        navigate('/admin/kkn/profil');
+      if (location.pathname.includes('/kkn')) {
+        navigate('/operator/kkn/profil');
         return;
       }
 
-      if (location.pathname.startsWith('/admin/magang')) {
-        navigate('/admin/magang/profil');
-        return;
-      }
+      navigate('/operator/magang/profil');
+      return;
+    }
+
+    if (isPIC) {
+      navigate('/magang/pic/profile');
+      return;
+    }
+
+    if (isDosen) {
+      navigate('/magang/dosen/profile');
+      return;
     }
 
     // Navigasi profil untuk user
@@ -84,10 +141,32 @@ export default function ProfileDropdown({
       return;
     }
 
+    const isDosenRole =
+      sessionStorage.getItem('user-role') === 'dosen' ||
+      sessionStorage.getItem('user-role') === 'dosen_magang' ||
+      sessionStorage.getItem('user-role') === 'dosen_am' ||
+      sessionStorage.getItem('user-role') === 'dosen_kkn' ||
+      sessionStorage.getItem('user-role') === 'guru_am' ||
+      location.pathname.startsWith('/kkn/dosen') ||
+      location.pathname.startsWith('/am/dosen') ||
+      location.pathname.startsWith('/am/guru') ||
+      location.pathname.startsWith('/magang/dosen') ||
+      location.pathname.startsWith('/dosen');
+
     sessionStorage.removeItem('user-role');
     sessionStorage.removeItem('user-email');
+    sessionStorage.removeItem('user-name');
+    sessionStorage.removeItem('dosen-program');
     sessionStorage.removeItem('admin-program');
+    sessionStorage.removeItem('operator-program');
     sessionStorage.removeItem('active-program');
+    sessionStorage.removeItem('dosen-profile');
+    sessionStorage.removeItem('dosen-magang-profile');
+
+    if (isDosenRole) {
+      navigate('/login');
+      return;
+    }
 
     navigate('/');
   };
@@ -132,6 +211,23 @@ export default function ProfileDropdown({
             <UserRound size={17} />
             Profil Saya
           </button>
+
+          {/* Menu Logbook & Bimbingan Khusus PIC Magang */}
+          {isPIC && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                navigate('/magang/pic/logbook-bimbingan');
+              }}
+              className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-slate-700 transition hover:bg-blue-50 hover:text-blue-700"
+            >
+              <ClipboardList size={17} />
+              Logbook & Bimbingan
+            </button>
+          )}
+
 
           <div className="mx-3 border-t border-slate-100" />
 

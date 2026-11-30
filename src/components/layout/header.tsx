@@ -11,19 +11,87 @@ export default function Header({ onToggleSidebar }: HeaderProps) {
   const { profile } = useProfile();
   const location = useLocation();
 
-  const isAdmin = sessionStorage.getItem('user-role') === 'admin';
+  const userRole = sessionStorage.getItem('user-role');
+  const isDosenKKN =
+    userRole === 'dosen_kkn' ||
+    location.pathname.startsWith('/kkn/dosen');
+  const isGuruAM =
+    userRole === 'guru_am' ||
+    location.pathname.startsWith('/am/guru');
+  const isDosenAM =
+    userRole === 'dosen_am' ||
+    location.pathname.startsWith('/am/dosen');
+  const isAdmin =
+    userRole === 'admin' || location.pathname.startsWith('/admin/master-data');
+  const isOperator =
+    !isDosenAM &&
+    !isGuruAM &&
+    !isDosenKKN &&
+    (userRole === 'operator' ||
+      location.pathname.startsWith('/operator') ||
+      (!isAdmin &&
+        (location.pathname.startsWith('/admin/am') ||
+          location.pathname.startsWith('/admin/magang') ||
+          location.pathname.startsWith('/admin/kkn'))));
+  const isPICMagang =
+    userRole === 'pic_magang' ||
+    userRole === 'kejur' ||
+    location.pathname.startsWith('/magang/pic');
+  const isDosen =
+    userRole === 'dosen' ||
+    userRole === 'dosen_magang' ||
+    location.pathname.startsWith('/magang/dosen') ||
+    location.pathname.startsWith('/dosen');
 
-  const isAM = location.pathname.startsWith('/admin/am');
-  const isMagang = location.pathname.startsWith('/admin/magang');
-  const isKKN = location.pathname.startsWith('/admin/kkn');
+  const dosenSaved =
+    sessionStorage.getItem('dosen-magang-profile') ||
+    sessionStorage.getItem('dosen-profile');
+  let dosenDisplayName = 'Dr. I Gede Wirawan, S.Kom., M.T.';
+  if (dosenSaved) {
+    try {
+      const parsed = JSON.parse(dosenSaved);
+      if (parsed.fullName) dosenDisplayName = parsed.fullName;
+    } catch {
+      // Abaikan
+    }
+  } else {
+    const userName = sessionStorage.getItem('user-name');
+    if (userName) dosenDisplayName = userName;
+  }
 
-  const adminName = isAM
-    ? 'Admin AM'
+  const isAM =
+    location.pathname.includes('/am') ||
+    sessionStorage.getItem('operator-program') === 'am';
+  const isKKN =
+    location.pathname.includes('/kkn') ||
+    sessionStorage.getItem('operator-program') === 'kkn';
+  const isMagang =
+    location.pathname.includes('/magang') ||
+    sessionStorage.getItem('operator-program') === 'magang';
+
+  const operatorName = isAM
+    ? 'Operator AM'
     : isMagang
-      ? 'Admin Magang'
+      ? 'Operator Magang'
       : isKKN
-        ? 'Admin KKN'
-        : 'Administrator';
+        ? 'Operator KKN'
+        : 'Operator';
+
+  const displayName = isDosenKKN
+    ? `${dosenDisplayName} (Dosen Pembimbing KKN)`
+    : isGuruAM
+      ? 'Dra. Ni Ketut Sekarini, M.Pd. (Guru Pamong AM)'
+      : isDosenAM
+        ? `${dosenDisplayName} (Dosen Pembimbing AM)`
+        : isAdmin
+      ? 'Administrator (Master Data)'
+      : isOperator
+        ? operatorName
+        : isPICMagang
+          ? 'Dr. I Gede Made Karma (PIC Magang)'
+          : isDosen
+            ? `${dosenDisplayName} (Dosen)`
+            : profile.fullName;
 
   return (
     <header className="sticky top-0 z-20 flex h-16 w-full items-center justify-between border-b border-slate-200 bg-white px-6 shadow-sm">
@@ -44,7 +112,7 @@ export default function Header({ onToggleSidebar }: HeaderProps) {
       </div>
 
       <div className="flex items-center">
-        <ProfileDropdown name={isAdmin ? adminName : profile.fullName} />
+        <ProfileDropdown name={displayName} />
       </div>
     </header>
   );

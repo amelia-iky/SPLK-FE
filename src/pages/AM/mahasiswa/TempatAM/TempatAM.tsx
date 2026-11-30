@@ -20,195 +20,202 @@ export default function TempatAM() {
     'https://www.google.com/maps/search/?api=1&query=SMAN+1+Singaraja+Bali';
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] px-6 py-6 md:px-8">
-      <div className="mb-5">
-        <h1 className="text-lg font-bold tracking-tight text-slate-800">
-          Informasi Penempatan Asistensi Mengajar
-        </h1>
-        <p className="mt-2 text-sm text-slate-500">
-          Informasi sekolah tempat Anda akan melaksanakan program Asistensi
-          Mengajar.
-        </p>
-      </div>
+    <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
+      <div className="mx-auto max-w-[1200px]">
+        {/* JUDUL HALAMAN */}
+        <div className="mb-5">
+          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
+            Informasi Penempatan Asistensi Mengajar
+          </h1>
+          <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
+            Informasi sekolah tempat Anda akan melaksanakan program Asistensi
+            Mengajar.
+          </p>
+        </div>
 
-      <div className="overflow-hidden rounded-xl border border-blue-300 bg-white shadow-[0_4px_12px_rgba(15,23,42,0.12)]">
-        <div className="flex flex-col gap-4 p-4 md:p-5">
-          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        {/* CARD UTAMA */}
+        <div className="overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
+          {/* HEADER CARD */}
+          <div className="flex flex-col justify-between gap-3 border-b border-[#E8EEF7] px-4 py-4 sm:flex-row sm:items-center sm:px-5">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
                 <School size={21} />
               </div>
-
               <div>
-                <h2 className="text-sm font-bold text-slate-800">
+                <h2 className="text-[13px] font-bold text-[#172943]">
                   {schoolName}
                 </h2>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-[11px] text-[#71819B]">
                   Sekolah Mitra Program Asistensi Mengajar
                 </p>
               </div>
             </div>
 
-            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-semibold text-emerald-600">
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#ECFDF3] px-3 py-1.5 text-[10px] font-semibold text-emerald-600">
               <CheckCircle2 size={12} />
               Penempatan Terkonfirmasi
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.35fr_1fr]">
-            <div className="min-w-0">
-              <div className="mb-4">
-                <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Rincian Sekolah dan Administrasi
-                </h3>
-              </div>
+          {/* ISI CARD */}
+          <div className="flex flex-col gap-4 p-4 sm:p-5">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.35fr_1fr]">
+              {/* RINCIAN SEKOLAH */}
+              <div className="min-w-0">
+                <div className="mb-4">
+                  <h3 className="text-[10px] font-bold uppercase tracking-wider text-[#8291A8]">
+                    Rincian Sekolah dan Administrasi
+                  </h3>
+                </div>
 
-              <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
-                <InfoItem label="Nama Sekolah" value="SMAN 1 Singaraja" />
+                <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
+                  <InfoItem label="Nama Sekolah" value="SMAN 1 Singaraja" />
 
-                <InfoItem label="Kecamatan" value="Buleleng" />
+                  <InfoItem label="Kecamatan" value="Buleleng" />
 
-                <InfoItem
-                  label="Jenjang Pendidikan"
-                  value="Sekolah Menengah Atas"
-                />
-
-                <InfoItem
-                  label="Nama Kepala Sekolah"
-                  value="I Wayan Suardana, S.Pd"
-                  detail="NIP: 51050987654321"
-                  icon={<UserRound size={12} />}
-                />
-
-                <InfoItem
-                  label="Telepon / No. HP Sekolah"
-                  value="088102456789"
-                  icon={<Phone size={12} />}
-                />
-
-                <InfoItem
-                  label="Lokasi Penempatan"
-                  value="Singaraja, Bali"
-                  icon={<Navigation size={12} />}
-                />
-              </div>
-
-              <div className="mt-5">
-                <h3 className="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Alamat Sekolah Mitra
-                </h3>
-
-                <div className="flex gap-2 rounded-lg border border-blue-300 bg-slate-50 p-3">
-                  <Building2
-                    size={15}
-                    className="mt-0.5 shrink-0 text-slate-500"
+                  <InfoItem
+                    label="Jenjang Pendidikan"
+                    value="Sekolah Menengah Atas"
                   />
-                  <p className="text-[11px] leading-relaxed text-slate-600">
-                    Jl.Pramuka No.4, Banjar Jawa, Kec. Buleleng, Kabupaten
-                    Buleleng, Bali 81119. <br />
-                    Silakan verifikasi alamat lengkap melalui Google Maps atau
-                    pihak sekolah.
-                  </p>
+
+                  <InfoItem
+                    label="Nama Kepala Sekolah"
+                    value="I Wayan Suardana, S.Pd"
+                    detail="NIP: 51050987654321"
+                    icon={<UserRound size={12} />}
+                  />
+
+                  <InfoItem
+                    label="Telepon / No. HP Sekolah"
+                    value="088102456789"
+                    icon={<Phone size={12} />}
+                  />
+
+                  <InfoItem
+                    label="Lokasi Penempatan"
+                    value="Singaraja, Bali"
+                    icon={<Navigation size={12} />}
+                  />
+                </div>
+
+                <div className="mt-5">
+                  <h3 className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[#8291A8]">
+                    Alamat Sekolah Mitra
+                  </h3>
+
+                  <div className="flex gap-2 rounded-lg border border-[#B8CCFF] bg-[#F8FAFF] p-3">
+                    <Building2
+                      size={15}
+                      className="mt-0.5 shrink-0 text-[#71819B]"
+                    />
+                    <p className="text-[11px] leading-relaxed text-[#465670]">
+                      Jl.Pramuka No.4, Banjar Jawa, Kec. Buleleng, Kabupaten
+                      Buleleng, Bali 81119. <br />
+                      Silakan verifikasi alamat lengkap melalui Google Maps atau
+                      pihak sekolah.
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="min-w-0">
-              <div className="mb-3 flex items-center justify-between gap-2">
-                <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Peta Lokasi Sekolah
-                </h3>
+              {/* PETA */}
+              <div className="min-w-0">
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <h3 className="text-[10px] font-bold uppercase tracking-wider text-[#8291A8]">
+                    Peta Lokasi Sekolah
+                  </h3>
 
-                <span className="flex items-center gap-1 text-[9px] font-medium text-blue-600">
-                  <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
-                  Lokasi Sekolah
-                </span>
-              </div>
+                  <span className="flex items-center gap-1 text-[9px] font-medium text-[#3569F6]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#3569F6]" />
+                    Lokasi Sekolah
+                  </span>
+                </div>
 
-              <div className="relative h-[240px] overflow-hidden rounded-lg border border-blue-300 bg-[#e8edf3] shadow-[0_4px_12px_rgba(15,23,42,0.15)]">
-                <MapBackground />
+                <div className="relative h-[240px] overflow-hidden rounded-lg border border-[#B8CCFF] bg-[#e8edf3] shadow-[0_2px_5px_rgba(31,52,80,0.10)]">
+                  <MapBackground />
 
-                <div className="absolute left-1/2 top-[43%] -translate-x-1/2 -translate-y-1/2">
-                  <div className="mb-2 whitespace-nowrap rounded bg-slate-800 px-3 py-1.5 text-[10px] font-semibold text-white shadow-lg">
-                    SMAN 1 Singaraja
+                  <div className="absolute left-1/2 top-[43%] -translate-x-1/2 -translate-y-1/2">
+                    <div className="mb-2 whitespace-nowrap rounded bg-[#172943] px-3 py-1.5 text-[10px] font-semibold text-white shadow-lg">
+                      SMAN 1 Singaraja
+                    </div>
+
+                    <MapPin
+                      size={31}
+                      fill="#ef4444"
+                      className="mx-auto text-red-600 drop-shadow-md"
+                    />
                   </div>
 
-                  <MapPin
-                    size={31}
-                    fill="#ef4444"
-                    className="mx-auto text-red-600 drop-shadow-md"
-                  />
+                  <div className="absolute left-2 top-2 flex flex-col overflow-hidden rounded border border-[#B8CCFF] bg-white shadow-lg">
+                    <button
+                      type="button"
+                      aria-label="Perbesar peta"
+                      className="border-b border-[#DCE7F8] p-2 text-[#52627A] hover:bg-[#F4F7FC]"
+                    >
+                      <Plus size={14} />
+                    </button>
+
+                    <button
+                      type="button"
+                      aria-label="Perkecil peta"
+                      className="p-2 text-[#52627A] hover:bg-[#F4F7FC]"
+                    >
+                      <Minus size={14} />
+                    </button>
+                  </div>
+
+                  <div className="absolute bottom-2 right-2 flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        window.open(mapsUrl, '_blank', 'noopener,noreferrer')
+                      }
+                      className="flex items-center gap-1 rounded bg-white px-2 py-1.5 text-[10px] text-[#52627A] shadow-lg hover:bg-[#F4F7FC]"
+                    >
+                      <LocateFixed size={12} />
+                      Lihat lokasi
+                    </button>
+
+                    <button
+                      type="button"
+                      aria-label="Buka Google Maps"
+                      onClick={() =>
+                        window.open(mapsUrl, '_blank', 'noopener,noreferrer')
+                      }
+                      className="rounded bg-white p-1.5 text-[#52627A] shadow-lg hover:bg-[#F4F7FC]"
+                    >
+                      <Maximize size={13} />
+                    </button>
+                  </div>
+
+                  <div className="absolute bottom-1 left-2 text-[8px] text-[#8291A8]">
+                    Peta ilustrasi
+                  </div>
                 </div>
 
-                <div className="absolute left-2 top-2 flex flex-col overflow-hidden rounded border border-blue-300 bg-white shadow-lg">
-                  <button
-                    type="button"
-                    aria-label="Perbesar peta"
-                    className="border-b border-blue-200 p-2 text-slate-600 hover:bg-slate-50"
-                  >
-                    <Plus size={14} />
-                  </button>
+                <div className="mt-3 flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
+                  <div className="flex items-start gap-1.5 text-[10px] text-[#71819B]">
+                    <MapPin size={12} className="mt-0.5 shrink-0" />
+                    <span>Singaraja, Kabupaten Buleleng, Bali</span>
+                  </div>
 
-                  <button
-                    type="button"
-                    aria-label="Perkecil peta"
-                    className="p-2 text-slate-600 hover:bg-slate-50"
-                  >
-                    <Minus size={14} />
-                  </button>
+                  <p className="text-[10px] italic text-[#8291A8] sm:max-w-[145px]">
+                    Lokasi sekolah mitra Asistensi Mengajar
+                  </p>
                 </div>
 
-                <div className="absolute bottom-2 right-2 flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      window.open(mapsUrl, '_blank', 'noopener,noreferrer')
-                    }
-                    className="flex items-center gap-1 rounded bg-white px-2 py-1.5 text-[10px] text-slate-700 shadow-lg hover:bg-slate-50"
-                  >
-                    <LocateFixed size={12} />
-                    Lihat lokasi
-                  </button>
-
-                  <button
-                    type="button"
-                    aria-label="Buka Google Maps"
-                    onClick={() =>
-                      window.open(mapsUrl, '_blank', 'noopener,noreferrer')
-                    }
-                    className="rounded bg-white p-1.5 text-slate-700 shadow-lg hover:bg-slate-50"
-                  >
-                    <Maximize size={13} />
-                  </button>
-                </div>
-
-                <div className="absolute bottom-1 left-2 text-[8px] text-slate-500">
-                  Peta ilustrasi
-                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    window.open(mapsUrl, '_blank', 'noopener,noreferrer')
+                  }
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-md border border-[#B8CCFF] bg-white px-4 py-2.5 text-[11px] font-semibold text-[#3569F6] transition hover:bg-[#EEF4FF]"
+                >
+                  <Map size={15} />
+                  Buka di Google Maps
+                  <ArrowUpRight size={14} />
+                </button>
               </div>
-
-              <div className="mt-3 flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
-                <div className="flex items-start gap-1.5 text-[10px] text-slate-500">
-                  <MapPin size={12} className="mt-0.5 shrink-0" />
-                  <span>Singaraja, Kabupaten Buleleng, Bali</span>
-                </div>
-
-                <p className="text-[10px] italic text-slate-400 sm:max-w-[145px]">
-                  Lokasi sekolah mitra Asistensi Mengajar
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() =>
-                  window.open(mapsUrl, '_blank', 'noopener,noreferrer')
-                }
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-blue-300 bg-white px-4 py-2.5 text-xs font-semibold text-blue-600 shadow-md transition hover:bg-blue-50 hover:shadow-lg"
-              >
-                <Map size={15} />
-                Buka di Google Maps
-                <ArrowUpRight size={14} />
-              </button>
             </div>
           </div>
         </div>
@@ -230,20 +237,20 @@ function InfoItem({
 }) {
   return (
     <div className="min-w-0">
-      <p className="mb-1.5 text-[9px] font-bold uppercase tracking-wider text-slate-400">
+      <p className="mb-1.5 text-[9px] font-bold uppercase tracking-wider text-[#8291A8]">
         {label}
       </p>
 
       <div className="flex items-start gap-1.5">
-        {icon && <span className="mt-0.5 shrink-0 text-slate-400">{icon}</span>}
+        {icon && <span className="mt-0.5 shrink-0 text-[#71819B]">{icon}</span>}
 
         <div className="min-w-0">
-          <p className="break-words text-[11px] font-semibold text-slate-800">
+          <p className="break-words text-[11px] font-semibold text-[#273750]">
             {value}
           </p>
 
           {detail && (
-            <p className="mt-1 text-[10px] text-slate-500">{detail}</p>
+            <p className="mt-1 text-[10px] text-[#71819B]">{detail}</p>
           )}
         </div>
       </div>

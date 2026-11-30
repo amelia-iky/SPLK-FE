@@ -5,7 +5,6 @@ import {
   Landmark,
   Save,
   CheckCircle2,
-  X,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
@@ -183,24 +182,27 @@ export default function PenilaianKKN() {
     JSON.stringify(students) !== JSON.stringify(savedStudents);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800">
-      <main className="mx-auto max-w-[1500px] space-y-6 p-4 sm:p-6 lg:p-8">
-        <header>
-          <h1 className="text-xl font-bold text-slate-900">Penilaian KKN</h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Kelola Penilaian Selama KKN
+    <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
+      <div className="mx-auto max-w-[1200px] space-y-5">
+        {/* JUDUL HALAMAN */}
+        <div>
+          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
+            Penilaian KKN
+          </h1>
+          <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
+            Kelola dan berikan penilaian selama pelaksanaan program KKN.
           </p>
-        </header>
+        </div>
 
+        {/* TAB SWITCHER */}
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => switchAssessment('peer')}
-            className={`inline-flex items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold transition ${
+            className={`inline-flex h-9 items-center gap-2 rounded-md px-3.5 text-[10px] font-semibold transition ${
               assessmentType === 'peer'
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'border border-blue-300 bg-white text-slate-600 hover:bg-slate-50'
+                ? 'bg-[#3569F6] text-white shadow-sm'
+                : 'border border-[#B8CCFF] bg-white text-[#52627A] hover:bg-[#EEF4FF]'
             }`}
           >
             <Users size={14} />
@@ -210,10 +212,10 @@ export default function PenilaianKKN() {
           <button
             type="button"
             onClick={() => switchAssessment('village')}
-            className={`inline-flex items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold transition ${
+            className={`inline-flex h-9 items-center gap-2 rounded-md px-3.5 text-[10px] font-semibold transition ${
               assessmentType === 'village'
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'border border-blue-300 bg-white text-slate-600 hover:bg-slate-50'
+                ? 'bg-[#3569F6] text-white shadow-sm'
+                : 'border border-[#B8CCFF] bg-white text-[#52627A] hover:bg-[#EEF4FF]'
             }`}
           >
             <Landmark size={14} />
@@ -221,26 +223,27 @@ export default function PenilaianKKN() {
           </button>
         </div>
 
-        <section className="rounded-xl border border-blue-300 bg-white p-4 sm:p-5">
+        {/* PETUNJUK PENILAIAN */}
+        <section className="rounded-[10px] border border-[#B8CCFF] bg-white p-4 sm:p-5 shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
           <div className="flex items-start gap-3">
-            <div className="mt-0.5 rounded-md bg-blue-50 p-2 text-blue-600">
-              <Info size={16} />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+              <Info size={18} />
             </div>
 
             <div className="min-w-0 flex-1">
-              <h2 className="text-xs font-bold text-slate-800">
+              <h2 className="text-[13px] font-bold text-[#172943]">
                 Petunjuk Penilaian{' '}
                 {assessmentType === 'peer' ? 'Teman Sejawat' : 'Kepala Desa'}
               </h2>
 
-              <p className="mt-1 text-[11px] leading-5 text-slate-500">
+              <p className="mt-1 text-[11px] leading-5 text-[#71819B]">
                 Masukkan nilai pada setiap aspek penilaian. Nilai harus berada
                 dalam rentang {minScore}–{maxScore} untuk masing-masing
                 mahasiswa.
               </p>
 
               <div
-                className={`mt-3 grid gap-2 ${
+                className={`mt-3 grid gap-2.5 ${
                   aspects.length === 5
                     ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5'
                     : 'grid-cols-2 lg:grid-cols-4'
@@ -249,13 +252,13 @@ export default function PenilaianKKN() {
                 {aspects.map((aspect) => (
                   <div
                     key={aspect.name}
-                    className="rounded-md border border-blue-300 bg-blue-50/40 p-2"
+                    className="rounded-md border border-[#DCE7F8] bg-[#F8FAFD] p-2.5"
                   >
-                    <p className="text-[10px] font-bold text-slate-700">
+                    <p className="text-[10px] font-bold text-[#172943]">
                       {aspect.name}:
                     </p>
 
-                    <p className="mt-0.5 text-[10px] leading-4 text-slate-600">
+                    <p className="mt-0.5 text-[10px] leading-4 text-[#71819B]">
                       {aspect.description} — {aspect.weight}%
                     </p>
                   </div>
@@ -263,7 +266,7 @@ export default function PenilaianKKN() {
               </div>
 
               <div className="mt-3 flex justify-end">
-                <span className="rounded-full bg-blue-50 px-3 py-1 text-[10px] font-semibold text-blue-600">
+                <span className="rounded-full bg-[#EEF4FF] px-2.5 py-1 text-[9px] font-semibold text-[#3569F6]">
                   Skor: {minScore} s.d. {maxScore}
                 </span>
               </div>
@@ -271,51 +274,54 @@ export default function PenilaianKKN() {
           </div>
         </section>
 
-        <section className="overflow-hidden rounded-xl border border-blue-300 bg-white">
-          <div className="flex flex-col gap-2 border-b border-blue-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        {/* CARD TABEL PENILAIAN */}
+        <section className="overflow-visible rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
+          <div className="flex flex-col gap-2 border-b border-[#E8EEF7] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
             <div>
-              <h2 className="text-sm font-bold text-slate-800">
+              <h2 className="text-[13px] font-bold text-[#172943]">
                 {assessmentType === 'peer'
                   ? 'Penilaian Teman Sejawat'
                   : 'Penilaian Kepala Desa'}
               </h2>
 
-              <p className="mt-1 text-[11px] text-slate-500">
+              <p className="mt-0.5 text-[11px] text-[#71819B]">
                 Berikan penilaian sesuai aspek yang telah ditentukan.
               </p>
             </div>
 
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-medium text-slate-500">
-              <Users size={13} className="text-blue-600" />
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-[#71819B]">
+              <Users size={13} className="text-[#3569F6]" />
               Total: {students.length} Mahasiswa KKN
             </span>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto hide-scrollbar">
             <table className="w-full min-w-[1050px] border-collapse text-left">
               <thead>
-                <tr className="bg-slate-50 text-[10px] text-slate-600">
-                  <th className="w-12 px-3 py-3 text-center font-semibold">
+                <tr className="border-y border-[#DCE7F8] bg-[#EEF4FF]">
+                  <th className="w-12 px-3 py-3 text-center text-[9px] font-bold text-[#52627A]">
                     NO.
                   </th>
 
-                  <th className="w-28 px-3 py-3 font-semibold">NIM</th>
+                  <th className="w-28 px-3 py-3 text-[9px] font-bold text-[#52627A]">
+                    NIM
+                  </th>
 
-                  <th className="w-48 px-3 py-3 font-semibold">
+                  <th className="w-48 px-3 py-3 text-[9px] font-bold text-[#52627A]">
                     NAMA ANGGOTA KELOMPOK
                   </th>
 
-                  <th className="w-48 px-3 py-3 font-semibold">
+                  <th className="w-48 px-3 py-3 text-[9px] font-bold text-[#52627A]">
                     PRODI / FAKULTAS
                   </th>
 
                   {aspects.map((aspect) => (
                     <th
                       key={aspect.name}
-                      className="w-24 px-2 py-3 text-center font-semibold"
+                      className="w-24 px-2 py-3 text-center text-[9px] font-bold text-[#52627A]"
                     >
                       <span className="block">{aspect.name.toUpperCase()}</span>
-                      <span className="mt-1 block text-[9px] font-normal">
+                      <span className="mt-0.5 block text-[8px] font-normal text-[#71819B]">
                         NILAI
                       </span>
                     </th>
@@ -327,28 +333,28 @@ export default function PenilaianKKN() {
                 {visibleStudents.map((student, index) => (
                   <tr
                     key={student.id}
-                    className="border-t border-blue-200 transition hover:bg-blue-50/30"
+                    className="border-b border-[#EDF1F7] last:border-0 hover:bg-[#FCFDFF]"
                   >
-                    <td className="px-3 py-3 text-center text-[10px] text-slate-500">
+                    <td className="px-3 py-3.5 text-center text-[10px] text-[#465670]">
                       {(page - 1) * pageSize + index + 1}
                     </td>
 
-                    <td className="px-3 py-3 text-[10px] text-slate-600">
+                    <td className="px-3 py-3.5 text-[10px] text-[#465670]">
                       {student.nim}
                     </td>
 
-                    <td className="px-3 py-3">
-                      <p className="text-[11px] font-semibold text-slate-800">
+                    <td className="px-3 py-3.5">
+                      <p className="text-[11px] font-semibold text-[#172943]">
                         {student.name}
                       </p>
                     </td>
 
-                    <td className="px-3 py-3">
-                      <p className="text-[10px] font-medium text-slate-700">
+                    <td className="px-3 py-3.5">
+                      <p className="text-[10px] font-semibold text-[#273750]">
                         {student.prodi}
                       </p>
 
-                      <p className="mt-0.5 text-[9px] text-slate-400">
+                      <p className="mt-0.5 text-[9px] text-[#8291A8]">
                         {student.faculty}
                       </p>
                     </td>
@@ -369,7 +375,7 @@ export default function PenilaianKKN() {
                               event.target.value,
                             )
                           }
-                          className="w-[58px] rounded-md border border-blue-300 bg-white px-1.5 py-2 text-center text-xs font-semibold text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                          className="h-8 w-[58px] rounded-md border border-[#B8CCFF] bg-white px-1.5 text-center text-[11px] font-semibold text-[#273750] outline-none transition focus:border-[#3569F6]"
                         />
                       </td>
                     ))}
@@ -380,7 +386,7 @@ export default function PenilaianKKN() {
                   <tr>
                     <td
                       colSpan={4 + aspects.length}
-                      className="px-4 py-12 text-center text-sm text-slate-400"
+                      className="px-4 py-12 text-center text-[11px] text-[#71819B]"
                     >
                       Belum ada data mahasiswa.
                     </td>
@@ -390,25 +396,25 @@ export default function PenilaianKKN() {
             </table>
           </div>
 
-          <div className="flex flex-col gap-3 border-t border-blue-200 bg-slate-50/60 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-            <p className="text-[10px] text-slate-500">
-              <Info size={12} className="mr-1 inline-block text-blue-600" />
+          <div className="flex flex-col gap-3 border-t border-[#E8EEF7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <p className="text-[10px] text-[#8291A8]">
+              <Info size={12} className="mr-1 inline-block text-[#3569F6]" />
               Nilai dapat diperbarui selama periode penilaian KKN berlangsung.
             </p>
 
             <div className="flex items-center justify-between gap-4 sm:justify-end">
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setPage((current) => Math.max(1, current - 1))}
                   disabled={page === 1}
                   aria-label="Halaman sebelumnya"
-                  className="rounded-md border border-blue-300 bg-white p-1.5 text-slate-500 hover:bg-slate-100 disabled:opacity-40"
+                  className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] disabled:opacity-40"
                 >
                   <ChevronLeft size={14} />
                 </button>
 
-                <span className="px-2 text-[10px] text-slate-500">
+                <span className="px-2 text-[10px] font-semibold text-[#52627A]">
                   {page} / {pageCount}
                 </span>
 
@@ -419,7 +425,7 @@ export default function PenilaianKKN() {
                   }
                   disabled={page === pageCount}
                   aria-label="Halaman berikutnya"
-                  className="rounded-md border border-blue-300 bg-white p-1.5 text-slate-500 hover:bg-slate-100 disabled:opacity-40"
+                  className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] disabled:opacity-40"
                 >
                   <ChevronRight size={14} />
                 </button>
@@ -428,9 +434,9 @@ export default function PenilaianKKN() {
               <button
                 type="button"
                 onClick={handleSave}
-                className="inline-flex items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700"
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
               >
-                <Save size={14} />
+                <Save size={13} />
                 Simpan Penilaian
               </button>
             </div>
@@ -438,60 +444,51 @@ export default function PenilaianKKN() {
         </section>
 
         {hasUnsavedChanges && (
-          <p className="text-xs text-amber-600">
+          <p className="text-[11px] font-medium text-amber-600">
             Ada perubahan nilai yang belum disimpan.
           </p>
         )}
-      </main>
+      </div>
 
       {notification && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/30 p-4">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4">
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="notification-title"
-            className="w-full max-w-sm rounded-xl border border-blue-300 bg-white p-6 shadow-2xl"
+            className="w-full max-w-sm overflow-hidden rounded-xl border border-[#DCE5F1] bg-white p-5 shadow-2xl"
           >
-            <button
-              type="button"
-              onClick={() => setNotification('')}
-              aria-label="Tutup notifikasi"
-              className="absolute"
-            >
-              <X size={16} />
-            </button>
-
             <div
-              className={`mx-auto flex h-12 w-12 items-center justify-center rounded-full ${
+              className={`mx-auto flex h-11 w-11 items-center justify-center rounded-full ${
                 notification.includes('berhasil')
-                  ? 'bg-green-50 text-green-600'
+                  ? 'bg-emerald-50 text-emerald-600'
                   : 'bg-amber-50 text-amber-600'
               }`}
             >
               {notification.includes('berhasil') ? (
-                <CheckCircle2 size={25} />
+                <CheckCircle2 size={24} />
               ) : (
-                <Info size={25} />
+                <Info size={24} />
               )}
             </div>
 
             <h2
               id="notification-title"
-              className="mt-4 text-center text-base font-bold text-slate-900"
+              className="mt-3 text-center text-[14px] font-bold text-[#172943]"
             >
               {notification.includes('berhasil')
                 ? 'Berhasil!'
                 : 'Periksa Nilai'}
             </h2>
 
-            <p className="mt-2 text-center text-sm leading-6 text-slate-500">
+            <p className="mt-2 text-center text-[11px] leading-5 text-[#71819B]">
               {notification}
             </p>
 
             <button
               type="button"
               onClick={() => setNotification('')}
-              className="mt-5 w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+              className="mt-5 h-9 w-full rounded-md bg-[#3569F6] text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
             >
               Mengerti
             </button>

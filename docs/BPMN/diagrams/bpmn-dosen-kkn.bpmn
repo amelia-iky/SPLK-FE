@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Process_DosenKKN" targetNamespace="http://bpmn.io/schema/bpmn" exporter="SPLK Architecture Analyzer" exporterVersion="1.0">
+  <bpmn:process id="Process_DosenKKN" name="Dosen KKN Workflow" isExecutable="false">
+    <bpmn:startEvent id="Start_DosKKN" name="Dosen KKN Membuka Dashboard Dosen KKN">
+      <bpmn:outgoing>F9_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_Penempatan" name="Akses Penempatan &amp; Daftar Mahasiswa Desa">
+      <bpmn:incoming>F9_1</bpmn:incoming>
+      <bpmn:outgoing>F9_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_BuktiKunj" name="Unggah Bukti Kunjungan Lapangan (Foto &amp; Catatan)">
+      <bpmn:incoming>F9_2</bpmn:incoming>
+      <bpmn:outgoing>F9_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_BlogKKN" name="Review &amp; Evaluasi Blog Kelompok KKN">
+      <bpmn:incoming>F9_3</bpmn:incoming>
+      <bpmn:outgoing>F9_4</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_NilaiBimKKN" name="Input Penilaian Kelompok Bimbingan (Format 15%, Isi 55%, Rapi 15%, Bahasa 15%)">
+      <bpmn:incoming>F9_4</bpmn:incoming>
+      <bpmn:outgoing>F9_ValBim</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_SaveBim" name="Validasi Rentang Skor 20-100 &amp; Simpan ke Storage">
+      <bpmn:incoming>F9_ValBim</bpmn:incoming>
+      <bpmn:outgoing>F9_ToUjian</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_NilaiUjiKKN" name="Input Penilaian Kelompok Ujian di Modal Desa (4 Aspek Presentasi @ 25%)">
+      <bpmn:incoming>F9_ToUjian</bpmn:incoming>
+      <bpmn:outgoing>F9_ValUji</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_SaveUji" name="Kalkulasi Nilai Rata-rata Ujian &amp; Simpan">
+      <bpmn:incoming>F9_ValUji</bpmn:incoming>
+      <bpmn:outgoing>F9_ToSPD</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_SPDKKN" name="Kelola Booking &amp; Riwayat Surat Perjalanan Dinas (SPD)">
+      <bpmn:incoming>F9_ToSPD</bpmn:incoming>
+      <bpmn:outgoing>F9_Finish</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_DosKKN" name="Seluruh Pembimbingan &amp; Penilaian KKN Terpenuhi">
+      <bpmn:incoming>F9_Finish</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F9_1" sourceRef="Start_DosKKN" targetRef="Task_Penempatan" />
+    <bpmn:sequenceFlow id="F9_2" sourceRef="Task_Penempatan" targetRef="Task_BuktiKunj" />
+    <bpmn:sequenceFlow id="F9_3" sourceRef="Task_BuktiKunj" targetRef="Task_BlogKKN" />
+    <bpmn:sequenceFlow id="F9_4" sourceRef="Task_BlogKKN" targetRef="Task_NilaiBimKKN" />
+    <bpmn:sequenceFlow id="F9_ValBim" sourceRef="Task_NilaiBimKKN" targetRef="Task_SaveBim" />
+    <bpmn:sequenceFlow id="F9_ToUjian" sourceRef="Task_SaveBim" targetRef="Task_NilaiUjiKKN" />
+    <bpmn:sequenceFlow id="F9_ValUji" sourceRef="Task_NilaiUjiKKN" targetRef="Task_SaveUji" />
+    <bpmn:sequenceFlow id="F9_ToSPD" sourceRef="Task_SaveUji" targetRef="Task_SPDKKN" />
+    <bpmn:sequenceFlow id="F9_Finish" sourceRef="Task_SPDKKN" targetRef="End_DosKKN" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Process_DosenKKN">
+    <bpmndi:BPMNPlane id="BPMNPlane_Process_DosenKKN" bpmnElement="Process_DosenKKN">
+      <bpmndi:BPMNShape id="Start_DosKKN_di" bpmnElement="Start_DosKKN">
+        <dc:Bounds x="50" y="220" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Penempatan_di" bpmnElement="Task_Penempatan">
+        <dc:Bounds x="120" y="200" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_BuktiKunj_di" bpmnElement="Task_BuktiKunj">
+        <dc:Bounds x="290" y="200" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_BlogKKN_di" bpmnElement="Task_BlogKKN">
+        <dc:Bounds x="460" y="200" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_NilaiBimKKN_di" bpmnElement="Task_NilaiBimKKN">
+        <dc:Bounds x="630" y="140" width="160" height="85" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SaveBim_di" bpmnElement="Task_SaveBim">
+        <dc:Bounds x="820" y="145" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_NilaiUjiKKN_di" bpmnElement="Task_NilaiUjiKKN">
+        <dc:Bounds x="630" y="260" width="160" height="85" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SaveUji_di" bpmnElement="Task_SaveUji">
+        <dc:Bounds x="820" y="265" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SPDKKN_di" bpmnElement="Task_SPDKKN">
+        <dc:Bounds x="990" y="205" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_DosKKN_di" bpmnElement="End_DosKKN">
+        <dc:Bounds x="1160" y="225" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F9_1_di" bpmnElement="F9_1">
+        <di:waypoint x="86" y="238" />
+        <di:waypoint x="120" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F9_2_di" bpmnElement="F9_2">
+        <di:waypoint x="260" y="238" />
+        <di:waypoint x="290" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F9_3_di" bpmnElement="F9_3">
+        <di:waypoint x="430" y="238" />
+        <di:waypoint x="460" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F9_4_di" bpmnElement="F9_4">
+        <di:waypoint x="600" y="238" />
+        <di:waypoint x="615" y="238" />
+        <di:waypoint x="615" y="182" />
+        <di:waypoint x="630" y="182" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F9_ValBim_di" bpmnElement="F9_ValBim">
+        <di:waypoint x="790" y="182" />
+        <di:waypoint x="820" y="182" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F9_ToUjian_di" bpmnElement="F9_ToUjian">
+        <di:waypoint x="890" y="220" />
+        <di:waypoint x="890" y="245" />
+        <di:waypoint x="615" y="245" />
+        <di:waypoint x="615" y="302" />
+        <di:waypoint x="630" y="302" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F9_ValUji_di" bpmnElement="F9_ValUji">
+        <di:waypoint x="790" y="302" />
+        <di:waypoint x="820" y="302" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F9_ToSPD_di" bpmnElement="F9_ToSPD">
+        <di:waypoint x="960" y="302" />
+        <di:waypoint x="975" y="302" />
+        <di:waypoint x="975" y="242" />
+        <di:waypoint x="990" y="242" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F9_Finish_di" bpmnElement="F9_Finish">
+        <di:waypoint x="1130" y="242" />
+        <di:waypoint x="1160" y="242" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

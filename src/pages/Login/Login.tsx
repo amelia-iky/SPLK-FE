@@ -29,36 +29,225 @@ export default function Login() {
       return;
     }
 
-    // LOGIN ADMIN MAGANG
-    if (normalizedEmail === 'admin@undiksha.ac.id' && password === 'admin123') {
-      sessionStorage.setItem('user-role', 'admin');
-      sessionStorage.setItem('user-email', normalizedEmail);
-      sessionStorage.setItem('admin-program', 'magang');
-
-      navigate('/admin/magang/dashboard');
-      return;
-    }
-
-    // LOGIN ADMIN KKN
+    // LOGIN ADMIN (MASTER DATA)
     if (
-      normalizedEmail === 'adminkkn@undiksha.ac.id' &&
-      password === 'kkn123'
+      (normalizedEmail === 'admin@undiksha.ac.id' ||
+        normalizedEmail === 'admin' ||
+        normalizedEmail === 'superadmin' ||
+        normalizedEmail === 'masterdata@undiksha.ac.id' ||
+        normalizedEmail === 'masterdata') &&
+      password === 'admin123'
     ) {
       sessionStorage.setItem('user-role', 'admin');
       sessionStorage.setItem('user-email', normalizedEmail);
-      sessionStorage.setItem('admin-program', 'kkn');
+      sessionStorage.removeItem('operator-program');
+      sessionStorage.removeItem('admin-program');
 
-      navigate('/admin/kkn/dashboard');
+      navigate('/admin/master-data/mahasiswa');
       return;
     }
 
-    // LOGIN ADMIN ASISTENSI MENGAJAR
-    if (normalizedEmail === 'adminam@undiksha.ac.id' && password === 'am123') {
-      sessionStorage.setItem('user-role', 'admin');
+    // LOGIN OPERATOR DARI DATA OPERATOR TERSIMPAN
+    try {
+      const savedOps = localStorage.getItem('splk_data_operator');
+      if (savedOps) {
+        const operators: Array<{ email: string; jenis: string; status: string }> =
+          JSON.parse(savedOps);
+        const matchedOp = operators.find(
+          (op) => op.email.trim().toLowerCase() === normalizedEmail,
+        );
+        if (
+          matchedOp &&
+          matchedOp.status === 'Aktif' &&
+          (password === 'operator123' ||
+            password === 'admin123' ||
+            password === `${matchedOp.jenis.toLowerCase()}123`)
+        ) {
+          const prog = matchedOp.jenis.toLowerCase() as 'magang' | 'kkn' | 'am';
+          sessionStorage.setItem('user-role', 'operator');
+          sessionStorage.setItem('user-email', matchedOp.email.toLowerCase());
+          sessionStorage.setItem('operator-program', prog);
+          sessionStorage.setItem('admin-program', prog);
+
+          navigate(`/operator/${prog}/dashboard`);
+          return;
+        }
+      }
+    } catch {
+      // ignore
+    }
+
+    // LOGIN OPERATOR MAGANG
+    if (
+      (normalizedEmail === 'operatormagang@undiksha.ac.id' ||
+        normalizedEmail === 'operatormagang' ||
+        normalizedEmail === 'optmagang' ||
+        normalizedEmail === 'adminmagang@undiksha.ac.id' ||
+        normalizedEmail === 'adminmagang') &&
+      (password === 'operator123' ||
+        password === 'magang123' ||
+        password === 'admin123')
+    ) {
+      sessionStorage.setItem('user-role', 'operator');
       sessionStorage.setItem('user-email', normalizedEmail);
+      sessionStorage.setItem('operator-program', 'magang');
+      sessionStorage.setItem('admin-program', 'magang');
+
+      navigate('/operator/magang/dashboard');
+      return;
+    }
+
+    // LOGIN OPERATOR KKN
+    if (
+      (normalizedEmail === 'operatorkkn@undiksha.ac.id' ||
+        normalizedEmail === 'operatorkkn' ||
+        normalizedEmail === 'optkkn' ||
+        normalizedEmail === 'adminkkn@undiksha.ac.id' ||
+        normalizedEmail === 'adminkkn') &&
+      (password === 'operator123' ||
+        password === 'kkn123' ||
+        password === 'admin123')
+    ) {
+      sessionStorage.setItem('user-role', 'operator');
+      sessionStorage.setItem('user-email', normalizedEmail);
+      sessionStorage.setItem('operator-program', 'kkn');
+      sessionStorage.setItem('admin-program', 'kkn');
+
+      navigate('/operator/kkn/dashboard');
+      return;
+    }
+
+    // LOGIN OPERATOR ASISTENSI MENGAJAR
+    if (
+      (normalizedEmail === 'operatoram@undiksha.ac.id' ||
+        normalizedEmail === 'operatoram' ||
+        normalizedEmail === 'optam' ||
+        normalizedEmail === 'adminam@undiksha.ac.id' ||
+        normalizedEmail === 'adminam') &&
+      (password === 'operator123' ||
+        password === 'am123' ||
+        password === 'admin123')
+    ) {
+      sessionStorage.setItem('user-role', 'operator');
+      sessionStorage.setItem('user-email', normalizedEmail);
+      sessionStorage.setItem('operator-program', 'am');
       sessionStorage.setItem('admin-program', 'am');
 
-      navigate('/admin/am/dashboard');
+      navigate('/operator/am/dashboard');
+      return;
+    }
+
+    // LOGIN PIC MAGANG
+    if (
+      (normalizedEmail === 'picmagang@undiksha.ac.id' ||
+        normalizedEmail === 'pic.magang@undiksha.ac.id' ||
+        normalizedEmail === 'picmagang' ||
+        normalizedEmail === 'pic' ||
+        normalizedEmail === 'kejur@undiksha.ac.id' ||
+        normalizedEmail === 'kejur' ||
+        normalizedEmail === 'pickejur') &&
+      (password === 'magang123' ||
+        password === 'pic123' ||
+        password === 'kejur123' ||
+        password === 'admin123')
+    ) {
+      sessionStorage.setItem('user-role', 'pic_magang');
+      sessionStorage.setItem('user-email', normalizedEmail);
+      sessionStorage.removeItem('admin-program');
+
+      navigate('/magang/pic/dashboard');
+      return;
+    }
+
+    // LOGIN DOSEN (PEMBIMBING & PENGUJI)
+    if (
+      (normalizedEmail === 'dosen@undiksha.ac.id' ||
+        normalizedEmail === 'dosen.magang@undiksha.ac.id' ||
+        normalizedEmail === 'wirawan@undiksha.ac.id' ||
+        normalizedEmail === 'dosen' ||
+        normalizedEmail === 'dosenmagang' ||
+        normalizedEmail === 'pembimbing@undiksha.ac.id' ||
+        normalizedEmail === 'penguji@undiksha.ac.id' ||
+        normalizedEmail === 'pembimbing' ||
+        normalizedEmail === 'penguji') &&
+      (password === 'dosen123' ||
+        password === 'magang123' ||
+        password === 'admin123')
+    ) {
+      sessionStorage.setItem('user-role', 'dosen');
+      sessionStorage.setItem('dosen-program', 'magang');
+      sessionStorage.setItem('user-email', normalizedEmail);
+      sessionStorage.setItem('user-name', 'Dr. I Gede Wirawan, S.Kom., M.T.');
+      sessionStorage.removeItem('admin-program');
+
+      navigate('/magang/dosen/dashboard');
+      return;
+    }
+
+    // LOGIN DOSEN AM (ASISTENSI MENGAJAR)
+    if (
+      (normalizedEmail === 'dosenam@undiksha.ac.id' ||
+        normalizedEmail === 'dosen.am@undiksha.ac.id' ||
+        normalizedEmail === 'dosenam' ||
+        normalizedEmail === 'dosen_am' ||
+        normalizedEmail === 'pembimbingam@undiksha.ac.id' ||
+        normalizedEmail === 'pembimbingam') &&
+      (password === 'dosen123' ||
+        password === 'am123' ||
+        password === 'admin123')
+    ) {
+      sessionStorage.setItem('user-role', 'dosen_am');
+      sessionStorage.setItem('dosen-program', 'am');
+      sessionStorage.setItem('user-email', normalizedEmail);
+      sessionStorage.setItem('user-name', 'Dr. I Gede Wirawan, S.Kom., M.T.');
+      sessionStorage.removeItem('admin-program');
+
+      navigate('/am/dosen/dashboard');
+      return;
+    }
+
+    // LOGIN DOSEN KKN (KULIAH KERJA NYATA)
+    if (
+      (normalizedEmail === 'dosenkkn@undiksha.ac.id' ||
+        normalizedEmail === 'dosen.kkn@undiksha.ac.id' ||
+        normalizedEmail === 'dosenkkn' ||
+        normalizedEmail === 'dosen_kkn' ||
+        normalizedEmail === 'pembimbingkkn@undiksha.ac.id' ||
+        normalizedEmail === 'pembimbingkkn') &&
+      (password === 'dosen123' ||
+        password === 'kkn123' ||
+        password === 'admin123')
+    ) {
+      sessionStorage.setItem('user-role', 'dosen_kkn');
+      sessionStorage.setItem('dosen-program', 'kkn');
+      sessionStorage.setItem('user-email', normalizedEmail);
+      sessionStorage.setItem('user-name', 'Dr. I Gede Wirawan, S.Kom., M.T.');
+      sessionStorage.removeItem('admin-program');
+
+      navigate('/kkn/dosen/dashboard');
+      return;
+    }
+
+    // LOGIN GURU PAMONG / GURU AM (ASISTENSI MENGAJAR)
+    if (
+      (normalizedEmail === 'guruam@undiksha.ac.id' ||
+        normalizedEmail === 'guru.am@undiksha.ac.id' ||
+        normalizedEmail === 'guruam' ||
+        normalizedEmail === 'guru_am' ||
+        normalizedEmail === 'gurupamong' ||
+        normalizedEmail === 'pamong' ||
+        normalizedEmail === 'pamongam@undiksha.ac.id' ||
+        normalizedEmail === 'gurupamong@undiksha.ac.id') &&
+      (password === 'guru123' ||
+        password === 'am123' ||
+        password === 'admin123')
+    ) {
+      sessionStorage.setItem('user-role', 'guru_am');
+      sessionStorage.setItem('user-email', normalizedEmail);
+      sessionStorage.setItem('user-name', 'Dra. Ni Ketut Sekarini, M.Pd.');
+      sessionStorage.removeItem('admin-program');
+
+      navigate('/am/guru/dashboard');
       return;
     }
 

@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="100%" height="100%" style="background-color: #f8fafc; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+<defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08" />
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+    </marker>
+    <linearGradient id="startGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4ade80" />
+      <stop offset="100%" stop-color="#22c55e" />
+    </linearGradient>
+    <linearGradient id="endGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f87171" />
+      <stop offset="100%" stop-color="#ef4444" />
+    </linearGradient>
+    <linearGradient id="taskGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f1f5f9" />
+    </linearGradient>
+    <linearGradient id="gwGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="100%" stop-color="#facc15" />
+    </linearGradient>
+  </defs>
+<rect x="20" y="20" width="1160" height="50" rx="8" fill="#1e293b" />
+<text x="40" y="52" fill="#ffffff" font-size="18" font-weight="700" letter-spacing="0.5">Cross-Role Multi-Stakeholder Collaboration Pool (SPLK)</text>
+<text x="1160" y="51" fill="#94a3b8" font-size="12" text-anchor="end">BPMN 2.0 Standard Process Flow</text>
+<rect x="50" y="90" width="1100" height="130" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="none" />
+<rect x="50" y="90" width="40" height="130" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5" />
+<text transform="rotate(-90 75 155.0)" x="75" y="155.0" fill="#334155" font-size="13" font-weight="600" text-anchor="middle">Mahasiswa</text>
+<rect x="50" y="230" width="1100" height="130" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="none" />
+<rect x="50" y="230" width="40" height="130" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5" />
+<text transform="rotate(-90 75 295.0)" x="75" y="295.0" fill="#334155" font-size="13" font-weight="600" text-anchor="middle">Dosen (Pembimbing / DPL / Penguji)</text>
+<rect x="50" y="370" width="1100" height="130" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="none" />
+<rect x="50" y="370" width="40" height="130" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5" />
+<text transform="rotate(-90 75 435.0)" x="75" y="435.0" fill="#334155" font-size="13" font-weight="600" text-anchor="middle">Mitra Lapangan / Guru Pamong</text>
+<rect x="50" y="510" width="1100" height="130" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="none" />
+<rect x="50" y="510" width="40" height="130" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5" />
+<text transform="rotate(-90 75 575.0)" x="75" y="575.0" fill="#334155" font-size="13" font-weight="600" text-anchor="middle">Operator Program / Admin Master</text>
+<path d="M 136 158 L 170 158 L 170 577 L 200 577" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M 340 577 L 355 577 L 355 158 L 370 158" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="320.0" y="347.5" width="70" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" opacity="0.95" />
+<text x="355.0" y="359.5" fill="#0f172a" font-size="10" font-weight="600" text-anchor="middle">Penempatan Lengkap</text>
+<path d="M 435 190 L 435 265" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M 500 297 L 520 297" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M 585 330 L 585 545" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="550.0" y="417.5" width="70" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" opacity="0.95" />
+<text x="585.0" y="429.5" fill="#0f172a" font-size="10" font-weight="600" text-anchor="middle">Usul SPD</text>
+<path d="M 650 577 L 730 577 L 730 297 L 810 297" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="695.0" y="417.0" width="70" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" opacity="0.95" />
+<text x="730.0" y="429.0" fill="#0f172a" font-size="10" font-weight="600" text-anchor="middle">SPD Disetujui</text>
+<path d="M 435 330 L 435 405" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M 790 158 L 880 158 L 880 265" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="845.0" y="191.5" width="70" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" opacity="0.95" />
+<text x="880.0" y="203.5" fill="#0f172a" font-size="10" font-weight="600" text-anchor="middle">Laporan Terunggah</text>
+<path d="M 950 297 L 1040 297 L 1040 545" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="1005.0" y="401.0" width="70" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" opacity="0.95" />
+<text x="1040.0" y="413.0" fill="#0f172a" font-size="10" font-weight="600" text-anchor="middle">Nilai Dosen</text>
+<path d="M 950 437 L 1010 437 L 1010 545" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="975.0" y="471.0" width="70" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" opacity="0.95" />
+<text x="1010.0" y="483.0" fill="#0f172a" font-size="10" font-weight="600" text-anchor="middle">Nilai Mitra</text>
+<path d="M 1040 545 L 1078 545 L 1078 176" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="1043.0" y="340.5" width="70" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" opacity="0.95" />
+<text x="1078.0" y="352.5" fill="#0f172a" font-size="10" font-weight="600" text-anchor="middle">Nilai Rilis</text>
+<circle cx="118.0" cy="158.0" r="18.0" fill="url(#startGrad)" stroke="#16a34a" stroke-width="2.5" filter="url(#shadow)" />
+<polygon points="114.0,152.0 125.0,158.0 114.0,164.0" fill="#ffffff" />
+<text x="118.0" y="183.0" fill="#15803d" font-size="11" font-weight="600" text-anchor="middle">Daftar Program</text>
+<text x="118.0" y="197.0" fill="#15803d" font-size="11" font-weight="600" text-anchor="middle">SPLK</text>
+<rect x="370" y="125" width="130" height="65" rx="8" fill="url(#taskGrad)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)" />
+<path d="M 371 126 L 499 126 L 499 133 L 371 133 Z" fill="#3b82f6" opacity="0.8" />
+<circle cx="384" cy="141" r="3.5" fill="#3b82f6" />
+<path d="M 378 149 a 6 4 0 0 1 12 0 Z" fill="#3b82f6" />
+<text x="435.0" y="143.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Isi Jurnal Harian</text>
+<text x="435.0" y="157.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">&amp; Logbook</text>
+<rect x="660" y="125" width="130" height="65" rx="8" fill="url(#taskGrad)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)" />
+<path d="M 661 126 L 789 126 L 789 133 L 661 133 Z" fill="#3b82f6" opacity="0.8" />
+<circle cx="674" cy="141" r="3.5" fill="#3b82f6" />
+<path d="M 668 149 a 6 4 0 0 1 12 0 Z" fill="#3b82f6" />
+<text x="725.0" y="143.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Unggah Laporan</text>
+<text x="725.0" y="157.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Akhir &amp; Tagihan</text>
+<circle cx="1078.0" cy="158.0" r="18.0" fill="url(#endGrad)" stroke="#b91c1c" stroke-width="3.5" filter="url(#shadow)" />
+<rect x="1073.0" y="153.0" width="10" height="10" rx="1" fill="#ffffff" />
+<text x="1078.0" y="183.0" fill="#b91c1c" font-size="11" font-weight="600" text-anchor="middle">Peroleh Nilai &amp;</text>
+<text x="1078.0" y="197.0" fill="#b91c1c" font-size="11" font-weight="600" text-anchor="middle">Kelulusan</text>
+<rect x="370" y="265" width="130" height="65" rx="8" fill="url(#taskGrad)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)" />
+<path d="M 371 266 L 499 266 L 499 273 L 371 273 Z" fill="#3b82f6" opacity="0.8" />
+<circle cx="384" cy="281" r="3.5" fill="#3b82f6" />
+<path d="M 378 289 a 6 4 0 0 1 12 0 Z" fill="#3b82f6" />
+<text x="435.0" y="283.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Validasi Jurnal &amp;</text>
+<text x="435.0" y="297.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Logbook</text>
+<rect x="520" y="265" width="130" height="65" rx="8" fill="url(#taskGrad)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)" />
+<path d="M 521 266 L 649 266 L 649 273 L 521 273 Z" fill="#3b82f6" opacity="0.8" />
+<circle cx="534" cy="281" r="3.5" fill="#3b82f6" />
+<path d="M 528 289 a 6 4 0 0 1 12 0 Z" fill="#3b82f6" />
+<text x="585.0" y="283.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Pengajuan SPD</text>
+<text x="585.0" y="297.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Kunjungan Lapangan</text>
+<rect x="810" y="265" width="140" height="65" rx="8" fill="url(#taskGrad)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)" />
+<path d="M 811 266 L 949 266 L 949 273 L 811 273 Z" fill="#3b82f6" opacity="0.8" />
+<circle cx="824" cy="281" r="3.5" fill="#3b82f6" />
+<path d="M 818 289 a 6 4 0 0 1 12 0 Z" fill="#3b82f6" />
+<text x="880.0" y="283.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Penilaian Dosen (50%</text>
+<text x="880.0" y="297.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">/ Ujian / Bimbingan)</text>
+<rect x="370" y="405" width="140" height="65" rx="8" fill="url(#taskGrad)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)" />
+<path d="M 371 406 L 509 406 L 509 413 L 371 413 Z" fill="#3b82f6" opacity="0.8" />
+<circle cx="384" cy="421" r="3.5" fill="#3b82f6" />
+<path d="M 378 429 a 6 4 0 0 1 12 0 Z" fill="#3b82f6" />
+<text x="440.0" y="423.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Bimbingan Lapangan &amp;</text>
+<text x="440.0" y="437.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Review Kehadiran</text>
+<rect x="810" y="405" width="140" height="65" rx="8" fill="url(#taskGrad)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)" />
+<path d="M 811 406 L 949 406 L 949 413 L 811 413 Z" fill="#3b82f6" opacity="0.8" />
+<circle cx="824" cy="421" r="3.5" fill="#3b82f6" />
+<path d="M 818 429 a 6 4 0 0 1 12 0 Z" fill="#3b82f6" />
+<text x="880.0" y="423.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Penilaian Pamong /</text>
+<text x="880.0" y="437.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Mentor (50%)</text>
+<rect x="200" y="545" width="140" height="65" rx="8" fill="url(#taskGrad)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)" />
+<path d="M 201 546 L 339 546 L 339 553 L 201 553 Z" fill="#3b82f6" opacity="0.8" />
+<circle cx="214" cy="561" r="3.5" fill="#3b82f6" />
+<path d="M 208 569 a 6 4 0 0 1 12 0 Z" fill="#3b82f6" />
+<text x="270.0" y="563.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Verifikasi Lokasi &amp;</text>
+<text x="270.0" y="577.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Pemetaan Pembimbing</text>
+<rect x="520" y="545" width="130" height="65" rx="8" fill="url(#taskGrad)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)" />
+<path d="M 521 546 L 649 546 L 649 553 L 521 553 Z" fill="#3b82f6" opacity="0.8" />
+<circle cx="534" cy="561" r="3.5" fill="#3b82f6" />
+<path d="M 528 569 a 6 4 0 0 1 12 0 Z" fill="#3b82f6" />
+<text x="585.0" y="563.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Verifikasi &amp;</text>
+<text x="585.0" y="577.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Approval SPD Dosen</text>
+<rect x="970" y="545" width="140" height="65" rx="8" fill="url(#taskGrad)" stroke="#10b981" stroke-width="2" filter="url(#shadow)" />
+<path d="M 971 546 L 1109 546 L 1109 553 L 971 553 Z" fill="#10b981" opacity="0.8" />
+<circle cx="984" cy="563" r="4" fill="none" stroke="#10b981" stroke-width="2" />
+<text x="1040.0" y="563.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Rekapitulasi Nilai</text>
+<text x="1040.0" y="577.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Akhir &amp; Konversi SKS</text>
+</svg>

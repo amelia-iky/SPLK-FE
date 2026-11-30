@@ -5,20 +5,13 @@ import {
   UserRound,
   ChevronDown,
   ChevronRight,
-  Home,
-  MapPin,
-  UsersRound,
-  GraduationCap,
-  ClipboardCheck,
-  FileText,
-  FileClock,
-  CalendarDays,
 } from 'lucide-react';
 
 import type { LucideIcon } from 'lucide-react';
 
 import { menuMagangAdmin } from './magang/menu';
-import * as AMMenu from './AM/menu';
+import { menuKKNAdmin } from './KKN/menu';
+import { menuAMAdmin } from './AM/menu';
 
 interface SidebarAdminProps {
   isOpen?: boolean;
@@ -27,7 +20,7 @@ interface SidebarAdminProps {
   onMenuChange?: (menu: string) => void;
 }
 
-type MenuItem = {
+export type MenuItem = {
   label: string;
   icon: LucideIcon;
   section?: string;
@@ -35,166 +28,76 @@ type MenuItem = {
 };
 
 // ==========================================
-// MENU KKN ADMIN
-// ==========================================
-
-const menuKKNAdmin: MenuItem[] = [
-  {
-    section: 'MAIN',
-    label: 'Dashboard',
-    icon: Home,
-  },
-  {
-    section: 'MAIN',
-    label: 'Periode',
-    icon: CalendarDays,
-  },
-  {
-    section: 'MAIN',
-    label: 'Pengumuman',
-    icon: FileText,
-  },
-  {
-    section: 'MAIN',
-    label: 'Running Text',
-    icon: FileClock,
-  },
-  {
-    section: 'DATA MASTER',
-    label: 'Dosen',
-    icon: GraduationCap,
-  },
-  {
-    section: 'DATA MASTER',
-    label: 'Mahasiswa',
-    icon: ClipboardCheck,
-  },
-  {
-    section: 'DATA MASTER',
-    label: 'Pengguna',
-    icon: UsersRound,
-  },
-  {
-    section: 'DATA MASTER',
-    label: 'Lokasi',
-    icon: MapPin,
-    children: ['Kabupaten', 'Kecamatan', 'DesaKelurahan'],
-  },
-];
-
-// ==========================================
-// MENU ASISTENSI MENGAJAR
-// ==========================================
-
-const amMenuExports = AMMenu as unknown as Record<string, unknown>;
-
-const menuAMAdmin = (amMenuExports.menuAMAdmin ??
-  amMenuExports.default ??
-  Object.values(amMenuExports).find(Array.isArray) ??
-  []) as MenuItem[];
-
-// ==========================================
-// ROUTE MENU MAGANG
+// ROUTE MENU MAGANG (OPERATOR)
 // ==========================================
 
 const menuPathsMagang: Record<string, string> = {
-  Dashboard: '/admin/magang/dashboard',
-  Periode: '/admin/magang/periode',
-  Tempat: '/admin/magang/tempat-magang',
-  Pengumuman: '/admin/magang/pengumuman',
-  'Surat perjalanan Dinas': '/admin/magang/spd',
-  'Kelola Peserta': '/admin/magang/manajemen',
-  Penilaian: '/admin/magang/penilaian',
-  'Data User': '/admin/magang/data-user',
-  'Data Dosen': '/admin/magang/data-dosen',
-  'Data Mahasiswa': '/admin/magang/data-mahasiswa',
-  'Data Mentor': '/admin/magang/data-mentor',
-  Dokumen: '/admin/magang/surat',
-  Penguji: '/admin/magang/data-instrumen-nilai/penguji',
-  Pemonitor: '/admin/magang/data-instrumen-nilai/pemonitor',
-  Mitra: '/admin/magang/data-instrumen-nilai/mitra',
-  Pembimbing: '/admin/magang/data-instrumen-nilai/pembimbing',
-  'Data Fakultas': '/admin/magang/data-fakultas',
-  'Data Jurusan': '/admin/magang/data-jurusan',
-  'Data Prodi': '/admin/magang/data-prodi',
-  'Jurnal Harian': '/admin/magang/jurnal-harian',
-  'Log Book Bimbingan': '/admin/magang/logbook-bimbingan',
-  Pengaturan: '/admin/magang/pengaturan',
-  'Log Aktivitas': '/admin/magang/log-aktivitas',
+  Dashboard: '/operator/magang/dashboard',
+  Periode: '/operator/magang/periode',
+  Tempat: '/operator/magang/tempat-magang',
+  Pengumuman: '/operator/magang/pengumuman',
+  'Surat perjalanan Dinas': '/operator/magang/spd',
+  'Kelola Peserta': '/operator/magang/manajemen',
+  Penilaian: '/operator/magang/penilaian',
+  Dokumen: '/operator/magang/surat',
+  'Jurnal Harian': '/operator/magang/jurnal-harian',
+  'Log Book Bimbingan': '/operator/magang/logbook-bimbingan',
+  Pengaturan: '/operator/magang/pengaturan',
+  'Log Aktivitas': '/operator/magang/log-aktivitas',
 };
 
 // ==========================================
-// ROUTE MENU KKN
+// ROUTE MENU KKN (OPERATOR)
 // ==========================================
 
 const menuPathsKKN: Record<string, string> = {
-  Dashboard: '/admin/kkn/dashboard',
-  Periode: '/admin/kkn/periode',
-  Pengumuman: '/admin/kkn/pengumuman',
-  'Running Text': '/admin/kkn/running-text',
-  Dosen: '/admin/kkn/dosen',
-  Mahasiswa: '/admin/kkn/mahasiswa',
-  Pengguna: '/admin/kkn/pengguna',
-  Kabupaten: '/admin/kkn/lokasi-kkn/kabupaten',
-  Kecamatan: '/admin/kkn/lokasi-kkn/kecamatan',
-  DesaKelurahan: '/admin/kkn/lokasi-kkn/desa',
+  Dashboard: '/operator/kkn/dashboard',
+  Periode: '/operator/kkn/periode',
+  'Surat Perjalanan Dinas': '/operator/kkn/spd',
+  'Surat perjalanan Dinas': '/operator/kkn/spd',
+  SPD: '/operator/kkn/spd',
+  Pengumuman: '/operator/kkn/pengumuman',
+  'Running Text': '/operator/kkn/running-text',
+  Kabupaten: '/operator/kkn/lokasi-kkn/kabupaten',
+  Kecamatan: '/operator/kkn/lokasi-kkn/kecamatan',
+  DesaKelurahan: '/operator/kkn/lokasi-kkn/desa',
 };
 
 // ==========================================
-// ROUTE MENU ASISTENSI MENGAJAR
+// ROUTE MENU ASISTENSI MENGAJAR (OPERATOR)
 // ==========================================
 
 const menuPathsAM: Record<string, string> = {
-  Dashboard: '/admin/am/dashboard',
+  Dashboard: '/operator/am/dashboard',
 
-  // USER
-  User: '/admin/am/user',
-  Admin: '/admin/am/user/admin',
-  Mahasiswa: '/admin/am/user/mahasiswa',
-  Dosen: '/admin/am/user/dosen',
-  Guru: '/admin/am/user/guru',
-
-  // MASTER DATA
-  'Master Data': '/admin/am/master-data',
-  Fakultas: '/admin/am/master-data/fakultas',
-  Jurusan: '/admin/am/master-data/jurusan',
-  Prodi: '/admin/am/master-data/prodi',
-
-  // DATA SEKOLAH
-  Sekolah: '/admin/am/sekolah',
-
-  // LOKASI SEKOLAH
-  'Lokasi Sekolah': '/admin/am/lokasi-sekolah',
-  Provinsi: '/admin/am/provinsi',
-  Kabupaten: '/admin/am/kabupaten',
-  Kecamatan: '/admin/am/kecamatan',
+  // MASTER SEKOLAH
+  'Master Sekolah': '/operator/am/sekolah',
+  Sekolah: '/operator/am/sekolah',
 
   // PENGATURAN
-  'Pengumuman Asistensi Mengajar': '/admin/am/pengumuman-asistensi-mengajar',
-  'Log Activity': '/admin/am/log-activity',
+  'Pengumuman Asistensi Mengajar': '/operator/am/pengumuman-asistensi-mengajar',
+  'Log Activity': '/operator/am/log-activity',
 
   // MASTER ASISTENSI MENGAJAR
-  'Master Asistensi Mengajar': '/admin/am/master-asistensi',
-  'Jenis Asistensi Mengajar': '/admin/am/Jenis-Asistensi-Mengajar',
-  'Flag Jenis Asistensi Mengajar': '/admin/am/flag-jenis-asistensi-Mengajar',
+  'Master Asistensi Mengajar': '/operator/am/master-asistensi',
+  'Jenis Asistensi Mengajar': '/operator/am/Jenis-Asistensi-Mengajar',
+  'Flag Jenis Asistensi Mengajar': '/operator/am/flag-jenis-asistensi-Mengajar',
 
-  // PPL DALAM NEGERI
-  'Prasyarat Asistensi Mengajar': '/admin/am/Prasyarat-Asistensi-Mengajar',
+  // MASTER DATA
+  'Prasyarat Asistensi Mengajar': '/operator/am/Prasyarat-Asistensi-Mengajar',
   'Jenis Berkas Asistensi Mengajar':
-    '/admin/am/Jenis-Berkas-Asistensi-Mengajar',
-  'Surat Perjalanan Dinas': '/admin/am/Surat-Perjalanan-Dinas',
-  'Periode Asistensi Mengajar': '/admin/am/periode-asistensi-mengajar',
-  'Prasyarat & Berkas': '/admin/am/prasyarat-asistensi-mengajar',
-  'Pemetaan Sekolah': '/admin/am/pemetaan-sekolah',
+    '/operator/am/Jenis-Berkas-Asistensi-Mengajar',
+  'Surat Perjalanan Dinas': '/operator/am/Surat-Perjalanan-Dinas',
+  'Periode Asistensi Mengajar': '/operator/am/periode-asistensi-mengajar',
+  'Pemetaan Sekolah': '/operator/am/pemetaan-sekolah',
 
-  'Pengaturan Indikator': '/admin/am/pengaturan-penilaian/indikator',
-
+  'Pengaturan Indikator': '/operator/am/pengaturan-penilaian/indikator',
   'Instrumen Penilaian Asistensi Mengajar':
-    '/admin/am/pengaturan-penilaian/instrumen',
+    '/operator/am/pengaturan-penilaian/instrumen',
 };
 
 // ==========================================
-// SIDEBAR ADMIN
+// SIDEBAR OPERATOR
 // ==========================================
 
 export default function SidebarAdmin({
@@ -210,21 +113,15 @@ export default function SidebarAdmin({
   const [expandedMenus, setExpandedMenus] = useState<string[]>([]);
   const [collapsedMenus, setCollapsedMenus] = useState<string[]>([]);
 
-  // ==========================================
   // PILIH MENU BERDASARKAN PROGRAM
-  // ==========================================
-
   const menuItems: MenuItem[] =
     program === 'kkn'
-      ? menuKKNAdmin
+      ? (menuKKNAdmin as MenuItem[])
       : program === 'am'
-        ? menuAMAdmin
+        ? (menuAMAdmin as MenuItem[])
         : (menuMagangAdmin as MenuItem[]);
 
-  // ==========================================
   // PILIH ROUTE BERDASARKAN PROGRAM
-  // ==========================================
-
   const menuPaths =
     program === 'kkn'
       ? menuPathsKKN
@@ -232,35 +129,44 @@ export default function SidebarAdmin({
         ? menuPathsAM
         : menuPathsMagang;
 
-  // ==========================================
   // RESET SCROLL SAAT PROGRAM BERUBAH
-  // ==========================================
-
   useEffect(() => {
     if (menuScrollRef.current) {
       menuScrollRef.current.scrollTop = 0;
     }
   }, [program]);
 
-  // ==========================================
   // CEK MENU AKTIF
-  // ==========================================
-
   const isMenuActive = (label: string) => {
     const path = menuPaths[label];
-
     if (!path) return false;
 
     const currentPath = location.pathname.replace(/\/+$/, '') || '/';
     const targetPath = path.replace(/\/+$/, '') || '/';
 
-    return currentPath === targetPath;
+    if (
+      label === 'Master Sekolah' &&
+      (currentPath === '/operator/am/master-sekolah' ||
+        currentPath === '/operator/am/sekolah' ||
+        currentPath === '/admin/am/master-sekolah' ||
+        currentPath === '/admin/am/sekolah')
+    ) {
+      return true;
+    }
+
+    if (currentPath === targetPath) return true;
+
+    // Backward compatibility match (/admin/... vs /operator/...)
+    const altTarget = targetPath.replace(/^\/operator\//, '/admin/');
+    if (currentPath === altTarget) return true;
+
+    const opCurrent = currentPath.replace(/^\/admin\//, '/operator/');
+    if (opCurrent === targetPath) return true;
+
+    return false;
   };
 
-  // ==========================================
   // CEK ANAK MENU AKTIF
-  // ==========================================
-
   const hasActiveChild = (item: MenuItem): boolean => {
     if (!item.children) return false;
 
@@ -273,10 +179,7 @@ export default function SidebarAdmin({
     });
   };
 
-  // ==========================================
   // TOGGLE MENU
-  // ==========================================
-
   const toggleMenu = (item: MenuItem) => {
     const isActiveParent = hasActiveChild(item);
 
@@ -296,10 +199,6 @@ export default function SidebarAdmin({
     );
   };
 
-  // ==========================================
-  // CEK STATUS DROPDOWN
-  // ==========================================
-
   const isMenuExpanded = (item: MenuItem) => {
     if (hasActiveChild(item)) {
       return !collapsedMenus.includes(item.label);
@@ -308,10 +207,7 @@ export default function SidebarAdmin({
     return expandedMenus.includes(item.label);
   };
 
-  // ==========================================
   // NAVIGASI
-  // ==========================================
-
   const openMenu = (label: string) => {
     onMenuChange?.(label);
 
@@ -322,10 +218,7 @@ export default function SidebarAdmin({
     }
   };
 
-  // ==========================================
   // RENDER MENU
-  // ==========================================
-
   const renderMenu = (items: MenuItem[], level = 0) =>
     items.map((item) => {
       const Icon = item.icon;
@@ -337,8 +230,8 @@ export default function SidebarAdmin({
         isMenuActive(item.label) || (hasChildren && hasActiveChild(item));
 
       return (
-        <div key={`${program}-${item.label}`}>
-          {/* MENU UTAMA */}
+        <div key={`${program}-${item.label}-${level}`}>
+          {/* MENU UTAMA DAN SUBMENU */}
           <button
             type="button"
             title={!isOpen ? item.label : undefined}
@@ -378,33 +271,22 @@ export default function SidebarAdmin({
             )}
           </button>
 
-          {/* SUBMENU TANPA IKON */}
+          {/* SUBMENU BERTINGKAT */}
           {hasChildren && isExpanded && isOpen && (
             <div className="mt-1 space-y-1">
               {children!.map((child) => {
-                const childLabel =
-                  typeof child === 'string' ? child : child.label;
-
-                const childActive = isMenuActive(childLabel);
+                const childItem: MenuItem =
+                  typeof child === 'string'
+                    ? {
+                        label: child,
+                        icon: item.icon,
+                      }
+                    : child;
 
                 return (
-                  <button
-                    key={`${item.label}-${childLabel}`}
-                    type="button"
-                    onClick={() => openMenu(childLabel)}
-                    className={`flex min-h-[38px] w-full items-center gap-3 rounded-lg py-2 pr-2 text-left text-xs transition-colors ${
-                      childActive
-                        ? 'bg-[#7297C6] font-medium text-white'
-                        : 'font-normal text-white/80 hover:bg-white/10 hover:text-white'
-                    }`}
-                    style={{
-                      paddingLeft: `${24 + level * 16}px`,
-                    }}
-                  >
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
-
-                    <span className="leading-5">{childLabel}</span>
-                  </button>
+                  <div key={`${item.label}-${childItem.label}`}>
+                    {renderMenu([childItem], level + 1)}
+                  </div>
                 );
               })}
             </div>
@@ -413,12 +295,8 @@ export default function SidebarAdmin({
       );
     });
 
-  // ==========================================
   // PENGELOMPOKAN MENU
-  // ==========================================
-
   const dashboardItems = menuItems.filter((item) => item.label === 'Dashboard');
-
   const otherItems = menuItems.filter((item) => item.label !== 'Dashboard');
 
   const groupedSections =
@@ -426,15 +304,10 @@ export default function SidebarAdmin({
       ? [
           'MAIN',
           'MASTER DATA',
-          'DATA SEKOLAH',
-          'PPL DALAM NEGERI',
+          'MASTER SEKOLAH',
           'PENGATURAN',
         ]
-      : ['MAIN', 'DATA MASTER'];
-
-  // ==========================================
-  // TAMPILAN SIDEBAR
-  // ==========================================
+      : ['MAIN', 'LOKASI'];
 
   return (
     <aside
@@ -467,7 +340,7 @@ export default function SidebarAdmin({
         )}
       </div>
 
-      {/* PROFIL ADMIN */}
+      {/* PROFIL OPERATOR */}
       <div className="relative isolate shrink-0 overflow-hidden px-4 py-4">
         <img
           src="/sidebar.png"
@@ -491,14 +364,14 @@ export default function SidebarAdmin({
             <div className="min-w-0">
               <p className="truncate text-xs font-bold text-white">
                 {program === 'kkn'
-                  ? 'Admin KKN'
+                  ? 'Operator KKN'
                   : program === 'am'
-                    ? 'Admin Asistensi Mengajar'
-                    : 'Admin Magang'}
+                    ? 'Operator Asistensi Mengajar'
+                    : 'Operator Magang'}
               </p>
 
               <p className="truncate text-[11px] text-blue-200">
-                Administrator
+                Operator
               </p>
             </div>
           )}

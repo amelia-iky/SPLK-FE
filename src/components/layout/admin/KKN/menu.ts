@@ -1,24 +1,25 @@
 import {
   Home,
   MapPin,
-  UsersRound,
-  GraduationCap,
-  ClipboardCheck,
   FileText,
   FileClock,
   CalendarDays,
+  FileCheck,
 } from 'lucide-react';
 
 export const menuKKNAdmin = [
   // MAIN
   { section: 'MAIN', label: 'Dashboard', icon: Home },
-  { section: 'MAIN', label: 'Periode KKN', icon: CalendarDays },
-  { section: 'MAIN', label: 'Pengumuman', icon: MapPin },
+  { section: 'MAIN', label: 'Periode', icon: CalendarDays },
+  { section: 'MAIN', label: 'Surat Perjalanan Dinas', icon: FileCheck },
+  { section: 'MAIN', label: 'Pengumuman', icon: FileText },
   { section: 'MAIN', label: 'Running Text', icon: FileClock },
 
-  // DATA MASTER
-  { section: 'DATA MASTER', label: 'Dosen', icon: GraduationCap },
-  { section: 'DATA MASTER', label: 'Mahasiswa', icon: ClipboardCheck },
-  { section: 'DATA MASTER', label: 'Pengguna', icon: UsersRound },
-  { section: 'DATA MASTER', label: 'Lokasi', icon: FileText },
+  // LOKASI
+  {
+    section: 'LOKASI',
+    label: 'Lokasi',
+    icon: MapPin,
+    children: ['Kabupaten', 'Kecamatan', 'DesaKelurahan'],
+  },
 ];

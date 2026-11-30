@@ -89,9 +89,9 @@ export default function PendampingMagang() {
   const [showSuccess, setShowSuccess] = useState('');
 
   const inputClass =
-    'w-full rounded-md border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100';
+    'h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF] transition focus:border-[#3569F6]';
 
-  const labelClass = 'mb-1.5 block text-[11px] font-medium text-slate-700';
+  const labelClass = 'mb-1.5 block text-[10px] font-semibold text-[#52627A]';
 
   function resetForm() {
     setFormData(emptyForm);
@@ -212,175 +212,195 @@ export default function PendampingMagang() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 md:p-6">
-      <div className="mx-auto max-w-6xl space-y-6">
-        <div>
-          <h1 className="text-xl font-bold text-slate-800 md:text-2xl">
+    <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
+      <div className="mx-auto max-w-[1200px]">
+        {/* JUDUL HALAMAN */}
+        <div className="mb-5">
+          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
             Pendamping Magang
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
             Informasi dosen pembimbing, mentor lapangan, dan dosen penguji
             selama pelaksanaan magang.
           </p>
         </div>
 
+        {/* NOTIFIKASI TOAST */}
         {showSuccess && (
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">
-            <span className="flex items-center gap-2">
-              <CheckCircle2 size={17} />
-              {showSuccess}
-            </span>
+          <div
+            role="status"
+            className="fixed right-5 top-5 z-[80] flex w-[326px] max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-lg"
+          >
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+              <CheckCircle2 size={19} />
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <p className="text-[12px] font-semibold text-[#24334D]">
+                Berhasil
+              </p>
+              <p className="mt-1 text-[11px] text-[#71819B]">{showSuccess}</p>
+            </div>
+
             <button
               type="button"
               onClick={() => setShowSuccess('')}
-              aria-label="Tutup pesan"
+              aria-label="Tutup notifikasi"
+              className="rounded-md p-1.5 text-[#8291A8] hover:bg-[#F4F7FC] hover:text-[#172943]"
             >
               <X size={16} />
             </button>
           </div>
         )}
 
-        <section className="rounded-xl border border-blue-300 bg-white p-5 shadow-sm">
-          <div className="mb-4 flex items-center gap-3">
-            <div className="rounded-lg bg-blue-50 p-2.5 text-blue-600">
-              <GraduationCap size={22} />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-slate-800">
-                Dosen Pembimbing
-              </h2>
-              <p className="mt-1 text-xs text-slate-500">
-                Dosen pembimbing yang ditetapkan oleh sistem.
-              </p>
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-blue-300 p-4">
-            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+        {/* DOSEN PEMBIMBING */}
+        <div className="mb-5 rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
+          <div className="border-b border-[#E8EEF7] px-4 py-4 sm:px-5">
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                <GraduationCap size={18} />
+              </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-800">
-                  Dr. I Made Arya Suyasa, S.Kom., M.Kom.
-                </h3>
-                <p className="mt-1 text-xs text-slate-500">
-                  NIP. 198501012010121001
+                <h2 className="text-[13px] font-bold text-[#172943]">
+                  Dosen Pembimbing
+                </h2>
+                <p className="mt-0.5 text-[11px] text-[#71819B]">
+                  Dosen pembimbing yang ditetapkan oleh sistem.
                 </p>
               </div>
-              <span className="inline-flex w-fit items-center gap-1 rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
-                <CheckCircle2 size={13} />
-                Telah Ditentukan
-              </span>
             </div>
+          </div>
 
-            <div className="mt-4 grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2">
-              <div className="flex items-center gap-2 text-xs text-slate-600">
-                <Phone size={15} className="text-slate-400" />
-                081234567890
+          <div className="p-4 sm:p-5">
+            <div className="rounded-lg border border-[#DCE7F8] bg-[#F8FAFF] p-4">
+              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+                <div>
+                  <h3 className="text-[12px] font-bold text-[#172943]">
+                    Dr. I Made Arya Suyasa, S.Kom., M.Kom.
+                  </h3>
+                  <p className="mt-1 text-[10px] text-[#71819B]">
+                    NIP. 198501012010121001
+                  </p>
+                </div>
+                <span className="inline-flex w-fit items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[9px] font-semibold text-emerald-600">
+                  <CheckCircle2 size={12} />
+                  Telah Ditentukan
+                </span>
               </div>
-              <div className="flex items-center gap-2 break-all text-xs text-slate-600">
-                <Mail size={15} className="shrink-0 text-slate-400" />
-                dosen.pembimbing@undiksha.ac.id
+
+              <div className="mt-4 grid gap-3 border-t border-[#EDF1F7] pt-3 sm:grid-cols-2">
+                <div className="flex items-center gap-2 text-[10px] text-[#465670]">
+                  <Phone size={13} className="text-[#8EA3C0]" />
+                  081234567890
+                </div>
+                <div className="flex items-center gap-2 break-all text-[10px] text-[#465670]">
+                  <Mail size={13} className="shrink-0 text-[#8EA3C0]" />
+                  dosen.pembimbing@undiksha.ac.id
+                </div>
               </div>
             </div>
           </div>
-        </section>
+        </div>
 
-        <section className="rounded-xl border border-blue-300 bg-white p-5 shadow-sm">
-          <div className="mb-5 flex items-center justify-between gap-3">
-            <div>
-              <h2 className="text-base font-bold text-slate-800">
-                Mentor Lapangan
-              </h2>
-              <p className="mt-1 text-xs text-slate-500">
-                Pilih mentor yang akan membimbing selama magang.
-              </p>
+        {/* MENTOR LAPANGAN */}
+        <div className="mb-5 rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
+          <div className="flex flex-col gap-3 border-b border-[#E8EEF7] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                <UserRound size={18} />
+              </div>
+              <div>
+                <h2 className="text-[13px] font-bold text-[#172943]">
+                  Mentor Lapangan
+                </h2>
+                <p className="mt-0.5 text-[11px] text-[#71819B]">
+                  Pilih mentor yang akan membimbing selama magang.
+                </p>
+              </div>
             </div>
 
             <button
               type="button"
               onClick={openAddModal}
-              className="flex shrink-0 items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-medium text-white transition hover:bg-blue-700"
+              className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-3.5 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
             >
-              <Plus size={15} />
+              <Plus size={14} />
               Tambah Mentor
             </button>
           </div>
 
           {fixedMentor ? (
-            <div className="rounded-xl border border-blue-300 p-4">
-              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-                <div>
-                  <h3 className="text-sm font-bold text-slate-800">
-                    {fixedMentor.name}
-                  </h3>
-                  <p className="mt-1 text-xs text-slate-500">
-                    {fixedMentor.position}
-                  </p>
-                  <p className="mt-1 text-xs text-slate-500">
-                    {fixedMentor.company}
-                  </p>
+            <div className="p-4 sm:p-5">
+              <div className="rounded-lg border border-[#DCE7F8] bg-[#F8FAFF] p-4">
+                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+                  <div>
+                    <h3 className="text-[12px] font-bold text-[#172943]">
+                      {fixedMentor.name}
+                    </h3>
+                    <p className="mt-1 text-[10px] text-[#71819B]">
+                      {fixedMentor.position} • {fixedMentor.company}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={openEditModal}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#B8CCFF] bg-white px-3 text-[10px] font-semibold text-[#3569F6] transition hover:bg-[#EEF4FF]"
+                  >
+                    <Pencil size={12} />
+                    Ubah Data
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={openEditModal}
-                  className="flex w-fit items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-medium text-white hover:bg-blue-700"
-                >
-                  <Pencil size={14} />
-                  Ubah Data
-                </button>
-              </div>
 
-              <div className="mt-4 space-y-3 border-t border-slate-100 pt-4">
-                <div className="flex items-start gap-2 text-xs text-slate-600">
-                  <Mail size={15} className="mt-0.5 shrink-0 text-slate-400" />
-                  <span className="break-all">{fixedMentor.email}</span>
+                <div className="mt-4 space-y-2 border-t border-[#EDF1F7] pt-3">
+                  <div className="flex items-start gap-2 text-[10px] text-[#465670]">
+                    <Mail size={13} className="mt-0.5 shrink-0 text-[#8EA3C0]" />
+                    <span className="break-all">{fixedMentor.email}</span>
+                  </div>
+                  <div className="flex items-start gap-2 text-[10px] text-[#465670]">
+                    <Phone size={13} className="mt-0.5 shrink-0 text-[#8EA3C0]" />
+                    <span>{fixedMentor.phone}</span>
+                  </div>
+                  <div className="flex items-start gap-2 text-[10px] text-[#465670]">
+                    <BriefcaseBusiness
+                      size={13}
+                      className="mt-0.5 shrink-0 text-[#8EA3C0]"
+                    />
+                    <span>{fixedMentor.company}</span>
+                  </div>
                 </div>
-                <div className="flex items-start gap-2 text-xs text-slate-600">
-                  <Phone size={15} className="mt-0.5 shrink-0 text-slate-400" />
-                  <span>{fixedMentor.phone}</span>
-                </div>
-                <div className="flex items-start gap-2 text-xs text-slate-600">
-                  <BriefcaseBusiness
-                    size={15}
-                    className="mt-0.5 shrink-0 text-slate-400"
-                  />
-                  <span>{fixedMentor.company}</span>
-                </div>
-              </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-                <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
-                  <CheckCircle2 size={13} />
-                  Mentor Dipilih
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setFixedMentor(null)}
-                  className="text-xs font-medium text-blue-600 hover:text-blue-700"
-                >
-                  Ganti Mentor
-                </button>
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#EDF1F7] pt-3">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[9px] font-semibold text-emerald-600">
+                    <CheckCircle2 size={12} />
+                    Mentor Dipilih
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setFixedMentor(null)}
+                    className="text-[10px] font-semibold text-[#3569F6] transition hover:underline"
+                  >
+                    Ganti Mentor
+                  </button>
+                </div>
               </div>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-3 p-4 sm:p-5">
               {mentors.map((mentor) => (
                 <div
                   key={mentor.id}
-                  className="flex flex-col justify-between gap-3 rounded-xl border border-blue-300 p-4 sm:flex-row sm:items-center"
+                  className="flex flex-col justify-between gap-3 rounded-lg border border-[#DCE7F8] bg-white p-4 transition hover:border-[#B8CCFF] hover:bg-[#FCFDFF] sm:flex-row sm:items-center"
                 >
                   <div className="flex items-start gap-3">
-                    <div className="rounded-lg bg-blue-50 p-2.5 text-blue-600">
-                      <UserRound size={20} />
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                      <UserRound size={18} />
                     </div>
                     <div>
-                      <h3 className="text-sm font-semibold text-slate-800">
+                      <h3 className="text-[12px] font-bold text-[#172943]">
                         {mentor.name}
                       </h3>
-                      <p className="mt-1 text-xs text-slate-500">
-                        {mentor.position}
-                      </p>
-                      <p className="mt-1 text-xs text-slate-500">
-                        {mentor.company}
+                      <p className="mt-1 text-[10px] text-[#71819B]">
+                        {mentor.position} • {mentor.company}
                       </p>
                     </div>
                   </div>
@@ -390,7 +410,7 @@ export default function PendampingMagang() {
                       setSelectedMentor(mentor);
                       setModal('select');
                     }}
-                    className="w-full rounded-lg bg-blue-600 px-4 py-2 text-xs font-medium text-white hover:bg-blue-700 sm:w-auto"
+                    className="inline-flex h-8 items-center justify-center rounded-md border border-[#B8CCFF] bg-white px-3.5 text-[10px] font-semibold text-[#3569F6] transition hover:bg-[#EEF4FF] sm:w-auto"
                   >
                     Pilih Mentor
                   </button>
@@ -398,94 +418,107 @@ export default function PendampingMagang() {
               ))}
 
               {mentors.length === 0 && (
-                <div className="rounded-xl border border-dashed border-blue-300 py-8 text-center">
-                  <UserRound size={28} className="mx-auto text-slate-400" />
-                  <p className="mt-3 text-sm text-slate-600">
-                    Belum ada data mentor.
+                <div className="py-10 text-center">
+                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#EEF4FF] text-[#3569F6]">
+                    <UserRound size={22} />
+                  </div>
+                  <p className="text-[11px] font-semibold text-[#52627A]">
+                    Belum ada data mentor
                   </p>
-                  <p className="mt-1 text-xs text-slate-400">
+                  <p className="mt-1 text-[10px] text-[#91A0B5]">
                     Klik Tambah Mentor untuk menambahkan data.
                   </p>
                 </div>
               )}
             </div>
           )}
-        </section>
+        </div>
 
-        <section className="rounded-xl border border-blue-300 bg-white p-5 shadow-sm">
-          <div className="mb-4 flex items-center gap-3">
-            <div className="rounded-lg bg-purple-50 p-2.5 text-purple-600">
-              <GraduationCap size={22} />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-slate-800">
-                Dosen Penguji
-              </h2>
-              <p className="mt-1 text-xs text-slate-500">
-                Informasi dosen penguji kegiatan magang.
-              </p>
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-dashed border-slate-300 p-5">
-            <div className="flex items-start gap-3">
-              <div className="rounded-lg bg-amber-50 p-2 text-amber-600">
-                <Info size={20} />
+        {/* DOSEN PENGUJI */}
+        <div className="rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
+          <div className="border-b border-[#E8EEF7] px-4 py-4 sm:px-5">
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                <GraduationCap size={18} />
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-slate-800">
-                  Dosen Penguji Belum Ditentukan
-                </h3>
-                <p className="mt-1 text-xs leading-5 text-slate-500">
-                  Informasi dosen penguji akan ditampilkan setelah penetapan
-                  dilakukan oleh pihak program studi.
+                <h2 className="text-[13px] font-bold text-[#172943]">
+                  Dosen Penguji
+                </h2>
+                <p className="mt-0.5 text-[11px] text-[#71819B]">
+                  Informasi dosen penguji kegiatan magang.
                 </p>
               </div>
             </div>
-            <div className="mt-4 border-t border-slate-100 pt-4">
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700">
-                <Info size={13} />
-                Menunggu Penetapan
-              </span>
+          </div>
+
+          <div className="p-4 sm:p-5">
+            <div className="rounded-lg border border-[#DCE7F8] bg-[#F8FAFF] p-4">
+              <div className="flex items-start gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                  <Info size={18} />
+                </div>
+                <div>
+                  <h3 className="text-[12px] font-bold text-[#172943]">
+                    Dosen Penguji Belum Ditentukan
+                  </h3>
+                  <p className="mt-1 text-[10px] leading-5 text-[#71819B]">
+                    Informasi dosen penguji akan ditampilkan setelah penetapan
+                    dilakukan oleh pihak program studi.
+                  </p>
+                </div>
+              </div>
+              <div className="mt-4 border-t border-[#EDF1F7] pt-3">
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[9px] font-semibold text-amber-600">
+                  <Info size={12} />
+                  Menunggu Penetapan
+                </span>
+              </div>
             </div>
           </div>
-        </section>
+        </div>
       </div>
 
       {modal === 'add' && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-3 sm:p-5"
-          onClick={closeModal}
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-3 sm:p-5"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) closeModal();
+          }}
         >
           <div
-            className="my-auto w-full max-w-[465px] overflow-hidden rounded-xl border border-blue-300 bg-white shadow-2xl"
+            className="flex max-h-[92vh] w-full max-w-[480px] flex-col overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-start justify-between border-b border-slate-100 px-4 py-4 sm:px-5">
-              <div>
-                <h2 className="text-sm font-bold text-slate-800">
-                  Tambah Mentor Lapangan
-                </h2>
-                <p className="mt-1 text-[10px] text-slate-500">
-                  Masukkan data mentor dari instansi tempat Anda melaksanakan
-                  Magang.
-                </p>
+            <div className="flex shrink-0 items-center justify-between border-b border-[#E8EEF7] bg-white px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                  <UserRound size={18} />
+                </div>
+                <div>
+                  <h2 className="text-[14px] font-bold text-[#172943]">
+                    Tambah Mentor Lapangan
+                  </h2>
+                  <p className="mt-0.5 text-[10px] text-[#8291A8]">
+                    Masukkan data mentor dari instansi tempat Anda melaksanakan
+                    Magang.
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={closeModal}
                 aria-label="Tutup modal"
-                className="ml-3 rounded p-1 text-slate-400 hover:bg-slate-100"
+                className="rounded-md p-1.5 text-[#8291A8] hover:bg-[#F4F7FC] hover:text-[#172943]"
               >
-                <X size={17} />
+                <X size={18} />
               </button>
             </div>
 
-            <form onSubmit={handleAddMentor}>
-              <div className="max-h-[75vh] space-y-4 overflow-y-auto px-4 py-4 sm:px-5">
+            <form onSubmit={handleAddMentor} className="flex min-h-0 flex-1 flex-col">
+              <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
                 <div>
-                  <h3 className="mb-3 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-700">
-                    <span className="h-3 w-1 rounded-full bg-blue-600" />
+                  <h3 className="mb-3 text-[12px] font-bold text-[#273750]">
                     Data Mentor Lapangan
                   </h3>
 
@@ -580,7 +613,7 @@ export default function PendampingMagang() {
                           })
                         }
                         placeholder="Nama instansi tempat magang"
-                        className={`${inputClass} bg-slate-50`}
+                        className={inputClass}
                       />
                     </div>
 
@@ -596,34 +629,33 @@ export default function PendampingMagang() {
                         }
                         rows={2}
                         placeholder="Tambahkan informasi mentor jika diperlukan."
-                        className={`${inputClass} resize-y`}
+                        className="w-full resize-none rounded-md border border-[#B8CCFF] bg-white p-2.5 text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF] transition focus:border-[#3569F6]"
                       />
                     </div>
                   </div>
                 </div>
 
-                <div className="border-t border-slate-100 pt-4">
-                  <h3 className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-700">
-                    <span className="h-3 w-1 rounded-full bg-blue-600" />
+                <div className="border-t border-[#E8EEF7] pt-4">
+                  <h3 className="mb-1 text-[12px] font-bold text-[#273750]">
                     Verifikasi Email Mentor
                   </h3>
-                  <p className="mb-3 text-[10px] leading-4 text-slate-500">
+                  <p className="mb-3 text-[10px] leading-5 text-[#71819B]">
                     Klik tombol di bawah untuk mengirim kode verifikasi ke email
                     mentor. Pada versi ini, proses verifikasi masih berupa
                     simulasi.
                   </p>
 
-                  <div className="rounded-lg border border-blue-300 p-3">
+                  <div className="rounded-lg border border-[#DCE7F8] bg-[#F8FAFF] p-3.5">
                     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                       <div className="flex min-w-0 items-center gap-2">
-                        <div className="rounded-full bg-blue-50 p-2 text-blue-600">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
                           <Mail size={15} />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-[9px] text-slate-400">
-                            Alamat Email Mentor Tujuan:
+                          <p className="text-[10px] font-semibold text-[#8291A8]">
+                            Alamat Email Tujuan:
                           </p>
-                          <p className="break-all text-[10px] font-semibold text-slate-700">
+                          <p className="break-all text-[11px] font-medium text-[#273750]">
                             {formData.email || 'Belum ada email'}
                           </p>
                         </div>
@@ -635,15 +667,15 @@ export default function PendampingMagang() {
                         disabled={
                           verificationSent && !emailVerified && countdown > 0
                         }
-                        className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md bg-blue-600 px-3 py-2 text-[10px] font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-3 text-[10px] font-semibold text-white transition hover:bg-[#2857E4] disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <Send size={12} />
-                        Kirim Kode Verifikasi
+                        Kirim Kode
                       </button>
                     </div>
 
                     {verificationSent && (
-                      <div className="mt-3 flex items-start gap-2 rounded-md border border-blue-100 bg-blue-50 p-2.5 text-[10px] leading-4 text-blue-700">
+                      <div className="mt-3 flex items-start gap-2 rounded-md border border-blue-100 bg-[#EEF4FF] p-2.5 text-[10px] leading-5 text-[#3569F6]">
                         <Info size={13} className="mt-0.5 shrink-0" />
                         <p>
                           Kode verifikasi simulasi: <strong>849201</strong>.
@@ -672,7 +704,7 @@ export default function PendampingMagang() {
                         <button
                           type="button"
                           onClick={checkVerificationCode}
-                          className="shrink-0 rounded-md bg-slate-800 px-3 py-2 text-[10px] font-semibold text-white hover:bg-slate-700"
+                          className="shrink-0 rounded-md border border-[#DCE5F1] bg-white px-3 py-1.5 text-[10px] font-semibold text-[#52627A] transition hover:bg-[#F4F7FC]"
                         >
                           Cek Kode
                         </button>
@@ -681,10 +713,10 @@ export default function PendampingMagang() {
 
                     {verificationMessage && (
                       <div
-                        className={`mt-3 flex items-start gap-2 rounded-md border p-2.5 text-[10px] leading-4 ${
+                        className={`mt-3 flex items-start gap-2 rounded-md border p-2.5 text-[10px] leading-5 ${
                           emailVerified
-                            ? 'border-green-200 bg-green-50 text-green-700'
-                            : 'border-blue-100 bg-blue-50 text-blue-700'
+                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                            : 'border-blue-100 bg-[#EEF4FF] text-[#3569F6]'
                         }`}
                       >
                         {emailVerified ? (
@@ -697,14 +729,14 @@ export default function PendampingMagang() {
                     )}
 
                     {emailVerified && (
-                      <div className="mt-3 flex items-center gap-2 rounded-md border border-green-200 bg-green-50 p-2.5 text-[10px] font-semibold text-green-700">
+                      <div className="mt-3 flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 p-2.5 text-[10px] font-semibold text-emerald-700">
                         <CheckCircle2 size={14} />
                         Email mentor terverifikasi (simulasi).
                       </div>
                     )}
 
                     {verificationSent && !emailVerified && (
-                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[9px] text-slate-500">
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#71819B]">
                         <span className="flex items-center gap-1">
                           <Clock3 size={12} />
                           Simulasi waktu kirim ulang: {countdown} detik
@@ -718,7 +750,7 @@ export default function PendampingMagang() {
                               'Kode simulasi siap digunakan kembali: 849201.',
                             );
                           }}
-                          className="font-medium text-blue-600 hover:text-blue-700 disabled:cursor-not-allowed disabled:text-slate-400"
+                          className="text-[10px] font-semibold text-[#3569F6] transition hover:underline disabled:cursor-not-allowed disabled:text-[#8291A8]"
                         >
                           Kirim Ulang Kode
                         </button>
@@ -728,21 +760,21 @@ export default function PendampingMagang() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-3 border-t border-slate-100 bg-slate-50 px-4 py-3 sm:px-5">
-                <p className="text-[9px] text-slate-500">
+              <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[#E8EEF7] bg-white px-5 py-4">
+                <p className="text-[10px] text-[#8291A8]">
                   <span className="text-red-500">*</span> Wajib diisi
                 </p>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={closeModal}
-                    className="rounded-md border border-slate-200 bg-white px-3 py-2 text-[10px] font-medium text-slate-600 hover:bg-slate-100"
+                    className="h-9 rounded-md border border-[#DCE5F1] px-4 text-[10px] font-semibold text-[#52627A] transition hover:bg-[#F4F7FC]"
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-2 text-[10px] font-semibold text-white hover:bg-blue-700"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
                   >
                     <CheckCircle2 size={13} />
                     Simpan Mentor
@@ -756,20 +788,27 @@ export default function PendampingMagang() {
 
       {modal === 'select' && selectedMentor && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
-          onClick={() => {
-            setSelectedMentor(null);
-            setModal(null);
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-3 sm:p-5"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) {
+              setSelectedMentor(null);
+              setModal(null);
+            }
           }}
         >
           <div
-            className="w-full max-w-md rounded-xl border border-blue-300 bg-white shadow-xl"
+            className="w-full max-w-md overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-slate-100 p-5">
-              <h2 className="text-base font-bold text-slate-800">
-                Pilih Mentor
-              </h2>
+            <div className="flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                  <UserRound size={18} />
+                </div>
+                <h2 className="text-[14px] font-bold text-[#172943]">
+                  Pilih Mentor
+                </h2>
+              </div>
               <button
                 type="button"
                 onClick={() => {
@@ -777,49 +816,46 @@ export default function PendampingMagang() {
                   setModal(null);
                 }}
                 aria-label="Tutup modal"
-                className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"
+                className="rounded-md p-1.5 text-[#8291A8] hover:bg-[#F4F7FC] hover:text-[#172943]"
               >
-                <X size={20} />
+                <X size={18} />
               </button>
             </div>
 
             <div className="p-5">
-              <p className="text-sm text-slate-600">
+              <p className="text-[11px] leading-5 text-[#71819B]">
                 Apakah kamu yakin ingin memilih mentor berikut?
               </p>
-              <div className="mt-4 rounded-xl border border-blue-100 bg-blue-50/50 p-4">
-                <h3 className="text-sm font-bold text-slate-800">
+              <div className="mt-3 rounded-lg border border-[#DCE7F8] bg-[#F8FAFF] p-4">
+                <h3 className="text-[12px] font-bold text-[#172943]">
                   {selectedMentor.name}
                 </h3>
-                <p className="mt-1 text-xs text-slate-500">
-                  {selectedMentor.position}
+                <p className="mt-1 text-[10px] text-[#71819B]">
+                  {selectedMentor.position} • {selectedMentor.company}
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
-                  {selectedMentor.company}
-                </p>
-                <div className="mt-3 space-y-2 text-xs text-slate-600">
-                  <p className="break-all">{selectedMentor.email}</p>
-                  <p>{selectedMentor.phone}</p>
+                <div className="mt-3 space-y-1.5 border-t border-[#EDF1F7] pt-3 text-[10px] text-[#465670]">
+                  <p className="break-all">Email: {selectedMentor.email}</p>
+                  <p>Telepon: {selectedMentor.phone}</p>
                 </div>
               </div>
 
-              <div className="mt-5 flex justify-end gap-2">
+              <div className="mt-5 flex justify-end gap-2 border-t border-[#E8EEF7] pt-4">
                 <button
                   type="button"
                   onClick={() => {
                     setSelectedMentor(null);
                     setModal(null);
                   }}
-                  className="rounded-lg border border-slate-200 px-4 py-2.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                  className="h-9 rounded-md border border-[#DCE5F1] px-4 text-[10px] font-semibold text-[#52627A] transition hover:bg-[#F4F7FC]"
                 >
                   Batal
                 </button>
                 <button
                   type="button"
                   onClick={handleSelectMentor}
-                  className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-medium text-white hover:bg-blue-700"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
                 >
-                  <CheckCircle2 size={15} />
+                  <CheckCircle2 size={13} />
                   Ya, Pilih Mentor
                 </button>
               </div>
@@ -830,120 +866,129 @@ export default function PendampingMagang() {
 
       {modal === 'edit' && fixedMentor && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4"
-          onClick={closeModal}
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-3 sm:p-5"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) closeModal();
+          }}
         >
           <div
-            className="my-auto w-full max-w-lg rounded-xl border border-blue-300 bg-white shadow-xl"
+            className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-slate-100 p-5">
-              <div>
-                <h2 className="text-base font-bold text-slate-800">
-                  Ubah Data Mentor
-                </h2>
-                <p className="mt-1 text-xs text-slate-500">
-                  Perbarui informasi mentor yang dipilih.
-                </p>
+            <div className="flex shrink-0 items-center justify-between border-b border-[#E8EEF7] px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                  <UserRound size={18} />
+                </div>
+                <div>
+                  <h2 className="text-[14px] font-bold text-[#172943]">
+                    Ubah Data Mentor
+                  </h2>
+                  <p className="mt-0.5 text-[10px] text-[#8291A8]">
+                    Perbarui informasi mentor yang dipilih.
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={closeModal}
                 aria-label="Tutup modal"
-                className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"
+                className="rounded-md p-1.5 text-[#8291A8] hover:bg-[#F4F7FC] hover:text-[#172943]"
               >
-                <X size={20} />
+                <X size={18} />
               </button>
             </div>
 
-            <form onSubmit={handleEditMentor} className="space-y-4 p-5">
-              <div>
-                <label className={labelClass}>Nama Lengkap</label>
-                <input
-                  required
-                  value={formData.name}
-                  onChange={(event) =>
-                    setFormData({ ...formData, name: event.target.value })
-                  }
-                  className={inputClass}
-                />
+            <form onSubmit={handleEditMentor} className="flex min-h-0 flex-1 flex-col">
+              <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
+                <div>
+                  <label className={labelClass}>Nama Lengkap</label>
+                  <input
+                    required
+                    value={formData.name}
+                    onChange={(event) =>
+                      setFormData({ ...formData, name: event.target.value })
+                    }
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Jabatan</label>
+                  <input
+                    required
+                    value={formData.position}
+                    onChange={(event) =>
+                      setFormData({ ...formData, position: event.target.value })
+                    }
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Nama Instansi</label>
+                  <input
+                    required
+                    value={formData.company}
+                    onChange={(event) =>
+                      setFormData({ ...formData, company: event.target.value })
+                    }
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Email</label>
+                  <input
+                    required
+                    type="email"
+                    value={formData.email}
+                    onChange={(event) =>
+                      setFormData({ ...formData, email: event.target.value })
+                    }
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Nomor Telepon</label>
+                  <input
+                    required
+                    type="tel"
+                    value={formData.phone}
+                    onChange={(event) =>
+                      setFormData({ ...formData, phone: event.target.value })
+                    }
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Keterangan Tambahan</label>
+                  <textarea
+                    value={formData.notes}
+                    onChange={(event) =>
+                      setFormData({ ...formData, notes: event.target.value })
+                    }
+                    rows={2}
+                    className="w-full resize-none rounded-md border border-[#B8CCFF] bg-white p-2.5 text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF] transition focus:border-[#3569F6]"
+                  />
+                </div>
               </div>
 
-              <div>
-                <label className={labelClass}>Jabatan</label>
-                <input
-                  required
-                  value={formData.position}
-                  onChange={(event) =>
-                    setFormData({ ...formData, position: event.target.value })
-                  }
-                  className={inputClass}
-                />
-              </div>
-
-              <div>
-                <label className={labelClass}>Nama Instansi</label>
-                <input
-                  required
-                  value={formData.company}
-                  onChange={(event) =>
-                    setFormData({ ...formData, company: event.target.value })
-                  }
-                  className={inputClass}
-                />
-              </div>
-
-              <div>
-                <label className={labelClass}>Email</label>
-                <input
-                  required
-                  type="email"
-                  value={formData.email}
-                  onChange={(event) =>
-                    setFormData({ ...formData, email: event.target.value })
-                  }
-                  className={inputClass}
-                />
-              </div>
-
-              <div>
-                <label className={labelClass}>Nomor Telepon</label>
-                <input
-                  required
-                  type="tel"
-                  value={formData.phone}
-                  onChange={(event) =>
-                    setFormData({ ...formData, phone: event.target.value })
-                  }
-                  className={inputClass}
-                />
-              </div>
-
-              <div>
-                <label className={labelClass}>Keterangan Tambahan</label>
-                <textarea
-                  value={formData.notes}
-                  onChange={(event) =>
-                    setFormData({ ...formData, notes: event.target.value })
-                  }
-                  rows={2}
-                  className={inputClass}
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+              <div className="flex shrink-0 justify-end gap-2 border-t border-[#E8EEF7] bg-white px-5 py-4">
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="rounded-lg border border-slate-200 px-4 py-2.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                  className="h-9 rounded-md border border-[#DCE5F1] px-4 text-[10px] font-semibold text-[#52627A] transition hover:bg-[#F4F7FC]"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-medium text-white hover:bg-blue-700"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
                 >
-                  <CheckCircle2 size={15} />
+                  <CheckCircle2 size={13} />
                   Simpan Perubahan
                 </button>
               </div>

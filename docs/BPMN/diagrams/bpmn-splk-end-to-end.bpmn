@@ -1,0 +1,1052 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_SPLK_EndToEnd"
+                  targetNamespace="http://bpmn.io/schema/bpmn"
+                  exporter="Antigravity BPMN Engine" exporterVersion="2.0">
+  <bpmn:collaboration id="Collaboration_SPLK">
+    <bpmn:participant id="Participant_SPLK" name="SISTEM PEMBELAJARAN LUAR KAMPUS (SPLK) - UNIVERSITAS PENDIDIKAN GANESHA" processRef="Process_SPLK_EndToEnd" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_SPLK_EndToEnd" name="End-to-End Business Process SPLK (10 Roles)" isExecutable="true">
+    <bpmn:laneSet id="LaneSet_SPLK">
+      <bpmn:lane id="Lane_Admin" name="Admin SPLK">
+        <bpmn:flowNodeRef>Start_SPLK</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Adm_Akademik</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Adm_Users</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_OpMagang" name="Operator Magang">
+        <bpmn:flowNodeRef>Task_OpM_Periode</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_OpM_Tempat</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_OpM_Lock</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_OpM_ApprSPD</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_OpM_Rekap</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_OpKKN" name="Operator KKN">
+        <bpmn:flowNodeRef>Task_OpK_Periode</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_OpK_Wilayah</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_OpK_Ploting</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_OpK_ApprSPD</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_OpK_Rekap</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_OpAM" name="Operator AM">
+        <bpmn:flowNodeRef>Task_OpA_Periode</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_OpA_Sekolah</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_OpA_Ploting</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_OpA_ApprSPD</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_OpA_Rekap</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Mhs" name="Mahasiswa (SPLK)">
+        <bpmn:flowNodeRef>Task_Mhs_Login</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Mhs_Program</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Mhs_MagTempat</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Mhs_MagJurnal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Mhs_LapMagang</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Mhs_WaitKKN</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Mhs_KKNJurnal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Mhs_LapKKN</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Mhs_AMJurnal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Mhs_LapAM</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Mhs_Selesai</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_SPLK</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_PICMagang" name="PIC Magang / Mitra">
+        <bpmn:flowNodeRef>Task_PIC_Verif</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_PIC_Tempat</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PIC_Assign</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PIC_NilaiMitra</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_DosMagang" name="Dosen Pembimbing Magang">
+        <bpmn:flowNodeRef>Task_DosM_Bimbingan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_DosM_ValLog</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_DosM_ReqSPD</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_DosM_NilaiBim</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_DosM_NilaiUji</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_DosKKN" name="Dosen Pembimbing KKN">
+        <bpmn:flowNodeRef>Task_DosK_Desa</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_DosK_Monitor</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_DosK_BuktiSPD</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_DosK_NilaiBim</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_DosK_NilaiUji</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_DosAM" name="Dosen Pembimbing AM">
+        <bpmn:flowNodeRef>Task_DosA_Sekolah</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_DosA_Diskusi</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_DosA_BookingSPD</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_DosA_Nilai</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_GuruAM" name="Guru Pamong (AM)">
+        <bpmn:flowNodeRef>Task_GuruA_Sekolah</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_GuruA_BimKelas</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_GuruA_Nilai</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_SPLK" name="Mulai Siklus Akademik SPLK">
+      <bpmn:outgoing>F_Adm1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_Adm_Akademik" name="Setup Tahun Akademik &amp; Periode Program">
+      <bpmn:incoming>F_Adm1</bpmn:incoming>
+      <bpmn:outgoing>F_Adm2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Adm_Users" name="Kelola Master Data User, Prodi &amp; Fakultas">
+      <bpmn:incoming>F_Adm2</bpmn:incoming>
+      <bpmn:outgoing>F_Adm_OpM</bpmn:outgoing>
+      <bpmn:outgoing>F_Adm_OpK</bpmn:outgoing>
+      <bpmn:outgoing>F_Adm_OpA</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_OpM_Periode" name="Setup Periode &amp; Jadwal Magang">
+      <bpmn:incoming>F_Adm_OpM</bpmn:incoming>
+      <bpmn:outgoing>F_OpM_Tempat</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_OpM_Tempat" name="Validasi Master Mitra &amp; Kuota Magang">
+      <bpmn:incoming>F_OpM_Tempat</bpmn:incoming>
+      <bpmn:outgoing>F_OpM_Ready</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_OpM_Lock" name="Kunci &amp; Terbitkan SK Penempatan Magang">
+      <bpmn:incoming>F_PIC_ToLock</bpmn:incoming>
+      <bpmn:outgoing>F_OpM_Ploted</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_OpM_ApprSPD" name="Verifikasi &amp; Approval SPD Monitoring Magang">
+      <bpmn:incoming>F_DosM_ReqSPD</bpmn:incoming>
+      <bpmn:outgoing>F_OpM_SPDAppr</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_OpM_Rekap" name="Rekapitulasi Nilai Akhir &amp; Cetak Sertifikat Magang">
+      <bpmn:incoming>F_PIC_ToRekap</bpmn:incoming>
+      <bpmn:incoming>F_DosM_ToRekap</bpmn:incoming>
+      <bpmn:outgoing>F_OpM_Done</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_OpK_Periode" name="Setup Periode &amp; Gelombang KKN">
+      <bpmn:incoming>F_Adm_OpK</bpmn:incoming>
+      <bpmn:outgoing>F_OpK_Wilayah</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_OpK_Wilayah" name="Kelola Wilayah &amp; Kuota Desa KKN">
+      <bpmn:incoming>F_OpK_Wilayah</bpmn:incoming>
+      <bpmn:outgoing>F_OpK_Ready</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_OpK_Ploting" name="Ploting Kelompok Desa &amp; Penetapan DPL">
+      <bpmn:incoming>F_Mhs_RegKKN</bpmn:incoming>
+      <bpmn:outgoing>F_OpK_Ploted</bpmn:outgoing>
+      <bpmn:outgoing>F_OpK_ToDosK</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_OpK_ApprSPD" name="Verifikasi &amp; Approval SPD Monev KKN">
+      <bpmn:incoming>F_DosK_ReqSPD</bpmn:incoming>
+      <bpmn:outgoing>F_OpK_SPDAppr</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_OpK_Rekap" name="Rekapitulasi Nilai Bimbingan &amp; Ujian KKN">
+      <bpmn:incoming>F_DosK_ToRekapBim</bpmn:incoming>
+      <bpmn:incoming>F_DosK_ToRekapUji</bpmn:incoming>
+      <bpmn:outgoing>F_OpK_Done</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_OpA_Periode" name="Setup Periode Asistensi Mengajar">
+      <bpmn:incoming>F_Adm_OpA</bpmn:incoming>
+      <bpmn:outgoing>F_OpA_Sekolah</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_OpA_Sekolah" name="Kelola Sekolah Mitra &amp; Kuota AM">
+      <bpmn:incoming>F_OpA_Sekolah</bpmn:incoming>
+      <bpmn:outgoing>F_OpA_Ready</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_OpA_Ploting" name="Ploting Sekolah, Dosen AM &amp; Guru Pamong">
+      <bpmn:incoming>F_ToAM</bpmn:incoming>
+      <bpmn:outgoing>F_OpA_Ploted</bpmn:outgoing>
+      <bpmn:outgoing>F_OpA_ToDosA</bpmn:outgoing>
+      <bpmn:outgoing>F_OpA_ToGuruA</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_OpA_ApprSPD" name="Verifikasi &amp; Approval SPD Supervisi AM">
+      <bpmn:incoming>F_DosA_ReqSPD</bpmn:incoming>
+      <bpmn:outgoing>F_OpA_SPDAppr</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_OpA_Rekap" name="Konversi Nilai Akhir Gabungan (Dosen &amp; Pamong)">
+      <bpmn:incoming>F_DosA_ToRekap</bpmn:incoming>
+      <bpmn:incoming>F_GuruA_ToRekap</bpmn:incoming>
+      <bpmn:outgoing>F_OpA_Done</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Mhs_Login" name="Login Mahasiswa &amp; Cek Eligibilitas SKS">
+      <bpmn:incoming>F_OpM_Ready</bpmn:incoming>
+      <bpmn:incoming>F_OpK_Ready</bpmn:incoming>
+      <bpmn:incoming>F_OpA_Ready</bpmn:incoming>
+      <bpmn:outgoing>F_Mhs_Pilih</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_Mhs_Program" name="Pilih Program SPLK">
+      <bpmn:incoming>F_Mhs_Pilih</bpmn:incoming>
+      <bpmn:outgoing>F_ToMagang</bpmn:outgoing>
+      <bpmn:outgoing>F_ToKKN</bpmn:outgoing>
+      <bpmn:outgoing>F_ToAM</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_Mhs_MagTempat" name="Pilih / Ajukan Usulan Tempat Magang">
+      <bpmn:incoming>F_ToMagang</bpmn:incoming>
+      <bpmn:incoming>F_PIC_No</bpmn:incoming>
+      <bpmn:outgoing>F_Mhs_ToPIC</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Mhs_MagJurnal" name="Isi Logbook Harian &amp; Absensi Magang">
+      <bpmn:incoming>F_OpM_Ploted</bpmn:incoming>
+      <bpmn:outgoing>F_Mhs_MagLogDone</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Mhs_LapMagang" name="Unggah Laporan Akhir Magang">
+      <bpmn:outgoing>F_Mhs_ToNilaiMag</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Mhs_WaitKKN" name="Daftar KKN &amp; Registrasi Minat Desa">
+      <bpmn:incoming>F_ToKKN</bpmn:incoming>
+      <bpmn:outgoing>F_Mhs_RegKKN</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Mhs_KKNJurnal" name="Upload Jurnal Kegiatan &amp; Blog KKN Desa">
+      <bpmn:incoming>F_OpK_Ploted</bpmn:incoming>
+      <bpmn:outgoing>F_Mhs_KKNLogDone</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Mhs_LapKKN" name="Unggah Laporan Kelompok &amp; Individu KKN">
+      <bpmn:outgoing>F_Mhs_ToNilaiKKN</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Mhs_AMJurnal" name="Isi Jurnal Mengajar &amp; Presensi Sekolah">
+      <bpmn:incoming>F_OpA_Ploted</bpmn:incoming>
+      <bpmn:outgoing>F_Mhs_AMLogDone</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Mhs_LapAM" name="Unggah Laporan Akhir &amp; Tagihan AM">
+      <bpmn:outgoing>F_Mhs_ToNilaiAM</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_PIC_Verif" name="Verifikasi Berkas Usulan Mitra Magang">
+      <bpmn:incoming>F_Mhs_ToPIC</bpmn:incoming>
+      <bpmn:outgoing>F_PIC_GW</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_PIC_Tempat" name="Keputusan Mitra">
+      <bpmn:incoming>F_PIC_GW</bpmn:incoming>
+      <bpmn:outgoing>F_PIC_No</bpmn:outgoing>
+      <bpmn:outgoing>F_PIC_Yes</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_PIC_Assign" name="Ploting Pembimbing, Mentor &amp; Penguji Magang">
+      <bpmn:incoming>F_PIC_Yes</bpmn:incoming>
+      <bpmn:outgoing>F_PIC_ToLock</bpmn:outgoing>
+      <bpmn:outgoing>F_PIC_ToDosM</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_PIC_NilaiMitra" name="Input Penilaian Mentor Lapangan Magang">
+      <bpmn:incoming>F_Mhs_ToNilaiMag</bpmn:incoming>
+      <bpmn:outgoing>F_PIC_ToRekap</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_DosM_Bimbingan" name="Akses Ruang Kolaboratif &amp; Rekap Mahasiswa">
+      <bpmn:incoming>F_PIC_ToDosM</bpmn:incoming>
+      <bpmn:outgoing>F_DosM_ToVal</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_DosM_ValLog" name="Review &amp; Validasi Logbook Berkala Magang">
+      <bpmn:incoming>F_DosM_ToVal</bpmn:incoming>
+      <bpmn:incoming>F_Mhs_MagLogDone</bpmn:incoming>
+      <bpmn:outgoing>F_DosM_ToSPD</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_DosM_ReqSPD" name="Pengajuan SPD &amp; Upload Laporan Monitoring">
+      <bpmn:incoming>F_DosM_ToSPD</bpmn:incoming>
+      <bpmn:outgoing>F_DosM_ReqSPD</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_DosM_NilaiBim" name="Penilaian Pembimbingan Magang">
+      <bpmn:incoming>F_OpM_SPDAppr</bpmn:incoming>
+      <bpmn:outgoing>F_DosM_ToRekap</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_DosM_NilaiUji" name="Penilaian Ujian Laporan Magang">
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_DosK_Desa" name="Akses Profil Desa, Perangkat &amp; Mahasiswa KKN">
+      <bpmn:incoming>F_OpK_ToDosK</bpmn:incoming>
+      <bpmn:outgoing>F_DosK_ToMon</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_DosK_Monitor" name="Monitoring Blog Mahasiswa &amp; Diskusi KKN">
+      <bpmn:incoming>F_DosK_ToMon</bpmn:incoming>
+      <bpmn:incoming>F_Mhs_KKNLogDone</bpmn:incoming>
+      <bpmn:outgoing>F_DosK_ToSPD</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_DosK_BuktiSPD" name="Upload Bukti Monev &amp; Form SPD KKN">
+      <bpmn:incoming>F_DosK_ToSPD</bpmn:incoming>
+      <bpmn:outgoing>F_DosK_ReqSPD</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_DosK_NilaiBim" name="Penilaian Kelompok Bimbingan (Langsung di Tabel)">
+      <bpmn:incoming>F_OpK_SPDAppr</bpmn:incoming>
+      <bpmn:incoming>F_Mhs_ToNilaiKKN</bpmn:incoming>
+      <bpmn:outgoing>F_DosK_ToRekapBim</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_DosK_NilaiUji" name="Penilaian Kelompok Ujian Desa KKN">
+      <bpmn:outgoing>F_DosK_ToRekapUji</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_DosA_Sekolah" name="Akses Profil Sekolah &amp; Mahasiswa Bimbingan">
+      <bpmn:incoming>F_OpA_ToDosA</bpmn:incoming>
+      <bpmn:outgoing>F_DosA_ToAct</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_DosA_Diskusi" name="Review Jurnal, Link Vicon &amp; Diskusi AM">
+      <bpmn:incoming>F_DosA_ToAct</bpmn:incoming>
+      <bpmn:incoming>F_Mhs_AMLogDone</bpmn:incoming>
+      <bpmn:outgoing>F_DosA_ToSPD</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_DosA_BookingSPD" name="Booking Tanggal &amp; Upload Bukti Supervisi AM">
+      <bpmn:incoming>F_DosA_ToSPD</bpmn:incoming>
+      <bpmn:outgoing>F_DosA_ReqSPD</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_DosA_Nilai" name="Input Penilaian Dosen Pembimbing AM">
+      <bpmn:incoming>F_OpA_SPDAppr</bpmn:incoming>
+      <bpmn:incoming>F_Mhs_ToNilaiAM</bpmn:incoming>
+      <bpmn:outgoing>F_DosA_ToRekap</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_GuruA_Sekolah" name="Akses Daftar Mahasiswa AM di Sekolah">
+      <bpmn:incoming>F_OpA_ToGuruA</bpmn:incoming>
+      <bpmn:outgoing>F_GuruA_ToAct</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_GuruA_BimKelas" name="Bimbingan Praktik Mengajar &amp; Persekolahan">
+      <bpmn:incoming>F_GuruA_ToAct</bpmn:incoming>
+      <bpmn:outgoing>F_GuruA_ToNilai</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_GuruA_Nilai" name="Input Penilaian Guru Pamong AM (Format Form)">
+      <bpmn:incoming>F_GuruA_ToNilai</bpmn:incoming>
+      <bpmn:outgoing>F_GuruA_ToRekap</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Mhs_Selesai" name="Download Transkrip Nilai &amp; SK Yudisium SPLK">
+      <bpmn:incoming>F_OpM_Done</bpmn:incoming>
+      <bpmn:incoming>F_OpK_Done</bpmn:incoming>
+      <bpmn:incoming>F_OpA_Done</bpmn:incoming>
+      <bpmn:outgoing>F_SPLK_End</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_SPLK" name="Siklus Program Selesai">
+      <bpmn:incoming>F_SPLK_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F_Adm1" sourceRef="Start_SPLK" targetRef="Task_Adm_Akademik" />
+    <bpmn:sequenceFlow id="F_Adm2" sourceRef="Task_Adm_Akademik" targetRef="Task_Adm_Users" />
+    <bpmn:sequenceFlow id="F_Adm_OpA" name="Sinkronisasi Operator AM" sourceRef="Task_Adm_Users" targetRef="Task_OpA_Periode" />
+    <bpmn:sequenceFlow id="F_Adm_OpK" name="Sinkronisasi Operator KKN" sourceRef="Task_Adm_Users" targetRef="Task_OpK_Periode" />
+    <bpmn:sequenceFlow id="F_Adm_OpM" name="Sinkronisasi Operator Magang" sourceRef="Task_Adm_Users" targetRef="Task_OpM_Periode" />
+    <bpmn:sequenceFlow id="F_OpM_Tempat" sourceRef="Task_OpM_Periode" targetRef="Task_OpM_Tempat" />
+    <bpmn:sequenceFlow id="F_OpK_Wilayah" sourceRef="Task_OpK_Periode" targetRef="Task_OpK_Wilayah" />
+    <bpmn:sequenceFlow id="F_OpA_Sekolah" sourceRef="Task_OpA_Periode" targetRef="Task_OpA_Sekolah" />
+    <bpmn:sequenceFlow id="F_OpM_Ready" name="Magang Buka" sourceRef="Task_OpM_Tempat" targetRef="Task_Mhs_Login" />
+    <bpmn:sequenceFlow id="F_OpK_Ready" name="KKN Buka" sourceRef="Task_OpK_Wilayah" targetRef="Task_Mhs_Login" />
+    <bpmn:sequenceFlow id="F_OpA_Ready" name="AM Buka" sourceRef="Task_OpA_Sekolah" targetRef="Task_Mhs_Login" />
+    <bpmn:sequenceFlow id="F_Mhs_Pilih" sourceRef="Task_Mhs_Login" targetRef="GW_Mhs_Program" />
+    <bpmn:sequenceFlow id="F_ToMagang" name="Magang" sourceRef="GW_Mhs_Program" targetRef="Task_Mhs_MagTempat" />
+    <bpmn:sequenceFlow id="F_ToKKN" name="KKN" sourceRef="GW_Mhs_Program" targetRef="Task_Mhs_WaitKKN" />
+    <bpmn:sequenceFlow id="F_ToAM" name="AM" sourceRef="GW_Mhs_Program" targetRef="Task_OpA_Ploting" />
+    <bpmn:sequenceFlow id="F_Mhs_ToPIC" name="Usul Mitra" sourceRef="Task_Mhs_MagTempat" targetRef="Task_PIC_Verif" />
+    <bpmn:sequenceFlow id="F_PIC_GW" sourceRef="Task_PIC_Verif" targetRef="GW_PIC_Tempat" />
+    <bpmn:sequenceFlow id="F_PIC_No" name="Ditolak" sourceRef="GW_PIC_Tempat" targetRef="Task_Mhs_MagTempat" />
+    <bpmn:sequenceFlow id="F_PIC_Yes" name="Disetujui" sourceRef="GW_PIC_Tempat" targetRef="Task_PIC_Assign" />
+    <bpmn:sequenceFlow id="F_PIC_ToLock" name="Ploting Lengkap" sourceRef="Task_PIC_Assign" targetRef="Task_OpM_Lock" />
+    <bpmn:sequenceFlow id="F_PIC_ToDosM" name="Notif Dosen" sourceRef="Task_PIC_Assign" targetRef="Task_DosM_Bimbingan" />
+    <bpmn:sequenceFlow id="F_OpM_Ploted" name="Penempatan Magang Aktif" sourceRef="Task_OpM_Lock" targetRef="Task_Mhs_MagJurnal" />
+    <bpmn:sequenceFlow id="F_Mhs_RegKKN" name="Data Mahasiswa" sourceRef="Task_Mhs_WaitKKN" targetRef="Task_OpK_Ploting" />
+    <bpmn:sequenceFlow id="F_OpK_Ploted" name="Penempatan Desa Aktif" sourceRef="Task_OpK_Ploting" targetRef="Task_Mhs_KKNJurnal" />
+    <bpmn:sequenceFlow id="F_OpK_ToDosK" name="Notif DPL" sourceRef="Task_OpK_Ploting" targetRef="Task_DosK_Desa" />
+    <bpmn:sequenceFlow id="F_OpA_Ploted" name="Penempatan Sekolah Aktif" sourceRef="Task_OpA_Ploting" targetRef="Task_Mhs_AMJurnal" />
+    <bpmn:sequenceFlow id="F_OpA_ToDosA" name="Notif Dosen AM" sourceRef="Task_OpA_Ploting" targetRef="Task_DosA_Sekolah" />
+    <bpmn:sequenceFlow id="F_OpA_ToGuruA" name="Notif Guru Pamong" sourceRef="Task_OpA_Ploting" targetRef="Task_GuruA_Sekolah" />
+    <bpmn:sequenceFlow id="F_DosM_ToVal" sourceRef="Task_DosM_Bimbingan" targetRef="Task_DosM_ValLog" />
+    <bpmn:sequenceFlow id="F_Mhs_MagLogDone" name="Submit Logbook" sourceRef="Task_Mhs_MagJurnal" targetRef="Task_DosM_ValLog" />
+    <bpmn:sequenceFlow id="F_DosM_ToSPD" name="Butuh Monitoring" sourceRef="Task_DosM_ValLog" targetRef="Task_DosM_ReqSPD" />
+    <bpmn:sequenceFlow id="F_DosM_ReqSPD" name="Usulan SPD" sourceRef="Task_DosM_ReqSPD" targetRef="Task_OpM_ApprSPD" />
+    <bpmn:sequenceFlow id="F_OpM_SPDAppr" name="SPD Disetujui" sourceRef="Task_OpM_ApprSPD" targetRef="Task_DosM_NilaiBim" />
+    <bpmn:sequenceFlow id="F_DosK_ToMon" sourceRef="Task_DosK_Desa" targetRef="Task_DosK_Monitor" />
+    <bpmn:sequenceFlow id="F_Mhs_KKNLogDone" name="Blog &amp; Jurnal Terbit" sourceRef="Task_Mhs_KKNJurnal" targetRef="Task_DosK_Monitor" />
+    <bpmn:sequenceFlow id="F_DosK_ToSPD" name="Monev Desa" sourceRef="Task_DosK_Monitor" targetRef="Task_DosK_BuktiSPD" />
+    <bpmn:sequenceFlow id="F_DosK_ReqSPD" name="Usul SPD KKN" sourceRef="Task_DosK_BuktiSPD" targetRef="Task_OpK_ApprSPD" />
+    <bpmn:sequenceFlow id="F_OpK_SPDAppr" name="SPD Disetujui" sourceRef="Task_OpK_ApprSPD" targetRef="Task_DosK_NilaiBim" />
+    <bpmn:sequenceFlow id="F_DosA_ToAct" sourceRef="Task_DosA_Sekolah" targetRef="Task_DosA_Diskusi" />
+    <bpmn:sequenceFlow id="F_Mhs_AMLogDone" name="Jurnal AM Terisi" sourceRef="Task_Mhs_AMJurnal" targetRef="Task_DosA_Diskusi" />
+    <bpmn:sequenceFlow id="F_DosA_ToSPD" name="Supervisi Sekolah" sourceRef="Task_DosA_Diskusi" targetRef="Task_DosA_BookingSPD" />
+    <bpmn:sequenceFlow id="F_DosA_ReqSPD" name="Usul SPD AM" sourceRef="Task_DosA_BookingSPD" targetRef="Task_OpA_ApprSPD" />
+    <bpmn:sequenceFlow id="F_OpA_SPDAppr" name="SPD Disetujui" sourceRef="Task_OpA_ApprSPD" targetRef="Task_DosA_Nilai" />
+    <bpmn:sequenceFlow id="F_GuruA_ToAct" sourceRef="Task_GuruA_Sekolah" targetRef="Task_GuruA_BimKelas" />
+    <bpmn:sequenceFlow id="F_GuruA_ToNilai" sourceRef="Task_GuruA_BimKelas" targetRef="Task_GuruA_Nilai" />
+    <bpmn:sequenceFlow id="F_Mhs_ToNilaiMag" name="Laporan Terunggah" sourceRef="Task_Mhs_LapMagang" targetRef="Task_PIC_NilaiMitra" />
+    <bpmn:sequenceFlow id="F_PIC_ToRekap" name="Nilai Mentor" sourceRef="Task_PIC_NilaiMitra" targetRef="Task_OpM_Rekap" />
+    <bpmn:sequenceFlow id="F_DosM_ToRekap" name="Nilai Dosen &amp; Penguji" sourceRef="Task_DosM_NilaiBim" targetRef="Task_OpM_Rekap" />
+    <bpmn:sequenceFlow id="F_Mhs_ToNilaiKKN" name="Laporan Terunggah" sourceRef="Task_Mhs_LapKKN" targetRef="Task_DosK_NilaiBim" />
+    <bpmn:sequenceFlow id="F_DosK_ToRekapBim" name="Nilai Bimbingan (100%)" sourceRef="Task_DosK_NilaiBim" targetRef="Task_OpK_Rekap" />
+    <bpmn:sequenceFlow id="F_DosK_ToRekapUji" name="Nilai Ujian Desa (100%)" sourceRef="Task_DosK_NilaiUji" targetRef="Task_OpK_Rekap" />
+    <bpmn:sequenceFlow id="F_Mhs_ToNilaiAM" name="Tagihan Lengkap" sourceRef="Task_Mhs_LapAM" targetRef="Task_DosA_Nilai" />
+    <bpmn:sequenceFlow id="F_DosA_ToRekap" name="Nilai Dosen (50%)" sourceRef="Task_DosA_Nilai" targetRef="Task_OpA_Rekap" />
+    <bpmn:sequenceFlow id="F_GuruA_ToRekap" name="Nilai Pamong (50%)" sourceRef="Task_GuruA_Nilai" targetRef="Task_OpA_Rekap" />
+    <bpmn:sequenceFlow id="F_OpM_Done" name="Yudisium Magang" sourceRef="Task_OpM_Rekap" targetRef="Task_Mhs_Selesai" />
+    <bpmn:sequenceFlow id="F_OpK_Done" name="Yudisium KKN" sourceRef="Task_OpK_Rekap" targetRef="Task_Mhs_Selesai" />
+    <bpmn:sequenceFlow id="F_OpA_Done" name="Yudisium AM" sourceRef="Task_OpA_Rekap" targetRef="Task_Mhs_Selesai" />
+    <bpmn:sequenceFlow id="F_SPLK_End" sourceRef="Task_Mhs_Selesai" targetRef="End_SPLK" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_SPLK">
+    <bpmndi:BPMNPlane id="BPMNPlane_SPLK" bpmnElement="Collaboration_SPLK">
+      <bpmndi:BPMNShape id="Participant_SPLK_di" bpmnElement="Participant_SPLK" isHorizontal="true">
+        <dc:Bounds x="210" y="90" width="3250" height="1450" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Admin_di" bpmnElement="Lane_Admin" isHorizontal="true">
+        <dc:Bounds x="240" y="90" width="3220" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_OpMagang_di" bpmnElement="Lane_OpMagang" isHorizontal="true">
+        <dc:Bounds x="240" y="230" width="3220" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_OpKKN_di" bpmnElement="Lane_OpKKN" isHorizontal="true">
+        <dc:Bounds x="240" y="370" width="3220" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_OpAM_di" bpmnElement="Lane_OpAM" isHorizontal="true">
+        <dc:Bounds x="240" y="510" width="3220" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Mhs_di" bpmnElement="Lane_Mhs" isHorizontal="true">
+        <dc:Bounds x="240" y="650" width="3220" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_PICMagang_di" bpmnElement="Lane_PICMagang" isHorizontal="true">
+        <dc:Bounds x="240" y="840" width="3220" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_DosMagang_di" bpmnElement="Lane_DosMagang" isHorizontal="true">
+        <dc:Bounds x="240" y="980" width="3220" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_DosKKN_di" bpmnElement="Lane_DosKKN" isHorizontal="true">
+        <dc:Bounds x="240" y="1120" width="3220" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_DosAM_di" bpmnElement="Lane_DosAM" isHorizontal="true">
+        <dc:Bounds x="240" y="1260" width="3220" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_GuruAM_di" bpmnElement="Lane_GuruAM" isHorizontal="true">
+        <dc:Bounds x="240" y="1400" width="3220" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_SPLK_di" bpmnElement="Start_SPLK">
+        <dc:Bounds x="270" y="150" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Adm_Akademik_di" bpmnElement="Task_Adm_Akademik">
+        <dc:Bounds x="350" y="135" width="140" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Adm_Users_di" bpmnElement="Task_Adm_Users">
+        <dc:Bounds x="530" y="135" width="140" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_OpM_Periode_di" bpmnElement="Task_OpM_Periode">
+        <dc:Bounds x="860" y="275" width="140" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_OpM_Tempat_di" bpmnElement="Task_OpM_Tempat">
+        <dc:Bounds x="1050" y="275" width="140" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_OpM_Lock_di" bpmnElement="Task_OpM_Lock">
+        <dc:Bounds x="2220" y="275" width="140" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_OpM_ApprSPD_di" bpmnElement="Task_OpM_ApprSPD">
+        <dc:Bounds x="2640" y="275" width="140" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_OpM_Rekap_di" bpmnElement="Task_OpM_Rekap">
+        <dc:Bounds x="3060" y="275" width="145" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_OpK_Periode_di" bpmnElement="Task_OpK_Periode">
+        <dc:Bounds x="860" y="415" width="140" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_OpK_Wilayah_di" bpmnElement="Task_OpK_Wilayah">
+        <dc:Bounds x="1050" y="415" width="140" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_OpK_Ploting_di" bpmnElement="Task_OpK_Ploting">
+        <dc:Bounds x="1750" y="415" width="135" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_OpK_ApprSPD_di" bpmnElement="Task_OpK_ApprSPD">
+        <dc:Bounds x="2640" y="415" width="140" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_OpK_Rekap_di" bpmnElement="Task_OpK_Rekap">
+        <dc:Bounds x="3060" y="415" width="145" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_OpA_Periode_di" bpmnElement="Task_OpA_Periode">
+        <dc:Bounds x="860" y="555" width="140" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_OpA_Sekolah_di" bpmnElement="Task_OpA_Sekolah">
+        <dc:Bounds x="1050" y="555" width="140" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_OpA_Ploting_di" bpmnElement="Task_OpA_Ploting">
+        <dc:Bounds x="1750" y="555" width="135" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_OpA_ApprSPD_di" bpmnElement="Task_OpA_ApprSPD">
+        <dc:Bounds x="2640" y="555" width="140" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_OpA_Rekap_di" bpmnElement="Task_OpA_Rekap">
+        <dc:Bounds x="3060" y="555" width="145" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Mhs_Login_di" bpmnElement="Task_Mhs_Login">
+        <dc:Bounds x="1300" y="715" width="140" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Mhs_Program_di" bpmnElement="GW_Mhs_Program">
+        <dc:Bounds x="1480" y="730" width="40" height="40" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Mhs_MagTempat_di" bpmnElement="Task_Mhs_MagTempat">
+        <dc:Bounds x="1560" y="680" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Mhs_MagJurnal_di" bpmnElement="Task_Mhs_MagJurnal">
+        <dc:Bounds x="2080" y="675" width="140" height="50" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Mhs_LapMagang_di" bpmnElement="Task_Mhs_LapMagang">
+        <dc:Bounds x="2640" y="675" width="140" height="50" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Mhs_WaitKKN_di" bpmnElement="Task_Mhs_WaitKKN">
+        <dc:Bounds x="1560" y="765" width="140" height="55" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Mhs_KKNJurnal_di" bpmnElement="Task_Mhs_KKNJurnal">
+        <dc:Bounds x="2080" y="740" width="140" height="50" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Mhs_LapKKN_di" bpmnElement="Task_Mhs_LapKKN">
+        <dc:Bounds x="2640" y="740" width="140" height="50" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Mhs_AMJurnal_di" bpmnElement="Task_Mhs_AMJurnal">
+        <dc:Bounds x="2080" y="805" width="140" height="50" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Mhs_LapAM_di" bpmnElement="Task_Mhs_LapAM">
+        <dc:Bounds x="2640" y="805" width="140" height="50" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PIC_Verif_di" bpmnElement="Task_PIC_Verif">
+        <dc:Bounds x="1560" y="875" width="140" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_PIC_Tempat_di" bpmnElement="GW_PIC_Tempat">
+        <dc:Bounds x="1730" y="887" width="40" height="40" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PIC_Assign_di" bpmnElement="Task_PIC_Assign">
+        <dc:Bounds x="1780" y="875" width="120" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PIC_NilaiMitra_di" bpmnElement="Task_PIC_NilaiMitra">
+        <dc:Bounds x="2820" y="875" width="145" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DosM_Bimbingan_di" bpmnElement="Task_DosM_Bimbingan">
+        <dc:Bounds x="1970" y="1015" width="140" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DosM_ValLog_di" bpmnElement="Task_DosM_ValLog">
+        <dc:Bounds x="2250" y="1015" width="145" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DosM_ReqSPD_di" bpmnElement="Task_DosM_ReqSPD">
+        <dc:Bounds x="2440" y="1015" width="145" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DosM_NilaiBim_di" bpmnElement="Task_DosM_NilaiBim">
+        <dc:Bounds x="2820" y="990" width="145" height="60" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DosM_NilaiUji_di" bpmnElement="Task_DosM_NilaiUji">
+        <dc:Bounds x="2820" y="1055" width="145" height="60" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DosK_Desa_di" bpmnElement="Task_DosK_Desa">
+        <dc:Bounds x="1970" y="1155" width="140" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DosK_Monitor_di" bpmnElement="Task_DosK_Monitor">
+        <dc:Bounds x="2250" y="1155" width="145" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DosK_BuktiSPD_di" bpmnElement="Task_DosK_BuktiSPD">
+        <dc:Bounds x="2440" y="1155" width="145" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DosK_NilaiBim_di" bpmnElement="Task_DosK_NilaiBim">
+        <dc:Bounds x="2820" y="1130" width="145" height="60" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DosK_NilaiUji_di" bpmnElement="Task_DosK_NilaiUji">
+        <dc:Bounds x="2820" y="1195" width="145" height="60" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DosA_Sekolah_di" bpmnElement="Task_DosA_Sekolah">
+        <dc:Bounds x="1970" y="1295" width="140" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DosA_Diskusi_di" bpmnElement="Task_DosA_Diskusi">
+        <dc:Bounds x="2250" y="1295" width="145" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DosA_BookingSPD_di" bpmnElement="Task_DosA_BookingSPD">
+        <dc:Bounds x="2440" y="1295" width="145" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DosA_Nilai_di" bpmnElement="Task_DosA_Nilai">
+        <dc:Bounds x="2820" y="1295" width="145" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_GuruA_Sekolah_di" bpmnElement="Task_GuruA_Sekolah">
+        <dc:Bounds x="1970" y="1435" width="140" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_GuruA_BimKelas_di" bpmnElement="Task_GuruA_BimKelas">
+        <dc:Bounds x="2250" y="1435" width="145" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_GuruA_Nilai_di" bpmnElement="Task_GuruA_Nilai">
+        <dc:Bounds x="2820" y="1435" width="145" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Mhs_Selesai_di" bpmnElement="Task_Mhs_Selesai">
+        <dc:Bounds x="3240" y="720" width="140" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_SPLK_di" bpmnElement="End_SPLK">
+        <dc:Bounds x="3410" y="735" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F_Adm1_di" bpmnElement="F_Adm1">
+        <di:waypoint x="306" y="168" />
+        <di:waypoint x="350" y="168" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Adm2_di" bpmnElement="F_Adm2">
+        <di:waypoint x="490" y="170" />
+        <di:waypoint x="530" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Adm_OpA_di" bpmnElement="F_Adm_OpA">
+        <di:waypoint x="670" y="185" />
+        <di:waypoint x="710" y="185" />
+        <di:waypoint x="710" y="587" />
+        <di:waypoint x="860" y="587" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="762" y="520" width="115" height="24" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Adm_OpK_di" bpmnElement="F_Adm_OpK">
+        <di:waypoint x="670" y="170" />
+        <di:waypoint x="750" y="170" />
+        <di:waypoint x="750" y="447" />
+        <di:waypoint x="860" y="447" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="762" y="380" width="115" height="24" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Adm_OpM_di" bpmnElement="F_Adm_OpM">
+        <di:waypoint x="670" y="155" />
+        <di:waypoint x="790" y="155" />
+        <di:waypoint x="790" y="307" />
+        <di:waypoint x="860" y="307" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="762" y="240" width="115" height="24" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_OpM_Tempat_di" bpmnElement="F_OpM_Tempat">
+        <di:waypoint x="1000" y="307" />
+        <di:waypoint x="1050" y="307" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_OpK_Wilayah_di" bpmnElement="F_OpK_Wilayah">
+        <di:waypoint x="1000" y="447" />
+        <di:waypoint x="1050" y="447" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_OpA_Sekolah_di" bpmnElement="F_OpA_Sekolah">
+        <di:waypoint x="1000" y="587" />
+        <di:waypoint x="1050" y="587" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_OpM_Ready_di" bpmnElement="F_OpM_Ready">
+        <di:waypoint x="1190" y="307" />
+        <di:waypoint x="1330" y="307" />
+        <di:waypoint x="1330" y="715" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1217" y="288" width="85" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_OpK_Ready_di" bpmnElement="F_OpK_Ready">
+        <di:waypoint x="1190" y="447" />
+        <di:waypoint x="1270" y="447" />
+        <di:waypoint x="1270" y="735" />
+        <di:waypoint x="1300" y="735" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1195" y="428" width="70" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_OpA_Ready_di" bpmnElement="F_OpA_Ready">
+        <di:waypoint x="1190" y="587" />
+        <di:waypoint x="1240" y="587" />
+        <di:waypoint x="1240" y="760" />
+        <di:waypoint x="1300" y="760" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1172" y="664" width="65" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Mhs_Pilih_di" bpmnElement="F_Mhs_Pilih">
+        <di:waypoint x="1440" y="750" />
+        <di:waypoint x="1480" y="750" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_ToMagang_di" bpmnElement="F_ToMagang">
+        <di:waypoint x="1500" y="730" />
+        <di:waypoint x="1500" y="707" />
+        <di:waypoint x="1560" y="707" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1504" y="687" width="52" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_ToKKN_di" bpmnElement="F_ToKKN">
+        <di:waypoint x="1500" y="770" />
+        <di:waypoint x="1500" y="792" />
+        <di:waypoint x="1560" y="792" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1510" y="797" width="40" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_ToAM_di" bpmnElement="F_ToAM">
+        <di:waypoint x="1520" y="750" />
+        <di:waypoint x="1535" y="750" />
+        <di:waypoint x="1535" y="587" />
+        <di:waypoint x="1750" y="587" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1622" y="567" width="35" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Mhs_ToPIC_di" bpmnElement="F_Mhs_ToPIC">
+        <di:waypoint x="1700" y="707" />
+        <di:waypoint x="1715" y="707" />
+        <di:waypoint x="1715" y="855" />
+        <di:waypoint x="1530" y="855" />
+        <di:waypoint x="1530" y="907" />
+        <di:waypoint x="1560" y="907" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1557" y="834" width="75" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_PIC_GW_di" bpmnElement="F_PIC_GW">
+        <di:waypoint x="1700" y="907" />
+        <di:waypoint x="1730" y="907" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_PIC_No_di" bpmnElement="F_PIC_No">
+        <di:waypoint x="1750" y="887" />
+        <di:waypoint x="1750" y="860" />
+        <di:waypoint x="1545" y="860" />
+        <di:waypoint x="1545" y="725" />
+        <di:waypoint x="1560" y="725" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1635" y="839" width="60" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_PIC_Yes_di" bpmnElement="F_PIC_Yes">
+        <di:waypoint x="1770" y="907" />
+        <di:waypoint x="1780" y="907" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1717" y="846" width="65" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_PIC_ToLock_di" bpmnElement="F_PIC_ToLock">
+        <di:waypoint x="1900" y="907" />
+        <di:waypoint x="1955" y="907" />
+        <di:waypoint x="1955" y="307" />
+        <di:waypoint x="2220" y="307" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2030" y="286" width="110" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_PIC_ToDosM_di" bpmnElement="F_PIC_ToDosM">
+        <di:waypoint x="1900" y="890" />
+        <di:waypoint x="1915" y="890" />
+        <di:waypoint x="1915" y="1047" />
+        <di:waypoint x="1970" y="1047" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1832" y="951" width="85" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_OpM_Ploted_di" bpmnElement="F_OpM_Ploted">
+        <di:waypoint x="2290" y="340" />
+        <di:waypoint x="2290" y="660" />
+        <di:waypoint x="2150" y="660" />
+        <di:waypoint x="2150" y="675" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2150" y="639" width="140" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Mhs_RegKKN_di" bpmnElement="F_Mhs_RegKKN">
+        <di:waypoint x="1700" y="792" />
+        <di:waypoint x="1725" y="792" />
+        <di:waypoint x="1725" y="447" />
+        <di:waypoint x="1750" y="447" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1627" y="491" width="105" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_OpK_Ploted_di" bpmnElement="F_OpK_Ploted">
+        <di:waypoint x="1885" y="447" />
+        <di:waypoint x="2000" y="447" />
+        <di:waypoint x="2000" y="765" />
+        <di:waypoint x="2080" y="765" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1892" y="426" width="105" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_OpK_ToDosK_di" bpmnElement="F_OpK_ToDosK">
+        <di:waypoint x="1885" y="430" />
+        <di:waypoint x="1930" y="430" />
+        <di:waypoint x="1930" y="1187" />
+        <di:waypoint x="1970" y="1187" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1857" y="1111" width="75" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_OpA_Ploted_di" bpmnElement="F_OpA_Ploted">
+        <di:waypoint x="1885" y="587" />
+        <di:waypoint x="2020" y="587" />
+        <di:waypoint x="2020" y="830" />
+        <di:waypoint x="2080" y="830" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1895" y="566" width="110" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_OpA_ToDosA_di" bpmnElement="F_OpA_ToDosA">
+        <di:waypoint x="1885" y="570" />
+        <di:waypoint x="1945" y="570" />
+        <di:waypoint x="1945" y="1327" />
+        <di:waypoint x="1970" y="1327" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1847" y="1251" width="105" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_OpA_ToGuruA_di" bpmnElement="F_OpA_ToGuruA">
+        <di:waypoint x="1885" y="555" />
+        <di:waypoint x="1960" y="555" />
+        <di:waypoint x="1960" y="1467" />
+        <di:waypoint x="1970" y="1467" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1845" y="1391" width="120" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_DosM_ToVal_di" bpmnElement="F_DosM_ToVal">
+        <di:waypoint x="2110" y="1047" />
+        <di:waypoint x="2250" y="1047" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Mhs_MagLogDone_di" bpmnElement="F_Mhs_MagLogDone">
+        <di:waypoint x="2220" y="700" />
+        <di:waypoint x="2235" y="700" />
+        <di:waypoint x="2235" y="1025" />
+        <di:waypoint x="2250" y="1025" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2132" y="931" width="105" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_DosM_ToSPD_di" bpmnElement="F_DosM_ToSPD">
+        <di:waypoint x="2395" y="1047" />
+        <di:waypoint x="2440" y="1047" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2360" y="991" width="115" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_DosM_ReqSPD_di" bpmnElement="F_DosM_ReqSPD">
+        <di:waypoint x="2585" y="1047" />
+        <di:waypoint x="2600" y="1047" />
+        <di:waypoint x="2600" y="307" />
+        <di:waypoint x="2640" y="307" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2520" y="351" width="80" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_OpM_SPDAppr_di" bpmnElement="F_OpM_SPDAppr">
+        <di:waypoint x="2780" y="307" />
+        <di:waypoint x="2800" y="307" />
+        <di:waypoint x="2800" y="1020" />
+        <di:waypoint x="2820" y="1020" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2702" y="361" width="95" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_DosK_ToMon_di" bpmnElement="F_DosK_ToMon">
+        <di:waypoint x="2110" y="1187" />
+        <di:waypoint x="2250" y="1187" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Mhs_KKNLogDone_di" bpmnElement="F_Mhs_KKNLogDone">
+        <di:waypoint x="2220" y="765" />
+        <di:waypoint x="2230" y="765" />
+        <di:waypoint x="2230" y="1165" />
+        <di:waypoint x="2250" y="1165" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2112" y="1071" width="135" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_DosK_ToSPD_di" bpmnElement="F_DosK_ToSPD">
+        <di:waypoint x="2395" y="1187" />
+        <di:waypoint x="2440" y="1187" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2378" y="1131" width="80" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_DosK_ReqSPD_di" bpmnElement="F_DosK_ReqSPD">
+        <di:waypoint x="2585" y="1187" />
+        <di:waypoint x="2610" y="1187" />
+        <di:waypoint x="2610" y="447" />
+        <di:waypoint x="2640" y="447" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2520" y="491" width="90" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_OpK_SPDAppr_di" bpmnElement="F_OpK_SPDAppr">
+        <di:waypoint x="2780" y="447" />
+        <di:waypoint x="2795" y="447" />
+        <di:waypoint x="2795" y="1160" />
+        <di:waypoint x="2820" y="1160" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2702" y="501" width="95" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_DosA_ToAct_di" bpmnElement="F_DosA_ToAct">
+        <di:waypoint x="2110" y="1327" />
+        <di:waypoint x="2250" y="1327" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Mhs_AMLogDone_di" bpmnElement="F_Mhs_AMLogDone">
+        <di:waypoint x="2220" y="830" />
+        <di:waypoint x="2225" y="830" />
+        <di:waypoint x="2225" y="1305" />
+        <di:waypoint x="2250" y="1305" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2122" y="1211" width="115" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_DosA_ToSPD_di" bpmnElement="F_DosA_ToSPD">
+        <di:waypoint x="2395" y="1327" />
+        <di:waypoint x="2440" y="1327" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2358" y="1271" width="120" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_DosA_ReqSPD_di" bpmnElement="F_DosA_ReqSPD">
+        <di:waypoint x="2585" y="1327" />
+        <di:waypoint x="2620" y="1327" />
+        <di:waypoint x="2620" y="587" />
+        <di:waypoint x="2640" y="587" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2527" y="631" width="85" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_OpA_SPDAppr_di" bpmnElement="F_OpA_SPDAppr">
+        <di:waypoint x="2780" y="587" />
+        <di:waypoint x="2790" y="587" />
+        <di:waypoint x="2790" y="1327" />
+        <di:waypoint x="2820" y="1327" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2697" y="641" width="95" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_GuruA_ToAct_di" bpmnElement="F_GuruA_ToAct">
+        <di:waypoint x="2110" y="1467" />
+        <di:waypoint x="2250" y="1467" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_GuruA_ToNilai_di" bpmnElement="F_GuruA_ToNilai">
+        <di:waypoint x="2395" y="1467" />
+        <di:waypoint x="2820" y="1467" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Mhs_ToNilaiMag_di" bpmnElement="F_Mhs_ToNilaiMag">
+        <di:waypoint x="2780" y="700" />
+        <di:waypoint x="2800" y="700" />
+        <di:waypoint x="2800" y="907" />
+        <di:waypoint x="2820" y="907" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2802" y="851" width="115" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_PIC_ToRekap_di" bpmnElement="F_PIC_ToRekap">
+        <di:waypoint x="2965" y="907" />
+        <di:waypoint x="3000" y="907" />
+        <di:waypoint x="3000" y="290" />
+        <di:waypoint x="3060" y="290" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2910" y="351" width="90" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_DosM_ToRekap_di" bpmnElement="F_DosM_ToRekap">
+        <di:waypoint x="2965" y="1020" />
+        <di:waypoint x="3020" y="1020" />
+        <di:waypoint x="3020" y="310" />
+        <di:waypoint x="3060" y="310" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2977" y="371" width="135" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Mhs_ToNilaiKKN_di" bpmnElement="F_Mhs_ToNilaiKKN">
+        <di:waypoint x="2780" y="765" />
+        <di:waypoint x="2805" y="765" />
+        <di:waypoint x="2805" y="1150" />
+        <di:waypoint x="2820" y="1150" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2747" y="956" width="115" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_DosK_ToRekapBim_di" bpmnElement="F_DosK_ToRekapBim">
+        <di:waypoint x="2965" y="1160" />
+        <di:waypoint x="3000" y="1160" />
+        <di:waypoint x="3000" y="435" />
+        <di:waypoint x="3060" y="435" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2882" y="491" width="145" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_DosK_ToRekapUji_di" bpmnElement="F_DosK_ToRekapUji">
+        <di:waypoint x="2965" y="1225" />
+        <di:waypoint x="3020" y="1225" />
+        <di:waypoint x="3020" y="455" />
+        <di:waypoint x="3060" y="455" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2975" y="511" width="150" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Mhs_ToNilaiAM_di" bpmnElement="F_Mhs_ToNilaiAM">
+        <di:waypoint x="2780" y="830" />
+        <di:waypoint x="2810" y="830" />
+        <di:waypoint x="2810" y="1327" />
+        <di:waypoint x="2820" y="1327" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2807" y="1271" width="105" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_DosA_ToRekap_di" bpmnElement="F_DosA_ToRekap">
+        <di:waypoint x="2965" y="1327" />
+        <di:waypoint x="3000" y="1327" />
+        <di:waypoint x="3000" y="575" />
+        <di:waypoint x="3060" y="575" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2895" y="631" width="120" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_GuruA_ToRekap_di" bpmnElement="F_GuruA_ToRekap">
+        <di:waypoint x="2965" y="1467" />
+        <di:waypoint x="3020" y="1467" />
+        <di:waypoint x="3020" y="595" />
+        <di:waypoint x="3060" y="595" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2987" y="651" width="125" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_OpM_Done_di" bpmnElement="F_OpM_Done">
+        <di:waypoint x="3205" y="307" />
+        <di:waypoint x="3270" y="307" />
+        <di:waypoint x="3270" y="720" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3215" y="651" width="110" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_OpK_Done_di" bpmnElement="F_OpK_Done">
+        <di:waypoint x="3205" y="447" />
+        <di:waypoint x="3225" y="447" />
+        <di:waypoint x="3225" y="740" />
+        <di:waypoint x="3240" y="740" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3145" y="671" width="90" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_OpA_Done_di" bpmnElement="F_OpA_Done">
+        <di:waypoint x="3205" y="587" />
+        <di:waypoint x="3215" y="587" />
+        <di:waypoint x="3215" y="765" />
+        <di:waypoint x="3240" y="765" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3142" y="711" width="85" height="18" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_SPLK_End_di" bpmnElement="F_SPLK_End">
+        <di:waypoint x="3380" y="752" />
+        <di:waypoint x="3410" y="752" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
