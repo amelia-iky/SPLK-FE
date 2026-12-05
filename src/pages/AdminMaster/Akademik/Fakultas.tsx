@@ -6,7 +6,7 @@ export type FakultasItem = {
   id: number;
   kodeFakultas: string;
   namaFakultas: string;
-  singkatan: string;
+  kode: string;
 };
 
 export default function MasterFakultas() {
@@ -33,7 +33,7 @@ export default function MasterFakultas() {
           id: f.id,
           kodeFakultas: f.kode || String(f.id).padStart(2, '0'),
           namaFakultas: f.nama,
-          singkatan: f.kode || '-',
+          kode: f.kode || '-',
         }))
       );
       if (notifyOnDone) {
@@ -59,7 +59,7 @@ export default function MasterFakultas() {
             id: f.id,
             kodeFakultas: f.kode || String(f.id).padStart(2, '0'),
             namaFakultas: f.nama,
-            singkatan: f.kode || '-',
+            kode: f.kode || '-',
           }))
         );
       } catch (err) {
@@ -88,7 +88,7 @@ export default function MasterFakultas() {
       (f) =>
         f.kodeFakultas.toLowerCase().includes(q) ||
         f.namaFakultas.toLowerCase().includes(q) ||
-        f.singkatan.toLowerCase().includes(q)
+        f.kode.toLowerCase().includes(q)
     );
   }, [fakultasData, search]);
 
@@ -152,7 +152,7 @@ export default function MasterFakultas() {
                   setSearch(e.target.value);
                   setPage(1);
                 }}
-                placeholder='Cari kode, nama fakultas, atau singkatan...'
+                placeholder='Cari kode, nama fakultas, atau kode...'
                 className='w-full bg-transparent text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF]'
               />
               {search && (
@@ -220,7 +220,7 @@ export default function MasterFakultas() {
                     NAMA FAKULTAS
                   </th>
                   <th className='px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
-                    SINGKATAN
+                    KODE
                   </th>
                 </tr>
               </thead>
@@ -260,7 +260,7 @@ export default function MasterFakultas() {
                       </td>
                       <td className='px-3 py-3 text-center'>
                         <span className='inline-block rounded bg-blue-50 px-2 py-0.5 text-[9px] font-semibold text-blue-700'>
-                          {item.singkatan}
+                          {item.kode}
                         </span>
                       </td>
                     </tr>
