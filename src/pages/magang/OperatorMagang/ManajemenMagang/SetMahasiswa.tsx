@@ -26,6 +26,11 @@ type Student = {
 export default function SetMahasiswa() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [search, setSearch] = useState('');
+  const [notice, setNotice] = useState('');
+  const [page, setPage] = useState(1);
+  const pageSize = 6;
+
   const incomingStudents = (
     location.state as {
       selectedStudents?: Array<{
@@ -83,11 +88,6 @@ export default function SetMahasiswa() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadFromServer();
   }, [loadFromServer]);
-
-  const [search, setSearch] = useState('');
-  const [notice, setNotice] = useState('');
-  const [page, setPage] = useState(1);
-  const pageSize = 6;
 
   // Notifikasi sukses otomatis hilang setelah 3,5 detik.
   useEffect(() => {

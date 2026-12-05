@@ -25,8 +25,8 @@ export default function DataJurusan() {
         jurRes.data.map((item) => ({
           id: item.id,
           namaJurusan: item.nama,
-          kodeJurusan: item.kode,
-          namaFakultas: fakMap.get(item.id_fakultas) || '-',
+          kodeJurusan: item.kode_jurusan ?? '',
+          namaFakultas: item.nama_fakultas || fakMap.get(item.id_fakultas) || '-',
         }))
       );
       if (notifyOnDone) {

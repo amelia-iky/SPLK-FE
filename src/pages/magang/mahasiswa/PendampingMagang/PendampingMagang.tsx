@@ -21,7 +21,7 @@ import { ApiError, pendaftaranService, tempatService } from '../../../../service
 
 interface Mentor {
   id: number;
-  tempatId?: number;
+  tempatId?: number | null;
   name: string;
   position: string;
   company: string;

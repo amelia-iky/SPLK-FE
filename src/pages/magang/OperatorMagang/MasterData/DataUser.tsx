@@ -52,8 +52,11 @@ export default function DataUser() {
       const res = await userService.admin.listUsers({ limit: 100 });
       setData(
         res.data.map((u) => {
-          const tipeUser: TipeUser =
-            u.role === 'mahasiswa' ? 'Mahasiswa' : u.role === 'dosen' ? 'Dosen' : 'Supervisor';
+          const tipeUser: TipeUser = u.roles.includes('mahasiswa')
+            ? 'Mahasiswa'
+            : u.roles.includes('dosen')
+              ? 'Dosen'
+              : 'Supervisor';
           return {
             id: u.id,
             username: u.email || u.username,

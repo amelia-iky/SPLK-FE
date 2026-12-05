@@ -1,6 +1,6 @@
+import type { SPDItem } from '../types/api';
 import { ApiError } from './api';
 import { getDummyDB, nextId, paginate, saveDummyDB, triggerDummyFileDownload } from './dummyStore';
-import type { SPDItem } from '../types/api';
 
 export interface CreateSPDRequest {
   id_dosen: number;
@@ -29,7 +29,7 @@ export const spdService = {
         (s) =>
           s.nama_dosen.toLowerCase().includes(q) ||
           s.nama_mahasiswa.toLowerCase().includes(q) ||
-          s.tujuan.toLowerCase().includes(q),
+          s.tujuan.toLowerCase().includes(q)
       );
     }
     return paginate(list, params?.page, params?.limit);
@@ -67,23 +67,29 @@ export const spdService = {
     return created;
   },
 
-  update: async (id: number, body: CreateSPDRequest): Promise<SPDItem> => {
+  update: async (id: number, body: Partial<CreateSPDRequest>): Promise<SPDItem> => {
     const db = getDummyDB();
     const idx = db.spd.findIndex((s) => s.id === id);
     if (idx === -1) throw new ApiError(404, 'NOT_FOUND', 'Data SPD tidak ditemukan.');
-    const dosen = db.dosen.find((d) => d.id === body.id_dosen);
-    const reg = db.pendaftaran.find((p) => p.id === body.id_peserta_program);
+
+    const current = db.spd[idx];
+    const nextIdDosen = body.id_dosen ?? current.id_dosen;
+    const nextIdPeserta = body.id_peserta_program ?? current.id_peserta_program;
+
+    const dosen = db.dosen.find((d) => d.id === nextIdDosen);
+    const reg = db.pendaftaran.find((p) => p.id === nextIdPeserta);
+
     db.spd[idx] = {
-      ...db.spd[idx],
-      id_dosen: body.id_dosen,
-      nama_dosen: dosen?.nama ?? db.spd[idx].nama_dosen,
-      nip_dosen: dosen?.nip ?? db.spd[idx].nip_dosen,
-      id_peserta_program: body.id_peserta_program,
-      nama_mahasiswa: reg?.mahasiswa.nama ?? db.spd[idx].nama_mahasiswa,
-      nim_mahasiswa: reg?.mahasiswa.nim ?? db.spd[idx].nim_mahasiswa,
-      tujuan: body.tujuan,
-      tanggal_berangkat: body.tanggal_berangkat,
-      tanggal_kembali: body.tanggal_kembali,
+      ...current,
+      id_dosen: nextIdDosen,
+      nama_dosen: dosen?.nama ?? current.nama_dosen,
+      nip_dosen: dosen?.nip ?? current.nip_dosen,
+      id_peserta_program: nextIdPeserta,
+      nama_mahasiswa: reg?.mahasiswa.nama ?? current.nama_mahasiswa,
+      nim_mahasiswa: reg?.mahasiswa.nim ?? current.nim_mahasiswa,
+      tujuan: body.tujuan ?? current.tujuan,
+      tanggal_berangkat: body.tanggal_berangkat ?? current.tanggal_berangkat,
+      tanggal_kembali: body.tanggal_kembali ?? current.tanggal_kembali,
     };
     saveDummyDB(db);
     return db.spd[idx];
@@ -109,7 +115,7 @@ export const spdService = {
     const filename = item?.file_url || fallbackFilename;
     triggerDummyFileDownload(
       filename,
-      `SURAT PERJALANAN DINAS (SIMULASI)\nDosen: ${item?.nama_dosen || '-'}\nTujuan: ${item?.tujuan || '-'}`,
+      `SURAT PERJALANAN DINAS (SIMULASI)\nDosen: ${item?.nama_dosen || '-'}\nTujuan: ${item?.tujuan || '-'}`
     );
   },
 };

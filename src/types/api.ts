@@ -30,12 +30,7 @@ export interface ApiErrorResponse {
 // AUTH & USER
 // ======================================================
 
-export type BackendRole =
-  | 'admin'
-  | 'pegawai'
-  | 'mahasiswa'
-  | 'dosen'
-  | 'pembimbing_lapangan';
+export type BackendRole = 'admin' | 'pegawai' | 'mahasiswa' | 'dosen' | 'pembimbing_lapangan';
 
 export interface LoginRequest {
   username?: string;
@@ -155,6 +150,9 @@ export interface TempatProgram {
   kota?: string | null;
   kontak?: string | null;
   is_aktif: boolean;
+  bidang?: string | null;
+  kuota?: string | null;
+  terisi?: string | null;
 }
 
 export interface CreateTempatRequest {
@@ -166,6 +164,8 @@ export interface CreateTempatRequest {
   nama_mentor?: string;
   jabatan_mentor?: string;
   kontak_mentor?: string;
+  bidang?: string | null;
+  kuota: number;
 }
 
 export interface PembimbingLapangan {
@@ -174,6 +174,7 @@ export interface PembimbingLapangan {
   nama: string;
   jabatan?: string | null;
   kontak?: string | null;
+  email?: string | null;
   jenis?: string;
 }
 
@@ -202,6 +203,7 @@ export interface TempatSummary {
   nama: string;
   jenis_program: JenisProgram;
   alamat: string;
+  kota: string;
 }
 
 export interface DosenSummary {
@@ -214,6 +216,8 @@ export interface PembimbingLapanganSummary {
   id: number;
   nama: string;
   jenis: string;
+  kontak: string;
+  jabatan: string;
 }
 
 export interface KelompokKKNSummary {
@@ -407,6 +411,7 @@ export interface MahasiswaDetail {
   nama: string;
   id_prodi: number;
   nama_prodi?: string;
+  nama_jurusan?: string;
   angkatan: number;
   semester_sekarang?: number | null;
   no_hp?: string | null;
@@ -420,6 +425,7 @@ export interface DosenDetail {
   is_active: boolean;
   nip: string;
   nama: string;
+  nama_lengkap: string;
   id_prodi: number;
   nama_prodi?: string;
   gelar_depan?: string | null;
@@ -443,7 +449,6 @@ export interface PembimbingLapanganDetail {
   id: number;
   id_user?: number | null;
   username?: string;
-  email?: string;
   is_active: boolean;
   jenis: 'mentor' | 'guru_pamong' | 'kepala_desa';
   id_tempat_program: number;
@@ -451,6 +456,7 @@ export interface PembimbingLapanganDetail {
   nama: string;
   jabatan?: string | null;
   kontak?: string | null;
+  email?: string | null;
 }
 
 export interface UserListItem {

@@ -20,6 +20,7 @@ type SPDItem = {
   tanggal: string;
   nomorSPD: string;
   nama: string;
+  nama_user: string;
   nip: string;
   uraian: string;
 };
@@ -231,9 +232,9 @@ export default function SPDMagang() {
         : formEdit.tanggalMulai || formEdit.tanggalSelesai || editingItem.tanggal;
     try {
       await spdService.update(editingItem.id, {
-        tanggal_berangkat: formEdit.tanggalMulai || undefined,
-        tanggal_kembali: formEdit.tanggalSelesai || undefined,
-        tujuan: formEdit.uraian.trim() || undefined,
+        tanggal_berangkat: formEdit.tanggalMulai,
+        tanggal_kembali: formEdit.tanggalSelesai,
+        tujuan: formEdit.uraian.trim(),
       });
       setData((current) =>
         current.map((row) =>

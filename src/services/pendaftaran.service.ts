@@ -1,3 +1,4 @@
+import type { JenisProgram, PendaftaranDetail, PendaftaranListItem } from '../types/api';
 import { ApiError, tokenStorage } from './api';
 import {
   getDummyDB,
@@ -8,11 +9,6 @@ import {
   seedDemoKKNJurnalsForPendaftaran,
   seedDemoMagangJurnalsForPendaftaran,
 } from './dummyStore';
-import type {
-  JenisProgram,
-  PendaftaranDetail,
-  PendaftaranListItem,
-} from '../types/api';
 
 export interface PendaftaranFilterParams {
   id_periode?: number;
@@ -52,7 +48,7 @@ export const pendaftaranService = {
           (m) =>
             m.id_user === user.id ||
             m.username.toLowerCase() === user.username.toLowerCase() ||
-            m.email.toLowerCase() === user.email.toLowerCase(),
+            m.email.toLowerCase() === user.email.toLowerCase()
         )
       : undefined;
     const mhsId = profiles?.id_mahasiswa ?? matchedMhs?.id;
@@ -68,28 +64,22 @@ export const pendaftaranService = {
     const isDemoAmeliaMagang = isDemoAmelia && periode.jenis_program === 'magang';
     const isDemoAmeliaAM = isDemoAmelia && periode.jenis_program === 'asistensi_mengajar';
 
-    const demoKelompok = isDemoAmeliaKKN
-      ? db.kknKelompok.find((k) => k.id === 1)
-      : undefined;
+    const demoKelompok = isDemoAmeliaKKN ? db.kknKelompok.find((k) => k.id === 1) : undefined;
     const demoTempatId = isDemoAmeliaKKN ? 4 : isDemoAmeliaAM ? 6 : null;
     const demoTempat = demoTempatId
       ? db.tempatProgram.find((t) => t.id === demoTempatId)
       : undefined;
     const demoDosenId = isDemoAmeliaKKN ? 1 : isDemoAmeliaAM ? 2 : null;
-    const demoDosen = demoDosenId
-      ? db.dosen.find((d) => d.id === demoDosenId)
-      : undefined;
+    const demoDosen = demoDosenId ? db.dosen.find((d) => d.id === demoDosenId) : undefined;
     const demoPenguji = undefined;
     const demoPlId = isDemoAmeliaKKN ? 4 : isDemoAmeliaAM ? 6 : null;
-    const demoPl = demoPlId
-      ? db.pembimbingLapangan.find((p) => p.id === demoPlId)
-      : undefined;
+    const demoPl = demoPlId ? db.pembimbingLapangan.find((p) => p.id === demoPlId) : undefined;
 
     const existingSameProgramIdx = db.pendaftaran.findIndex(
       (p) =>
         p.mahasiswa.id === mhs.id &&
         p.jenis_program === periode.jenis_program &&
-        p.status !== 'ditolak',
+        p.status !== 'ditolak'
     );
 
     if (existingSameProgramIdx >= 0) {
@@ -98,7 +88,7 @@ export const pendaftaranService = {
         throw new ApiError(
           400,
           'ALREADY_REGISTERED',
-          'Kamu sudah terdaftar pada program yang sedang berlangsung.',
+          'Kamu sudah terdaftar pada program yang sedang berlangsung.'
         );
       }
 
@@ -170,7 +160,12 @@ export const pendaftaranService = {
       grade_huruf: null,
       sks_diakui: periode.jenis_program === 'kkn' ? 4 : 20,
       tempat_program: demoTempat
-        ? { id: demoTempat.id, nama: demoTempat.nama, jenis_program: demoTempat.jenis_program, alamat: demoTempat.alamat }
+        ? {
+            id: demoTempat.id,
+            nama: demoTempat.nama,
+            jenis_program: demoTempat.jenis_program,
+            alamat: demoTempat.alamat,
+          }
         : null,
       dosen_pembimbing: demoDosen
         ? { id: demoDosen.id, nip: demoDosen.nip, nama: demoDosen.nama }
@@ -184,9 +179,10 @@ export const pendaftaranService = {
       kelompok_kkn: demoKelompok
         ? { id: demoKelompok.id, nama_kelompok: demoKelompok.nama_kelompok }
         : null,
-      kesiapan: isDemoAmeliaKKN || isDemoAmeliaAM
-        ? { siap: true, catatan: [] }
-        : { siap: false, catatan: ['Menunggu penempatan tempat program'] },
+      kesiapan:
+        isDemoAmeliaKKN || isDemoAmeliaAM
+          ? { siap: true, catatan: [] }
+          : { siap: false, catatan: ['Menunggu penempatan tempat program'] },
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
@@ -211,9 +207,7 @@ export const pendaftaranService = {
       typeof window !== 'undefined'
         ? localStorage.getItem('user-role') || sessionStorage.getItem('user-role')
         : null;
-    const isMahasiswa = Boolean(
-      user?.roles.includes('mahasiswa') || storedRole === 'mahasiswa',
-    );
+    const isMahasiswa = Boolean(user?.roles.includes('mahasiswa') || storedRole === 'mahasiswa');
 
     // Jika mahasiswa login, hanya tampilkan pendaftaran miliknya; jangan pernah tampilkan data mahasiswa lain
     if (isMahasiswa) {
@@ -222,7 +216,7 @@ export const pendaftaranService = {
             (m) =>
               m.id_user === user.id ||
               m.username.toLowerCase() === user.username.toLowerCase() ||
-              m.email.toLowerCase() === user.email.toLowerCase(),
+              m.email.toLowerCase() === user.email.toLowerCase()
           )
         : undefined;
       const targetMhsId = profiles?.id_mahasiswa ?? matchedMhs?.id;
@@ -248,7 +242,7 @@ export const pendaftaranService = {
         (item) =>
           item.mahasiswa.nama.toLowerCase().includes(q) ||
           item.mahasiswa.nim.toLowerCase().includes(q) ||
-          item.periode.nama.toLowerCase().includes(q),
+          item.periode.nama.toLowerCase().includes(q)
       );
     }
 
@@ -277,7 +271,7 @@ export const pendaftaranService = {
 
   setPenempatanMagang: async (
     id: number,
-    body: { id_tempat_program: number; id_pembimbing_lapangan: number },
+    body: { id_tempat_program: number; id_pembimbing_lapangan: number }
   ): Promise<PendaftaranDetail> => {
     return pendaftaranService.admin.setPenempatan(id, body);
   },
@@ -299,24 +293,28 @@ export const pendaftaranService = {
   admin: {
     setPenempatan: async (
       id: number,
-      body: { id_tempat_program: number; id_pembimbing_lapangan: number },
+      body: { id_tempat_program: number; id_pembimbing_lapangan: number }
     ): Promise<PendaftaranDetail> => {
       const db = getDummyDB();
       const idx = db.pendaftaran.findIndex((p) => p.id === id);
       if (idx === -1) throw new ApiError(404, 'NOT_FOUND', 'Data pendaftaran tidak ditemukan.');
-      const tempat = body.id_tempat_program > 0
-        ? db.tempatProgram.find((t) => t.id === body.id_tempat_program)
-        : undefined;
+      const tempat =
+        body.id_tempat_program > 0
+          ? db.tempatProgram.find((t) => t.id === body.id_tempat_program)
+          : undefined;
       const pl = db.pembimbingLapangan.find((p) => p.id === body.id_pembimbing_lapangan);
       db.pendaftaran[idx] = {
         ...db.pendaftaran[idx],
         status: 'berjalan',
         tempat_program: tempat
-          ? { id: tempat.id, nama: tempat.nama, jenis_program: tempat.jenis_program, alamat: tempat.alamat }
+          ? {
+              id: tempat.id,
+              nama: tempat.nama,
+              jenis_program: tempat.jenis_program,
+              alamat: tempat.alamat,
+            }
           : db.pendaftaran[idx].tempat_program,
-        pembimbing_lapangan: pl
-          ? { id: pl.id, nama: pl.nama, jenis: pl.jenis || 'mentor' }
-          : null,
+        pembimbing_lapangan: pl ? { id: pl.id, nama: pl.nama, jenis: pl.jenis || 'mentor' } : null,
         kesiapan: { siap: true, catatan: [] },
         updated_at: new Date().toISOString(),
       };

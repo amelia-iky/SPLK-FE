@@ -20,7 +20,7 @@ export default function DataFakultas() {
         res.data.map((item) => ({
           id: item.id,
           namaFakultas: item.nama,
-          kodeFakultas: item.kode,
+          kodeFakultas: item.kode ?? '-',
         }))
       );
       if (notifyOnDone) {

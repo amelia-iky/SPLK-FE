@@ -61,7 +61,7 @@ export default function SPDDosen() {
           .map((s) => ({
             id: s.id,
             nip: s.nip_dosen || '-',
-            nama: s.nama_dosen || s.nama_user || '-',
+            nama: s.nama_dosen || '-',
             nomorSurat: `SPD-${String(s.id).padStart(3, '0')}/UN48.15/MG/${s.tanggal_berangkat.slice(0, 4)}`,
             tanggalSurat:
               s.tanggal_kembali && s.tanggal_kembali !== s.tanggal_berangkat

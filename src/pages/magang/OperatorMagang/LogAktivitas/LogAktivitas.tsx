@@ -147,7 +147,7 @@ export default function LogAktivitas() {
     }
   }
 
-  function handleDelete(_item: LogAktivitasItem) {
+  function handleDelete() {
     setNotice('Penghapusan log aktivitas belum didukung oleh endpoint backend.');
   }
 
@@ -341,7 +341,7 @@ export default function LogAktivitas() {
 
                         <button
                           type='button'
-                          onClick={() => handleDelete(item)}
+                          onClick={() => handleDelete}
                           title='Hapus log'
                           aria-label='Hapus log aktivitas'
                           className='flex h-8 w-8 items-center justify-center rounded-lg border border-[#FF5263] bg-white text-[#FF334B] transition hover:bg-[#FFF0F1]'

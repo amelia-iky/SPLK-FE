@@ -140,6 +140,17 @@ export default function PeriodeMagang({ program: propProgram }: PeriodeMagangPro
   const [pendingDeleteAction, setPendingDeleteAction] = useState<
     (() => void | Promise<void>) | null
   >(null);
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [scheduleItem, setScheduleItem] = useState<Periode | null>(null);
+  const [form, setForm] = useState({ ...emptyForm });
+  const [notice, setNotice] = useState<{
+    title: string;
+    message: string;
+  } | null>(null);
+  const pageSize = 3;
 
   const fetchPeriode = useCallback(
     async (notifyOnDone = false) => {
@@ -189,18 +200,6 @@ export default function PeriodeMagang({ program: propProgram }: PeriodeMagangPro
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void fetchPeriode(false);
   }, [fetchPeriode]);
-
-  const [search, setSearch] = useState('');
-  const [page, setPage] = useState(1);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [scheduleItem, setScheduleItem] = useState<Periode | null>(null);
-  const [form, setForm] = useState({ ...emptyForm });
-  const [notice, setNotice] = useState<{
-    title: string;
-    message: string;
-  } | null>(null);
-  const pageSize = 3;
 
   // Toast sukses akan hilang otomatis setelah 3,5 detik.
   useEffect(() => {

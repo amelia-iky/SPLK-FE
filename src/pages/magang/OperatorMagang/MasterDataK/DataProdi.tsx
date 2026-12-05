@@ -25,7 +25,7 @@ export default function DataProdi() {
         prodiRes.data.map((item) => ({
           id: item.id,
           namaProdi: item.nama,
-          kodeProdi: item.kode,
+          kodeProdi: item.kode ?? '-',
           namaJurusan: jurMap.get(item.id_jurusan) || '-',
         }))
       );

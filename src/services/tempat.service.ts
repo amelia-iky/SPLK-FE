@@ -1,11 +1,11 @@
-import { ApiError } from './api';
-import { getDummyDB, nextId, paginate, saveDummyDB } from './dummyStore';
 import type {
   CreateTempatRequest,
   JenisProgram,
   PembimbingLapangan,
   TempatProgram,
 } from '../types/api';
+import { ApiError } from './api';
+import { getDummyDB, nextId, paginate, saveDummyDB } from './dummyStore';
 
 function filterTempat(params?: {
   jenis_program?: JenisProgram;
@@ -22,8 +22,12 @@ function filterTempat(params?: {
 }
 
 export const tempatService = {
-  list: async (params?: { jenis_program?: JenisProgram; is_aktif?: boolean; page?: number; limit?: number }) =>
-    paginate(filterTempat(params), params?.page, params?.limit),
+  list: async (params?: {
+    jenis_program?: JenisProgram;
+    is_aktif?: boolean;
+    page?: number;
+    limit?: number;
+  }) => paginate(filterTempat(params), params?.page, params?.limit),
 
   getById: async (id: number): Promise<TempatProgram> => {
     const item = getDummyDB().tempatProgram.find((t) => t.id === id);
@@ -40,6 +44,8 @@ export const tempatService = {
       alamat: body.alamat,
       kota: body.kota ?? null,
       kontak: body.kontak ?? null,
+      bidang: body.bidang ?? null,
+      kuota: body.kuota,
       is_aktif: true,
     };
     db.tempatProgram.push(created);
@@ -51,7 +57,12 @@ export const tempatService = {
         nama: body.nama_mentor,
         jabatan: body.jabatan_mentor ?? null,
         kontak: body.kontak_mentor ?? null,
-        jenis: body.jenis_program === 'kkn' ? 'kepala_desa' : body.jenis_program === 'asistensi_mengajar' ? 'guru_pamong' : 'mentor',
+        jenis:
+          body.jenis_program === 'kkn'
+            ? 'kepala_desa'
+            : body.jenis_program === 'asistensi_mengajar'
+              ? 'guru_pamong'
+              : 'mentor',
       });
     }
 
@@ -67,14 +78,14 @@ export const tempatService = {
   listAllMentorsMagang: async () => {
     const db = getDummyDB();
     const magangTempatIds = new Set(
-      db.tempatProgram.filter((t) => t.jenis_program === 'magang').map((t) => t.id),
+      db.tempatProgram.filter((t) => t.jenis_program === 'magang').map((t) => t.id)
     );
     const list = db.pembimbingLapangan
       .filter(
         (p) =>
           p.jenis === 'mentor' ||
           magangTempatIds.has(p.id_tempat_program) ||
-          p.id_tempat_program === 0,
+          p.id_tempat_program === 0
       )
       .map((p) => {
         const tempat = db.tempatProgram.find((t) => t.id === p.id_tempat_program);
@@ -88,7 +99,13 @@ export const tempatService = {
 
   createPembimbingLapangan: async (
     tempatId: number,
-    body: { nama: string; email?: string; jabatan?: string; kontak?: string; jenis?: PembimbingLapangan['jenis'] },
+    body: {
+      nama: string;
+      email?: string;
+      jabatan?: string;
+      kontak?: string;
+      jenis?: PembimbingLapangan['jenis'];
+    }
   ): Promise<PembimbingLapangan> => {
     const db = getDummyDB();
     const normName = body.nama.trim().toLowerCase();
@@ -100,7 +117,11 @@ export const tempatService = {
       return sameName || sameEmail;
     });
     if (isDuplicate) {
-      throw new ApiError(409, 'DUPLICATE', 'Data mentor dengan nama atau email tersebut sudah tersedia.');
+      throw new ApiError(
+        409,
+        'DUPLICATE',
+        'Data mentor dengan nama atau email tersebut sudah tersedia.'
+      );
     }
     const created: PembimbingLapangan = {
       id: nextId(db.pembimbingLapangan),
@@ -117,8 +138,12 @@ export const tempatService = {
   },
 
   admin: {
-    list: async (params?: { jenis_program?: JenisProgram; is_aktif?: boolean; page?: number; limit?: number }) =>
-      paginate(filterTempat(params), params?.page, params?.limit),
+    list: async (params?: {
+      jenis_program?: JenisProgram;
+      is_aktif?: boolean;
+      page?: number;
+      limit?: number;
+    }) => paginate(filterTempat(params), params?.page, params?.limit),
 
     getById: async (id: number): Promise<TempatProgram> => {
       const item = getDummyDB().tempatProgram.find((t) => t.id === id);
@@ -126,10 +151,12 @@ export const tempatService = {
       return item;
     },
 
-    create: async (body: CreateTempatRequest): Promise<TempatProgram> =>
-      tempatService.create(body),
+    create: async (body: CreateTempatRequest): Promise<TempatProgram> => tempatService.create(body),
 
-    update: async (id: number, body: CreateTempatRequest & { is_aktif?: boolean }): Promise<TempatProgram> => {
+    update: async (
+      id: number,
+      body: CreateTempatRequest & { is_aktif?: boolean }
+    ): Promise<TempatProgram> => {
       const db = getDummyDB();
       const idx = db.tempatProgram.findIndex((t) => t.id === id);
       if (idx === -1) throw new ApiError(404, 'NOT_FOUND', 'Tempat program tidak ditemukan.');
