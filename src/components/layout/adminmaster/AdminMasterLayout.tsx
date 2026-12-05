@@ -7,30 +7,28 @@ export default function AdminMasterLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[#F4F7FC]">
+    <div className='flex h-screen w-full overflow-hidden bg-[#F4F7FC]'>
       {sidebarOpen && (
         <button
-          type="button"
-          aria-label="Tutup sidebar"
+          type='button'
+          aria-label='Tutup sidebar'
           onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 z-20 cursor-default bg-slate-900/50 lg:hidden"
+          className='fixed inset-0 z-20 cursor-default bg-slate-900/50 lg:hidden'
         />
       )}
 
       <div
         className={`fixed inset-y-0 left-0 z-30 shrink-0 overflow-hidden transition-all duration-300 lg:relative lg:inset-auto lg:z-auto lg:translate-x-0 ${
-          sidebarOpen
-            ? 'w-[245px] translate-x-0'
-            : '-translate-x-full lg:w-[76px]'
+          sidebarOpen ? 'w-[245px] translate-x-0' : '-translate-x-full lg:w-[76px]'
         }`}
       >
         <AdminMasterSidebar isOpen={sidebarOpen} />
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+      <div className='flex min-w-0 flex-1 flex-col overflow-hidden'>
         <Header onToggleSidebar={() => setSidebarOpen((prev) => !prev)} />
 
-        <main className="hide-scrollbar flex-1 overflow-y-auto">
+        <main className='hide-scrollbar flex-1 overflow-y-auto'>
           <Outlet />
         </main>
       </div>

@@ -302,8 +302,8 @@ export default function MasterMahasiswa() {
   };
 
   return (
-    <div className='min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 font-sans text-[#24334D] sm:p-6 lg:p-7'>
-      <div className='w-full'>
+    <div className='min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7'>
+      <div className='w-full p-7'>
         {/* HEADER */}
         <header className='mb-5'>
           <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943]'>
