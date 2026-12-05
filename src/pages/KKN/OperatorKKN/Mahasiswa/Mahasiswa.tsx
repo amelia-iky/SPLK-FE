@@ -1,7 +1,26 @@
+import {
+  BookOpen,
+  Building2,
+  Camera,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  GraduationCap,
+  Hash,
+  Lock,
+  LockOpen,
+  Mail,
+  Pencil,
+  RefreshCw,
+  Search,
+  Trash2,
+  UserRound,
+  X,
+} from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { Search, RefreshCw, ChevronLeft, ChevronRight, Pencil, Trash2, Eye, X, Check, Lock, LockOpen, Camera, UserRound, GraduationCap, Hash, Building2, BookOpen, Mail } from 'lucide-react';
-import { ApiError, userService } from '../../../../services';
 import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
+import { ApiError, userService } from '../../../../services';
 
 type MahasiswaItem = {
   id: number;
@@ -47,7 +66,9 @@ const getInitials = (nama: string) =>
 
 export default function DataMahasiswa() {
   const [data, setData] = useState<MahasiswaItem[]>([]);
-  const [pendingDeleteAction, setPendingDeleteAction] = useState<(() => void | Promise<void>) | null>(null);
+  const [pendingDeleteAction, setPendingDeleteAction] = useState<
+    (() => void | Promise<void>) | null
+  >(null);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
 
@@ -65,17 +86,13 @@ export default function DataMahasiswa() {
           fakultas: m.nama_fakultas || '-',
           terkunci: false,
           foto: '',
-        })),
+        }))
       );
       if (notifyOnDone) {
         setNotice('Data mahasiswa berhasil disinkronkan dari server.');
       }
     } catch (err) {
-      setNotice(
-        err instanceof ApiError
-          ? err.message
-          : 'Gagal memuat data mahasiswa.',
-      );
+      setNotice(err instanceof ApiError ? err.message : 'Gagal memuat data mahasiswa.');
     } finally {
       setSyncing(false);
     }
@@ -131,9 +148,7 @@ export default function DataMahasiswa() {
         item.programStudi,
         item.jurusan,
         item.fakultas,
-        item.terkunci
-          ? 'terkunci sudah dikunci'
-          : 'tidak terkunci belum dikunci',
+        item.terkunci ? 'terkunci sudah dikunci' : 'tidak terkunci belum dikunci',
       ]
         .join(' ')
         .toLowerCase();
@@ -145,10 +160,7 @@ export default function DataMahasiswa() {
   const totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
   const safePage = Math.min(page, totalPages);
 
-  const visibleData = filteredData.slice(
-    (safePage - 1) * pageSize,
-    safePage * pageSize,
-  );
+  const visibleData = filteredData.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   function openView(item: MahasiswaItem) {
     setSelectedData(item);
@@ -260,8 +272,8 @@ export default function DataMahasiswa() {
               terkunci: form.terkunci,
               foto: form.foto,
             }
-          : item,
-      ),
+          : item
+      )
     );
 
     if (temporaryPhotoRef.current) {
@@ -281,7 +293,6 @@ export default function DataMahasiswa() {
   }
 
   function executeDeleteData(id: number) {
-
     setData((current) => current.filter((item) => item.id !== id));
     setPage(1);
     setNotice('Data mahasiswa berhasil dihapus.');
@@ -301,61 +312,54 @@ export default function DataMahasiswa() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="w-full">
+    <div className='min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7'>
+      <div className='w-full'>
         {/* JUDUL HALAMAN */}
-        <div className="mb-5">
-          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
-            Data Mahasiswa
-          </h1>
+        <div className='mb-5'>
+          <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943]'>Data Mahasiswa</h1>
 
-          <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
+          <p className='mt-2 text-[12px] leading-5 text-[#71819B]'>
             Kelola dan lihat data mahasiswa yang terdaftar pada sistem.
           </p>
         </div>
 
         {/* CARD DATA MAHASISWA */}
-        <div className="mb-5 rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
-          <div className="px-4 pb-3 pt-4 sm:px-5">
-            <h2 className="text-[13px] font-bold text-[#172943]">
-              Data Mahasiswa
-            </h2>
+        <div className='mb-5 rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>
+          <div className='px-4 pb-3 pt-4 sm:px-5'>
+            <h2 className='text-[13px] font-bold text-[#172943]'>Data Mahasiswa</h2>
 
-            <p className="mt-1 text-[11px] text-[#71819B]">
-              Cari dan sinkronkan data mahasiswa berdasarkan nama, NIM, program
-              studi, jurusan, atau fakultas.
+            <p className='mt-1 text-[11px] text-[#71819B]'>
+              Cari dan sinkronkan data mahasiswa berdasarkan nama, NIM, program studi, jurusan, atau
+              fakultas.
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 px-4 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-            <div className="flex h-9 min-w-0 max-w-[520px] flex-1 items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3">
-              <Search size={15} className="shrink-0 text-[#8EA3C0]" />
+          <div className='flex flex-col gap-3 px-4 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-5'>
+            <div className='flex h-9 min-w-0 max-w-130 flex-1 items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3'>
+              <Search size={15} className='shrink-0 text-[#8EA3C0]' />
 
               <input
-                type="search"
+                type='search'
                 value={search}
                 onChange={(event) => {
                   setSearch(event.target.value);
                   setPage(1);
                 }}
-                placeholder="Cari nama mahasiswa, NIM, atau program studi..."
-                className="w-full bg-transparent text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF]"
+                placeholder='Cari nama mahasiswa, NIM, atau program studi...'
+                className='w-full bg-transparent text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF]'
               />
             </div>
 
-            <div className="flex justify-end">
+            <div className='flex justify-end'>
               <button
-                type="button"
+                type='button'
                 onClick={handleSync}
                 disabled={syncing}
-                title="Sinkronisasi data mahasiswa"
-                aria-label="Sinkronisasi data mahasiswa"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF] disabled:cursor-not-allowed disabled:opacity-60"
+                title='Sinkronisasi data mahasiswa'
+                aria-label='Sinkronisasi data mahasiswa'
+                className='flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF] disabled:cursor-not-allowed disabled:opacity-60'
               >
-                <RefreshCw
-                  size={15}
-                  className={syncing ? 'animate-spin' : ''}
-                />
+                <RefreshCw size={15} className={syncing ? 'animate-spin' : ''} />
               </button>
             </div>
           </div>
@@ -364,67 +368,61 @@ export default function DataMahasiswa() {
         {/* NOTIFIKASI */}
         {notice && (
           <div
-            role="status"
-            className="fixed right-5 top-5 z-[70] flex w-[326px] max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-lg"
+            role='status'
+            className='fixed right-5 top-5 z-[70] flex w-81.5 max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-lg'
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+            <div className='flex h-9 w-9 items-center justify-center rounded-full bg-emerald-50 text-emerald-600'>
               <Check size={19} />
             </div>
 
-            <div className="min-w-0 flex-1">
-              <p className="text-[12px] font-semibold text-[#24334D]">
-                Berhasil
-              </p>
+            <div className='min-w-0 flex-1'>
+              <p className='text-[12px] font-semibold text-[#24334D]'>Berhasil</p>
 
-              <p className="mt-1 text-[11px] text-[#71819B]">{notice}</p>
+              <p className='mt-1 text-[11px] text-[#71819B]'>{notice}</p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setNotice('')}
-              aria-label="Tutup notifikasi"
-            >
+            <button type='button' onClick={() => setNotice('')} aria-label='Tutup notifikasi'>
               <X size={16} />
             </button>
           </div>
         )}
 
         {/* CARD DAFTAR MAHASISWA */}
-        <div className="overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
+        <div className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>
           {/* TABEL */}
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[1150px] border-collapse text-left">
+          <div className='overflow-x-auto'>
+            <table className='w-full min-w-[1150px] border-collapse text-left'>
               <thead>
-                <tr className="border-y border-[#DCE7F8] bg-[#EEF4FF]">
-                  <th className="w-[5%] px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]">
+                <tr className='border-y border-[#DCE7F8] bg-[#EEF4FF]'>
+                  <th className='w-[5%] px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
                     NO.
                   </th>
 
-                  <th className="w-[17%] px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]">
+                  <th className='w-[17%] px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
                     NAMA LENGKAP
                   </th>
 
-                  <th className="w-[12%] px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]">
+                  <th className='w-[12%] px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
                     NIM
                   </th>
 
-                  <th className="w-[17%] px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]">
+                  <th className='w-[17%] px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
                     PROGRAM STUDI
                   </th>
 
-                  <th className="w-[14%] px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]">
+                  <th className='w-[14%] px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
                     JURUSAN
                   </th>
 
-                  <th className="w-[14%] px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]">
+                  <th className='w-[14%] px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
                     FAKULTAS
                   </th>
 
-                  <th className="w-[13%] px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]">
+                  <th className='w-[13%] px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
                     STATUS KUNCI SEMESTER
                   </th>
 
-                  <th className="w-[8%] px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]">
+                  <th className='w-[8%] px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
                     AKSI
                   </th>
                 </tr>
@@ -435,40 +433,38 @@ export default function DataMahasiswa() {
                   visibleData.map((item, index) => (
                     <tr
                       key={item.id}
-                      className="border-b border-[#EDF1F7] last:border-b-0 transition hover:bg-[#FCFDFF]"
+                      className='border-b border-[#EDF1F7] last:border-b-0 transition hover:bg-[#FCFDFF]'
                     >
-                      <td className="px-3 py-4 text-center text-[10px] text-[#465670]">
+                      <td className='px-3 py-4 text-center text-[10px] text-[#465670]'>
                         {(safePage - 1) * pageSize + index + 1}
                       </td>
 
-                      <td className="px-3 py-4 text-[10px] font-semibold leading-4 text-[#273750]">
+                      <td className='px-3 py-4 text-[10px] font-semibold leading-4 text-[#273750]'>
                         {item.nama}
                       </td>
 
-                      <td className="px-3 py-4 text-[10px] text-[#465670]">
-                        {item.nim}
-                      </td>
+                      <td className='px-3 py-4 text-[10px] text-[#465670]'>{item.nim}</td>
 
-                      <td className="px-3 py-4 text-[10px] leading-4 text-[#465670]">
+                      <td className='px-3 py-4 text-[10px] leading-4 text-[#465670]'>
                         {item.programStudi}
                       </td>
 
-                      <td className="px-3 py-4 text-[10px] leading-4 text-[#465670]">
+                      <td className='px-3 py-4 text-[10px] leading-4 text-[#465670]'>
                         {item.jurusan}
                       </td>
 
-                      <td className="px-3 py-4 text-[10px] leading-4 text-[#465670]">
+                      <td className='px-3 py-4 text-[10px] leading-4 text-[#465670]'>
                         {item.fakultas}
                       </td>
 
-                      <td className="px-3 py-4 text-center">
+                      <td className='px-3 py-4 text-center'>
                         {item.terkunci ? (
-                          <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-red-50 px-2.5 py-1 text-[9px] font-semibold text-red-600">
+                          <span className='inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-red-50 px-2.5 py-1 text-[9px] font-semibold text-red-600'>
                             <Lock size={11} />
                             Terkunci
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-emerald-50 px-2.5 py-1 text-[9px] font-semibold text-emerald-600">
+                          <span className='inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-emerald-50 px-2.5 py-1 text-[9px] font-semibold text-emerald-600'>
                             <LockOpen size={11} />
                             Tidak Dikunci
                           </span>
@@ -476,34 +472,34 @@ export default function DataMahasiswa() {
                       </td>
 
                       {/* AKSI */}
-                      <td className="px-3 py-3.5">
-                        <div className="flex items-center justify-center gap-2">
+                      <td className='px-3 py-3.5'>
+                        <div className='flex items-center justify-center gap-2'>
                           <button
-                            type="button"
+                            type='button'
                             onClick={() => openView(item)}
-                            title="Lihat mahasiswa"
-                            aria-label="Lihat mahasiswa"
-                            className="flex h-9 w-9 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF]"
+                            title='Lihat mahasiswa'
+                            aria-label='Lihat mahasiswa'
+                            className='flex h-9 w-9 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF]'
                           >
                             <Eye size={16} />
                           </button>
 
                           <button
-                            type="button"
+                            type='button'
                             onClick={() => openEdit(item)}
-                            title="Edit mahasiswa"
-                            aria-label="Edit mahasiswa"
-                            className="flex h-9 w-9 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF]"
+                            title='Edit mahasiswa'
+                            aria-label='Edit mahasiswa'
+                            className='flex h-9 w-9 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF]'
                           >
                             <Pencil size={16} />
                           </button>
 
                           <button
-                            type="button"
+                            type='button'
                             onClick={() => deleteData(item.id)}
-                            title="Hapus mahasiswa"
-                            aria-label="Hapus mahasiswa"
-                            className="flex h-9 w-9 items-center justify-center rounded-md border border-[#FFB8B8] bg-white text-[#FF3333] transition hover:bg-red-50"
+                            title='Hapus mahasiswa'
+                            aria-label='Hapus mahasiswa'
+                            className='flex h-9 w-9 items-center justify-center rounded-md border border-[#FFB8B8] bg-white text-[#FF3333] transition hover:bg-red-50'
                           >
                             <Trash2 size={16} />
                           </button>
@@ -513,10 +509,7 @@ export default function DataMahasiswa() {
                   ))
                 ) : (
                   <tr>
-                    <td
-                      colSpan={8}
-                      className="px-4 py-12 text-center text-[11px] text-[#91A0B5]"
-                    >
+                    <td colSpan={8} className='px-4 py-12 text-center text-[11px] text-[#91A0B5]'>
                       Tidak ada data mahasiswa yang sesuai dengan pencarian.
                     </td>
                   </tr>
@@ -526,57 +519,50 @@ export default function DataMahasiswa() {
           </div>
 
           {/* FOOTER DAN PAGINATION */}
-          <div className="flex flex-col gap-3 border-t border-[#E8EEF7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[10px] text-[#8291A8]">
+          <div className='flex flex-col gap-3 border-t border-[#E8EEF7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between'>
+            <p className='text-[10px] text-[#8291A8]'>
               Menampilkan{' '}
-              <span className="font-semibold text-[#52627A]">
+              <span className='font-semibold text-[#52627A]'>
                 {filteredData.length > 0 ? (safePage - 1) * pageSize + 1 : 0}
                 {'–'}
                 {Math.min(safePage * pageSize, filteredData.length)}
               </span>{' '}
-              dari{' '}
-              <span className="font-semibold text-[#52627A]">
-                {filteredData.length}
-              </span>{' '}
+              dari <span className='font-semibold text-[#52627A]'>{filteredData.length}</span>{' '}
               mahasiswa
             </p>
 
-            <div className="flex items-center justify-end gap-1.5">
+            <div className='flex items-center justify-end gap-1.5'>
               <button
-                type="button"
+                type='button'
                 onClick={() => setPage((current) => Math.max(1, current - 1))}
                 disabled={safePage === 1}
-                aria-label="Halaman sebelumnya"
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label='Halaman sebelumnya'
+                className='flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40'
               >
                 <ChevronLeft size={14} />
               </button>
 
-              {Array.from({ length: totalPages }, (_, index) => index + 1).map(
-                (number) => (
-                  <button
-                    key={number}
-                    type="button"
-                    onClick={() => setPage(number)}
-                    className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${
-                      safePage === number
-                        ? 'bg-[#3569F6] text-white'
-                        : 'border border-[#DCE5F1] text-[#71819B] hover:bg-[#F4F7FC]'
-                    }`}
-                  >
-                    {number}
-                  </button>
-                ),
-              )}
+              {Array.from({ length: totalPages }, (_, index) => index + 1).map((number) => (
+                <button
+                  key={number}
+                  type='button'
+                  onClick={() => setPage(number)}
+                  className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${
+                    safePage === number
+                      ? 'bg-[#3569F6] text-white'
+                      : 'border border-[#DCE5F1] text-[#71819B] hover:bg-[#F4F7FC]'
+                  }`}
+                >
+                  {number}
+                </button>
+              ))}
 
               <button
-                type="button"
-                onClick={() =>
-                  setPage((current) => Math.min(totalPages, current + 1))
-                }
+                type='button'
+                onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
                 disabled={safePage === totalPages}
-                aria-label="Halaman berikutnya"
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label='Halaman berikutnya'
+                className='flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40'
               >
                 <ChevronRight size={14} />
               </button>
@@ -588,72 +574,64 @@ export default function DataMahasiswa() {
       {/* MODAL LIHAT DETAIL MAHASISWA */}
       {viewOpen && selectedData && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-3 sm:p-5"
+          className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-3 sm:p-5'
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
               setViewOpen(false);
             }
           }}
         >
-          <div className="max-h-[92vh] w-full max-w-[560px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
+          <div className='max-h-[92vh] w-full max-w-[560px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
             {/* HEADER */}
-            <div className="flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4">
+            <div className='flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4'>
               <div>
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                <div className='flex items-center gap-2.5'>
+                  <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>
                     <Eye size={17} />
                   </div>
-                <h2 className="text-[14px] font-bold text-[#172943]">
-                  Detail Mahasiswa
-                </h2>
+                  <h2 className='text-[14px] font-bold text-[#172943]'>Detail Mahasiswa</h2>
                 </div>
 
-                <p className="mt-1 text-[10px] text-[#8291A8]">
-                  Informasi lengkap data mahasiswa.
-                </p>
+                <p className='mt-1 text-[10px] text-[#8291A8]'>Informasi lengkap data mahasiswa.</p>
               </div>
 
               <button
-                type="button"
+                type='button'
                 onClick={() => setViewOpen(false)}
-                aria-label="Tutup detail"
-                className="rounded-md p-1 text-slate-500 transition hover:bg-slate-100"
+                aria-label='Tutup detail'
+                className='rounded-md p-1 text-slate-500 transition hover:bg-slate-100'
               >
                 <X size={17} />
               </button>
             </div>
 
-            <div className="space-y-5 px-5 py-5">
+            <div className='space-y-5 px-5 py-5'>
               {/* FOTO DAN IDENTITAS */}
-              <div className="flex flex-col items-center rounded-xl border border-[#E5ECF5] bg-[#F8FAFD] px-4 py-5">
+              <div className='flex flex-col items-center rounded-xl border border-[#E5ECF5] bg-[#F8FAFD] px-4 py-5'>
                 {selectedData.foto ? (
                   <img
                     src={selectedData.foto}
                     alt={`Foto ${selectedData.nama}`}
-                    className="h-24 w-24 rounded-full border-4 border-white object-cover shadow-md"
+                    className='h-24 w-24 rounded-full border-4 border-white object-cover shadow-md'
                   />
                 ) : (
-                  <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-white bg-[#E7F0FC] text-[25px] font-bold text-[#3569F6] shadow-md">
+                  <div className='flex h-24 w-24 items-center justify-center rounded-full border-4 border-white bg-[#E7F0FC] text-[25px] font-bold text-[#3569F6] shadow-md'>
                     {getInitials(selectedData.nama)}
                   </div>
                 )}
 
-                <h3 className="mt-3 text-[14px] font-bold text-[#24334D]">
-                  {selectedData.nama}
-                </h3>
+                <h3 className='mt-3 text-[14px] font-bold text-[#24334D]'>{selectedData.nama}</h3>
 
-                <p className="mt-1 text-[10px] text-[#8291A8]">
-                  NIM {selectedData.nim}
-                </p>
+                <p className='mt-1 text-[10px] text-[#8291A8]'>NIM {selectedData.nim}</p>
 
-                <div className="mt-3">
+                <div className='mt-3'>
                   {selectedData.terkunci ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1.5 text-[10px] font-semibold text-red-600">
+                    <span className='inline-flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1.5 text-[10px] font-semibold text-red-600'>
                       <Lock size={12} />
                       Semester Terkunci
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-semibold text-emerald-600">
+                    <span className='inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-semibold text-emerald-600'>
                       <LockOpen size={12} />
                       Semester Tidak Dikunci
                     </span>
@@ -663,84 +641,82 @@ export default function DataMahasiswa() {
 
               {/* INFORMASI MAHASISWA */}
               <div>
-                <h3 className="mb-3 text-[11px] font-bold text-[#273750]">
-                  Informasi Mahasiswa
-                </h3>
+                <h3 className='mb-3 text-[11px] font-bold text-[#273750]'>Informasi Mahasiswa</h3>
 
-                <div className="space-y-3">
-                  <div className="flex items-start gap-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#EEF4FF] text-[#3569F6]">
+                <div className='space-y-3'>
+                  <div className='flex items-start gap-3'>
+                    <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#EEF4FF] text-[#3569F6]'>
                       <UserRound size={15} />
                     </div>
 
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[9px] text-[#8291A8]">Nama Lengkap</p>
-                      <p className="mt-1 text-[11px] font-semibold text-[#354760]">
+                    <div className='min-w-0 flex-1'>
+                      <p className='text-[9px] text-[#8291A8]'>Nama Lengkap</p>
+                      <p className='mt-1 text-[11px] font-semibold text-[#354760]'>
                         {selectedData.nama}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#EEF4FF] text-[#3569F6]">
+                  <div className='flex items-start gap-3'>
+                    <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#EEF4FF] text-[#3569F6]'>
                       <Hash size={15} />
                     </div>
 
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[9px] text-[#8291A8]">NIM</p>
-                      <p className="mt-1 text-[11px] font-semibold text-[#354760]">
+                    <div className='min-w-0 flex-1'>
+                      <p className='text-[9px] text-[#8291A8]'>NIM</p>
+                      <p className='mt-1 text-[11px] font-semibold text-[#354760]'>
                         {selectedData.nim}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#EEF4FF] text-[#3569F6]">
+                  <div className='flex items-start gap-3'>
+                    <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#EEF4FF] text-[#3569F6]'>
                       <Mail size={15} />
                     </div>
 
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[9px] text-[#8291A8]">Email</p>
-                      <p className="mt-1 break-all text-[11px] font-semibold text-[#354760]">
+                    <div className='min-w-0 flex-1'>
+                      <p className='text-[9px] text-[#8291A8]'>Email</p>
+                      <p className='mt-1 break-all text-[11px] font-semibold text-[#354760]'>
                         {selectedData.email}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#EEF4FF] text-[#3569F6]">
+                  <div className='flex items-start gap-3'>
+                    <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#EEF4FF] text-[#3569F6]'>
                       <GraduationCap size={15} />
                     </div>
 
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[9px] text-[#8291A8]">Program Studi</p>
-                      <p className="mt-1 text-[11px] font-semibold text-[#354760]">
+                    <div className='min-w-0 flex-1'>
+                      <p className='text-[9px] text-[#8291A8]'>Program Studi</p>
+                      <p className='mt-1 text-[11px] font-semibold text-[#354760]'>
                         {selectedData.programStudi}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#EEF4FF] text-[#3569F6]">
+                  <div className='flex items-start gap-3'>
+                    <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#EEF4FF] text-[#3569F6]'>
                       <BookOpen size={15} />
                     </div>
 
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[9px] text-[#8291A8]">Jurusan</p>
-                      <p className="mt-1 text-[11px] font-semibold text-[#354760]">
+                    <div className='min-w-0 flex-1'>
+                      <p className='text-[9px] text-[#8291A8]'>Jurusan</p>
+                      <p className='mt-1 text-[11px] font-semibold text-[#354760]'>
                         {selectedData.jurusan}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#EEF4FF] text-[#3569F6]">
+                  <div className='flex items-start gap-3'>
+                    <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#EEF4FF] text-[#3569F6]'>
                       <Building2 size={15} />
                     </div>
 
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[9px] text-[#8291A8]">Fakultas</p>
-                      <p className="mt-1 text-[11px] font-semibold text-[#354760]">
+                    <div className='min-w-0 flex-1'>
+                      <p className='text-[9px] text-[#8291A8]'>Fakultas</p>
+                      <p className='mt-1 text-[11px] font-semibold text-[#354760]'>
                         {selectedData.fakultas}
                       </p>
                     </div>
@@ -749,30 +725,26 @@ export default function DataMahasiswa() {
               </div>
 
               {/* STATUS */}
-              <div className="rounded-lg border border-[#E5ECF5] p-3">
-                <p className="text-[10px] font-semibold text-[#43536B]">
-                  Status Kunci Semester
-                </p>
+              <div className='rounded-lg border border-[#E5ECF5] p-3'>
+                <p className='text-[10px] font-semibold text-[#43536B]'>Status Kunci Semester</p>
 
-                <div className="mt-2 flex items-center gap-2">
+                <div className='mt-2 flex items-center gap-2'>
                   {selectedData.terkunci ? (
                     <>
-                      <Lock size={15} className="text-red-500" />
-                      <span className="text-[11px] font-semibold text-red-600">
-                        Terkunci
-                      </span>
+                      <Lock size={15} className='text-red-500' />
+                      <span className='text-[11px] font-semibold text-red-600'>Terkunci</span>
                     </>
                   ) : (
                     <>
-                      <LockOpen size={15} className="text-emerald-600" />
-                      <span className="text-[11px] font-semibold text-emerald-600">
+                      <LockOpen size={15} className='text-emerald-600' />
+                      <span className='text-[11px] font-semibold text-emerald-600'>
                         Tidak Dikunci
                       </span>
                     </>
                   )}
                 </div>
 
-                <p className="mt-1.5 text-[9px] leading-4 text-[#8291A8]">
+                <p className='mt-1.5 text-[9px] leading-4 text-[#8291A8]'>
                   {selectedData.terkunci
                     ? 'Mahasiswa ditandai tidak dapat melakukan perubahan semester.'
                     : 'Mahasiswa ditandai masih dapat melakukan perubahan semester.'}
@@ -781,11 +753,11 @@ export default function DataMahasiswa() {
             </div>
 
             {/* FOOTER */}
-            <div className="flex justify-end border-t border-[#E8EEF7] px-5 py-3">
+            <div className='flex justify-end border-t border-[#E8EEF7] px-5 py-3'>
               <button
-                type="button"
+                type='button'
                 onClick={() => setViewOpen(false)}
-                className="h-9 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
+                className='h-9 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]'
               >
                 Tutup
               </button>
@@ -797,83 +769,76 @@ export default function DataMahasiswa() {
       {/* MODAL EDIT MAHASISWA */}
       {editOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-3 sm:p-5"
+          className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-3 sm:p-5'
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
               closeEdit();
             }
           }}
         >
-          <div className="max-h-[94vh] w-full max-w-[620px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
+          <div className='max-h-[94vh] w-full max-w-[620px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
             {/* HEADER */}
-            <div className="flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4">
+            <div className='flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4'>
               <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                <div className='flex flex-wrap items-center gap-2'>
+                  <div className='flex items-center gap-2.5'>
+                    <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>
                       <Pencil size={17} />
                     </div>
-                  <h2 className="text-[14px] font-bold text-[#172943]">
-                    Edit Data Mahasiswa
-                  </h2>
+                    <h2 className='text-[14px] font-bold text-[#172943]'>Edit Data Mahasiswa</h2>
                   </div>
 
-                  <span className="rounded-full border border-blue-100 bg-blue-50 px-2 py-0.5 text-[9px] font-medium text-[#3569F6]">
+                  <span className='rounded-full border border-blue-100 bg-blue-50 px-2 py-0.5 text-[9px] font-medium text-[#3569F6]'>
                     Mode Edit
                   </span>
                 </div>
 
-                <p className="mt-1 text-[10px] text-[#8291A8]">
+                <p className='mt-1 text-[10px] text-[#8291A8]'>
                   Perbarui informasi, foto, dan status kunci semester mahasiswa.
                 </p>
               </div>
 
               <button
-                type="button"
+                type='button'
                 onClick={closeEdit}
-                aria-label="Tutup modal"
-                className="rounded-md p-1 text-slate-500 transition hover:bg-slate-100"
+                aria-label='Tutup modal'
+                className='rounded-md p-1 text-slate-500 transition hover:bg-slate-100'
               >
                 <X size={17} />
               </button>
             </div>
 
             {/* FORM EDIT */}
-            <form onSubmit={saveData} className="space-y-4 px-5 py-5">
+            <form onSubmit={saveData} className='space-y-4 px-5 py-5'>
               {/* FOTO MAHASISWA */}
               <div>
-                <h3 className="mb-3 text-[11px] font-bold text-[#273750]">
-                  Foto Mahasiswa
-                </h3>
+                <h3 className='mb-3 text-[11px] font-bold text-[#273750]'>Foto Mahasiswa</h3>
 
-                <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-[#B8CCFF] bg-[#F8FAFD] px-4 py-5 sm:flex-row sm:items-center">
+                <div className='flex flex-col items-center gap-3 rounded-lg border border-dashed border-[#B8CCFF] bg-[#F8FAFD] px-4 py-5 sm:flex-row sm:items-center'>
                   {form.foto ? (
                     <img
                       src={form.foto}
-                      alt="Preview foto mahasiswa"
-                      className="h-20 w-20 shrink-0 rounded-full border-2 border-white object-cover shadow-sm"
+                      alt='Preview foto mahasiswa'
+                      className='h-20 w-20 shrink-0 rounded-full border-2 border-white object-cover shadow-sm'
                     />
                   ) : (
-                    <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-2 border-white bg-[#E7F0FC] text-[21px] font-bold text-[#3569F6] shadow-sm">
+                    <div className='flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-2 border-white bg-[#E7F0FC] text-[21px] font-bold text-[#3569F6] shadow-sm'>
                       {getInitials(form.nama)}
                     </div>
                   )}
 
-                  <div className="min-w-0 flex-1 text-center sm:text-left">
-                    <p className="text-[11px] font-semibold text-[#354760]">
-                      Upload Foto Profil
+                  <div className='min-w-0 flex-1 text-center sm:text-left'>
+                    <p className='text-[11px] font-semibold text-[#354760]'>Upload Foto Profil</p>
+
+                    <p className='mt-1 text-[9px] leading-4 text-[#8291A8]'>
+                      Pilih foto mahasiswa dengan format JPG, PNG, atau WEBP. Ukuran maksimal 5 MB.
                     </p>
 
-                    <p className="mt-1 text-[9px] leading-4 text-[#8291A8]">
-                      Pilih foto mahasiswa dengan format JPG, PNG, atau WEBP.
-                      Ukuran maksimal 5 MB.
-                    </p>
-
-                    <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
+                    <div className='mt-3 flex flex-wrap justify-center gap-2 sm:justify-start'>
                       <button
-                        type="button"
+                        type='button'
                         onClick={() => fileInputRef.current?.click()}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#3569F6] px-3 text-[9px] font-semibold text-white transition hover:bg-[#2857E4]"
+                        className='inline-flex h-8 items-center gap-1.5 rounded-md bg-[#3569F6] px-3 text-[9px] font-semibold text-white transition hover:bg-[#2857E4]'
                       >
                         <Camera size={13} />
                         {form.foto ? 'Ganti Foto' : 'Pilih Foto'}
@@ -881,9 +846,9 @@ export default function DataMahasiswa() {
 
                       {form.foto && (
                         <button
-                          type="button"
+                          type='button'
                           onClick={removePhoto}
-                          className="h-8 rounded-md border border-red-200 px-3 text-[9px] font-semibold text-red-500 transition hover:bg-red-50"
+                          className='h-8 rounded-md border border-red-200 px-3 text-[9px] font-semibold text-red-500 transition hover:bg-red-50'
                         >
                           Hapus Foto
                         </button>
@@ -892,12 +857,10 @@ export default function DataMahasiswa() {
 
                     <input
                       ref={fileInputRef}
-                      type="file"
-                      accept="image/png,image/jpeg,image/jpg,image/webp"
-                      className="hidden"
-                      onChange={(event) =>
-                        handlePhotoChange(event.target.files?.[0])
-                      }
+                      type='file'
+                      accept='image/png,image/jpeg,image/jpg,image/webp'
+                      className='hidden'
+                      onChange={(event) => handlePhotoChange(event.target.files?.[0])}
                     />
                   </div>
                 </div>
@@ -905,22 +868,20 @@ export default function DataMahasiswa() {
 
               {/* INFORMASI MAHASISWA */}
               <div>
-                <h3 className="mb-3 text-[11px] font-bold text-[#273750]">
-                  Informasi Mahasiswa
-                </h3>
+                <h3 className='mb-3 text-[11px] font-bold text-[#273750]'>Informasi Mahasiswa</h3>
 
-                <div className="space-y-3">
+                <div className='space-y-3'>
                   <div>
                     <label
-                      htmlFor="nama-mahasiswa"
-                      className="text-[10px] font-semibold text-[#43536B]"
+                      htmlFor='nama-mahasiswa'
+                      className='text-[10px] font-semibold text-[#43536B]'
                     >
-                      Nama Lengkap <span className="text-red-500">*</span>
+                      Nama Lengkap <span className='text-red-500'>*</span>
                     </label>
 
                     <input
-                      id="nama-mahasiswa"
-                      type="text"
+                      id='nama-mahasiswa'
+                      type='text'
                       required
                       value={form.nama}
                       onChange={(event) =>
@@ -929,22 +890,22 @@ export default function DataMahasiswa() {
                           nama: event.target.value,
                         }))
                       }
-                      placeholder="Masukkan nama lengkap mahasiswa"
+                      placeholder='Masukkan nama lengkap mahasiswa'
                       className={inputClass}
                     />
                   </div>
 
                   <div>
                     <label
-                      htmlFor="nim-mahasiswa"
-                      className="text-[10px] font-semibold text-[#43536B]"
+                      htmlFor='nim-mahasiswa'
+                      className='text-[10px] font-semibold text-[#43536B]'
                     >
-                      NIM <span className="text-red-500">*</span>
+                      NIM <span className='text-red-500'>*</span>
                     </label>
 
                     <input
-                      id="nim-mahasiswa"
-                      type="text"
+                      id='nim-mahasiswa'
+                      type='text'
                       required
                       value={form.nim}
                       onChange={(event) =>
@@ -953,22 +914,22 @@ export default function DataMahasiswa() {
                           nim: event.target.value,
                         }))
                       }
-                      placeholder="Masukkan NIM mahasiswa"
+                      placeholder='Masukkan NIM mahasiswa'
                       className={inputClass}
                     />
                   </div>
 
                   <div>
                     <label
-                      htmlFor="email-mahasiswa"
-                      className="text-[10px] font-semibold text-[#43536B]"
+                      htmlFor='email-mahasiswa'
+                      className='text-[10px] font-semibold text-[#43536B]'
                     >
-                      Email <span className="text-red-500">*</span>
+                      Email <span className='text-red-500'>*</span>
                     </label>
 
                     <input
-                      id="email-mahasiswa"
-                      type="email"
+                      id='email-mahasiswa'
+                      type='email'
                       required
                       value={form.email}
                       onChange={(event) =>
@@ -977,22 +938,22 @@ export default function DataMahasiswa() {
                           email: event.target.value,
                         }))
                       }
-                      placeholder="Masukkan email mahasiswa"
+                      placeholder='Masukkan email mahasiswa'
                       className={inputClass}
                     />
                   </div>
 
                   <div>
                     <label
-                      htmlFor="program-studi"
-                      className="text-[10px] font-semibold text-[#43536B]"
+                      htmlFor='program-studi'
+                      className='text-[10px] font-semibold text-[#43536B]'
                     >
-                      Program Studi <span className="text-red-500">*</span>
+                      Program Studi <span className='text-red-500'>*</span>
                     </label>
 
                     <input
-                      id="program-studi"
-                      type="text"
+                      id='program-studi'
+                      type='text'
                       required
                       value={form.programStudi}
                       onChange={(event) =>
@@ -1001,22 +962,19 @@ export default function DataMahasiswa() {
                           programStudi: event.target.value,
                         }))
                       }
-                      placeholder="Masukkan program studi"
+                      placeholder='Masukkan program studi'
                       className={inputClass}
                     />
                   </div>
 
                   <div>
-                    <label
-                      htmlFor="jurusan"
-                      className="text-[10px] font-semibold text-[#43536B]"
-                    >
-                      Jurusan <span className="text-red-500">*</span>
+                    <label htmlFor='jurusan' className='text-[10px] font-semibold text-[#43536B]'>
+                      Jurusan <span className='text-red-500'>*</span>
                     </label>
 
                     <input
-                      id="jurusan"
-                      type="text"
+                      id='jurusan'
+                      type='text'
                       required
                       value={form.jurusan}
                       onChange={(event) =>
@@ -1025,22 +983,19 @@ export default function DataMahasiswa() {
                           jurusan: event.target.value,
                         }))
                       }
-                      placeholder="Masukkan jurusan"
+                      placeholder='Masukkan jurusan'
                       className={inputClass}
                     />
                   </div>
 
                   <div>
-                    <label
-                      htmlFor="fakultas"
-                      className="text-[10px] font-semibold text-[#43536B]"
-                    >
-                      Fakultas <span className="text-red-500">*</span>
+                    <label htmlFor='fakultas' className='text-[10px] font-semibold text-[#43536B]'>
+                      Fakultas <span className='text-red-500'>*</span>
                     </label>
 
                     <input
-                      id="fakultas"
-                      type="text"
+                      id='fakultas'
+                      type='text'
                       required
                       value={form.fakultas}
                       onChange={(event) =>
@@ -1049,7 +1004,7 @@ export default function DataMahasiswa() {
                           fakultas: event.target.value,
                         }))
                       }
-                      placeholder="Masukkan fakultas"
+                      placeholder='Masukkan fakultas'
                       className={inputClass}
                     />
                   </div>
@@ -1057,42 +1012,33 @@ export default function DataMahasiswa() {
               </div>
 
               {/* STATUS KUNCI SEMESTER */}
-              <div className="rounded-lg border border-[#DCE5F1] bg-[#F8FAFD] p-4">
-                <div className="mb-3">
-                  <h3 className="text-[11px] font-bold text-[#273750]">
+              <div className='rounded-lg border border-[#DCE5F1] bg-[#F8FAFD] p-4'>
+                <div className='mb-3'>
+                  <h3 className='text-[11px] font-bold text-[#273750]'>
                     Pengaturan Kunci Semester
                   </h3>
 
-                  <p className="mt-1 text-[10px] leading-4 text-[#8291A8]">
-                    Atur apakah mahasiswa diperbolehkan melakukan perubahan pada
-                    aktivitas semester.
+                  <p className='mt-1 text-[10px] leading-4 text-[#8291A8]'>
+                    Atur apakah mahasiswa diperbolehkan melakukan perubahan pada aktivitas semester.
                   </p>
                 </div>
 
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex items-center gap-3">
+                <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+                  <div className='flex items-center gap-3'>
                     <div
                       className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
-                        form.terkunci
-                          ? 'bg-red-50 text-red-500'
-                          : 'bg-emerald-50 text-emerald-600'
+                        form.terkunci ? 'bg-red-50 text-red-500' : 'bg-emerald-50 text-emerald-600'
                       }`}
                     >
-                      {form.terkunci ? (
-                        <Lock size={19} />
-                      ) : (
-                        <LockOpen size={19} />
-                      )}
+                      {form.terkunci ? <Lock size={19} /> : <LockOpen size={19} />}
                     </div>
 
                     <div>
-                      <p className="text-[11px] font-semibold text-[#354760]">
-                        {form.terkunci
-                          ? 'Semester Terkunci'
-                          : 'Semester Tidak Dikunci'}
+                      <p className='text-[11px] font-semibold text-[#354760]'>
+                        {form.terkunci ? 'Semester Terkunci' : 'Semester Tidak Dikunci'}
                       </p>
 
-                      <p className="mt-1 text-[9px] leading-4 text-[#8291A8]">
+                      <p className='mt-1 text-[9px] leading-4 text-[#8291A8]'>
                         {form.terkunci
                           ? 'Mahasiswa tidak dapat melakukan perubahan.'
                           : 'Mahasiswa masih dapat melakukan perubahan.'}
@@ -1101,8 +1047,8 @@ export default function DataMahasiswa() {
                   </div>
 
                   <button
-                    type="button"
-                    role="switch"
+                    type='button'
+                    role='switch'
                     aria-checked={form.terkunci}
                     onClick={() =>
                       setForm((current) => ({
@@ -1138,31 +1084,31 @@ export default function DataMahasiswa() {
               {/* ERROR */}
               {error && (
                 <p
-                  role="alert"
-                  className="rounded-md border border-red-100 bg-red-50 px-3 py-2 text-[10px] text-red-600"
+                  role='alert'
+                  className='rounded-md border border-red-100 bg-red-50 px-3 py-2 text-[10px] text-red-600'
                 >
                   {error}
                 </p>
               )}
 
               {/* FOOTER MODAL */}
-              <div className="flex flex-col gap-3 border-t border-[#E8EEF7] pt-3 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-[9px] leading-4 text-[#8291A8]">
+              <div className='flex flex-col gap-3 border-t border-[#E8EEF7] pt-3 sm:flex-row sm:items-center sm:justify-between'>
+                <p className='text-[9px] leading-4 text-[#8291A8]'>
                   Pastikan data mahasiswa sudah sesuai sebelum disimpan.
                 </p>
 
-                <div className="flex shrink-0 justify-end gap-2">
+                <div className='flex shrink-0 justify-end gap-2'>
                   <button
-                    type="button"
+                    type='button'
                     onClick={closeEdit}
-                    className="h-9 rounded-md border border-[#DCE5F1] px-4 text-[10px] font-semibold text-[#52627A] transition hover:bg-slate-50"
+                    className='h-9 rounded-md border border-[#DCE5F1] px-4 text-[10px] font-semibold text-[#52627A] transition hover:bg-slate-50'
                   >
                     Batal
                   </button>
 
                   <button
-                    type="submit"
-                    className="inline-flex h-9 items-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4] justify-center gap-1.5"
+                    type='submit'
+                    className='inline-flex h-9 items-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4] justify-center gap-1.5'
                   >
                     <Check size={14} />
                     Simpan Perubahan
@@ -1176,10 +1122,10 @@ export default function DataMahasiswa() {
 
       <DeleteConfirmModal
         isOpen={pendingDeleteAction !== null}
-        title="Konfirmasi Hapus"
-        description="Apakah Anda yakin ingin menghapus data ini?"
-        confirmLabel="Hapus"
-        cancelLabel="Batal"
+        title='Konfirmasi Hapus'
+        description='Apakah Anda yakin ingin menghapus data ini?'
+        confirmLabel='Hapus'
+        cancelLabel='Batal'
         onClose={() => setPendingDeleteAction(null)}
         onConfirm={() => {
           const action = pendingDeleteAction;

@@ -1,26 +1,20 @@
 import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  type FormEvent,
-} from 'react';
-import {
-  Search,
-  Plus,
-  Pencil,
-  Trash2,
-  X,
   Check,
   ChevronLeft,
   ChevronRight,
-  RefreshCw,
   Info,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Search,
+  Trash2,
+  X,
 } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import DeleteConfirmModal from '../../../components/common/DeleteConfirmModal';
+import AdminAutocompleteInput from '../../../components/layout/adminmaster/AdminAutocompleteInput';
 import { ApiError, akademikService, userService } from '../../../services';
 import type { Fakultas, Jurusan, ProgramStudi } from '../../../types/api';
-import AdminAutocompleteInput from '../../../components/layout/adminmaster/AdminAutocompleteInput';
-import DeleteConfirmModal from '../../../components/common/DeleteConfirmModal';
 
 export type MahasiswaMasterItem = {
   id: number;
@@ -61,9 +55,7 @@ export default function MasterMahasiswa() {
   const [formData, setFormData] = useState({ ...emptyForm });
   const [modalError, setModalError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [deletingItem, setDeletingItem] = useState<MahasiswaMasterItem | null>(
-    null,
-  );
+  const [deletingItem, setDeletingItem] = useState<MahasiswaMasterItem | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const showNotice = (msg: string) => {
@@ -75,20 +67,16 @@ export default function MasterMahasiswa() {
     setIsLoading(true);
     setError(null);
     try {
-      const [mhsResult, prodiResult, jurResult, fakResult] =
-        await Promise.allSettled([
-          userService.admin.listMahasiswa({ limit: 100 }),
-          akademikService.listProgramStudi(),
-          akademikService.listJurusan(),
-          akademikService.listFakultas(),
-        ]);
+      const [mhsResult, prodiResult, jurResult, fakResult] = await Promise.allSettled([
+        userService.admin.listMahasiswa({ limit: 100 }),
+        akademikService.listProgramStudi(),
+        akademikService.listJurusan(),
+        akademikService.listFakultas(),
+      ]);
 
-      const prodiData =
-        prodiResult.status === 'fulfilled' ? prodiResult.value.data : [];
-      const jurData =
-        jurResult.status === 'fulfilled' ? jurResult.value.data : [];
-      const fakData =
-        fakResult.status === 'fulfilled' ? fakResult.value.data : [];
+      const prodiData = prodiResult.status === 'fulfilled' ? prodiResult.value.data : [];
+      const jurData = jurResult.status === 'fulfilled' ? jurResult.value.data : [];
+      const fakData = fakResult.status === 'fulfilled' ? fakResult.value.data : [];
       setFakultasList(fakData);
       setJurusanList(jurData);
       setProdiList(prodiData);
@@ -110,23 +98,17 @@ export default function MasterMahasiswa() {
             angkatan: m.angkatan,
             nama: m.nama,
             nim: m.nim,
-            jurusan: p
-              ? p.nama_jurusan || jurMap.get(p.id_jurusan) || '-'
-              : '-',
+            jurusan: p ? p.nama_jurusan || jurMap.get(p.id_jurusan) || '-' : '-',
             prodi: m.nama_prodi || p?.nama || '-',
             telepon: m.no_hp || '-',
           };
-        }),
+        })
       );
       if (notifyOnDone) {
         showNotice('Data mahasiswa berhasil disegarkan dari server.');
       }
     } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : 'Gagal memuat data mahasiswa dari server.',
-      );
+      setError(err instanceof ApiError ? err.message : 'Gagal memuat data mahasiswa dari server.');
     } finally {
       setIsLoading(false);
     }
@@ -142,22 +124,15 @@ export default function MasterMahasiswa() {
     };
   }, [fetchMahasiswa]);
 
-  const jurusanById = useMemo(
-    () => new Map(jurusanList.map((j) => [j.id, j])),
-    [jurusanList],
-  );
+  const jurusanById = useMemo(() => new Map(jurusanList.map((j) => [j.id, j])), [jurusanList]);
 
-  const fakultasById = useMemo(
-    () => new Map(fakultasList.map((f) => [f.id, f])),
-    [fakultasList],
-  );
+  const fakultasById = useMemo(() => new Map(fakultasList.map((f) => [f.id, f])), [fakultasList]);
 
   const prodiOptionsForModal = useMemo(() => {
     const jurQuery = formData.jurusan.trim().toLowerCase();
     const matchedByJurusan = jurQuery
       ? prodiList.filter((p) => {
-          const jurNama =
-            jurusanById.get(p.id_jurusan)?.nama || p.nama_jurusan || '';
+          const jurNama = jurusanById.get(p.id_jurusan)?.nama || p.nama_jurusan || '';
           return jurNama.toLowerCase().includes(jurQuery);
         })
       : prodiList;
@@ -190,8 +165,7 @@ export default function MasterMahasiswa() {
         item.prodi.toLowerCase().includes(keyword) ||
         item.telepon.toLowerCase().includes(keyword);
 
-      const matchProdi =
-        filterProdi === 'Semua Prodi' || item.prodi === filterProdi;
+      const matchProdi = filterProdi === 'Semua Prodi' || item.prodi === filterProdi;
 
       return matchSearch && matchProdi;
     });
@@ -233,9 +207,7 @@ export default function MasterMahasiswa() {
 
     const prodiQuery = formData.prodi.trim().toLowerCase();
     const matchedProdi =
-      (selectedProdiId
-        ? prodiList.find((p) => p.id === selectedProdiId)
-        : undefined) ||
+      (selectedProdiId ? prodiList.find((p) => p.id === selectedProdiId) : undefined) ||
       (prodiQuery
         ? prodiList.find((p) => p.nama.toLowerCase() === prodiQuery) ||
           prodiList.find((p) => p.nama.toLowerCase().includes(prodiQuery))
@@ -245,9 +217,7 @@ export default function MasterMahasiswa() {
       const currentItem = data.find((d) => d.id === editingId);
       const targetProdiId = matchedProdi?.id || currentItem?.idProdi;
       if (!targetProdiId) {
-        setModalError(
-          'Program Studi tidak valid. Pilih Program Studi dari daftar yang tersedia.',
-        );
+        setModalError('Program Studi tidak valid. Pilih Program Studi dari daftar yang tersedia.');
         return;
       }
       setIsSubmitting(true);
@@ -263,11 +233,7 @@ export default function MasterMahasiswa() {
         showNotice(`Data mahasiswa ${formData.nama} berhasil diperbarui.`);
         setIsModalOpen(false);
       } catch (err) {
-        setModalError(
-          err instanceof ApiError
-            ? err.message
-            : 'Gagal memperbarui data mahasiswa.',
-        );
+        setModalError(err instanceof ApiError ? err.message : 'Gagal memperbarui data mahasiswa.');
       } finally {
         setIsSubmitting(false);
       }
@@ -283,12 +249,11 @@ export default function MasterMahasiswa() {
       }
       if (!matchedProdi?.id) {
         setModalError(
-          'Program Studi tidak ditemukan. Pilih Program Studi dari daftar saran yang tersedia di sistem.',
+          'Program Studi tidak ditemukan. Pilih Program Studi dari daftar saran yang tersedia di sistem.'
         );
         return;
       }
-      const generatedPassword =
-        nimClean.length >= 4 ? `${nimClean}1234` : `${nimClean}12345678`;
+      const generatedPassword = nimClean.length >= 4 ? `${nimClean}1234` : `${nimClean}12345678`;
       const noHpClean = formData.telepon.trim();
 
       setIsSubmitting(true);
@@ -308,11 +273,7 @@ export default function MasterMahasiswa() {
         showNotice(`Mahasiswa baru ${formData.nama} berhasil ditambahkan.`);
         setIsModalOpen(false);
       } catch (err) {
-        setModalError(
-          err instanceof ApiError
-            ? err.message
-            : 'Gagal menambahkan data mahasiswa.',
-        );
+        setModalError(err instanceof ApiError ? err.message : 'Gagal menambahkan data mahasiswa.');
       } finally {
         setIsSubmitting(false);
       }
@@ -327,11 +288,7 @@ export default function MasterMahasiswa() {
       await fetchMahasiswa(false);
       showNotice(`Akun mahasiswa ${deletingItem.nama} berhasil dinonaktifkan.`);
     } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : 'Gagal menonaktifkan akun mahasiswa.',
-      );
+      setError(err instanceof ApiError ? err.message : 'Gagal menonaktifkan akun mahasiswa.');
     } finally {
       setDeletingItem(null);
     }
@@ -345,80 +302,76 @@ export default function MasterMahasiswa() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 font-sans text-[#24334D] sm:p-6 lg:p-7">
-      <div className="w-full">
+    <div className='min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 font-sans text-[#24334D] sm:p-6 lg:p-7'>
+      <div className='w-full'>
         {/* HEADER */}
-        <header className="mb-5">
-          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
+        <header className='mb-5'>
+          <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943]'>
             Master Data Mahasiswa
           </h1>
-          <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
-            Kelola master data mahasiswa Universitas Pendidikan Ganesha sebagai
-            basis data peserta program.
+          <p className='mt-2 text-[12px] leading-5 text-[#71819B]'>
+            Kelola master data mahasiswa Universitas Pendidikan Ganesha sebagai basis data peserta
+            program.
           </p>
         </header>
 
         {/* INFO BANNER */}
-        <div className="mb-6 flex items-start gap-3 rounded-[10px] border border-[#B8CCFF] bg-[#EEF4FF] p-4">
-          <Info size={17} className="mt-0.5 shrink-0 text-[#3569F6]" />
+        <div className='mb-6 flex items-start gap-3 rounded-[10px] border border-[#B8CCFF] bg-[#EEF4FF] p-4'>
+          <Info size={17} className='mt-0.5 shrink-0 text-[#3569F6]' />
           <div>
-            <p className="text-[10px] font-bold tracking-wide text-[#3569F6]">
-              INFORMASI
-            </p>
-            <p className="mt-1 text-[11px] leading-5 text-[#354660]">
-              Master Data Mahasiswa menjadi acuan utama verifikasi kepesertaan
-              mahasiswa pada seluruh program pembelajaran luar kampus. Pastikan
-              NIM, jurusan, dan prodi terdaftar secara valid.
+            <p className='text-[10px] font-bold tracking-wide text-[#3569F6]'>INFORMASI</p>
+            <p className='mt-1 text-[11px] leading-5 text-[#354660]'>
+              Master Data Mahasiswa menjadi acuan utama verifikasi kepesertaan mahasiswa pada
+              seluruh program pembelajaran luar kampus. Pastikan NIM, jurusan, dan prodi terdaftar
+              secara valid.
             </p>
           </div>
         </div>
 
         {/* CARD PENCARIAN & FILTER */}
-        <section className="mb-6 rounded-[10px] border border-[#B8CCFF] bg-white p-4 shadow-[0_3px_7px_rgba(31,52,80,0.08)]">
-          <div className="mb-3 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <section className='mb-6 rounded-[10px] border border-[#B8CCFF] bg-white p-4 shadow-[0_3px_7px_rgba(31,52,80,0.08)]'>
+          <div className='mb-3 flex flex-col justify-between gap-3 sm:flex-row sm:items-center'>
             <div>
-              <h2 className="text-[13px] font-bold text-[#172943]">
-                Daftar Mahasiswa
-              </h2>
-              <p className="mt-1 text-[10px] text-[#8291A8]">
+              <h2 className='text-[13px] font-bold text-[#172943]'>Daftar Mahasiswa</h2>
+              <p className='mt-1 text-[10px] text-[#8291A8]'>
                 Pencarian dan filter data mahasiswa aktif.
               </p>
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex h-9 min-w-0 max-w-[520px] flex-1 items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3">
-              <Search size={15} className="shrink-0 text-[#8EA3C0]" />
+          <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+            <div className='flex h-9 min-w-0 max-w-130 flex-1 items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3'>
+              <Search size={15} className='shrink-0 text-[#8EA3C0]' />
               <input
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value);
                   setPage(1);
                 }}
-                placeholder="Cari berdasarkan nama, NIM, jurusan, atau prodi..."
-                className="w-full bg-transparent text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF]"
+                placeholder='Cari berdasarkan nama, NIM, jurusan, atau prodi...'
+                className='w-full bg-transparent text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF]'
               />
               {search && (
                 <button
-                  type="button"
+                  type='button'
                   onClick={() => setSearch('')}
-                  className="text-[#8EA3C0] hover:text-[#52627A]"
+                  className='text-[#8EA3C0] hover:text-[#52627A]'
                 >
                   <X size={13} />
                 </button>
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-1.5 text-[11px] text-[#52627A]">
-                <span className="font-semibold">Prodi:</span>
+            <div className='flex flex-wrap items-center gap-2'>
+              <div className='flex items-center gap-1.5 text-[11px] text-[#52627A]'>
+                <span className='font-semibold'>Prodi:</span>
                 <select
                   value={filterProdi}
                   onChange={(e) => {
                     setFilterProdi(e.target.value);
                     setPage(1);
                   }}
-                  className="h-9 rounded-md border border-[#B8CCFF] bg-white px-2.5 py-1 text-[11px] text-[#273750] outline-none focus:border-[#3569F6]"
+                  className='h-9 rounded-md border border-[#B8CCFF] bg-white px-2.5 py-1 text-[11px] text-[#273750] outline-none focus:border-[#3569F6]'
                 >
                   {prodiOptions.map((opt) => (
                     <option key={opt} value={opt}>
@@ -429,19 +382,19 @@ export default function MasterMahasiswa() {
               </div>
 
               <button
-                type="button"
+                type='button'
                 onClick={handleOpenAdd}
-                className="items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
+                className='items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold'
               >
                 <Plus size={14} />
                 Tambah Mahasiswa
               </button>
 
               <button
-                type="button"
+                type='button'
                 onClick={handleRefresh}
-                title="Sinkronisasi data"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#B8CCFF] text-[#8295B0] transition hover:bg-blue-50 hover:text-[#3569F6]"
+                title='Sinkronisasi data'
+                className='flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#B8CCFF] text-[#8295B0] transition hover:bg-blue-50 hover:text-[#3569F6]'
               >
                 <RefreshCw size={14} />
               </button>
@@ -452,26 +405,22 @@ export default function MasterMahasiswa() {
         {/* NOTIFIKASI TOAST */}
         {notice && (
           <div
-            role="status"
-            aria-live="polite"
-            className="fixed right-5 top-5 z-[70] flex w-[326px] max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]"
+            role='status'
+            aria-live='polite'
+            className='fixed right-5 top-5 z-[70] flex w-81.5 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]'
           >
-            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+            <div className='mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600'>
               <Check size={19} strokeWidth={2} />
             </div>
-            <div className="min-w-0 flex-1 pr-1">
-              <p className="text-[12px] font-semibold text-[#24334D]">
-                Berhasil
-              </p>
-              <p className="mt-1 text-[11px] leading-4 text-[#71819B]">
-                {notice}
-              </p>
+            <div className='min-w-0 flex-1 pr-1'>
+              <p className='text-[12px] font-semibold text-[#24334D]'>Berhasil</p>
+              <p className='mt-1 text-[11px] leading-4 text-[#71819B]'>{notice}</p>
             </div>
             <button
-              type="button"
+              type='button'
               onClick={() => setNotice(null)}
-              aria-label="Tutup notifikasi"
-              className="shrink-0 rounded p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+              aria-label='Tutup notifikasi'
+              className='shrink-0 rounded p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600'
             >
               <X size={16} />
             </button>
@@ -479,30 +428,30 @@ export default function MasterMahasiswa() {
         )}
 
         {/* TABEL DATA MAHASISWA */}
-        <section className="overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.04)]">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[850px] border-collapse text-left">
+        <section className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.04)]'>
+          <div className='overflow-x-auto'>
+            <table className='w-full min-w-[850px] border-collapse text-left'>
               <thead>
-                <tr className="border-b border-[#D9E5F7] bg-[#EEF4FF]">
-                  <th className="px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]">
+                <tr className='border-b border-[#D9E5F7] bg-[#EEF4FF]'>
+                  <th className='px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
                     NO.
                   </th>
-                  <th className="px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]">
+                  <th className='px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
                     NAMA MAHASISWA
                   </th>
-                  <th className="px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]">
+                  <th className='px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
                     NIM
                   </th>
-                  <th className="px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]">
+                  <th className='px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
                     JURUSAN
                   </th>
-                  <th className="px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]">
+                  <th className='px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
                     PROGRAM STUDI
                   </th>
-                  <th className="px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]">
+                  <th className='px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
                     TELEPON
                   </th>
-                  <th className="w-20 px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]">
+                  <th className='w-20 px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
                     AKSI
                   </th>
                 </tr>
@@ -510,71 +459,53 @@ export default function MasterMahasiswa() {
               <tbody>
                 {isLoading ? (
                   <tr>
-                    <td
-                      colSpan={7}
-                      className="px-4 py-12 text-center text-[12px] text-[#8A99B0]"
-                    >
+                    <td colSpan={7} className='px-4 py-12 text-center text-[12px] text-[#8A99B0]'>
                       Memuat data mahasiswa...
                     </td>
                   </tr>
                 ) : error ? (
                   <tr>
-                    <td
-                      colSpan={7}
-                      className="px-4 py-12 text-center text-[12px] text-red-600"
-                    >
+                    <td colSpan={7} className='px-4 py-12 text-center text-[12px] text-red-600'>
                       {error}
                     </td>
                   </tr>
                 ) : paginatedData.length === 0 ? (
                   <tr>
-                    <td
-                      colSpan={7}
-                      className="px-4 py-12 text-center text-[12px] text-[#8A99B0]"
-                    >
-                      Tidak ada data mahasiswa yang sesuai dengan pencarian atau
-                      filter.
+                    <td colSpan={7} className='px-4 py-12 text-center text-[12px] text-[#8A99B0]'>
+                      Tidak ada data mahasiswa yang sesuai dengan pencarian atau filter.
                     </td>
                   </tr>
                 ) : (
                   paginatedData.map((item, index) => (
                     <tr
                       key={item.id}
-                      className="border-b border-[#EDF1F7] last:border-b-0 hover:bg-[#FCFDFF]"
+                      className='border-b border-[#EDF1F7] last:border-b-0 hover:bg-[#FCFDFF]'
                     >
-                      <td className="px-3 py-3 text-[10px] text-[#465670]">
+                      <td className='px-3 py-3 text-[10px] text-[#465670]'>
                         {(safePage - 1) * pageSize + index + 1}
                       </td>
-                      <td className="px-3 py-3 text-[10px] font-semibold text-[#273750]">
+                      <td className='px-3 py-3 text-[10px] font-semibold text-[#273750]'>
                         {item.nama}
                       </td>
-                      <td className="px-3 py-3 text-[10px] font-mono text-[#52627A]">
-                        {item.nim}
-                      </td>
-                      <td className="px-3 py-3 text-[10px] text-[#465670]">
-                        {item.jurusan}
-                      </td>
-                      <td className="px-3 py-3 text-[10px] text-[#465670]">
-                        {item.prodi}
-                      </td>
-                      <td className="px-3 py-3 text-[10px] text-[#52627A]">
-                        {item.telepon}
-                      </td>
-                      <td className="px-3 py-3 text-center">
-                        <div className="flex items-center justify-center gap-1.5">
+                      <td className='px-3 py-3 text-[10px] font-mono text-[#52627A]'>{item.nim}</td>
+                      <td className='px-3 py-3 text-[10px] text-[#465670]'>{item.jurusan}</td>
+                      <td className='px-3 py-3 text-[10px] text-[#465670]'>{item.prodi}</td>
+                      <td className='px-3 py-3 text-[10px] text-[#52627A]'>{item.telepon}</td>
+                      <td className='px-3 py-3 text-center'>
+                        <div className='flex items-center justify-center gap-1.5'>
                           <button
-                            type="button"
+                            type='button'
                             onClick={() => handleOpenEdit(item)}
-                            title="Edit mahasiswa"
-                            className="flex h-7 w-7 items-center justify-center rounded-md border border-blue-200 text-blue-500 transition hover:bg-blue-50"
+                            title='Edit mahasiswa'
+                            className='flex h-7 w-7 items-center justify-center rounded-md border border-blue-200 text-blue-500 transition hover:bg-blue-50'
                           >
                             <Pencil size={12} />
                           </button>
                           <button
-                            type="button"
+                            type='button'
                             onClick={() => setDeletingItem(item)}
-                            title="Hapus mahasiswa"
-                            className="flex h-7 w-7 items-center justify-center rounded-md border border-red-200 text-red-500 transition hover:bg-red-50"
+                            title='Hapus mahasiswa'
+                            className='flex h-7 w-7 items-center justify-center rounded-md border border-red-200 text-red-500 transition hover:bg-red-50'
                           >
                             <Trash2 size={12} />
                           </button>
@@ -588,32 +519,31 @@ export default function MasterMahasiswa() {
           </div>
 
           {/* PAGINATION */}
-          <div className="flex flex-col gap-3 border-t border-[#EDF1F7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[9px] text-[#8A99B0]">
-              Menampilkan{' '}
-              {filteredData.length === 0 ? 0 : (safePage - 1) * pageSize + 1}–
-              {Math.min(safePage * pageSize, filteredData.length)} dari{' '}
-              {filteredData.length} data mahasiswa
+          <div className='flex flex-col gap-3 border-t border-[#EDF1F7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between'>
+            <p className='text-[9px] text-[#8A99B0]'>
+              Menampilkan {filteredData.length === 0 ? 0 : (safePage - 1) * pageSize + 1}–
+              {Math.min(safePage * pageSize, filteredData.length)} dari {filteredData.length} data
+              mahasiswa
             </p>
-            <div className="flex items-center gap-1">
+            <div className='flex items-center gap-1'>
               <button
-                type="button"
+                type='button'
                 disabled={safePage <= 1}
                 onClick={() => setPage((c) => Math.max(1, c - 1))}
-                aria-label="Halaman sebelumnya"
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E1E8F2] text-[#8295B0] disabled:opacity-40 hover:bg-slate-50"
+                aria-label='Halaman sebelumnya'
+                className='flex h-7 w-7 items-center justify-center rounded-md border border-[#E1E8F2] text-[#8295B0] disabled:opacity-40 hover:bg-slate-50'
               >
                 <ChevronLeft size={14} />
               </button>
-              <span className="px-2 text-[10px] font-medium text-[#465670]">
+              <span className='px-2 text-[10px] font-medium text-[#465670]'>
                 {safePage} / {totalPages}
               </span>
               <button
-                type="button"
+                type='button'
                 disabled={safePage >= totalPages}
                 onClick={() => setPage((c) => Math.min(totalPages, c + 1))}
-                aria-label="Halaman selanjutnya"
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E1E8F2] text-[#8295B0] disabled:opacity-40 hover:bg-slate-50"
+                aria-label='Halaman selanjutnya'
+                className='flex h-7 w-7 items-center justify-center rounded-md border border-[#E1E8F2] text-[#8295B0] disabled:opacity-40 hover:bg-slate-50'
               >
                 <ChevronRight size={14} />
               </button>
@@ -623,96 +553,86 @@ export default function MasterMahasiswa() {
 
         {/* MODAL TAMBAH / EDIT MAHASISWA */}
         {isModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
-            <div className="w-full max-w-lg rounded-xl border border-[#B8CCFF] bg-white p-6 shadow-2xl">
-              <div className="mb-4 flex items-center justify-between border-b border-[#EDF1F7] pb-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+          <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs'>
+            <div className='w-full max-w-lg rounded-xl border border-[#B8CCFF] bg-white p-6 shadow-2xl'>
+              <div className='mb-4 flex items-center justify-between border-b border-[#EDF1F7] pb-3'>
+                <div className='flex items-center gap-2.5'>
+                  <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>
                     {editingId ? <Pencil size={17} /> : <Plus size={17} />}
                   </div>
-                  <h3 className="text-[14px] font-bold text-[#172943]">
-                    {editingId
-                      ? 'Edit Data Mahasiswa'
-                      : 'Tambah Mahasiswa Baru'}
+                  <h3 className='text-[14px] font-bold text-[#172943]'>
+                    {editingId ? 'Edit Data Mahasiswa' : 'Tambah Mahasiswa Baru'}
                   </h3>
                 </div>
                 <button
-                  type="button"
+                  type='button'
                   onClick={() => setIsModalOpen(false)}
-                  className="rounded-md p-1 text-[#8295B0] hover:bg-slate-100 hover:text-[#172943]"
+                  className='rounded-md p-1 text-[#8295B0] hover:bg-slate-100 hover:text-[#172943]'
                 >
                   <X size={16} />
                 </button>
               </div>
 
-              <form onSubmit={handleSave} className="space-y-4">
+              <form onSubmit={handleSave} className='space-y-4'>
                 {modalError && (
                   <div
-                    role="alert"
-                    className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-[11px] text-red-700"
+                    role='alert'
+                    className='rounded-md border border-red-200 bg-red-50 px-3 py-2 text-[11px] text-red-700'
                   >
                     {modalError}
                   </div>
                 )}
 
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-[#354760]">
-                    Nama Lengkap <span className="text-red-500">*</span>
+                  <label className='mb-1 block text-[11px] font-semibold text-[#354760]'>
+                    Nama Lengkap <span className='text-red-500'>*</span>
                   </label>
                   <input
-                    type="text"
+                    type='text'
                     required
                     value={formData.nama}
-                    onChange={(e) =>
-                      setFormData({ ...formData, nama: e.target.value })
-                    }
-                    placeholder="Contoh: Amelia Rizky Yuniar"
-                    className="h-9 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
+                    onChange={(e) => setFormData({ ...formData, nama: e.target.value })}
+                    placeholder='Contoh: Amelia Rizky Yuniar'
+                    className='h-9 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]'
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className='grid grid-cols-2 gap-3'>
                   <div>
-                    <label className="mb-1 block text-[11px] font-semibold text-[#354760]">
-                      NIM <span className="text-red-500">*</span>
+                    <label className='mb-1 block text-[11px] font-semibold text-[#354760]'>
+                      NIM <span className='text-red-500'>*</span>
                     </label>
                     <input
-                      type="text"
+                      type='text'
                       required
                       value={formData.nim}
-                      onChange={(e) =>
-                        setFormData({ ...formData, nim: e.target.value })
-                      }
-                      placeholder="Contoh: 2115101024"
-                      className="h-9 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
+                      onChange={(e) => setFormData({ ...formData, nim: e.target.value })}
+                      placeholder='Contoh: 2115101024'
+                      className='h-9 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]'
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[11px] font-semibold text-[#354760]">
+                    <label className='mb-1 block text-[11px] font-semibold text-[#354760]'>
                       Nomor Telepon
                     </label>
                     <input
-                      type="text"
+                      type='text'
                       value={formData.telepon}
-                      onChange={(e) =>
-                        setFormData({ ...formData, telepon: e.target.value })
-                      }
-                      placeholder="081234567890"
-                      className="h-9 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
+                      onChange={(e) => setFormData({ ...formData, telepon: e.target.value })}
+                      placeholder='081234567890'
+                      className='h-9 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]'
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-[#354760]">
-                    Jurusan <span className="text-red-500">*</span>
+                  <label className='mb-1 block text-[11px] font-semibold text-[#354760]'>
+                    Jurusan <span className='text-red-500'>*</span>
                   </label>
                   <AdminAutocompleteInput
                     required
                     value={formData.jurusan}
-                    onChange={(value) =>
-                      setFormData({ ...formData, jurusan: value })
-                    }
+                    onChange={(value) => setFormData({ ...formData, jurusan: value })}
                     options={jurusanList.map((j) => ({
                       id: j.id,
                       label: j.nama,
@@ -722,13 +642,13 @@ export default function MasterMahasiswa() {
                         j.kode_jurusan ||
                         undefined,
                     }))}
-                    placeholder="Contoh: Teknik Informatika"
+                    placeholder='Contoh: Teknik Informatika'
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-[#354760]">
-                    Program Studi <span className="text-red-500">*</span>
+                  <label className='mb-1 block text-[11px] font-semibold text-[#354760]'>
+                    Program Studi <span className='text-red-500'>*</span>
                   </label>
                   <AdminAutocompleteInput
                     required
@@ -738,9 +658,7 @@ export default function MasterMahasiswa() {
                       setFormData({ ...formData, prodi: value });
                     }}
                     onSelect={(opt) => {
-                      const p = prodiList.find(
-                        (item) => item.id === Number(opt.id),
-                      );
+                      const p = prodiList.find((item) => item.id === Number(opt.id));
                       const jurNama = p
                         ? jurusanById.get(p.id_jurusan)?.nama || p.nama_jurusan
                         : undefined;
@@ -752,22 +670,22 @@ export default function MasterMahasiswa() {
                       }));
                     }}
                     options={prodiOptionsForModal}
-                    placeholder="Contoh: S1 Pendidikan Teknik Informatika"
+                    placeholder='Contoh: S1 Pendidikan Teknik Informatika'
                   />
                 </div>
 
-                <div className="flex justify-end gap-2 border-t border-[#EDF1F7] pt-4">
+                <div className='flex justify-end gap-2 border-t border-[#EDF1F7] pt-4'>
                   <button
-                    type="button"
+                    type='button'
                     onClick={() => setIsModalOpen(false)}
-                    className="h-9 rounded-md border border-[#DCE5F1] px-4 text-[11px] font-medium text-[#52627A] hover:bg-slate-50"
+                    className='h-9 rounded-md border border-[#DCE5F1] px-4 text-[11px] font-medium text-[#52627A] hover:bg-slate-50'
                   >
                     Batal
                   </button>
                   <button
-                    type="submit"
+                    type='submit'
                     disabled={isSubmitting}
-                    className="h-9 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4] disabled:cursor-not-allowed disabled:opacity-60"
+                    className='h-9 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4] disabled:cursor-not-allowed disabled:opacity-60'
                   >
                     {isSubmitting
                       ? 'Menyimpan...'
@@ -784,8 +702,8 @@ export default function MasterMahasiswa() {
         {/* MODAL KONFIRMASI HAPUS */}
         <DeleteConfirmModal
           isOpen={Boolean(deletingItem)}
-          title="Konfirmasi Hapus"
-          description="Apakah Anda yakin ingin menghapus data ini?"
+          title='Konfirmasi Hapus'
+          description='Apakah Anda yakin ingin menghapus data ini?'
           onClose={() => setDeletingItem(null)}
           onConfirm={handleDelete}
         />

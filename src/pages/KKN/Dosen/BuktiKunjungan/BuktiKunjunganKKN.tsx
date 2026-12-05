@@ -1,13 +1,26 @@
+import {
+  Calendar,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  MapPin,
+  Plus,
+  Search,
+  Trash2,
+  X,
+} from 'lucide-react';
 import React, { useMemo, useState } from 'react';
-import { Search, Plus, Eye, Trash2, Calendar, X, MapPin, ChevronLeft, ChevronRight, Check } from 'lucide-react';
-import { INITIAL_BUKTI_KUNJUNGAN, type BuktiKunjunganItem } from '../components/dosenKKNData';
 import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
+import { INITIAL_BUKTI_KUNJUNGAN, type BuktiKunjunganItem } from '../components/dosenKKNData';
 
 const ITEMS_PER_PAGE = 5;
 
 export default function BuktiKunjunganKKN() {
   const [kunjunganList, setKunjunganList] = useState<BuktiKunjunganItem[]>(INITIAL_BUKTI_KUNJUNGAN);
-  const [pendingDeleteAction, setPendingDeleteAction] = useState<(() => void | Promise<void>) | null>(null);
+  const [pendingDeleteAction, setPendingDeleteAction] = useState<
+    (() => void | Promise<void>) | null
+  >(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -28,8 +41,8 @@ export default function BuktiKunjunganKKN() {
 
     return kunjunganList.filter((item) =>
       [item.tanggalKunjungan, item.lokasi, item.keterangan].some((val) =>
-        val.toLowerCase().includes(keyword),
-      ),
+        val.toLowerCase().includes(keyword)
+      )
     );
   }, [kunjunganList, searchTerm]);
 
@@ -69,49 +82,48 @@ export default function BuktiKunjunganKKN() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="w-full">
+    <div className='min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7'>
+      <div className='w-full'>
         {/* 1. HEADER HALAMAN */}
-        <div className="mb-5">
-          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
+        <div className='mb-5'>
+          <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943]'>
             Bukti Kunjungan Lapangan
           </h1>
-          <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
-            Dokumentasi riwayat kunjungan supervisi, monitoring, dan evaluasi lapangan dosen pembimbing ke desa penempatan KKN.
+          <p className='mt-2 text-[12px] leading-5 text-[#71819B]'>
+            Dokumentasi riwayat kunjungan supervisi, monitoring, dan evaluasi lapangan dosen
+            pembimbing ke desa penempatan KKN.
           </p>
         </div>
 
         {/* 2. CARD PENCARIAN & AKSI */}
-        <div className="mb-5 rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
-          <div className="px-4 pb-3 pt-4 sm:px-5">
-            <h2 className="text-[13px] font-bold text-[#172943]">
-              Data Bukti Kunjungan Supervisi
-            </h2>
-            <p className="mt-1 text-[11px] text-[#71819B]">
+        <div className='mb-5 rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>
+          <div className='px-4 pb-3 pt-4 sm:px-5'>
+            <h2 className='text-[13px] font-bold text-[#172943]'>Data Bukti Kunjungan Supervisi</h2>
+            <p className='mt-1 text-[11px] text-[#71819B]'>
               Kelola foto dan catatan kunjungan bimbingan langsung di lokasi desa penempatan KKN.
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 px-4 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-            <div className="flex h-9 min-w-0 max-w-[520px] flex-1 items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3">
-              <Search size={15} className="shrink-0 text-[#8EA3C0]" />
+          <div className='flex flex-col gap-3 px-4 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-5'>
+            <div className='flex h-9 min-w-0 max-w-130 flex-1 items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3'>
+              <Search size={15} className='shrink-0 text-[#8EA3C0]' />
               <input
-                type="search"
+                type='search'
                 value={searchTerm}
                 onChange={(e) => {
                   setSearchTerm(e.target.value);
                   setCurrentPage(1);
                 }}
-                placeholder="Cari tanggal, lokasi, atau keterangan kunjungan..."
-                className="w-full bg-transparent text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF]"
+                placeholder='Cari tanggal, lokasi, atau keterangan kunjungan...'
+                className='w-full bg-transparent text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF]'
               />
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className='flex items-center gap-2'>
               <button
-                type="button"
+                type='button'
                 onClick={() => setIsTambahOpen(true)}
-                className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white shadow-sm transition hover:bg-[#2857E4]"
+                className='inline-flex h-9 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white shadow-sm transition hover:bg-[#2857E4]'
               >
                 <Plus size={15} />
                 Tambah Bukti Kunjungan
@@ -121,27 +133,27 @@ export default function BuktiKunjunganKKN() {
         </div>
 
         {/* 3. CARD TABEL DATA */}
-        <div className="overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[700px] border-collapse text-left">
+        <div className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>
+          <div className='overflow-x-auto'>
+            <table className='w-full w-175 border-collapse text-left'>
               <thead>
-                <tr className="border-y border-[#DCE7F8] bg-[#EEF4FF]">
-                  <th className="w-12 px-4 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]">
+                <tr className='border-y border-[#DCE7F8] bg-[#EEF4FF]'>
+                  <th className='w-12 px-4 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
                     NO
                   </th>
-                  <th className="w-48 px-4 py-3 text-[9px] font-bold tracking-wide text-[#52627A]">
+                  <th className='w-48 px-4 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
                     TANGGAL KUNJUNGAN
                   </th>
-                  <th className="w-52 px-4 py-3 text-[9px] font-bold tracking-wide text-[#52627A]">
+                  <th className='w-52 px-4 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
                     LOKASI KUNJUNGAN
                   </th>
-                  <th className="px-4 py-3 text-[9px] font-bold tracking-wide text-[#52627A]">
+                  <th className='px-4 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
                     KETERANGAN
                   </th>
-                  <th className="w-24 px-4 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]">
+                  <th className='w-24 px-4 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
                     GAMBAR
                   </th>
-                  <th className="w-28 px-4 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]">
+                  <th className='w-28 px-4 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
                     AKSI
                   </th>
                 </tr>
@@ -150,7 +162,7 @@ export default function BuktiKunjunganKKN() {
               <tbody>
                 {paginatedKunjungan.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-12 text-center text-[11px] text-[#71819B]">
+                    <td colSpan={6} className='py-12 text-center text-[11px] text-[#71819B]'>
                       Belum ada data bukti kunjungan yang sesuai dengan pencarian.
                     </td>
                   </tr>
@@ -158,65 +170,65 @@ export default function BuktiKunjunganKKN() {
                   paginatedKunjungan.map((item, index) => (
                     <tr
                       key={item.id}
-                      className="border-b border-[#EDF1F7] transition hover:bg-[#FCFDFF] last:border-b-0"
+                      className='border-b border-[#EDF1F7] transition hover:bg-[#FCFDFF] last:border-b-0'
                     >
-                      <td className="px-4 py-4 text-center text-[10px] text-[#52627A]">
+                      <td className='px-4 py-4 text-center text-[10px] text-[#52627A]'>
                         {(safePage - 1) * ITEMS_PER_PAGE + index + 1}
                       </td>
 
-                      <td className="px-4 py-4">
-                        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#172943]">
-                          <Calendar size={13} className="text-[#3569F6]" />
+                      <td className='px-4 py-4'>
+                        <div className='flex items-center gap-1.5 text-[11px] font-semibold text-[#172943]'>
+                          <Calendar size={13} className='text-[#3569F6]' />
                           <span>{item.tanggalKunjungan}</span>
                         </div>
                       </td>
 
-                      <td className="px-4 py-4 text-[10px] text-[#465670]">
-                        <span className="flex items-center gap-1.5 font-medium text-[#273750]">
-                          <MapPin size={12} className="shrink-0 text-[#3569F6]" />
+                      <td className='px-4 py-4 text-[10px] text-[#465670]'>
+                        <span className='flex items-center gap-1.5 font-medium text-[#273750]'>
+                          <MapPin size={12} className='shrink-0 text-[#3569F6]' />
                           {item.lokasi}
                         </span>
                       </td>
 
-                      <td className="px-4 py-4">
-                        <p className="line-clamp-2 text-[10px] leading-relaxed text-[#465670]">
+                      <td className='px-4 py-4'>
+                        <p className='line-clamp-2 text-[10px] leading-relaxed text-[#465670]'>
                           {item.keterangan}
                         </p>
                       </td>
 
-                      <td className="px-4 py-4 text-center">
+                      <td className='px-4 py-4 text-center'>
                         <button
-                          type="button"
+                          type='button'
                           onClick={() => setPreviewItem(item)}
-                          className="group relative mx-auto flex h-10 w-12 cursor-pointer items-center justify-center overflow-hidden rounded-md border border-[#DCE7F8] bg-slate-100 transition hover:border-[#3569F6]"
-                          title="Klik untuk memperbesar gambar"
+                          className='group relative mx-auto flex h-10 w-12 cursor-pointer items-center justify-center overflow-hidden rounded-md border border-[#DCE7F8] bg-slate-100 transition hover:border-[#3569F6]'
+                          title='Klik untuk memperbesar gambar'
                         >
                           <img
                             src={item.gambar}
                             alt={item.keterangan}
-                            className="h-full w-full object-cover transition duration-300 group-hover:scale-110"
+                            className='h-full w-full object-cover transition duration-300 group-hover:scale-110'
                           />
-                          <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 transition-opacity group-hover:opacity-100">
-                            <Eye size={13} className="text-white" />
+                          <div className='absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 transition-opacity group-hover:opacity-100'>
+                            <Eye size={13} className='text-white' />
                           </div>
                         </button>
                       </td>
 
-                      <td className="px-4 py-4 text-center">
-                        <div className="flex items-center justify-center gap-1.5">
+                      <td className='px-4 py-4 text-center'>
+                        <div className='flex items-center justify-center gap-1.5'>
                           <button
-                            type="button"
+                            type='button'
                             onClick={() => setPreviewItem(item)}
-                            className="flex h-9 w-9 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF]"
-                            title="Lihat Detail Foto"
+                            className='flex h-9 w-9 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF]'
+                            title='Lihat Detail Foto'
                           >
                             <Eye size={16} />
                           </button>
                           <button
-                            type="button"
+                            type='button'
                             onClick={() => handleHapus(item.id)}
-                            className="flex h-9 w-9 items-center justify-center rounded-md border border-[#FFB8B8] bg-white text-[#FF3333] transition hover:bg-red-50"
-                            title="Hapus Bukti Kunjungan"
+                            className='flex h-9 w-9 items-center justify-center rounded-md border border-[#FFB8B8] bg-white text-[#FF3333] transition hover:bg-red-50'
+                            title='Hapus Bukti Kunjungan'
                           >
                             <Trash2 size={16} />
                           </button>
@@ -230,24 +242,23 @@ export default function BuktiKunjunganKKN() {
           </div>
 
           {/* PAGINATION SESUAI PENGUMUMAN */}
-          <div className="flex flex-col gap-3 border-t border-[#E8EEF7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[10px] text-[#8291A8]">
+          <div className='flex flex-col gap-3 border-t border-[#E8EEF7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between'>
+            <p className='text-[10px] text-[#8291A8]'>
               Menampilkan{' '}
-              <span className="font-semibold text-[#52627A]">
+              <span className='font-semibold text-[#52627A]'>
                 {filteredKunjungan.length > 0 ? (safePage - 1) * ITEMS_PER_PAGE + 1 : 0}–
                 {Math.min(safePage * ITEMS_PER_PAGE, filteredKunjungan.length)}
               </span>{' '}
-              dari{' '}
-              <span className="font-semibold text-[#52627A]">{filteredKunjungan.length}</span>{' '}
+              dari <span className='font-semibold text-[#52627A]'>{filteredKunjungan.length}</span>{' '}
               kunjungan
             </p>
 
-            <div className="flex items-center justify-end gap-1.5">
+            <div className='flex items-center justify-end gap-1.5'>
               <button
-                type="button"
+                type='button'
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={safePage === 1}
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40"
+                className='flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40'
               >
                 <ChevronLeft size={14} />
               </button>
@@ -255,7 +266,7 @@ export default function BuktiKunjunganKKN() {
               {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => (
                 <button
                   key={num}
-                  type="button"
+                  type='button'
                   onClick={() => setCurrentPage(num)}
                   className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${
                     safePage === num
@@ -268,10 +279,10 @@ export default function BuktiKunjunganKKN() {
               ))}
 
               <button
-                type="button"
+                type='button'
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 disabled={safePage === totalPages}
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40"
+                className='flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40'
               >
                 <ChevronRight size={14} />
               </button>
@@ -282,111 +293,107 @@ export default function BuktiKunjunganKKN() {
         {/* MODAL TAMBAH BUKTI KUNJUNGAN */}
         {isTambahOpen && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-3 sm:p-5"
+            className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-3 sm:p-5'
             onMouseDown={(e) => {
               if (e.target === e.currentTarget) setIsTambahOpen(false);
             }}
           >
             <div
-              role="dialog"
-              aria-modal="true"
-              className="max-h-[94vh] w-full max-w-[560px] overflow-y-auto rounded-lg border border-[#DCE5F1] bg-white shadow-2xl"
+              role='dialog'
+              aria-modal='true'
+              className='max-h-[94vh] w-full max-w-[560px] overflow-y-auto rounded-lg border border-[#DCE5F1] bg-white shadow-2xl'
             >
-              <div className="sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-4 py-3.5 sm:px-5">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+              <div className='sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-4 py-3.5 sm:px-5'>
+                <div className='flex items-center gap-2.5'>
+                  <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>
                     <Plus size={17} />
                   </div>
-                <div>
-                  <h2 className="text-[13px] font-bold text-[#172943]">
-                    Tambah Bukti Kunjungan
-                  </h2>
-                  <p className="mt-1 text-[10px] text-[#8291A8]">
-                    Unggah catatan dan foto dokumentasi kegiatan supervisi KKN.
-                  </p>
-                </div>
+                  <div>
+                    <h2 className='text-[13px] font-bold text-[#172943]'>Tambah Bukti Kunjungan</h2>
+                    <p className='mt-1 text-[10px] text-[#8291A8]'>
+                      Unggah catatan dan foto dokumentasi kegiatan supervisi KKN.
+                    </p>
+                  </div>
                 </div>
 
                 <button
-                  type="button"
+                  type='button'
                   onClick={() => setIsTambahOpen(false)}
-                  className="rounded-md p-1 text-slate-500 hover:bg-slate-100"
-                  aria-label="Tutup modal"
+                  className='rounded-md p-1 text-slate-500 hover:bg-slate-100'
+                  aria-label='Tutup modal'
                 >
                   <X size={17} />
                 </button>
               </div>
 
               <form onSubmit={handleSubmitTambah}>
-                <div className="space-y-4 p-4 sm:p-5">
+                <div className='space-y-4 p-4 sm:p-5'>
                   <div>
-                    <label className="text-[11px] font-bold text-[#172943]">
+                    <label className='text-[11px] font-bold text-[#172943]'>
                       Tanggal Kunjungan
                     </label>
                     <input
-                      type="date"
+                      type='date'
                       value={formTanggal}
                       onChange={(e) => setFormTanggal(e.target.value)}
-                      className="mt-1.5 w-full rounded-md border border-[#DCE5F1] bg-white px-3 py-2 text-[11px] text-[#172943] outline-none transition focus:border-[#3569F6]"
+                      className='mt-1.5 w-full rounded-md border border-[#DCE5F1] bg-white px-3 py-2 text-[11px] text-[#172943] outline-none transition focus:border-[#3569F6]'
                       required
                     />
                   </div>
 
                   <div>
-                    <label className="text-[11px] font-bold text-[#172943]">
-                      Lokasi Kunjungan
-                    </label>
+                    <label className='text-[11px] font-bold text-[#172943]'>Lokasi Kunjungan</label>
                     <input
-                      type="text"
+                      type='text'
                       value={formLokasi}
                       onChange={(e) => setFormLokasi(e.target.value)}
-                      className="mt-1.5 w-full rounded-md border border-[#DCE5F1] bg-white px-3 py-2 text-[11px] text-[#172943] outline-none transition focus:border-[#3569F6]"
+                      className='mt-1.5 w-full rounded-md border border-[#DCE5F1] bg-white px-3 py-2 text-[11px] text-[#172943] outline-none transition focus:border-[#3569F6]'
                       required
                     />
                   </div>
 
                   <div>
-                    <label className="text-[11px] font-bold text-[#172943]">
+                    <label className='text-[11px] font-bold text-[#172943]'>
                       Keterangan Kegiatan
                     </label>
                     <textarea
                       rows={3}
                       value={formKeterangan}
                       onChange={(e) => setFormKeterangan(e.target.value)}
-                      placeholder="Tuliskan agenda, hasil evaluasi, atau catatan bimbingan kunjungan..."
-                      className="mt-1.5 w-full rounded-md border border-[#DCE5F1] bg-white px-3 py-2 text-[11px] text-[#172943] outline-none transition focus:border-[#3569F6]"
+                      placeholder='Tuliskan agenda, hasil evaluasi, atau catatan bimbingan kunjungan...'
+                      className='mt-1.5 w-full rounded-md border border-[#DCE5F1] bg-white px-3 py-2 text-[11px] text-[#172943] outline-none transition focus:border-[#3569F6]'
                       required
                     />
                   </div>
 
                   <div>
-                    <label className="text-[11px] font-bold text-[#172943]">
+                    <label className='text-[11px] font-bold text-[#172943]'>
                       URL / Berkas Foto Dokumentasi
                     </label>
                     <input
-                      type="url"
+                      type='url'
                       value={formGambarUrl}
                       onChange={(e) => setFormGambarUrl(e.target.value)}
-                      placeholder="https://... atau biarkan kosong untuk foto standar"
-                      className="mt-1.5 w-full rounded-md border border-[#DCE5F1] bg-white px-3 py-2 text-[11px] text-[#172943] outline-none transition focus:border-[#3569F6]"
+                      placeholder='https://... atau biarkan kosong untuk foto standar'
+                      className='mt-1.5 w-full rounded-md border border-[#DCE5F1] bg-white px-3 py-2 text-[11px] text-[#172943] outline-none transition focus:border-[#3569F6]'
                     />
-                    <p className="mt-1 text-[10px] text-[#71819B]">
+                    <p className='mt-1 text-[10px] text-[#71819B]'>
                       Format gambar JPG/PNG, pastikan gambar jelas dan relevan.
                     </p>
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-2 border-t border-[#E8EEF7] bg-white px-4 py-3.5 sm:px-5">
+                <div className='flex justify-end gap-2 border-t border-[#E8EEF7] bg-white px-4 py-3.5 sm:px-5'>
                   <button
-                    type="button"
+                    type='button'
                     onClick={() => setIsTambahOpen(false)}
-                    className="h-8 rounded-md border border-[#DCE5F1] px-4 text-[10px] font-semibold text-[#52627A] hover:bg-slate-50"
+                    className='h-8 rounded-md border border-[#DCE5F1] px-4 text-[10px] font-semibold text-[#52627A] hover:bg-slate-50'
                   >
                     Batal
                   </button>
                   <button
-                    type="submit"
-                    className="inline-flex h-8 items-center justify-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white shadow-sm transition hover:bg-[#2857E4] gap-1.5"
+                    type='submit'
+                    className='inline-flex h-8 items-center justify-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white shadow-sm transition hover:bg-[#2857E4] gap-1.5'
                   >
                     <Check size={14} />
                     Simpan Bukti Kunjungan
@@ -400,65 +407,65 @@ export default function BuktiKunjunganKKN() {
         {/* MODAL PREVIEW GAMBAR & DETAIL KUNJUNGAN */}
         {previewItem && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-3 sm:p-5"
+            className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-3 sm:p-5'
             onMouseDown={(e) => {
               if (e.target === e.currentTarget) setPreviewItem(null);
             }}
           >
             <div
-              role="dialog"
-              aria-modal="true"
-              className="max-h-[94vh] w-full max-w-[640px] overflow-y-auto rounded-lg border border-[#DCE5F1] bg-white shadow-2xl"
+              role='dialog'
+              aria-modal='true'
+              className='max-h-[94vh] w-full max-w-[640px] overflow-y-auto rounded-lg border border-[#DCE5F1] bg-white shadow-2xl'
             >
-              <div className="sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-4 py-3.5 sm:px-5">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+              <div className='sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-4 py-3.5 sm:px-5'>
+                <div className='flex items-center gap-2.5'>
+                  <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>
                     <Eye size={17} />
                   </div>
-                <div>
-                  <h2 className="text-[13px] font-bold text-[#172943]">
-                    Detail Foto Bukti Kunjungan
-                  </h2>
-                  <p className="mt-1 text-[10px] text-[#8291A8]">
-                    {previewItem.tanggalKunjungan} · {previewItem.lokasi}
-                  </p>
-                </div>
+                  <div>
+                    <h2 className='text-[13px] font-bold text-[#172943]'>
+                      Detail Foto Bukti Kunjungan
+                    </h2>
+                    <p className='mt-1 text-[10px] text-[#8291A8]'>
+                      {previewItem.tanggalKunjungan} · {previewItem.lokasi}
+                    </p>
+                  </div>
                 </div>
 
                 <button
-                  type="button"
+                  type='button'
                   onClick={() => setPreviewItem(null)}
-                  className="rounded-md p-1 text-slate-500 hover:bg-slate-100"
-                  aria-label="Tutup modal"
+                  className='rounded-md p-1 text-slate-500 hover:bg-slate-100'
+                  aria-label='Tutup modal'
                 >
                   <X size={17} />
                 </button>
               </div>
 
-              <div className="space-y-4 p-4 sm:p-5">
-                <div className="overflow-hidden rounded-lg border border-[#DCE7F8] bg-slate-900">
+              <div className='space-y-4 p-4 sm:p-5'>
+                <div className='overflow-hidden rounded-lg border border-[#DCE7F8] bg-slate-900'>
                   <img
                     src={previewItem.gambar}
                     alt={previewItem.keterangan}
-                    className="mx-auto max-h-[360px] w-full object-contain"
+                    className='mx-auto max-h-[360px] w-full object-contain'
                   />
                 </div>
 
-                <div className="rounded-lg border border-[#E8EEF7] bg-[#F8FAFD] p-3.5 text-[10px] text-[#71819B]">
-                  <span className="font-bold uppercase tracking-wider text-[#172943]">
+                <div className='rounded-lg border border-[#E8EEF7] bg-[#F8FAFD] p-3.5 text-[10px] text-[#71819B]'>
+                  <span className='font-bold uppercase tracking-wider text-[#172943]'>
                     Catatan Kunjungan:
                   </span>
-                  <p className="mt-1 text-[11px] leading-relaxed text-[#273750]">
+                  <p className='mt-1 text-[11px] leading-relaxed text-[#273750]'>
                     {previewItem.keterangan}
                   </p>
                 </div>
               </div>
 
-              <div className="flex justify-end border-t border-[#E8EEF7] bg-white px-4 py-3.5 sm:px-5">
+              <div className='flex justify-end border-t border-[#E8EEF7] bg-white px-4 py-3.5 sm:px-5'>
                 <button
-                  type="button"
+                  type='button'
                   onClick={() => setPreviewItem(null)}
-                  className="h-8 rounded-md border border-[#DCE5F1] px-4 text-[10px] font-semibold text-[#52627A] hover:bg-slate-50"
+                  className='h-8 rounded-md border border-[#DCE5F1] px-4 text-[10px] font-semibold text-[#52627A] hover:bg-slate-50'
                 >
                   Tutup
                 </button>
@@ -470,10 +477,10 @@ export default function BuktiKunjunganKKN() {
 
       <DeleteConfirmModal
         isOpen={pendingDeleteAction !== null}
-        title="Konfirmasi Hapus"
-        description="Apakah Anda yakin ingin menghapus data ini?"
-        confirmLabel="Hapus"
-        cancelLabel="Batal"
+        title='Konfirmasi Hapus'
+        description='Apakah Anda yakin ingin menghapus data ini?'
+        confirmLabel='Hapus'
+        cancelLabel='Batal'
         onClose={() => setPendingDeleteAction(null)}
         onConfirm={() => {
           const action = pendingDeleteAction;

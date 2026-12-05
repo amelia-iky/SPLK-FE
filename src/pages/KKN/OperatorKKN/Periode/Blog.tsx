@@ -1,5 +1,15 @@
+import {
+  ArrowRight,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Info,
+  MapPin,
+  Search,
+  UserRound,
+  X,
+} from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight, Search, UserRound, ArrowRight, MapPin, X, Info } from 'lucide-react';
 
 type BlogItem = {
   id: number;
@@ -31,8 +41,7 @@ const DATA_BLOG: BlogItem[] = [
   {
     id: 2,
     kategori: 'Kegiatan',
-    judul:
-      'Pembukaan dan Gladi Penerimaan Mahasiswa KKN Tahun 2026 di Desa Aan Berlangsung Lancar',
+    judul: 'Pembukaan dan Gladi Penerimaan Mahasiswa KKN Tahun 2026 di Desa Aan Berlangsung Lancar',
     ringkasan:
       'Acara pembukaan dan serah terima mahasiswa KKN Undiksha secara resmi dibuka oleh Bapak Perbekel Desa Aan bertempat di Wantilan Kantor Desa, dihadiri oleh seluruh peserta.',
     penulis: 'Kadek Widya Suwari',
@@ -155,12 +164,9 @@ export default function Blog({ periodeId, desaId, namaDesa }: BlogProps) {
     () =>
       DATA_BLOG.map((item) => ({
         ...item,
-        lokasi: `${namaDesa.toUpperCase()}, ${item.lokasi
-          .split(', ')
-          .slice(1)
-          .join(', ')}`,
+        lokasi: `${namaDesa.toUpperCase()}, ${item.lokasi.split(', ').slice(1).join(', ')}`,
       })),
-    [namaDesa, periodeId, desaId],
+    [namaDesa, periodeId, desaId]
   );
 
   const hasil = useMemo(
@@ -168,93 +174,88 @@ export default function Blog({ periodeId, desaId, namaDesa }: BlogProps) {
       artikel.filter((item) =>
         `${item.judul} ${item.ringkasan} ${item.kategori} ${item.penulis} ${item.lokasi}`
           .toLowerCase()
-          .includes(cari.toLowerCase().trim()),
+          .includes(cari.toLowerCase().trim())
       ),
-    [artikel, cari],
+    [artikel, cari]
   );
 
-  const totalHalaman = Math.max(
-    1,
-    Math.ceil(hasil.length / JUMLAH_PER_HALAMAN),
-  );
+  const totalHalaman = Math.max(1, Math.ceil(hasil.length / JUMLAH_PER_HALAMAN));
 
   const artikelDitampilkan = hasil.slice(
     (halaman - 1) * JUMLAH_PER_HALAMAN,
-    halaman * JUMLAH_PER_HALAMAN,
+    halaman * JUMLAH_PER_HALAMAN
   );
 
   return (
-    <div className="space-y-5">
+    <div className='space-y-5'>
       {/* HEADER */}
       <div>
-        <h2 className="text-[13px] font-bold text-[#172943]">
-          Blog Desa {namaDesa}
-        </h2>
-        <p className="mt-1 text-[11px] text-[#71819B]">
+        <h2 className='text-[13px] font-bold text-[#172943]'>Blog Desa {namaDesa}</h2>
+        <p className='mt-1 text-[11px] text-[#71819B]'>
           Informasi kegiatan dan publikasi mahasiswa KKN di Desa {namaDesa}.
         </p>
       </div>
 
       {/* CARD SEARCH */}
-      <div className="mb-5 flex flex-col gap-3 rounded-[10px] border border-[#B8CCFF] bg-white p-4 shadow-[0_2px_5px_rgba(31,52,80,0.04)] sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full min-w-0 sm:max-w-[520px] sm:flex-1">
+      <div className='mb-5 flex flex-col gap-3 rounded-[10px] border border-[#B8CCFF] bg-white p-4 shadow-[0_2px_5px_rgba(31,52,80,0.04)] sm:flex-row sm:items-center sm:justify-between'>
+        <div className='relative w-full min-w-0 sm:max-w-130 sm:flex-1'>
           <Search
             size={16}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#8EA3C0]"
+            className='pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#8EA3C0]'
           />
           <input
-            type="search"
+            type='search'
             value={cari}
             onChange={(event) => {
               setCari(event.target.value);
               setHalaman(1);
             }}
-            placeholder="Cari judul artikel, penulis, atau lokasi..."
-            aria-label="Cari artikel blog"
-            className="h-10 w-full rounded-md border border-[#B8CCFF] bg-[#E7F0FC] pl-9 pr-3 text-[12px] text-[#34445E] outline-none placeholder:text-[#91A4BF] focus:border-[#3569F6] focus:ring-2 focus:ring-[#3569F6]/10"
+            placeholder='Cari judul artikel, penulis, atau lokasi...'
+            aria-label='Cari artikel blog'
+            className='h-10 w-full rounded-md border border-[#B8CCFF] bg-[#E7F0FC] pl-9 pr-3 text-[12px] text-[#34445E] outline-none placeholder:text-[#91A4BF] focus:border-[#3569F6] focus:ring-2 focus:ring-[#3569F6]/10'
           />
         </div>
       </div>
 
       {/* DAFTAR ARTIKEL */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
         {artikelDitampilkan.map((item) => (
           <article
             key={item.id}
-            className="flex min-w-0 flex-col rounded-[10px] border border-[#B8CCFF] bg-[#F7F9FE] p-4 transition hover:border-[#3569F6] hover:shadow-[0_2px_8px_rgba(53,105,246,0.08)]"
+            className='flex min-w-0 flex-col rounded-[10px] border border-[#B8CCFF] bg-[#F7F9FE] p-4 transition hover:border-[#3569F6] hover:shadow-[0_2px_8px_rgba(53,105,246,0.08)]'
           >
-            <h3 className="line-clamp-2 min-h-[40px] text-[12px] font-bold leading-[1.5] text-[#172943]">
+            <h3 className='line-clamp-2 min-h-[40px] text-[12px] font-bold leading-[1.5] text-[#172943]'>
               {item.judul}
             </h3>
 
-            <div className="mt-2 flex items-center gap-1.5 text-[10px] font-semibold text-[#64748B]">
-              <MapPin size={12} className="shrink-0 text-[#0755D9]" />
-              <span className="truncate">{item.lokasi}</span>
+            <div className='mt-2 flex items-center gap-1.5 text-[10px] font-semibold text-[#64748B]'>
+              <MapPin size={12} className='shrink-0 text-[#0755D9]' />
+              <span className='truncate'>{item.lokasi}</span>
             </div>
 
-            <div className="my-3 border-t border-[#DCE7F8]" />
+            <div className='my-3 border-t border-[#DCE7F8]' />
 
-            <p className="line-clamp-3 min-h-[57px] text-[11px] leading-[1.7] text-[#52645D]">
+            <p className='line-clamp-3 min-h-[57px] text-[11px] leading-[1.7] text-[#52645D]'>
               {item.ringkasan}
             </p>
 
-            <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-[#DCE7F8] pt-3">
-              <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-[#64748B]">
-                <span className="inline-flex items-center gap-1">
+            <div className='mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-[#DCE7F8] pt-3'>
+              <div className='flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-[#64748B]'>
+                <span className='inline-flex items-center gap-1'>
                   <UserRound size={11} />
-                  <span className="max-w-[125px] truncate">{item.penulis}</span>
+                  <span className='max-w-[125px] truncate'>{item.penulis}</span>
                 </span>
 
-                <span className="inline-flex items-center gap-1">
+                <span className='inline-flex items-center gap-1'>
                   <CalendarDays size={11} />
                   {item.tanggal}
                 </span>
               </div>
 
               <button
-                type="button"
+                type='button'
                 onClick={() => setArtikelTerpilih(item)}
-                className="inline-flex shrink-0 items-center gap-1 text-[10px] font-bold text-[#0755D9] transition hover:text-[#043FAD]"
+                className='inline-flex shrink-0 items-center gap-1 text-[10px] font-bold text-[#0755D9] transition hover:text-[#043FAD]'
               >
                 Selengkapnya
                 <ArrowRight size={13} />
@@ -264,12 +265,10 @@ export default function Blog({ periodeId, desaId, namaDesa }: BlogProps) {
         ))}
 
         {artikelDitampilkan.length === 0 && (
-          <div className="col-span-full rounded-[10px] border border-dashed border-[#B8CCFF] bg-[#F7F9FE] px-4 py-12 text-center">
-            <Search size={26} className="mx-auto mb-3 text-[#A5B4C8]" />
-            <p className="text-[12px] font-semibold text-[#52627A]">
-              Artikel tidak ditemukan
-            </p>
-            <p className="mt-1 text-[11px] text-[#91A0B5]">
+          <div className='col-span-full rounded-[10px] border border-dashed border-[#B8CCFF] bg-[#F7F9FE] px-4 py-12 text-center'>
+            <Search size={26} className='mx-auto mb-3 text-[#A5B4C8]' />
+            <p className='text-[12px] font-semibold text-[#52627A]'>Artikel tidak ditemukan</p>
+            <p className='mt-1 text-[11px] text-[#91A0B5]'>
               Coba gunakan kata kunci pencarian lainnya.
             </p>
           </div>
@@ -277,55 +276,51 @@ export default function Blog({ periodeId, desaId, namaDesa }: BlogProps) {
       </div>
 
       {/* PAGINATION */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E8EEF7] pt-3">
-        <p className="text-[10px] text-[#71819B]">
+      <div className='flex flex-wrap items-center justify-between gap-3 border-t border-[#E8EEF7] pt-3'>
+        <p className='text-[10px] text-[#71819B]'>
           Menampilkan{' '}
-          <span className="font-semibold text-[#263750]">
+          <span className='font-semibold text-[#263750]'>
             {hasil.length === 0 ? 0 : (halaman - 1) * JUMLAH_PER_HALAMAN + 1}
           </span>{' '}
           sampai{' '}
-          <span className="font-semibold text-[#263750]">
+          <span className='font-semibold text-[#263750]'>
             {Math.min(halaman * JUMLAH_PER_HALAMAN, hasil.length)}
           </span>{' '}
-          dari{' '}
-          <span className="font-semibold text-[#263750]">{hasil.length}</span>{' '}
-          artikel blog
+          dari <span className='font-semibold text-[#263750]'>{hasil.length}</span> artikel blog
         </p>
 
-        <div className="flex items-center gap-1">
+        <div className='flex items-center gap-1'>
           <button
-            type="button"
+            type='button'
             disabled={halaman === 1}
             onClick={() => setHalaman((p) => Math.max(1, p - 1))}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2EAF5] bg-[#F0F4FC] text-[#64748B] transition hover:bg-[#E1EAF8] disabled:cursor-not-allowed disabled:opacity-40"
-            aria-label="Halaman sebelumnya"
+            className='flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2EAF5] bg-[#F0F4FC] text-[#64748B] transition hover:bg-[#E1EAF8] disabled:cursor-not-allowed disabled:opacity-40'
+            aria-label='Halaman sebelumnya'
           >
             <ChevronLeft size={16} />
           </button>
 
-          {Array.from({ length: totalHalaman }, (_, index) => index + 1).map(
-            (page) => (
-              <button
-                key={page}
-                type="button"
-                onClick={() => setHalaman(page)}
-                className={`h-8 min-w-8 rounded-lg border px-2 text-[11px] font-semibold transition ${
-                  halaman === page
-                    ? 'border-[#0755D9] bg-[#0755D9] text-white'
-                    : 'border-[#E2EAF5] bg-white text-[#64748B] hover:bg-[#F0F4FC]'
-                }`}
-              >
-                {page}
-              </button>
-            ),
-          )}
+          {Array.from({ length: totalHalaman }, (_, index) => index + 1).map((page) => (
+            <button
+              key={page}
+              type='button'
+              onClick={() => setHalaman(page)}
+              className={`h-8 min-w-8 rounded-lg border px-2 text-[11px] font-semibold transition ${
+                halaman === page
+                  ? 'border-[#0755D9] bg-[#0755D9] text-white'
+                  : 'border-[#E2EAF5] bg-white text-[#64748B] hover:bg-[#F0F4FC]'
+              }`}
+            >
+              {page}
+            </button>
+          ))}
 
           <button
-            type="button"
+            type='button'
             disabled={halaman === totalHalaman}
             onClick={() => setHalaman((p) => Math.min(totalHalaman, p + 1))}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2EAF5] bg-[#F0F4FC] text-[#64748B] transition hover:bg-[#E1EAF8] disabled:cursor-not-allowed disabled:opacity-40"
-            aria-label="Halaman berikutnya"
+            className='flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2EAF5] bg-[#F0F4FC] text-[#64748B] transition hover:bg-[#E1EAF8] disabled:cursor-not-allowed disabled:opacity-40'
+            aria-label='Halaman berikutnya'
           >
             <ChevronRight size={16} />
           </button>
@@ -335,76 +330,73 @@ export default function Blog({ periodeId, desaId, namaDesa }: BlogProps) {
       {/* MODAL DETAIL ARTIKEL */}
       {artikelTerpilih && (
         <div
-          className="fixed inset-0 z-[140] flex items-center justify-center bg-[#14233B]/45 p-4"
+          className='fixed inset-0 z-[140] flex items-center justify-center bg-[#14233B]/45 p-4'
           onClick={() => setArtikelTerpilih(null)}
         >
           <div
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-[#B8CCFF] bg-white shadow-2xl"
+            className='max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-[#B8CCFF] bg-white shadow-2xl'
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4">
-              <div className="min-w-0">
-                <span className="text-[10px] font-bold uppercase tracking-wide text-[#245BD6]">
+            <div className='flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4'>
+              <div className='min-w-0'>
+                <span className='text-[10px] font-bold uppercase tracking-wide text-[#245BD6]'>
                   {artikelTerpilih.kategori}
                 </span>
 
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                <div className='flex items-center gap-2.5'>
+                  <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>
                     <Info size={17} />
                   </div>
-                <h3 className="mt-1 text-[14px] font-bold leading-snug text-[#172943]">
-                  {artikelTerpilih.judul}
-                </h3>
+                  <h3 className='mt-1 text-[14px] font-bold leading-snug text-[#172943]'>
+                    {artikelTerpilih.judul}
+                  </h3>
                 </div>
               </div>
 
               <button
-                type="button"
+                type='button'
                 onClick={() => setArtikelTerpilih(null)}
-                className="ml-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#71819B] transition hover:bg-[#F2F6FC]"
-                aria-label="Tutup detail artikel"
+                className='ml-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#71819B] transition hover:bg-[#F2F6FC]'
+                aria-label='Tutup detail artikel'
               >
                 <X size={18} />
               </button>
             </div>
 
-            <div className="space-y-4 p-5">
-              <div className="flex flex-wrap gap-4 text-[10px] text-[#71819B]">
-                <span className="inline-flex items-center gap-1.5">
+            <div className='space-y-4 p-5'>
+              <div className='flex flex-wrap gap-4 text-[10px] text-[#71819B]'>
+                <span className='inline-flex items-center gap-1.5'>
                   <UserRound size={13} />
                   {artikelTerpilih.penulis}
                 </span>
 
-                <span className="inline-flex items-center gap-1.5">
+                <span className='inline-flex items-center gap-1.5'>
                   <CalendarDays size={13} />
                   {artikelTerpilih.tanggal}
                 </span>
 
-                <span className="inline-flex items-center gap-1.5">
+                <span className='inline-flex items-center gap-1.5'>
                   <MapPin size={13} />
                   {artikelTerpilih.lokasi}
                 </span>
               </div>
 
-              <div className="border-t border-[#E8EEF7]" />
+              <div className='border-t border-[#E8EEF7]' />
 
-              <p className="text-[12px] leading-7 text-[#52627A]">
-                {artikelTerpilih.ringkasan}
-              </p>
+              <p className='text-[12px] leading-7 text-[#52627A]'>{artikelTerpilih.ringkasan}</p>
 
-              <div className="rounded-lg border border-[#B8CCFF] bg-[#F7F9FE] p-3">
-                <p className="text-[10px] leading-5 text-[#71819B]">
-                  Konten artikel lengkap akan ditampilkan setelah data publikasi
-                  dihubungkan.
+              <div className='rounded-lg border border-[#B8CCFF] bg-[#F7F9FE] p-3'>
+                <p className='text-[10px] leading-5 text-[#71819B]'>
+                  Konten artikel lengkap akan ditampilkan setelah data publikasi dihubungkan.
                 </p>
               </div>
             </div>
 
-            <div className="flex justify-end border-t border-[#E8EEF7] px-5 py-3">
+            <div className='flex justify-end border-t border-[#E8EEF7] px-5 py-3'>
               <button
-                type="button"
+                type='button'
                 onClick={() => setArtikelTerpilih(null)}
-                className="rounded-lg bg-[#245BD6] px-4 py-2 text-[11px] font-semibold text-white transition hover:bg-[#1748B5]"
+                className='rounded-lg bg-[#245BD6] px-4 py-2 text-[11px] font-semibold text-white transition hover:bg-[#1748B5]'
               >
                 Tutup
               </button>

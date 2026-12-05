@@ -1,5 +1,19 @@
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Fingerprint,
+  Info,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Search,
+  Trash2,
+  Users,
+  X,
+} from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Search, RefreshCw, Plus, Download, Pencil, Trash2, Fingerprint, X, Check, Info, ChevronLeft, ChevronRight, Users } from 'lucide-react';
 import { ApiError, tempatService, userService } from '../../../../services';
 
 type Mentor = {
@@ -57,8 +71,7 @@ export default function DataMentor() {
           .map((m) => ({
             id: m.id,
             idUser: m.id_user,
-            tempatMagang:
-              m.nama_tempat || tempatMap.get(m.id_tempat_program)?.nama || '-',
+            tempatMagang: m.nama_tempat || tempatMap.get(m.id_tempat_program)?.nama || '-',
             nama: m.nama,
             email: m.email,
             alamat: tempatMap.get(m.id_tempat_program)?.alamat || '-',
@@ -66,7 +79,7 @@ export default function DataMentor() {
             jabatan: m.jabatan || '-',
             golongan: '-',
             jumlahMahasiswa: 0,
-          })),
+          }))
       );
       if (notifyOnDone) {
         setNotice({
@@ -77,10 +90,7 @@ export default function DataMentor() {
     } catch (err) {
       setNotice({
         title: 'Gagal memuat data',
-        message:
-          err instanceof ApiError
-            ? err.message
-            : 'Gagal memuat data mentor dari server.',
+        message: err instanceof ApiError ? err.message : 'Gagal memuat data mentor dari server.',
       });
     }
   }, []);
@@ -101,16 +111,13 @@ export default function DataMentor() {
         item.noHp,
         item.jabatan,
         item.golongan,
-      ].some((value) => value.toLowerCase().includes(keyword)),
+      ].some((value) => value.toLowerCase().includes(keyword))
     );
   }, [data, search]);
 
   const totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
   const safePage = Math.min(page, totalPages);
-  const visibleData = filteredData.slice(
-    (safePage - 1) * pageSize,
-    safePage * pageSize,
-  );
+  const visibleData = filteredData.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   function openAdd() {
     setEditingId(null);
@@ -136,7 +143,7 @@ export default function DataMentor() {
   async function saveData(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const matchedTempat = tempatList.find(
-      (t) => t.nama.toLowerCase() === form.tempatMagang.trim().toLowerCase(),
+      (t) => t.nama.toLowerCase() === form.tempatMagang.trim().toLowerCase()
     );
     const idTempat = matchedTempat?.id || tempatList[0]?.id || 1;
     try {
@@ -174,10 +181,7 @@ export default function DataMentor() {
     } catch (err) {
       setNotice({
         title: 'Gagal menyimpan data',
-        message:
-          err instanceof ApiError
-            ? err.message
-            : 'Gagal menyimpan data mentor.',
+        message: err instanceof ApiError ? err.message : 'Gagal menyimpan data mentor.',
       });
     }
   }
@@ -206,10 +210,7 @@ export default function DataMentor() {
     } catch (err) {
       setNotice({
         title: 'Reset password gagal',
-        message:
-          err instanceof ApiError
-            ? err.message
-            : 'Gagal mereset password mentor.',
+        message: err instanceof ApiError ? err.message : 'Gagal mereset password mentor.',
       });
     }
   }
@@ -242,9 +243,7 @@ export default function DataMentor() {
       item.jumlahMahasiswa,
     ]);
     const csv = [headers, ...rows]
-      .map((row) =>
-        row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(','),
-      )
+      .map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(','))
       .join('\r\n');
     const blob = new Blob(['\uFEFF' + csv], {
       type: 'text/csv;charset=utf-8;',
@@ -261,31 +260,18 @@ export default function DataMentor() {
     });
   }
 
-  const field = (
-    label: string,
-    key: keyof typeof emptyForm,
-    required = false,
-    wide = false,
-  ) => (
+  const field = (label: string, key: keyof typeof emptyForm, required = false, wide = false) => (
     <label className={wide ? 'block sm:col-span-2' : 'block'}>
-      <span className="text-[10px] font-medium text-[#52627A]">
+      <span className='text-[10px] font-medium text-[#52627A]'>
         {label}
-        {required && <span className="text-red-500"> *</span>}
+        {required && <span className='text-red-500'> *</span>}
       </span>
       <input
         value={form[key]}
         required={required}
-        type={
-          key === 'email'
-            ? 'email'
-            : key === 'jumlahMahasiswa'
-              ? 'number'
-              : 'text'
-        }
+        type={key === 'email' ? 'email' : key === 'jumlahMahasiswa' ? 'number' : 'text'}
         min={key === 'jumlahMahasiswa' ? 0 : undefined}
-        onChange={(event) =>
-          setForm((current) => ({ ...current, [key]: event.target.value }))
-        }
+        onChange={(event) => setForm((current) => ({ ...current, [key]: event.target.value }))}
         className={fieldClass}
         placeholder={`Masukkan ${label.toLowerCase()}`}
       />
@@ -293,63 +279,59 @@ export default function DataMentor() {
   );
 
   return (
-    <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="w-full">
-        <header className="mb-5">
-          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
-            Data Mentor
-          </h1>
-          <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
+    <div className='min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7'>
+      <div className='w-full'>
+        <header className='mb-5'>
+          <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943]'>Data Mentor</h1>
+          <p className='mt-2 text-[12px] leading-5 text-[#71819B]'>
             Kelola data mentor dan tempat pelaksanaan magang.
           </p>
         </header>
 
         {/* Card 1: heading + search + actions */}
-        <section className="mb-4 rounded-[10px] border border-[#B8CCFF] bg-white p-4 shadow-[0_2px_5px_rgba(31,52,80,0.04)]">
-          <div className="mb-3">
-            <h2 className="text-[13px] font-bold text-[#172943]">
-              Data Mentor
-            </h2>
-            <p className="mt-1 text-[10px] leading-4 text-[#71819B]">
+        <section className='mb-4 rounded-[10px] border border-[#B8CCFF] bg-white p-4 shadow-[0_2px_5px_rgba(31,52,80,0.04)]'>
+          <div className='mb-3'>
+            <h2 className='text-[13px] font-bold text-[#172943]'>Data Mentor</h2>
+            <p className='mt-1 text-[10px] leading-4 text-[#71819B]'>
               Daftar mentor dan informasi tempat magang yang terdaftar.
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex h-9 min-w-0 max-w-[520px] flex-1 items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3">
-              <Search size={15} className="shrink-0 text-[#8EA3C0]" />
+          <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+            <div className='flex h-9 min-w-0 max-w-130 flex-1 items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3'>
+              <Search size={15} className='shrink-0 text-[#8EA3C0]' />
               <input
                 value={search}
                 onChange={(event) => {
                   setSearch(event.target.value);
                   setPage(1);
                 }}
-                placeholder="Cari tempat magang, nama mentor, email, atau jabatan..."
-                className="w-full bg-transparent text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF]"
+                placeholder='Cari tempat magang, nama mentor, email, atau jabatan...'
+                className='w-full bg-transparent text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF]'
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 xl:shrink-0">
+            <div className='flex flex-wrap items-center gap-2 xl:shrink-0'>
               <button
-                type="button"
+                type='button'
                 onClick={openAdd}
-                className="items-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-[140px] justify-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
+                className='items-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-[140px] justify-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold'
               >
                 <Plus size={14} /> Tambah Data Mentor
               </button>
               <button
-                type="button"
+                type='button'
                 onClick={exportData}
-                className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#B8CCFF] bg-white px-3 text-[11px] font-semibold text-[#3569F6] transition hover:bg-blue-50"
+                className='inline-flex h-9 items-center gap-1.5 rounded-md border border-[#B8CCFF] bg-white px-3 text-[11px] font-semibold text-[#3569F6] transition hover:bg-blue-50'
               >
                 <Download size={14} /> Eksport Data Mentor
               </button>
               <button
-                type="button"
+                type='button'
                 onClick={syncData}
-                title="Sinkronisasi data"
-                aria-label="Sinkronisasi data"
-                className="flex h-9 w-9 items-center justify-center rounded-md border border-[#B8CCFF] text-[#8295B0] transition hover:bg-blue-50 hover:text-[#3569F6]"
+                title='Sinkronisasi data'
+                aria-label='Sinkronisasi data'
+                className='flex h-9 w-9 items-center justify-center rounded-md border border-[#B8CCFF] text-[#8295B0] transition hover:bg-blue-50 hover:text-[#3569F6]'
               >
                 <RefreshCw size={14} />
               </button>
@@ -358,11 +340,11 @@ export default function DataMentor() {
         </section>
 
         {/* Card 2: mentor table */}
-        <section className="overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.04)]">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[1100px] border-collapse text-left">
+        <section className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.04)]'>
+          <div className='overflow-x-auto'>
+            <table className='w-full min-w-[1100px] border-collapse text-left'>
               <thead>
-                <tr className="border-b border-[#D9E5F7] bg-[#EEF4FF]">
+                <tr className='border-b border-[#D9E5F7] bg-[#EEF4FF]'>
                   {[
                     'NO.',
                     'TEMPAT MAGANG',
@@ -377,7 +359,7 @@ export default function DataMentor() {
                   ].map((heading) => (
                     <th
                       key={heading}
-                      className="whitespace-nowrap px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]"
+                      className='whitespace-nowrap px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'
                     >
                       {heading}
                     </th>
@@ -388,69 +370,69 @@ export default function DataMentor() {
                 {visibleData.map((item, index) => (
                   <tr
                     key={item.id}
-                    className="border-b border-[#EDF1F7] last:border-b-0 hover:bg-[#FCFDFF]"
+                    className='border-b border-[#EDF1F7] last:border-b-0 hover:bg-[#FCFDFF]'
                   >
-                    <td className="px-3 py-3 text-[10px] text-[#465670]">
+                    <td className='px-3 py-3 text-[10px] text-[#465670]'>
                       {(safePage - 1) * pageSize + index + 1}
                     </td>
-                    <td className="min-w-[145px] px-3 py-3 text-[10px] font-semibold leading-4 text-[#273750]">
+                    <td className='min-w-[145px] px-3 py-3 text-[10px] font-semibold leading-4 text-[#273750]'>
                       {item.tempatMagang}
                     </td>
-                    <td className="min-w-[155px] px-3 py-3">
-                      <p className="text-[10px] font-semibold leading-4 text-[#273750]">
+                    <td className='min-w-[155px] px-3 py-3'>
+                      <p className='text-[10px] font-semibold leading-4 text-[#273750]'>
                         {item.nama}
                       </p>
-                      <p className="mt-0.5 text-[9px] text-[#8291A8]">
+                      <p className='mt-0.5 text-[9px] text-[#8291A8]'>
                         ID: MTR-{String(item.id + 202400).padStart(6, '0')}
                       </p>
                     </td>
-                    <td className="min-w-[165px] px-3 py-3 text-[9px] text-[#52627A]">
+                    <td className='min-w-[165px] px-3 py-3 text-[9px] text-[#52627A]'>
                       {item.email}
                     </td>
-                    <td className="min-w-[130px] px-3 py-3 text-[9px] leading-4 text-[#52627A]">
+                    <td className='min-w-[130px] px-3 py-3 text-[9px] leading-4 text-[#52627A]'>
                       {item.alamat}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-[9px] text-[#52627A]">
+                    <td className='whitespace-nowrap px-3 py-3 text-[9px] text-[#52627A]'>
                       {item.noHp}
                     </td>
-                    <td className="min-w-[125px] px-3 py-3 text-[10px] leading-4 text-[#273750]">
+                    <td className='min-w-[125px] px-3 py-3 text-[10px] leading-4 text-[#273750]'>
                       {item.jabatan}
                     </td>
-                    <td className="min-w-[90px] px-3 py-3 text-center text-[9px] text-[#52627A]">
+                    <td className='min-w-[90px] px-3 py-3 text-center text-[9px] text-[#52627A]'>
                       {item.golongan}
                     </td>
-                    <td className="px-3 py-3">
-                      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded bg-[#EEF4FF] px-2 py-1 text-[9px] font-medium text-[#3569F6]">
+                    <td className='px-3 py-3'>
+                      <span className='inline-flex items-center gap-1 whitespace-nowrap rounded bg-[#EEF4FF] px-2 py-1 text-[9px] font-medium text-[#3569F6]'>
                         <Users size={10} />
                         {item.jumlahMahasiswa} Mhs
                       </span>
                     </td>
-                    <td className="px-3 py-3">
-                      <div className="flex items-center gap-1.5">
+                    <td className='px-3 py-3'>
+                      <div className='flex items-center gap-1.5'>
                         <button
-                          type="button"
+                          type='button'
                           onClick={() => openEdit(item)}
-                          title="Edit mentor"
+                          title='Edit mentor'
                           aria-label={`Edit ${item.nama}`}
-                          className="flex h-7 w-7 items-center justify-center rounded-md border border-[#B8CCFF] text-[#3569F6] hover:bg-blue-50"
+                          className='flex h-7 w-7 items-center justify-center rounded-md border border-[#B8CCFF] text-[#3569F6] hover:bg-blue-50'
                         >
                           <Pencil size={12} />
                         </button>
                         <button
-                          type="button"
+                          type='button'
                           onClick={() => deleteData(item)}
-                          title="Hapus mentor"
+                          title='Hapus mentor'
                           aria-label={`Hapus ${item.nama}`}
-                          className="flex h-7 w-7 items-center justify-center rounded-md border border-red-200 text-red-500 hover:bg-red-50"
+                          className='flex h-7 w-7 items-center justify-center rounded-md border border-red-200 text-red-500 hover:bg-red-50'
                         >
                           <Trash2 size={12} />
                         </button>
                         <button
-                          type="button"
+                          type='button'
                           onClick={() => resetPassword(item)}
-                          title="Reset password"
+                          title='Reset password'
                           aria-label={`Reset password ${item.nama}`}
-                          className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#52627A] hover:bg-slate-50 hover:text-[#3569F6]"
+                          className='flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#52627A] hover:bg-slate-50 hover:text-[#3569F6]'
                         >
                           <Fingerprint size={15} />
                         </button>
@@ -460,10 +442,7 @@ export default function DataMentor() {
                 ))}
                 {visibleData.length === 0 && (
                   <tr>
-                    <td
-                      colSpan={10}
-                      className="px-4 py-12 text-center text-[12px] text-[#8A99B0]"
-                    >
+                    <td colSpan={10} className='px-4 py-12 text-center text-[12px] text-[#8A99B0]'>
                       Tidak ada data mentor yang sesuai dengan pencarian.
                     </td>
                   </tr>
@@ -471,43 +450,37 @@ export default function DataMentor() {
               </tbody>
             </table>
           </div>
-          <div className="flex flex-col gap-3 border-t border-[#EDF1F7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[9px] text-[#8A99B0]">
-              Menampilkan{' '}
-              {filteredData.length === 0 ? 0 : (safePage - 1) * pageSize + 1}–
-              {Math.min(safePage * pageSize, filteredData.length)} dari{' '}
-              {filteredData.length} entri
+          <div className='flex flex-col gap-3 border-t border-[#EDF1F7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between'>
+            <p className='text-[9px] text-[#8A99B0]'>
+              Menampilkan {filteredData.length === 0 ? 0 : (safePage - 1) * pageSize + 1}–
+              {Math.min(safePage * pageSize, filteredData.length)} dari {filteredData.length} entri
             </p>
-            <div className="flex items-center gap-1">
+            <div className='flex items-center gap-1'>
               <button
-                type="button"
+                type='button'
                 disabled={safePage <= 1}
                 onClick={() => setPage((current) => Math.max(1, current - 1))}
-                aria-label="Halaman sebelumnya"
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E1E8F2] text-[#8295B0] disabled:opacity-40"
+                aria-label='Halaman sebelumnya'
+                className='flex h-7 w-7 items-center justify-center rounded-md border border-[#E1E8F2] text-[#8295B0] disabled:opacity-40'
               >
                 <ChevronLeft size={14} />
               </button>
-              {Array.from({ length: totalPages }, (_, index) => index + 1).map(
-                (number) => (
-                  <button
-                    key={number}
-                    type="button"
-                    onClick={() => setPage(number)}
-                    className={`h-7 min-w-7 rounded-md border px-2 text-[10px] ${safePage === number ? 'border-[#3569F6] bg-[#3569F6] font-semibold text-white' : 'border-[#E1E8F2] text-[#61718A] hover:bg-blue-50'}`}
-                  >
-                    {number}
-                  </button>
-                ),
-              )}
+              {Array.from({ length: totalPages }, (_, index) => index + 1).map((number) => (
+                <button
+                  key={number}
+                  type='button'
+                  onClick={() => setPage(number)}
+                  className={`h-7 min-w-7 rounded-md border px-2 text-[10px] ${safePage === number ? 'border-[#3569F6] bg-[#3569F6] font-semibold text-white' : 'border-[#E1E8F2] text-[#61718A] hover:bg-blue-50'}`}
+                >
+                  {number}
+                </button>
+              ))}
               <button
-                type="button"
+                type='button'
                 disabled={safePage >= totalPages}
-                onClick={() =>
-                  setPage((current) => Math.min(totalPages, current + 1))
-                }
-                aria-label="Halaman berikutnya"
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E1E8F2] text-[#8295B0] disabled:opacity-40"
+                onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
+                aria-label='Halaman berikutnya'
+                className='flex h-7 w-7 items-center justify-center rounded-md border border-[#E1E8F2] text-[#8295B0] disabled:opacity-40'
               >
                 <ChevronRight size={14} />
               </button>
@@ -518,26 +491,22 @@ export default function DataMentor() {
 
       {notice && (
         <div
-          role="status"
-          aria-live="polite"
-          className="fixed right-5 top-5 z-[100] flex w-[326px] max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]"
+          role='status'
+          aria-live='polite'
+          className='fixed right-5 top-5 z-[100] flex w-81.5 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]'
         >
-          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+          <span className='mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600'>
             <Check size={19} strokeWidth={2} />
           </span>
-          <div className="min-w-0 flex-1 pr-1">
-            <p className="text-[12px] font-semibold text-[#172943]">
-              {notice.title}
-            </p>
-            <p className="mt-1 text-[11px] leading-4 text-[#71819B]">
-              {notice.message}
-            </p>
+          <div className='min-w-0 flex-1 pr-1'>
+            <p className='text-[12px] font-semibold text-[#172943]'>{notice.title}</p>
+            <p className='mt-1 text-[11px] leading-4 text-[#71819B]'>{notice.message}</p>
           </div>
           <button
-            type="button"
+            type='button'
             onClick={() => setNotice(null)}
-            aria-label="Tutup notifikasi"
-            className="shrink-0 rounded p-0.5 text-slate-400 hover:bg-slate-100"
+            aria-label='Tutup notifikasi'
+            className='shrink-0 rounded p-0.5 text-slate-400 hover:bg-slate-100'
           >
             <X size={16} />
           </button>
@@ -546,43 +515,41 @@ export default function DataMentor() {
 
       {modalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-3 sm:p-5"
+          className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-3 sm:p-5'
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setModalOpen(false);
           }}
         >
-          <div className="max-h-[94vh] w-full max-w-[760px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
-            <div className="sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-5 py-4">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+          <div className='max-h-[94vh] w-full max-w-[760px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
+            <div className='sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-5 py-4'>
+              <div className='flex items-center gap-2.5'>
+                <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>
                   {editingId !== null ? <Pencil size={17} /> : <Plus size={17} />}
                 </div>
-              <div>
-                <h2 className="text-[14px] font-bold text-[#172943]">
-                  {editingId !== null
-                    ? 'Edit Data Mentor'
-                    : 'Tambah Data Mentor'}
-                </h2>
-                <p className="mt-1 text-[10px] text-[#8291A8]">
-                  Lengkapi informasi mentor dan tempat magang.
-                </p>
-              </div>
+                <div>
+                  <h2 className='text-[14px] font-bold text-[#172943]'>
+                    {editingId !== null ? 'Edit Data Mentor' : 'Tambah Data Mentor'}
+                  </h2>
+                  <p className='mt-1 text-[10px] text-[#8291A8]'>
+                    Lengkapi informasi mentor dan tempat magang.
+                  </p>
+                </div>
               </div>
               <button
-                type="button"
+                type='button'
                 onClick={() => setModalOpen(false)}
-                aria-label="Tutup formulir"
-                className="rounded-md p-1 text-slate-500 hover:bg-slate-100"
+                aria-label='Tutup formulir'
+                className='rounded-md p-1 text-slate-500 hover:bg-slate-100'
               >
                 <X size={17} />
               </button>
             </div>
-            <form onSubmit={saveData} className="px-5 py-4">
-              <div className="mb-4 flex items-center gap-2 border-b border-[#E8EEF7] pb-2 text-[10px] font-bold tracking-wide text-[#52627A]">
-                <Info size={13} className="text-[#3569F6]" />
+            <form onSubmit={saveData} className='px-5 py-4'>
+              <div className='mb-4 flex items-center gap-2 border-b border-[#E8EEF7] pb-2 text-[10px] font-bold tracking-wide text-[#52627A]'>
+                <Info size={13} className='text-[#3569F6]' />
                 INFORMASI MENTOR
               </div>
-              <div className="grid grid-cols-1 gap-x-3 gap-y-3 sm:grid-cols-2">
+              <div className='grid grid-cols-1 gap-x-3 gap-y-3 sm:grid-cols-2'>
                 {field('Tempat Magang', 'tempatMagang', true)}
                 {field('Nama Mentor', 'nama', true)}
                 {field('Email', 'email', true)}
@@ -592,17 +559,17 @@ export default function DataMentor() {
                 {field('Golongan', 'golongan')}
                 {field('Jumlah Mahasiswa', 'jumlahMahasiswa')}
               </div>
-              <div className="mt-4 flex justify-end gap-2 border-t border-[#E8EEF7] pt-3">
+              <div className='mt-4 flex justify-end gap-2 border-t border-[#E8EEF7] pt-3'>
                 <button
-                  type="button"
+                  type='button'
                   onClick={() => setModalOpen(false)}
-                  className="inline-flex h-[36px] items-center justify-center rounded-md border border-[#D6E0EF] bg-white px-4 text-[11px] font-medium text-[#52627A] transition hover:bg-slate-50"
+                  className='inline-flex h-[36px] items-center justify-center rounded-md border border-[#D6E0EF] bg-white px-4 text-[11px] font-medium text-[#52627A] transition hover:bg-slate-50'
                 >
                   Batal
                 </button>
                 <button
-                  type="submit"
-                  className="inline-flex h-[36px] items-center rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4] justify-center gap-1.5"
+                  type='submit'
+                  className='inline-flex h-[36px] items-center rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4] justify-center gap-1.5'
                 >
                   <Check size={14} strokeWidth={2.5} />
                   Simpan Data

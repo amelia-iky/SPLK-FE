@@ -1,6 +1,16 @@
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardList,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { useMemo, useState, type FormEvent } from 'react';
 import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
-import { Search, Plus, Pencil, Trash2, X, ClipboardList, ChevronLeft, ChevronRight, Check } from 'lucide-react';
 
 type Indikator = {
   id: number;
@@ -56,9 +66,7 @@ export default function PengaturanIndikator() {
 
     if (!keyword) return dataIndikator;
 
-    return dataIndikator.filter((item) =>
-      item.nama.toLowerCase().includes(keyword),
-    );
+    return dataIndikator.filter((item) => item.nama.toLowerCase().includes(keyword));
   }, [search, dataIndikator]);
 
   // PAGINATION
@@ -71,8 +79,7 @@ export default function PengaturanIndikator() {
     return dataFilter.slice(awal, awal + itemsPerPage);
   }, [dataFilter, halamanAktif]);
 
-  const nomorAwal =
-    dataFilter.length === 0 ? 0 : (halamanAktif - 1) * itemsPerPage + 1;
+  const nomorAwal = dataFilter.length === 0 ? 0 : (halamanAktif - 1) * itemsPerPage + 1;
 
   const nomorAkhir = Math.min(halamanAktif * itemsPerPage, dataFilter.length);
 
@@ -115,9 +122,7 @@ export default function PengaturanIndikator() {
     }
 
     const duplikat = dataIndikator.some(
-      (item) =>
-        item.nama.toLowerCase() === nama.toLowerCase() &&
-        item.id !== selectedId,
+      (item) => item.nama.toLowerCase() === nama.toLowerCase() && item.id !== selectedId
     );
 
     if (duplikat) {
@@ -143,8 +148,8 @@ export default function PengaturanIndikator() {
                 nama,
                 diperbarui: formatTanggal(),
               }
-            : item,
-        ),
+            : item
+        )
       );
     }
 
@@ -158,9 +163,7 @@ export default function PengaturanIndikator() {
   const hapusIndikator = () => {
     if (!hapusTarget) return;
 
-    setDataIndikator((prev) =>
-      prev.filter((item) => item.id !== hapusTarget.id),
-    );
+    setDataIndikator((prev) => prev.filter((item) => item.id !== hapusTarget.id));
 
     setHapusTarget(null);
   };
@@ -170,51 +173,49 @@ export default function PengaturanIndikator() {
     'inline-flex h-9 items-center justify-center gap-2 rounded-md px-4 text-[10px] font-semibold transition';
 
   return (
-    <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="w-full">
+    <div className='min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7'>
+      <div className='w-full'>
         {/* JUDUL HALAMAN */}
-        <div className="mb-5">
-          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
+        <div className='mb-5'>
+          <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943]'>
             Pengaturan Indikator
           </h1>
-          <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
+          <p className='mt-2 text-[12px] leading-5 text-[#71819B]'>
             Kelola indikator yang digunakan dalam penilaian Asistensi Mengajar.
           </p>
         </div>
 
         {/* CARD PENCARIAN */}
-        <div className="mb-5 rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
-          <div className="px-4 pb-3 pt-4 sm:px-5">
-            <h2 className="text-[13px] font-bold text-[#172943]">
-              Data Indikator
-            </h2>
-            <p className="mt-1 text-[11px] text-[#71819B]">
+        <div className='mb-5 rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>
+          <div className='px-4 pb-3 pt-4 sm:px-5'>
+            <h2 className='text-[13px] font-bold text-[#172943]'>Data Indikator</h2>
+            <p className='mt-1 text-[11px] text-[#71819B]'>
               Cari dan kelola indikator yang digunakan pada instrumen penilaian.
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 px-4 pb-4 sm:flex-row sm:items-center sm:px-5">
+          <div className='flex flex-col gap-3 px-4 pb-4 sm:flex-row sm:items-center sm:px-5'>
             {/* SEARCH */}
-            <div className="flex h-9 w-full max-w-[520px] min-w-0 items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3">
-              <Search size={15} className="shrink-0 text-[#8EA3C0]" />
+            <div className='flex h-9 w-full max-w-130 min-w-0 items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3'>
+              <Search size={15} className='shrink-0 text-[#8EA3C0]' />
               <input
-                type="text"
+                type='text'
                 value={search}
                 onChange={(event) => {
                   setSearch(event.target.value);
                   setCurrentPage(1);
                 }}
-                placeholder="Cari nama indikator..."
-                className="h-full min-w-0 flex-1 bg-transparent text-[11px] text-[#465670] outline-none placeholder:text-[#91A0B5]"
+                placeholder='Cari nama indikator...'
+                className='h-full min-w-0 flex-1 bg-transparent text-[11px] text-[#465670] outline-none placeholder:text-[#91A0B5]'
               />
             </div>
 
             {/* TOMBOL TAMBAH */}
-            <div className="ml-auto flex shrink-0 items-center justify-end gap-2">
+            <div className='ml-auto flex shrink-0 items-center justify-end gap-2'>
               <button
-                type="button"
+                type='button'
                 onClick={bukaModalTambah}
-                className="items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2856D9] inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
+                className='items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2856D9] inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold'
               >
                 <Plus size={14} />
                 Tambah Data
@@ -224,21 +225,21 @@ export default function PengaturanIndikator() {
         </div>
 
         {/* CARD TABEL */}
-        <div className="overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
-          <div className="overflow-x-auto hide-scrollbar">
-            <table className="w-full min-w-[750px] border-collapse text-left">
+        <div className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>
+          <div className='overflow-x-auto hide-scrollbar'>
+            <table className='w-full min-w-[750px] border-collapse text-left'>
               <thead>
-                <tr className="border-y border-[#DCE7F8] bg-[#EEF4FF]">
-                  <th className="w-[65px] whitespace-nowrap px-3 py-3 text-center text-[9px] font-bold uppercase tracking-wide text-[#52627A]">
+                <tr className='border-y border-[#DCE7F8] bg-[#EEF4FF]'>
+                  <th className='w-[65px] whitespace-nowrap px-3 py-3 text-center text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
                     No
                   </th>
-                  <th className="px-3 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]">
+                  <th className='px-3 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
                     Indikator
                   </th>
-                  <th className="w-[190px] whitespace-nowrap px-3 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]">
+                  <th className='w-[190px] whitespace-nowrap px-3 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
                     Diperbarui
                   </th>
-                  <th className="w-[110px] whitespace-nowrap px-3 py-3 text-center text-[9px] font-bold uppercase tracking-wide text-[#52627A]">
+                  <th className='w-[110px] whitespace-nowrap px-3 py-3 text-center text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
                     Aksi
                   </th>
                 </tr>
@@ -249,36 +250,36 @@ export default function PengaturanIndikator() {
                   dataHalaman.map((item, index) => (
                     <tr
                       key={item.id}
-                      className="border-b border-[#EDF1F7] transition last:border-b-0 hover:bg-[#FCFDFF]"
+                      className='border-b border-[#EDF1F7] transition last:border-b-0 hover:bg-[#FCFDFF]'
                     >
-                      <td className="whitespace-nowrap px-3 py-4 text-center text-[10px] text-[#8291A8]">
+                      <td className='whitespace-nowrap px-3 py-4 text-center text-[10px] text-[#8291A8]'>
                         {nomorAwal + index}
                       </td>
 
-                      <td className="px-3 py-4 text-[10px] font-semibold text-[#465670]">
+                      <td className='px-3 py-4 text-[10px] font-semibold text-[#465670]'>
                         {item.nama}
                       </td>
 
-                      <td className="whitespace-nowrap px-3 py-4 text-[10px] text-[#465670]">
+                      <td className='whitespace-nowrap px-3 py-4 text-[10px] text-[#465670]'>
                         {item.diperbarui}
                       </td>
 
-                      <td className="px-3 py-4">
-                        <div className="flex items-center justify-center gap-2">
+                      <td className='px-3 py-4'>
+                        <div className='flex items-center justify-center gap-2'>
                           <button
-                            type="button"
+                            type='button'
                             onClick={() => bukaModalEdit(item)}
-                            title="Edit"
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#B8CCFF] text-[#3569F6] transition hover:bg-[#EEF4FF]"
+                            title='Edit'
+                            className='inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#B8CCFF] text-[#3569F6] transition hover:bg-[#EEF4FF]'
                           >
                             <Pencil size={13} />
                           </button>
 
                           <button
-                            type="button"
+                            type='button'
                             onClick={() => setHapusTarget(item)}
-                            title="Hapus"
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#F5CACA] text-[#E05252] transition hover:bg-[#FFF1F1]"
+                            title='Hapus'
+                            className='inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#F5CACA] text-[#E05252] transition hover:bg-[#FFF1F1]'
                           >
                             <Trash2 size={13} />
                           </button>
@@ -288,17 +289,9 @@ export default function PengaturanIndikator() {
                   ))
                 ) : (
                   <tr>
-                    <td
-                      colSpan={4}
-                      className="px-5 py-12 text-center text-[11px] text-[#8291A8]"
-                    >
-                      <ClipboardList
-                        size={24}
-                        className="mx-auto mb-2 opacity-50"
-                      />
-                      {search
-                        ? 'Indikator tidak ditemukan.'
-                        : 'Belum ada data indikator.'}
+                    <td colSpan={4} className='px-5 py-12 text-center text-[11px] text-[#8291A8]'>
+                      <ClipboardList size={24} className='mx-auto mb-2 opacity-50' />
+                      {search ? 'Indikator tidak ditemukan.' : 'Belum ada data indikator.'}
                     </td>
                   </tr>
                 )}
@@ -307,37 +300,31 @@ export default function PengaturanIndikator() {
           </div>
 
           {/* FOOTER DAN PAGINATION */}
-          <div className="flex flex-col gap-3 border-t border-[#E8EEF7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[10px] text-[#8291A8]">
+          <div className='flex flex-col gap-3 border-t border-[#E8EEF7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between'>
+            <p className='text-[10px] text-[#8291A8]'>
               Menampilkan{' '}
-              <span className="font-semibold text-[#52627A]">
+              <span className='font-semibold text-[#52627A]'>
                 {nomorAwal}-{nomorAkhir}
               </span>{' '}
-              dari{' '}
-              <span className="font-semibold text-[#52627A]">
-                {dataFilter.length}
-              </span>{' '}
-              data indikator
+              dari <span className='font-semibold text-[#52627A]'>{dataFilter.length}</span> data
+              indikator
             </p>
 
-            <div className="flex items-center justify-end gap-1.5">
+            <div className='flex items-center justify-end gap-1.5'>
               <button
-                type="button"
+                type='button'
                 onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
                 disabled={halamanAktif === 1}
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE7F8] text-[#52627A] transition hover:bg-[#EEF4FF] disabled:cursor-not-allowed disabled:opacity-40"
-                title="Halaman sebelumnya"
+                className='flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE7F8] text-[#52627A] transition hover:bg-[#EEF4FF] disabled:cursor-not-allowed disabled:opacity-40'
+                title='Halaman sebelumnya'
               >
                 <ChevronLeft size={14} />
               </button>
 
-              {Array.from(
-                { length: totalHalaman },
-                (_, index) => index + 1,
-              ).map((page) => (
+              {Array.from({ length: totalHalaman }, (_, index) => index + 1).map((page) => (
                 <button
                   key={page}
-                  type="button"
+                  type='button'
                   onClick={() => setCurrentPage(page)}
                   className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${
                     halamanAktif === page
@@ -350,13 +337,11 @@ export default function PengaturanIndikator() {
               ))}
 
               <button
-                type="button"
-                onClick={() =>
-                  setCurrentPage((prev) => Math.min(totalHalaman, prev + 1))
-                }
+                type='button'
+                onClick={() => setCurrentPage((prev) => Math.min(totalHalaman, prev + 1))}
                 disabled={halamanAktif === totalHalaman}
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE7F8] text-[#52627A] transition hover:bg-[#EEF4FF] disabled:cursor-not-allowed disabled:opacity-40"
-                title="Halaman selanjutnya"
+                className='flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE7F8] text-[#52627A] transition hover:bg-[#EEF4FF] disabled:cursor-not-allowed disabled:opacity-40'
+                title='Halaman selanjutnya'
               >
                 <ChevronRight size={14} />
               </button>
@@ -366,30 +351,30 @@ export default function PengaturanIndikator() {
 
         {/* MODAL TAMBAH / EDIT */}
         {modalForm && (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/45 p-3 sm:p-5">
-            <div className="w-full max-w-[520px] overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
+          <div className='fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/45 p-3 sm:p-5'>
+            <div className='w-full max-w-130 overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
               {/* HEADER MODAL */}
-              <div className="flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+              <div className='flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4'>
+                <div className='flex items-center gap-2.5'>
+                  <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>
                     {mode === 'tambah' ? <Plus size={17} /> : <Pencil size={17} />}
                   </div>
-                <div>
-                  <h2 className="text-[14px] font-bold text-[#172943]">
-                    {mode === 'tambah' ? 'Tambah Indikator' : 'Edit Indikator'}
-                  </h2>
-                  <p className="mt-1 text-[10px] text-[#71819B]">
-                    {mode === 'tambah'
-                      ? 'Tambahkan indikator baru untuk penilaian.'
-                      : 'Perbarui informasi indikator penilaian.'}
-                  </p>
-                </div>
+                  <div>
+                    <h2 className='text-[14px] font-bold text-[#172943]'>
+                      {mode === 'tambah' ? 'Tambah Indikator' : 'Edit Indikator'}
+                    </h2>
+                    <p className='mt-1 text-[10px] text-[#71819B]'>
+                      {mode === 'tambah'
+                        ? 'Tambahkan indikator baru untuk penilaian.'
+                        : 'Perbarui informasi indikator penilaian.'}
+                    </p>
+                  </div>
                 </div>
 
                 <button
-                  type="button"
+                  type='button'
                   onClick={() => setModalForm(false)}
-                  className="rounded-md p-1.5 text-[#8291A8] transition hover:bg-[#F1F4F8]"
+                  className='rounded-md p-1.5 text-[#8291A8] transition hover:bg-[#F1F4F8]'
                 >
                   <X size={17} />
                 </button>
@@ -397,10 +382,10 @@ export default function PengaturanIndikator() {
 
               {/* FORM */}
               <form onSubmit={simpanIndikator}>
-                <div className="px-5 py-5">
-                  <label className="mb-1.5 block text-[11px] font-semibold text-[#263957]">
+                <div className='px-5 py-5'>
+                  <label className='mb-1.5 block text-[11px] font-semibold text-[#263957]'>
                     Nama Indikator
-                    <span className="text-[#E05252]"> *</span>
+                    <span className='text-[#E05252]'> *</span>
                   </label>
 
                   <textarea
@@ -411,19 +396,17 @@ export default function PengaturanIndikator() {
                       setNamaIndikator(event.target.value);
                       setError('');
                     }}
-                    placeholder="Masukkan nama indikator..."
-                    className="w-full rounded-md border border-[#B8CCFF] bg-[#F4F7FC] px-3 py-2.5 text-[11px] text-[#263957] outline-none transition placeholder:text-[#91A0B5] focus:border-[#3569F6] focus:bg-white"
+                    placeholder='Masukkan nama indikator...'
+                    className='w-full rounded-md border border-[#B8CCFF] bg-[#F4F7FC] px-3 py-2.5 text-[11px] text-[#263957] outline-none transition placeholder:text-[#91A0B5] focus:border-[#3569F6] focus:bg-white'
                   />
 
-                  {error && (
-                    <p className="mt-1.5 text-[10px] text-[#E05252]">{error}</p>
-                  )}
+                  {error && <p className='mt-1.5 text-[10px] text-[#E05252]'>{error}</p>}
                 </div>
 
                 {/* FOOTER MODAL */}
-                <div className="flex justify-end gap-2 border-t border-[#E8EEF7] bg-[#FAFBFD] px-5 py-3">
+                <div className='flex justify-end gap-2 border-t border-[#E8EEF7] bg-[#FAFBFD] px-5 py-3'>
                   <button
-                    type="button"
+                    type='button'
                     onClick={() => setModalForm(false)}
                     className={`${tombolModal} border border-[#DCE4F0] text-[#64748B] hover:bg-white`}
                   >
@@ -431,7 +414,7 @@ export default function PengaturanIndikator() {
                   </button>
 
                   <button
-                    type="submit"
+                    type='submit'
                     className={`${tombolModal} bg-[#3569F6] text-white hover:bg-[#2856D9]`}
                   >
                     <Check size={14} />
@@ -446,9 +429,9 @@ export default function PengaturanIndikator() {
         {/* MODAL KONFIRMASI HAPUS */}
         <DeleteConfirmModal
           isOpen={Boolean(hapusTarget)}
-          title="Konfirmasi Hapus"
-          description="Apakah Anda yakin ingin menghapus data ini?"
-          confirmLabel="Ya, Hapus"
+          title='Konfirmasi Hapus'
+          description='Apakah Anda yakin ingin menghapus data ini?'
+          confirmLabel='Ya, Hapus'
           onClose={() => setHapusTarget(null)}
           onConfirm={hapusIndikator}
         />

@@ -1,8 +1,16 @@
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardList,
+  RefreshCw,
+  Search,
+  X,
+} from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, RefreshCw, ClipboardList, Check, X, ChevronLeft, ChevronRight } from 'lucide-react';
-import type { MahasiswaBimbingan } from '../../OperatorMagang/LogbookBimbingan/dataLogbookBimbingan';
 import { ApiError, pendaftaranService } from '../../../../services';
+import type { MahasiswaBimbingan } from '../../OperatorMagang/LogbookBimbingan/dataLogbookBimbingan';
 
 export default function LogbookBimbinganDosen() {
   const navigate = useNavigate();
@@ -20,9 +28,7 @@ export default function LogbookBimbinganDosen() {
         limit: 100,
       });
       const details = await Promise.all(
-        res.data.map((item) =>
-          pendaftaranService.getById(item.id).catch(() => null),
-        ),
+        res.data.map((item) => pendaftaranService.getById(item.id).catch(() => null))
       );
       setRows(
         res.data.map((item, idx) => {
@@ -34,7 +40,7 @@ export default function LogbookBimbinganDosen() {
             tempatMagang: det?.tempat_program?.nama || '-',
             jurusan: det?.mahasiswa.prodi || '-',
           };
-        }),
+        })
       );
       if (notifyOnDone) {
         setNotice('Data logbook bimbingan berhasil dimuat ulang dari server.');
@@ -43,7 +49,7 @@ export default function LogbookBimbinganDosen() {
       setNotice(
         err instanceof ApiError
           ? err.message
-          : 'Gagal memuat daftar mahasiswa bimbingan dari server.',
+          : 'Gagal memuat daftar mahasiswa bimbingan dari server.'
       );
     }
   }, []);
@@ -58,7 +64,7 @@ export default function LogbookBimbinganDosen() {
     return rows.filter((item) =>
       `${item.nama} ${item.nim} ${item.pembimbing} ${item.tempatMagang} ${item.jurusan}`
         .toLowerCase()
-        .includes(keyword),
+        .includes(keyword)
     );
   }, [rows, search]);
 
@@ -79,229 +85,207 @@ export default function LogbookBimbinganDosen() {
 
   const totalPages = Math.max(1, Math.ceil(filteredData.length / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
-  const paginatedData = filteredData.slice(
-    (safePage - 1) * PAGE_SIZE,
-    safePage * PAGE_SIZE,
-  );
+  const paginatedData = filteredData.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return (
-    <div className="px-4 py-6 sm:px-8 sm:py-8">
-      <div className="w-full">
-        <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-          <div className="w-full">
-        {/* Header Halaman */}
-        <header className="mb-5">
-          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
-            Logbook Bimbingan
-          </h1>
-          <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
-            Kelola dan pantau riwayat logbook bimbingan mahasiswa selama program
-            magang.
-          </p>
-        </header>
+    <div className='px-4 py-6 sm:px-8 sm:py-8'>
+      <div className='w-full'>
+        <div className='min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7'>
+          <div className='w-full'>
+            {/* Header Halaman */}
+            <header className='mb-5'>
+              <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943]'>
+                Logbook Bimbingan
+              </h1>
+              <p className='mt-2 text-[12px] leading-5 text-[#71819B]'>
+                Kelola dan pantau riwayat logbook bimbingan mahasiswa selama program magang.
+              </p>
+            </header>
 
-        {/* Card 1: Pencarian */}
-        <section className="mb-5 rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
-          <div className="px-4 pb-3 pt-4 sm:px-5">
-            <h2 className="text-[13px] font-bold text-[#172943]">
-              Data Logbook Bimbingan
-            </h2>
+            {/* Card 1: Pencarian */}
+            <section className='mb-5 rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>
+              <div className='px-4 pb-3 pt-4 sm:px-5'>
+                <h2 className='text-[13px] font-bold text-[#172943]'>Data Logbook Bimbingan</h2>
 
-            <p className="mt-1 text-[11px] text-[#71819B]">
-              Daftar mahasiswa magang beserta pembimbing dan riwayat logbook
-              bimbingan.
-            </p>
-          </div>
+                <p className='mt-1 text-[11px] text-[#71819B]'>
+                  Daftar mahasiswa magang beserta pembimbing dan riwayat logbook bimbingan.
+                </p>
+              </div>
 
-          <div className="flex flex-col gap-3 px-4 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-            <div className="flex h-9 min-w-0 max-w-[520px] flex-1 items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3">
-              <Search size={15} className="shrink-0 text-[#8EA3C0]" />
-              <input
-                type="text"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Cari nama mahasiswa, NIM, pembimbing, atau tempat magang..."
-                className="w-full min-w-0 bg-transparent text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF]"
-              />
-            </div>
+              <div className='flex flex-col gap-3 px-4 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-5'>
+                <div className='flex h-9 min-w-0 max-w-130 flex-1 items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3'>
+                  <Search size={15} className='shrink-0 text-[#8EA3C0]' />
+                  <input
+                    type='text'
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder='Cari nama mahasiswa, NIM, pembimbing, atau tempat magang...'
+                    className='w-full min-w-0 bg-transparent text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF]'
+                  />
+                </div>
 
-            <div className="flex shrink-0 items-center justify-end">
-              <button
-                type="button"
-                onClick={resetSearch}
-                title="Sinkronisasi data"
-                aria-label="Sinkronisasi data"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#8295B0] transition hover:bg-blue-50 hover:text-[#3569F6]"
-              >
-                <RefreshCw size={14} />
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* Card 2: Tabel Logbook Bimbingan */}
-        <section className="overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[950px] border-collapse text-left">
-              <thead>
-                <tr className="border-y border-[#DCE7F8] bg-[#F7F9FC]">
-                  {[
-                    'No',
-                    'Nama',
-                    'NIM',
-                    'Pembimbing',
-                    'Tempat Magang',
-                    'Jurusan',
-                    'Aksi',
-                  ].map((heading) => (
-                    <th
-                      key={heading}
-                      className="whitespace-nowrap px-4 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]"
-                    >
-                      {heading}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-
-              <tbody>
-                {paginatedData.map((item, index) => (
-                  <tr
-                    key={item.nim}
-                    className="border-b border-[#EDF1F7] last:border-b-0 transition hover:bg-[#FCFDFF]"
+                <div className='flex shrink-0 items-center justify-end'>
+                  <button
+                    type='button'
+                    onClick={resetSearch}
+                    title='Sinkronisasi data'
+                    aria-label='Sinkronisasi data'
+                    className='flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#8295B0] transition hover:bg-blue-50 hover:text-[#3569F6]'
                   >
-                    <td className="px-4 py-4 text-[10px] text-[#465670]">
-                      {(safePage - 1) * PAGE_SIZE + index + 1}
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-4 text-[10px] font-semibold text-[#273750]">
-                      {item.nama}
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-4 text-[10px] text-[#465670]">
-                      {item.nim}
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-4 text-[10px] text-[#465670]">
-                      {item.pembimbing}
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-4 text-[10px] text-[#465670]">
-                      {item.tempatMagang}
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-4 text-[10px] text-[#465670]">
-                      {item.jurusan}
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          navigate(`/magang/dosen/logbook-bimbingan/${item.nim}`)
-                        }
-                        className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#3569F6] px-3 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
-                      >
-                        <ClipboardList size={13} />
-                        Detail Logbook Bimbingan
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                    <RefreshCw size={14} />
+                  </button>
+                </div>
+              </div>
+            </section>
 
-                {filteredData.length === 0 && (
-                  <tr>
-                    <td
-                      colSpan={7}
-                      className="px-4 py-12 text-center text-[11px] text-[#91A0B5]"
+            {/* Card 2: Tabel Logbook Bimbingan */}
+            <section className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>
+              <div className='overflow-x-auto'>
+                <table className='w-full min-w-[950px] border-collapse text-left'>
+                  <thead>
+                    <tr className='border-y border-[#DCE7F8] bg-[#F7F9FC]'>
+                      {['No', 'Nama', 'NIM', 'Pembimbing', 'Tempat Magang', 'Jurusan', 'Aksi'].map(
+                        (heading) => (
+                          <th
+                            key={heading}
+                            className='whitespace-nowrap px-4 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]'
+                          >
+                            {heading}
+                          </th>
+                        )
+                      )}
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {paginatedData.map((item, index) => (
+                      <tr
+                        key={item.nim}
+                        className='border-b border-[#EDF1F7] last:border-b-0 transition hover:bg-[#FCFDFF]'
+                      >
+                        <td className='px-4 py-4 text-[10px] text-[#465670]'>
+                          {(safePage - 1) * PAGE_SIZE + index + 1}
+                        </td>
+                        <td className='whitespace-nowrap px-4 py-4 text-[10px] font-semibold text-[#273750]'>
+                          {item.nama}
+                        </td>
+                        <td className='whitespace-nowrap px-4 py-4 text-[10px] text-[#465670]'>
+                          {item.nim}
+                        </td>
+                        <td className='whitespace-nowrap px-4 py-4 text-[10px] text-[#465670]'>
+                          {item.pembimbing}
+                        </td>
+                        <td className='whitespace-nowrap px-4 py-4 text-[10px] text-[#465670]'>
+                          {item.tempatMagang}
+                        </td>
+                        <td className='whitespace-nowrap px-4 py-4 text-[10px] text-[#465670]'>
+                          {item.jurusan}
+                        </td>
+                        <td className='px-4 py-3.5'>
+                          <button
+                            type='button'
+                            onClick={() => navigate(`/magang/dosen/logbook-bimbingan/${item.nim}`)}
+                            className='inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#3569F6] px-3 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]'
+                          >
+                            <ClipboardList size={13} />
+                            Detail Logbook Bimbingan
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+
+                    {filteredData.length === 0 && (
+                      <tr>
+                        <td
+                          colSpan={7}
+                          className='px-4 py-12 text-center text-[11px] text-[#91A0B5]'
+                        >
+                          Data mahasiswa tidak ditemukan.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className='flex flex-col gap-3 border-t border-[#E8EEF7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between'>
+                <p className='text-[10px] text-[#8291A8]'>
+                  Menampilkan{' '}
+                  <span className='font-semibold text-[#52627A]'>
+                    {filteredData.length > 0 ? (safePage - 1) * PAGE_SIZE + 1 : 0}
+                    {'–'}
+                    {Math.min(safePage * PAGE_SIZE, filteredData.length)}
+                  </span>{' '}
+                  dari <span className='font-semibold text-[#52627A]'>{filteredData.length}</span>{' '}
+                  mahasiswa
+                </p>
+
+                <div className='flex items-center justify-end gap-1.5'>
+                  <button
+                    type='button'
+                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                    disabled={safePage === 1}
+                    aria-label='Halaman sebelumnya'
+                    className='flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40'
+                  >
+                    <ChevronLeft size={14} />
+                  </button>
+
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((pg) => (
+                    <button
+                      key={pg}
+                      type='button'
+                      onClick={() => setCurrentPage(pg)}
+                      className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${
+                        safePage === pg
+                          ? 'bg-[#3569F6] text-white'
+                          : 'border border-[#DCE5F1] text-[#71819B] hover:bg-[#F4F7FC]'
+                      }`}
                     >
-                      Data mahasiswa tidak ditemukan.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+                      {pg}
+                    </button>
+                  ))}
+
+                  <button
+                    type='button'
+                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                    disabled={safePage === totalPages}
+                    aria-label='Halaman berikutnya'
+                    className='flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40'
+                  >
+                    <ChevronRight size={14} />
+                  </button>
+                </div>
+              </div>
+            </section>
           </div>
 
-          <div className="flex flex-col gap-3 border-t border-[#E8EEF7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[10px] text-[#8291A8]">
-              Menampilkan{' '}
-              <span className="font-semibold text-[#52627A]">
-                {filteredData.length > 0 ? (safePage - 1) * PAGE_SIZE + 1 : 0}
-                {'–'}
-                {Math.min(safePage * PAGE_SIZE, filteredData.length)}
-              </span>{' '}
-              dari{' '}
-              <span className="font-semibold text-[#52627A]">
-                {filteredData.length}
-              </span>{' '}
-              mahasiswa
-            </p>
+          {/* Notifikasi Sinkronisasi */}
+          {notice && (
+            <div
+              role='status'
+              aria-live='polite'
+              className='fixed right-5 top-5 z-[100] flex w-81.5 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]'
+            >
+              <span className='mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600'>
+                <Check size={19} />
+              </span>
 
-            <div className="flex items-center justify-end gap-1.5">
-              <button
-                type="button"
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                disabled={safePage === 1}
-                aria-label="Halaman sebelumnya"
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <ChevronLeft size={14} />
-              </button>
-
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((pg) => (
-                <button
-                  key={pg}
-                  type="button"
-                  onClick={() => setCurrentPage(pg)}
-                  className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${
-                    safePage === pg
-                      ? 'bg-[#3569F6] text-white'
-                      : 'border border-[#DCE5F1] text-[#71819B] hover:bg-[#F4F7FC]'
-                  }`}
-                >
-                  {pg}
-                </button>
-              ))}
+              <div className='min-w-0 flex-1'>
+                <p className='text-[12px] font-semibold text-[#172943]'>Sinkronisasi</p>
+                <p className='mt-1 text-[11px] leading-4 text-[#71819B]'>{notice}</p>
+              </div>
 
               <button
-                type="button"
-                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                disabled={safePage === totalPages}
-                aria-label="Halaman berikutnya"
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40"
+                type='button'
+                onClick={() => setNotice(null)}
+                aria-label='Tutup notifikasi'
+                className='shrink-0 rounded p-0.5 text-slate-400 hover:bg-slate-100'
               >
-                <ChevronRight size={14} />
+                <X size={16} />
               </button>
             </div>
-          </div>
-        </section>
-      </div>
-
-      {/* Notifikasi Sinkronisasi */}
-      {notice && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed right-5 top-5 z-[100] flex w-[326px] max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]"
-        >
-          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-            <Check size={19} />
-          </span>
-
-          <div className="min-w-0 flex-1">
-            <p className="text-[12px] font-semibold text-[#172943]">
-              Sinkronisasi
-            </p>
-            <p className="mt-1 text-[11px] leading-4 text-[#71819B]">
-              {notice}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setNotice(null)}
-            aria-label="Tutup notifikasi"
-            className="shrink-0 rounded p-0.5 text-slate-400 hover:bg-slate-100"
-          >
-            <X size={16} />
-          </button>
-        </div>
-      )}
+          )}
         </div>
       </div>
     </div>
