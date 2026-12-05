@@ -236,10 +236,10 @@ export default function PengaturanIndikator() {
                   <th className='px-3 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
                     Indikator
                   </th>
-                  <th className='w-[190px] whitespace-nowrap px-3 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
+                  <th className='w-47.5 whitespace-nowrap px-3 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
                     Diperbarui
                   </th>
-                  <th className='w-[110px] whitespace-nowrap px-3 py-3 text-center text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
+                  <th className='w-27.5 whitespace-nowrap px-3 py-3 text-center text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
                     Aksi
                   </th>
                 </tr>
@@ -351,7 +351,7 @@ export default function PengaturanIndikator() {
 
         {/* MODAL TAMBAH / EDIT */}
         {modalForm && (
-          <div className='fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/45 p-3 sm:p-5'>
+          <div className='fixed inset-0 z-60 flex items-center justify-center bg-slate-900/45 p-3 sm:p-5'>
             <div className='w-full max-w-130 overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
               {/* HEADER MODAL */}
               <div className='flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4'>

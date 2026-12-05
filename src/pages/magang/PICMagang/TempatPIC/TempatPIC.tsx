@@ -319,7 +319,7 @@ export default function TempatMagang() {
             {/* TABEL TEMPAT MAGANG */}
             <div className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.04)]'>
               <div className='overflow-x-auto'>
-                <table className='w-full min-w-[1000px] table-fixed border-collapse'>
+                <table className='w-full min-w-250 table-fixed border-collapse'>
                   <thead>
                     <tr className='border-b border-[#E8EEF7] bg-[#EEF4FF]'>
                       <th className='w-[5%] px-3 py-3 text-left text-[9px] font-bold tracking-wide text-[#52627A]'>
@@ -395,7 +395,7 @@ export default function TempatMagang() {
                               <MapPin size={12} className='mt-0.5 shrink-0 text-[#8295B0]' />
 
                               <div className='min-w-0'>
-                                <p className='break-words text-[10px] leading-4 text-[#465670]'>
+                                <p className='wrap-wrap-break-word text-[10px] leading-4 text-[#465670]'>
                                   {expanded ? item.lokasi : shortLocation}
                                 </p>
 

@@ -462,7 +462,7 @@ export default function DaftarPemonev({ periodeId }: Props) {
       {/* MODAL LIHAT DETAIL */}
       {pemonevDilihat && (
         <div className='fixed inset-0 z-[120] flex items-center justify-center bg-[#14233B]/45 p-4'>
-          <div className='w-full max-w-[480px] overflow-hidden rounded-xl border border-[#E2EAF5] bg-white shadow-xl'>
+          <div className='w-full max-w-120 overflow-hidden rounded-xl border border-[#E2EAF5] bg-white shadow-xl'>
             <div className='flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4'>
               <div className='flex items-center gap-3'>
                 <div className='flex h-9 w-9 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>
@@ -516,7 +516,7 @@ export default function DaftarPemonev({ periodeId }: Props) {
         <div className='fixed inset-0 z-[120] flex items-center justify-center bg-[#14233B]/45 p-4'>
           <form
             onSubmit={simpanEdit}
-            className='w-full max-w-[480px] overflow-hidden rounded-xl border border-[#E2EAF5] bg-white shadow-xl'
+            className='w-full max-w-120 overflow-hidden rounded-xl border border-[#E2EAF5] bg-white shadow-xl'
           >
             <div className='flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4'>
               <div className='flex items-center gap-3'>

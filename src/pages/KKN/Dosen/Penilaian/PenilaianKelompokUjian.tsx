@@ -416,7 +416,7 @@ NIP           : 198205142008121002
               </div>
 
               <div className='overflow-x-auto hide-scrollbar'>
-                <table className='w-full min-w-[950px] border-collapse text-left'>
+                <table className='w-full min-w-237.5 border-collapse text-left'>
                   <thead>
                     <tr className='border-y border-[#DCE7F8] bg-[#EEF4FF]'>
                       <th className='w-12 px-3 py-3 text-center text-[9px] font-bold text-[#52627A]'>
@@ -486,7 +486,7 @@ NIP           : 198205142008121002
                               onChange={(e) =>
                                 handleUpdateStudentScore(student.id, aspectIndex, e.target.value)
                               }
-                              className='h-8 w-[58px] rounded-md border border-[#B8CCFF] bg-white px-1.5 text-center text-[11px] font-semibold text-[#273750] outline-none transition focus:border-[#3569F6]'
+                              className='h-8 w-14.5 rounded-md border border-[#B8CCFF] bg-white px-1.5 text-center text-[11px] font-semibold text-[#273750] outline-none transition focus:border-[#3569F6]'
                               placeholder='0'
                             />
                           </td>
@@ -762,7 +762,7 @@ NIP           : 198205142008121002
 
         {/* MODAL NOTIFIKASI SUKSES / ERROR (PERSIS SEPERTI REFERENSI PENILAIANKKN) */}
         {notification && (
-          <div className='fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4'>
+          <div className='fixed inset-0 z-60 flex items-center justify-center bg-slate-900/50 p-4'>
             <div
               role='dialog'
               aria-modal='true'

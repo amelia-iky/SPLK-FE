@@ -456,7 +456,7 @@ export default function RunningText() {
             }
           }}
         >
-          <div className='max-h-[92vh] w-full max-w-[600px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
+          <div className='max-h-[92vh] w-full max-w-150 overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
             {/* HEADER MODAL */}
             <div className='flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4'>
               <div>

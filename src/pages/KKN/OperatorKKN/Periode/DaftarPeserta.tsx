@@ -355,7 +355,7 @@ export default function DaftarPeserta({
 
       <div className='overflow-hidden rounded-lg border border-[#DCE7F7] bg-white'>
         <div className='overflow-x-auto'>
-          <table className='w-full min-w-[1000px] border-collapse text-left'>
+          <table className='w-full min-w-250 border-collapse text-left'>
             <thead>
               <tr className='bg-[#EEF4FF] text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
                 {[
@@ -449,7 +449,7 @@ export default function DaftarPeserta({
         <div className='fixed inset-0 z-[120] flex items-center justify-center bg-[#14233B]/45 p-4'>
           <form
             onSubmit={simpanEdit}
-            className='w-full max-w-[480px] overflow-hidden rounded-xl border border-[#E2EAF5] bg-white shadow-xl'
+            className='w-full max-w-120 overflow-hidden rounded-xl border border-[#E2EAF5] bg-white shadow-xl'
           >
             <div className='flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4'>
               <div className='flex items-center gap-3'>
@@ -544,7 +544,7 @@ export default function DaftarPeserta({
         <div className='fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-[#14233B]/45 p-4'>
           <form
             onSubmit={simpanTambah}
-            className='my-auto flex max-h-[90vh] w-full max-w-[480px] flex-col overflow-hidden rounded-xl border border-[#E2EAF5] bg-white shadow-xl'
+            className='my-auto flex max-h-[90vh] w-full max-w-120 flex-col overflow-hidden rounded-xl border border-[#E2EAF5] bg-white shadow-xl'
           >
             <div className='flex shrink-0 items-center justify-between border-b border-[#E8EEF7] px-5 py-4'>
               <div className='flex items-center gap-3'>

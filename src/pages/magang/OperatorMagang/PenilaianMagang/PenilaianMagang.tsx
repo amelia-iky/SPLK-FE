@@ -463,18 +463,18 @@ export default function PenilaianMagang() {
               <thead>
                 <tr className='bg-[#F1F5FB] text-[10px] font-bold uppercase tracking-wide text-[#586A83]'>
                   <th className='w-16 px-3 py-3 text-center'>No.</th>
-                  <th className='min-w-[155px] px-3 py-3'>Nama</th>
-                  <th className='min-w-[105px] px-3 py-3'>NIM</th>
-                  <th className='min-w-[145px] px-3 py-3'>Prodi</th>
-                  <th className='min-w-[155px] px-3 py-3'>Tempat Magang</th>
+                  <th className='min-w-38.75 px-3 py-3'>Nama</th>
+                  <th className='min-w-26.25 px-3 py-3'>NIM</th>
+                  <th className='min-w-36.25 px-3 py-3'>Prodi</th>
+                  <th className='min-w-38.75 px-3 py-3'>Tempat Magang</th>
                   <th className='min-w-[100px] px-3 py-3'>Jenis Magang</th>
                   <th className='w-20 px-3 py-3 text-center'>Blog</th>
                   <th className='w-28 px-3 py-3 text-center'>Jurnal Harian</th>
                   <th className='w-24 px-3 py-3 text-center'>Laporan Akhir</th>
-                  <th className='min-w-[125px] px-3 py-3 text-center'>Nilai Pembimbing</th>
+                  <th className='min-w-31.25 px-3 py-3 text-center'>Nilai Pembimbing</th>
                   <th className='min-w-[115px] px-3 py-3 text-center'>Nilai Mentor</th>
                   <th className='min-w-[115px] px-3 py-3 text-center'>Nilai Penguji</th>
-                  <th className='min-w-[105px] px-3 py-3 text-center'>Nilai Akhir</th>
+                  <th className='min-w-26.25 px-3 py-3 text-center'>Nilai Akhir</th>
                 </tr>
               </thead>
               <tbody>

@@ -1,6 +1,6 @@
+import { ArrowLeft, CalendarDays, Check, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, CalendarDays, Plus, Trash2, Check, Pencil } from 'lucide-react';
 import { ApiError, periodeService } from '../../../../services';
 
 type Agenda = {
@@ -89,7 +89,7 @@ export default function TambahPeriode() {
     setAgenda((current) =>
       editAgendaId === null
         ? [...current, dataAgenda]
-        : current.map((item) => (item.id === editAgendaId ? dataAgenda : item)),
+        : current.map((item) => (item.id === editAgendaId ? dataAgenda : item))
     );
 
     setModalAgenda(false);
@@ -136,35 +136,24 @@ export default function TambahPeriode() {
         state: { saved: true },
       });
     } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : 'Gagal menyimpan periode KKN ke server.',
-      );
+      setError(err instanceof ApiError ? err.message : 'Gagal menyimpan periode KKN ke server.');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
       setIsSaving(false);
     }
   }
 
-  function bagian(
-    nomor: string,
-    judul: string,
-    deskripsi: string,
-    children: ReactNode,
-  ) {
+  function bagian(nomor: string, judul: string, deskripsi: string, children: ReactNode) {
     return (
-      <section className="mb-5 rounded-[10px] border border-[#B8CCFF] bg-white p-4 shadow-sm sm:p-5">
-        <div className="mb-4 flex items-start gap-2">
-          <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#3569F6]" />
+      <section className='mb-5 rounded-[10px] border border-[#B8CCFF] bg-white p-4 shadow-sm sm:p-5'>
+        <div className='mb-4 flex items-start gap-2'>
+          <span className='mt-1 h-2 w-2 shrink-0 rounded-full bg-[#3569F6]' />
 
           <div>
-            <h2 className="text-[12px] font-bold text-[#172943]">
+            <h2 className='text-[12px] font-bold text-[#172943]'>
               {nomor}. {judul}
             </h2>
-            <p className="mt-1 text-[10px] leading-4 text-[#71819B]">
-              {deskripsi}
-            </p>
+            <p className='mt-1 text-[10px] leading-4 text-[#71819B]'>{deskripsi}</p>
           </div>
         </div>
 
@@ -178,11 +167,11 @@ export default function TambahPeriode() {
     key: keyof typeof defaultForm,
     placeholder = '',
     required = true,
-    type = 'text',
+    type = 'text'
   ) {
     return (
       <label className={labelClass}>
-        {label} {required && <span className="text-red-500">*</span>}
+        {label} {required && <span className='text-red-500'>*</span>}
         <input
           type={type}
           required={required}
@@ -197,24 +186,24 @@ export default function TambahPeriode() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="w-full">
+    <div className='min-h-screen bg-[#F4F7FC] p-4 sm:p-6 lg:p-7'>
+      <div className='w-full'>
         {/* HEADER */}
-        <div className="mb-5 flex items-center gap-3">
+        <div className='mb-5 flex items-center gap-3'>
           <button
-            type="button"
+            type='button'
             onClick={() => navigate('/admin/kkn/periode')}
-            aria-label="Kembali ke daftar periode"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#DCE5F1] bg-white text-[#52627A] hover:bg-blue-50"
+            aria-label='Kembali ke daftar periode'
+            className='flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#DCE5F1] bg-white text-[#52627A] hover:bg-blue-50'
           >
             <ArrowLeft size={17} />
           </button>
 
           <div>
-            <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
+            <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943]'>
               Tambah Periode KKN
             </h1>
-            <p className="mt-1 text-[11px] text-[#71819B]">
+            <p className='mt-1 text-[11px] text-[#71819B]'>
               Lengkapi informasi pelaksanaan program Kuliah Kerja Nyata.
             </p>
           </div>
@@ -222,8 +211,8 @@ export default function TambahPeriode() {
 
         {error && (
           <div
-            role="alert"
-            className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[11px] text-red-600"
+            role='alert'
+            className='mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[11px] text-red-600'
           >
             {error}
           </div>
@@ -235,43 +224,33 @@ export default function TambahPeriode() {
             '1',
             'Data Umum',
             'Informasi dasar periode akademik dan lokasi pelaksanaan KKN.',
-            <div className="grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
+            <div className='grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2'>
               {field('Tahun Ajar', 'tahunAjar', 'Contoh: 2026/2027')}
 
               <label className={labelClass}>
-                Semester <span className="text-red-500">*</span>
+                Semester <span className='text-red-500'>*</span>
                 <select
                   required
                   value={form.semester}
                   onChange={(event) => ubah('semester', event.target.value)}
                   className={inputClass}
                 >
-                  <option value="Ganjil">Ganjil</option>
-                  <option value="Genap">Genap</option>
+                  <option value='Ganjil'>Ganjil</option>
+                  <option value='Genap'>Genap</option>
                 </select>
-                <p className="mt-1 text-[9px] font-normal text-[#8291A8]">
+                <p className='mt-1 text-[9px] font-normal text-[#8291A8]'>
                   Semester pelaksanaan program KKN.
                 </p>
               </label>
 
-              {field(
-                'Putaran Ke',
-                'putaran',
-                'Masukkan putaran',
-                true,
-                'number',
-              )}
+              {field('Putaran Ke', 'putaran', 'Masukkan putaran', true, 'number')}
 
               {field('Kabupaten/Kota', 'kabupaten', 'Nama kabupaten/kota')}
 
-              {field(
-                'Kecamatan Tempat Pelaksanaan',
-                'kecamatan',
-                'Nama kecamatan',
-              )}
+              {field('Kecamatan Tempat Pelaksanaan', 'kecamatan', 'Nama kecamatan')}
 
               {field('Desa Tempat Pelaksanaan', 'desa', 'Nama desa')}
-            </div>,
+            </div>
           )}
 
           {/* 2. JADWAL KEGIATAN */}
@@ -279,50 +258,20 @@ export default function TambahPeriode() {
             '2',
             'Jadwal Kegiatan',
             'Periode waktu tahapan pendaftaran, persiapan, pelaksanaan hingga penilaian.',
-            <div className="grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
+            <div className='grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2'>
               {field('Pendaftaran Awal', 'pendaftaranAwal', '', true, 'date')}
               {field('Pendaftaran Akhir', 'pendaftaranAkhir', '', true, 'date')}
-              {field(
-                'Batas Upload Proposal DPL',
-                'batasProposal',
-                '',
-                false,
-                'date',
-              )}
-              {field(
-                'Batas Usulan Dosen',
-                'batasUsulanDosen',
-                '',
-                false,
-                'date',
-              )}
-              {field(
-                'Pelaksanaan KKN Awal',
-                'pelaksanaanAwal',
-                '',
-                true,
-                'date',
-              )}
-              {field(
-                'Pelaksanaan KKN Akhir',
-                'pelaksanaanAkhir',
-                '',
-                true,
-                'date',
-              )}
-              {field(
-                'Penilaian Lapangan',
-                'penilaianLapangan',
-                '',
-                false,
-                'date',
-              )}
+              {field('Batas Upload Proposal DPL', 'batasProposal', '', false, 'date')}
+              {field('Batas Usulan Dosen', 'batasUsulanDosen', '', false, 'date')}
+              {field('Pelaksanaan KKN Awal', 'pelaksanaanAwal', '', true, 'date')}
+              {field('Pelaksanaan KKN Akhir', 'pelaksanaanAkhir', '', true, 'date')}
+              {field('Penilaian Lapangan', 'penilaianLapangan', '', false, 'date')}
 
-              <div className="flex items-center gap-2 rounded-md bg-[#EEF4FF] px-3 py-2 text-[10px] text-[#52627A] md:col-span-2">
-                <CalendarDays size={15} className="shrink-0 text-[#3569F6]" />
+              <div className='flex items-center gap-2 rounded-md bg-[#EEF4FF] px-3 py-2 text-[10px] text-[#52627A] md:col-span-2'>
+                <CalendarDays size={15} className='shrink-0 text-[#3569F6]' />
                 Pastikan jadwal kegiatan sesuai kalender akademik.
               </div>
-            </div>,
+            </div>
           )}
 
           {/* 3. PERSYARATAN */}
@@ -330,51 +279,21 @@ export default function TambahPeriode() {
             '3',
             'Persyaratan',
             'Batasan kriteria peserta dan kuota anggota mahasiswa per desa.',
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {field(
-                'Target Bimbingan Mahasiswa',
-                'targetBimbingan',
-                '',
-                true,
-                'number',
-              )}
-              {field(
-                'Jumlah Minimal Anggota per Desa',
-                'anggotaMinimal',
-                '',
-                true,
-                'number',
-              )}
-              {field(
-                'Jumlah Maksimal Anggota per Desa',
-                'anggotaMaksimal',
-                '',
-                true,
-                'number',
-              )}
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+              {field('Target Bimbingan Mahasiswa', 'targetBimbingan', '', true, 'number')}
+              {field('Jumlah Minimal Anggota per Desa', 'anggotaMinimal', '', true, 'number')}
+              {field('Jumlah Maksimal Anggota per Desa', 'anggotaMaksimal', '', true, 'number')}
 
-              <div className="rounded-lg border border-[#DCE5F1] p-3 md:col-span-2">
-                <h3 className="mb-3 text-[10px] font-bold text-[#273750]">
+              <div className='rounded-lg border border-[#DCE5F1] p-3 md:col-span-2'>
+                <h3 className='mb-3 text-[10px] font-bold text-[#273750]'>
                   Jumlah Minimal Peserta dalam Satu Desa
                 </h3>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {field(
-                    'Laki-laki Minimal',
-                    'lakiLakiMinimal',
-                    '',
-                    true,
-                    'number',
-                  )}
-                  {field(
-                    'Perempuan Minimal',
-                    'perempuanMinimal',
-                    '',
-                    true,
-                    'number',
-                  )}
+                <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+                  {field('Laki-laki Minimal', 'lakiLakiMinimal', '', true, 'number')}
+                  {field('Perempuan Minimal', 'perempuanMinimal', '', true, 'number')}
                 </div>
               </div>
-            </div>,
+            </div>
           )}
 
           {/* 4. INFORMASI PEJABAT */}
@@ -382,7 +301,7 @@ export default function TambahPeriode() {
             '4',
             'Informasi Dinas Pendidikan dan Pejabat Pengesah',
             'Informasi pejabat penandatangan dan penerbitan dokumen resmi.',
-            <div className="space-y-4">
+            <div className='space-y-4'>
               {[
                 {
                   title: 'Ketua LP2M',
@@ -400,41 +319,31 @@ export default function TambahPeriode() {
                   nip: 'nipPengesahan' as const,
                 },
               ].map((person) => (
-                <div
-                  key={person.title}
-                  className="rounded-lg border border-[#9BBEFF] bg-white p-3"
-                >
-                  <h3 className="mb-3 text-[10px] font-bold text-[#273750]">
-                    {person.title}
-                  </h3>
+                <div key={person.title} className='rounded-lg border border-[#9BBEFF] bg-white p-3'>
+                  <h3 className='mb-3 text-[10px] font-bold text-[#273750]'>{person.title}</h3>
 
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    {field(
-                      'Nama Lengkap dan Gelar',
-                      person.name,
-                      'Nama lengkap',
-                      false,
-                    )}
+                  <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+                    {field('Nama Lengkap dan Gelar', person.name, 'Nama lengkap', false)}
                     {field('NIP / NIDN', person.nip, 'Nomor identitas', false)}
                   </div>
                 </div>
               ))}
 
-              <div className="border-t border-[#E8EEF7] pt-4">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className='border-t border-[#E8EEF7] pt-4'>
+                <div className='mb-3 flex flex-wrap items-center justify-between gap-2'>
                   <div>
-                    <h3 className="text-[11px] font-bold text-[#273750]">
+                    <h3 className='text-[11px] font-bold text-[#273750]'>
                       Jadwal Kegiatan Lapangan
                     </h3>
-                    <p className="mt-1 text-[10px] text-[#8291A8]">
+                    <p className='mt-1 text-[10px] text-[#8291A8]'>
                       Daftar agenda monitoring, survei, dan kunjungan.
                     </p>
                   </div>
 
                   <button
-                    type="button"
+                    type='button'
                     onClick={tambahAgenda}
-                    className="inline-flex items-center rounded-md bg-[#3569F6] hover:bg-[#2857E4] h-8 justify-center gap-1.5 whitespace-nowrap px-3 text-[11px] font-semibold"
+                    className='inline-flex items-center rounded-md bg-[#3569F6] hover:bg-[#2857E4] h-8 justify-center gap-1.5 whitespace-nowrap px-3 text-[11px] font-semibold'
                   >
                     <Plus size={13} />
                     Tambah Kegiatan
@@ -442,56 +351,38 @@ export default function TambahPeriode() {
                 </div>
 
                 {agenda.length === 0 ? (
-                  <div className="rounded-md border border-dashed border-[#9BBEFF] px-4 py-6 text-center text-[10px] text-[#8291A8]">
-                    Belum ada jadwal kegiatan. Klik Tambah Kegiatan untuk
-                    mengisi agenda.
+                  <div className='rounded-md border border-dashed border-[#9BBEFF] px-4 py-6 text-center text-[10px] text-[#8291A8]'>
+                    Belum ada jadwal kegiatan. Klik Tambah Kegiatan untuk mengisi agenda.
                   </div>
                 ) : (
-                  <div className="overflow-x-auto rounded-md border border-[#9BBEFF]">
-                    <table className="w-full min-w-[650px] text-left text-[10px]">
-                      <thead className="bg-[#F4F7FC] text-[#52627A]">
+                  <div className='overflow-x-auto rounded-md border border-[#9BBEFF]'>
+                    <table className='w-full min-w-162.5 text-left text-[10px]'>
+                      <thead className='bg-[#F4F7FC] text-[#52627A]'>
                         <tr>
-                          <th className="px-3 py-2 font-semibold">
-                            Nama Kegiatan
-                          </th>
-                          <th className="px-3 py-2 font-semibold">
-                            Lama (Hari)
-                          </th>
-                          <th className="px-3 py-2 font-semibold">
-                            Kode Kegiatan
-                          </th>
-                          <th className="px-3 py-2 font-semibold">Tanggal</th>
-                          <th className="px-3 py-2 font-semibold">
-                            Nomor Surat Tugas
-                          </th>
-                          <th className="px-3 py-2 text-center font-semibold">
-                            Aksi
-                          </th>
+                          <th className='px-3 py-2 font-semibold'>Nama Kegiatan</th>
+                          <th className='px-3 py-2 font-semibold'>Lama (Hari)</th>
+                          <th className='px-3 py-2 font-semibold'>Kode Kegiatan</th>
+                          <th className='px-3 py-2 font-semibold'>Tanggal</th>
+                          <th className='px-3 py-2 font-semibold'>Nomor Surat Tugas</th>
+                          <th className='px-3 py-2 text-center font-semibold'>Aksi</th>
                         </tr>
                       </thead>
                       <tbody>
                         {agenda.map((item) => (
-                          <tr
-                            key={item.id}
-                            className="border-t border-[#E3ECFA] text-[#354760]"
-                          >
-                            <td className="px-3 py-2">{item.nama}</td>
-                            <td className="px-3 py-2">{item.lamaKegiatan}</td>
-                            <td className="px-3 py-2">{item.kodeKegiatan}</td>
-                            <td className="px-3 py-2">
+                          <tr key={item.id} className='border-t border-[#E3ECFA] text-[#354760]'>
+                            <td className='px-3 py-2'>{item.nama}</td>
+                            <td className='px-3 py-2'>{item.lamaKegiatan}</td>
+                            <td className='px-3 py-2'>{item.kodeKegiatan}</td>
+                            <td className='px-3 py-2'>
                               {item.tanggal
-                                ? new Date(
-                                    `${item.tanggal}T00:00:00`,
-                                  ).toLocaleDateString('id-ID')
+                                ? new Date(`${item.tanggal}T00:00:00`).toLocaleDateString('id-ID')
                                 : '-'}
                             </td>
-                            <td className="px-3 py-2">
-                              {item.nomorSuratTugas || '-'}
-                            </td>
-                            <td className="px-3 py-2">
-                              <div className="flex justify-center gap-2">
+                            <td className='px-3 py-2'>{item.nomorSuratTugas || '-'}</td>
+                            <td className='px-3 py-2'>
+                              <div className='flex justify-center gap-2'>
                                 <button
-                                  type="button"
+                                  type='button'
                                   onClick={() => {
                                     setAgendaForm({
                                       nama: item.nama,
@@ -503,21 +394,19 @@ export default function TambahPeriode() {
                                     setEditAgendaId(item.id);
                                     setModalAgenda(true);
                                   }}
-                                  className="rounded border border-[#9BBEFF] px-2 py-1 text-[#245BD6] hover:bg-blue-50"
+                                  className='rounded border border-[#9BBEFF] px-2 py-1 text-[#245BD6] hover:bg-blue-50'
                                 >
                                   Edit
                                 </button>
                                 <button
-                                  type="button"
+                                  type='button'
                                   onClick={() =>
                                     setAgenda((current) =>
-                                      current.filter(
-                                        (row) => row.id !== item.id,
-                                      ),
+                                      current.filter((row) => row.id !== item.id)
                                     )
                                   }
-                                  aria-label="Hapus kegiatan"
-                                  className="rounded border border-red-200 px-2 py-1 text-red-500 hover:bg-red-50"
+                                  aria-label='Hapus kegiatan'
+                                  className='rounded border border-red-200 px-2 py-1 text-red-500 hover:bg-red-50'
                                 >
                                   <Trash2 size={12} />
                                 </button>
@@ -530,23 +419,23 @@ export default function TambahPeriode() {
                   </div>
                 )}
               </div>
-            </div>,
+            </div>
           )}
 
           {/* TOMBOL FORM */}
-          <div className="flex flex-wrap justify-end gap-2 pb-5">
+          <div className='flex flex-wrap justify-end gap-2 pb-5'>
             <button
-              type="button"
+              type='button'
               onClick={() => navigate('/admin/kkn/periode')}
-              className="h-10 rounded-md border border-[#DCE5F1] bg-white px-5 text-[11px] font-semibold text-[#52627A] hover:bg-slate-50"
+              className='h-10 rounded-md border border-[#DCE5F1] bg-white px-5 text-[11px] font-semibold text-[#52627A] hover:bg-slate-50'
             >
               Batal
             </button>
 
             <button
-              type="submit"
+              type='submit'
               disabled={isSaving}
-              className="inline-flex h-10 items-center rounded-md bg-[#064BC5] px-5 text-[11px] font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60 justify-center gap-1.5"
+              className='inline-flex h-10 items-center rounded-md bg-[#064BC5] px-5 text-[11px] font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60 justify-center gap-1.5'
             >
               <Check size={14} />
               {isSaving ? 'Menyimpan...' : 'Simpan Periode KKN'}
@@ -556,41 +445,39 @@ export default function TambahPeriode() {
 
         {modalAgenda && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#14243D]/40 p-4"
+            className='fixed inset-0 z-50 flex items-center justify-center bg-[#14243D]/40 p-4'
             onMouseDown={(event) => {
               if (event.target === event.currentTarget) setModalAgenda(false);
             }}
           >
-            <div className="w-full max-w-[620px] rounded-lg bg-white shadow-xl">
-              <div className="flex items-center justify-between border-b border-[#E3ECFA] px-5 py-4">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+            <div className='w-full max-w-[620px] rounded-lg bg-white shadow-xl'>
+              <div className='flex items-center justify-between border-b border-[#E3ECFA] px-5 py-4'>
+                <div className='flex items-center gap-2.5'>
+                  <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>
                     {editAgendaId === null ? <Plus size={17} /> : <Pencil size={17} />}
                   </div>
-                <div>
-                  <h2 className="text-[13px] font-bold text-[#172943]">
-                    {editAgendaId === null
-                      ? 'Tambah Kegiatan'
-                      : 'Edit Kegiatan'}
-                  </h2>
-                  <p className="mt-1 text-[10px] text-[#71819B]">
-                    Lengkapi informasi jadwal kegiatan KKN.
-                  </p>
-                </div>
+                  <div>
+                    <h2 className='text-[13px] font-bold text-[#172943]'>
+                      {editAgendaId === null ? 'Tambah Kegiatan' : 'Edit Kegiatan'}
+                    </h2>
+                    <p className='mt-1 text-[10px] text-[#71819B]'>
+                      Lengkapi informasi jadwal kegiatan KKN.
+                    </p>
+                  </div>
                 </div>
                 <button
-                  type="button"
+                  type='button'
                   onClick={() => setModalAgenda(false)}
-                  aria-label="Tutup modal"
-                  className="flex h-7 w-7 items-center justify-center rounded-md text-[#71819B] hover:bg-slate-100"
+                  aria-label='Tutup modal'
+                  className='flex h-7 w-7 items-center justify-center rounded-md text-[#71819B] hover:bg-slate-100'
                 >
                   ✕
                 </button>
               </div>
 
-              <form onSubmit={simpanAgenda} className="space-y-4 px-5 py-4">
+              <form onSubmit={simpanAgenda} className='space-y-4 px-5 py-4'>
                 <label className={labelClass}>
-                  Nama Kegiatan <span className="text-red-500">*</span>
+                  Nama Kegiatan <span className='text-red-500'>*</span>
                   <input
                     required
                     value={agendaForm.nama}
@@ -600,17 +487,17 @@ export default function TambahPeriode() {
                         nama: event.target.value,
                       }))
                     }
-                    placeholder="Masukkan nama kegiatan"
+                    placeholder='Masukkan nama kegiatan'
                     className={inputClass}
                   />
                 </label>
 
                 <label className={labelClass}>
-                  Lama Kegiatan (Hari) <span className="text-red-500">*</span>
+                  Lama Kegiatan (Hari) <span className='text-red-500'>*</span>
                   <input
                     required
-                    type="number"
-                    min="1"
+                    type='number'
+                    min='1'
                     value={agendaForm.lamaKegiatan}
                     onChange={(event) =>
                       setAgendaForm((current) => ({
@@ -618,13 +505,13 @@ export default function TambahPeriode() {
                         lamaKegiatan: event.target.value,
                       }))
                     }
-                    placeholder="Contoh: 14"
+                    placeholder='Contoh: 14'
                     className={inputClass}
                   />
                 </label>
 
                 <label className={labelClass}>
-                  Kode Kegiatan <span className="text-red-500">*</span>
+                  Kode Kegiatan <span className='text-red-500'>*</span>
                   <input
                     required
                     value={agendaForm.kodeKegiatan}
@@ -634,21 +521,21 @@ export default function TambahPeriode() {
                         kodeKegiatan: event.target.value,
                       }))
                     }
-                    placeholder="Contoh: KKN-KL-01"
+                    placeholder='Contoh: KKN-KL-01'
                     className={inputClass}
                   />
                 </label>
 
                 <div>
-                  <h3 className="mb-2 text-[10px] font-semibold text-[#43536B]">
+                  <h3 className='mb-2 text-[10px] font-semibold text-[#43536B]'>
                     Tanggal dan Nomor Surat Tugas
                   </h3>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
                     <label className={labelClass}>
-                      Tanggal Kegiatan <span className="text-red-500">*</span>
+                      Tanggal Kegiatan <span className='text-red-500'>*</span>
                       <input
                         required
-                        type="date"
+                        type='date'
                         value={agendaForm.tanggal}
                         onChange={(event) =>
                           setAgendaForm((current) => ({
@@ -670,24 +557,24 @@ export default function TambahPeriode() {
                             nomorSuratTugas: event.target.value,
                           }))
                         }
-                        placeholder="Contoh: 124/UN48/KM/2026"
+                        placeholder='Contoh: 124/UN48/KM/2026'
                         className={inputClass}
                       />
                     </label>
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-2 border-t border-[#E3ECFA] pt-4">
+                <div className='flex justify-end gap-2 border-t border-[#E3ECFA] pt-4'>
                   <button
-                    type="button"
+                    type='button'
                     onClick={() => setModalAgenda(false)}
-                    className="h-9 rounded-md border border-[#9BBEFF] px-4 text-[10px] font-semibold text-[#52627A] hover:bg-slate-50"
+                    className='h-9 rounded-md border border-[#9BBEFF] px-4 text-[10px] font-semibold text-[#52627A] hover:bg-slate-50'
                   >
                     Batal
                   </button>
                   <button
-                    type="submit"
-                    className="inline-flex h-9 rounded-md bg-[#064BC5] px-4 text-[10px] font-semibold text-white hover:bg-blue-800 items-center justify-center gap-1.5"
+                    type='submit'
+                    className='inline-flex h-9 rounded-md bg-[#064BC5] px-4 text-[10px] font-semibold text-white hover:bg-blue-800 items-center justify-center gap-1.5'
                   >
                     <Check size={14} />
                     Simpan Kegiatan

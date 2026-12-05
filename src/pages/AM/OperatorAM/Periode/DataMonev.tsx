@@ -212,9 +212,7 @@ export default function DataMonev() {
     <div className='space-y-5'>
       {/* JUDUL HALAMAN */}
       <div>
-        <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943] text-[#263957]'>
-          Data Monev
-        </h1>
+        <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943]'>Data Monev</h1>
         <p className='mt-1 text-[11px] text-[#8291A8]'>
           Kelola dan pantau aktivitas mahasiswa Asistensi Mengajar.
         </p>
@@ -244,7 +242,7 @@ export default function DataMonev() {
       {/* CARD TABEL */}
       <div className='overflow-hidden rounded-xl border border-[#B8CCFF] bg-white shadow-sm'>
         <div className='overflow-x-auto'>
-          <table className='w-full min-w-[1100px] border-collapse text-left'>
+          <table className='w-full min-w-275 border-collapse text-left'>
             <thead>
               <tr className='bg-[#F4F7FC]'>
                 {['No', 'NIM', 'Nama', 'Prodi', 'Sekolah', 'Kelompok', 'Kontak', 'Aksi'].map(
@@ -277,11 +275,11 @@ export default function DataMonev() {
                       {peserta.nama}
                     </td>
 
-                    <td className='min-w-[190px] px-4 py-4 text-[10px] text-[#52627A]'>
+                    <td className='min-w-47.5 px-4 py-4 text-[10px] text-[#52627A]'>
                       {peserta.prodi}
                     </td>
 
-                    <td className='min-w-[170px] px-4 py-4 text-[10px] text-[#52627A]'>
+                    <td className='min-w-47.5 px-4 py-4 text-[10px] text-[#52627A]'>
                       {peserta.sekolah}
                     </td>
 
@@ -294,7 +292,7 @@ export default function DataMonev() {
                     </td>
 
                     <td className='px-4 py-4'>
-                      <div className='flex min-w-[340px] flex-wrap gap-1.5'>
+                      <div className='flex min-w-85 flex-wrap gap-1.5'>
                         {tombolAksi(peserta, 'jurnal', 'Jurnal', BookOpen)}
                         {tombolAksi(peserta, 'proker', 'Proker', ClipboardList)}
                         {tombolAksi(peserta, 'berkas', 'Berkas', FolderOpen)}
@@ -323,7 +321,7 @@ export default function DataMonev() {
             if (event.target === event.currentTarget) tutupModal();
           }}
         >
-          <div className='flex max-h-[90vh] w-full max-w-[850px] flex-col overflow-hidden rounded-xl bg-white shadow-xl'>
+          <div className='flex max-h-[90vh] w-full max-w-212.5 flex-col overflow-hidden rounded-xl bg-white shadow-xl'>
             {/* HEADER MODAL */}
             <div className='flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4'>
               <div className='flex items-center gap-2.5'>
@@ -366,7 +364,7 @@ export default function DataMonev() {
                   </div>
 
                   <div className='overflow-x-auto'>
-                    <table className='w-full min-w-[600px] text-left'>
+                    <table className='w-full min-w-150 text-left'>
                       <thead>
                         <tr className='bg-[#F4F7FC]'>
                           {['No', 'Program', 'Tanggal Kegiatan', 'Jam', 'Kegiatan'].map(
@@ -413,7 +411,7 @@ export default function DataMonev() {
                   </div>
 
                   <div className='overflow-x-auto'>
-                    <table className='w-full min-w-[600px] text-left'>
+                    <table className='w-full min-w-150 text-left'>
                       <thead>
                         <tr className='bg-[#F4F7FC]'>
                           {['No', 'Program', 'Tanggal', 'Keterangan'].map((heading) => (
@@ -434,7 +432,7 @@ export default function DataMonev() {
                             <td className='whitespace-nowrap px-3 py-3 text-[10px] text-[#52627A]'>
                               {item.tanggal}
                             </td>
-                            <td className='min-w-[200px] px-3 py-3 text-[10px] text-[#52627A]'>
+                            <td className='min-w-50 px-3 py-3 text-[10px] text-[#52627A]'>
                               {item.keterangan}
                             </td>
                           </tr>
@@ -457,7 +455,7 @@ export default function DataMonev() {
                   </div>
 
                   <div className='overflow-x-auto'>
-                    <table className='w-full min-w-[650px] text-left'>
+                    <table className='w-full min-w-162.5 text-left'>
                       <thead>
                         <tr className='bg-[#F4F7FC]'>
                           {['No', 'Nama Jenis Berkas', 'Keterangan', 'Lampiran', 'Status'].map(
@@ -513,7 +511,7 @@ export default function DataMonev() {
               )}
 
               {modalAktif === 'diskusi' && (
-                <div className='flex min-h-[400px] flex-col'>
+                <div className='flex min-h-100 flex-col'>
                   <div className='mb-4'>
                     <h3 className='text-[12px] font-bold text-[#263957]'>Sesi Diskusi Daring</h3>
                     <p className='mt-1 text-[10px] text-[#8291A8]'>

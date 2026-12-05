@@ -498,7 +498,7 @@ export default function JenisBerkasAM() {
                       {/* BERKAS - TULISAN BIASA */}
                       <td className='px-3 py-4'>
                         {item.namaFile ? (
-                          <div className='mx-auto grid w-full max-w-[150px] grid-cols-[16px_minmax(0,1fr)] items-center gap-2'>
+                          <div className='mx-auto grid w-full max-w-37.5 grid-cols-[16px_minmax(0,1fr)] items-center gap-2'>
                             <FileText size={15} className='shrink-0 text-[#3569F6]' />
 
                             <span
@@ -630,7 +630,7 @@ export default function JenisBerkasAM() {
       {/* MODAL LIHAT DETAIL */}
       {viewingItem && (
         <div
-          className='fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/45 p-3 sm:p-5'
+          className='fixed inset-0 z-60 flex items-center justify-center bg-slate-900/45 p-3 sm:p-5'
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) closeView();
           }}

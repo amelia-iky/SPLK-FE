@@ -324,13 +324,13 @@ export default function Nilai({ desaId, namaDesa = 'Desa Sembiran' }: NilaiMahas
                 </th>
                 <th
                   rowSpan={2}
-                  className='min-w-[120px] border-r border-white px-2 py-3 text-[10px] font-bold uppercase text-[#34445E]'
+                  className='min-w-30 border-r border-white px-2 py-3 text-[10px] font-bold uppercase text-[#34445E]'
                 >
                   Nilai Teman Sejawat
                 </th>
                 <th
                   rowSpan={2}
-                  className='min-w-[110px] px-2 py-3 text-[10px] font-bold uppercase text-[#34445E]'
+                  className='min-w-27.5 px-2 py-3 text-[10px] font-bold uppercase text-[#34445E]'
                 >
                   Detail Teman Sejawat
                 </th>
@@ -492,7 +492,7 @@ export default function Nilai({ desaId, namaDesa = 'Desa Sembiran' }: NilaiMahas
           onClick={() => setMahasiswaTerpilih(null)}
         >
           <div
-            className='flex max-h-[90vh] w-full max-w-[1050px] flex-col overflow-hidden rounded-xl border border-[#C7D9F5] bg-white shadow-2xl'
+            className='flex max-h-[90vh] w-full max-w-262.5 flex-col overflow-hidden rounded-xl border border-[#C7D9F5] bg-white shadow-2xl'
             onClick={(event) => event.stopPropagation()}
           >
             {/* HEADER MODAL */}
@@ -558,7 +558,7 @@ export default function Nilai({ desaId, namaDesa = 'Desa Sembiran' }: NilaiMahas
                 </div>
 
                 <div className='overflow-x-auto rounded-lg border border-[#C7D9F5]'>
-                  <table className='w-full min-w-[650px] border-collapse text-center'>
+                  <table className='w-full min-w-162.5 border-collapse text-center'>
                     <thead>
                       <tr className='bg-[#F5F8FC]'>
                         <th
@@ -569,7 +569,7 @@ export default function Nilai({ desaId, namaDesa = 'Desa Sembiran' }: NilaiMahas
                         </th>
                         <th
                           rowSpan={2}
-                          className='min-w-[220px] border border-[#DCE5F1] px-3 py-2 text-left text-[10px] font-bold text-[#52627A]'
+                          className='min-w-55 border border-[#DCE5F1] px-3 py-2 text-left text-[10px] font-bold text-[#52627A]'
                         >
                           Penilaian Dari
                         </th>
@@ -581,7 +581,7 @@ export default function Nilai({ desaId, namaDesa = 'Desa Sembiran' }: NilaiMahas
                         </th>
                         <th
                           rowSpan={2}
-                          className='min-w-[105px] border border-[#DCE5F1] px-3 py-2 text-[10px] font-bold text-[#52627A]'
+                          className='min-w-26.25 border border-[#DCE5F1] px-3 py-2 text-[10px] font-bold text-[#52627A]'
                         >
                           Nilai Rata-rata
                         </th>

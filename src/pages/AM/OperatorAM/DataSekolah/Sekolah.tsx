@@ -1004,7 +1004,7 @@ function DetailRow({ icon, label, value }: { icon: ReactNode; label: string; val
         {label}
       </div>
 
-      <p className='wrap-break-words text-[10px] text-[#354760]'>{value.trim() || '-'}</p>
+      <p className='wrap-wrap-break-word text-[10px] text-[#354760]'>{value.trim() || '-'}</p>
     </div>
   );
 }

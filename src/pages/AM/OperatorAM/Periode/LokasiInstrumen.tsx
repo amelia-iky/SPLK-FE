@@ -208,9 +208,7 @@ export default function LokasiInstrumen() {
     <div className='space-y-5'>
       {/* JUDUL HALAMAN */}
       <div>
-        <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943] text-[#263957]'>
-          Lokasi Instrumen
-        </h1>
+        <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943]'>Lokasi Instrumen</h1>
 
         <p className='mt-1 text-[11px] text-[#8291A8]'>
           Kelola data instrumen penilaian Asistensi Mengajar.
@@ -289,12 +287,12 @@ export default function LokasiInstrumen() {
                     <td className='px-4 py-4 text-[10px] text-[#8291A8]'>{index + 1}</td>
 
                     {/* NAMA INSTRUMEN */}
-                    <td className='min-w-[220px] px-4 py-4 text-[10px] font-semibold text-[#263957]'>
+                    <td className='min-w-55 px-4 py-4 text-[10px] font-semibold text-[#263957]'>
                       {item.nama}
                     </td>
 
                     {/* KETERANGAN */}
-                    <td className='min-w-[190px] px-4 py-4 text-[10px] text-[#52627A]'>
+                    <td className='min-w-47.5 px-4 py-4 text-[10px] text-[#52627A]'>
                       {item.keterangan}
                     </td>
 
@@ -308,7 +306,7 @@ export default function LokasiInstrumen() {
                         >
                           <FileText size={13} />
 
-                          <span className='max-w-[150px] truncate'>{item.namaBerkas}</span>
+                          <span className='max-w-37.5 truncate'>{item.namaBerkas}</span>
 
                           <Download size={12} />
                         </button>
@@ -390,7 +388,7 @@ export default function LokasiInstrumen() {
         >
           <form
             onSubmit={simpanData}
-            className='w-full max-w-[550px] overflow-hidden rounded-xl bg-white shadow-xl'
+            className='w-full max-w-137.5 overflow-hidden rounded-xl bg-white shadow-xl'
           >
             {/* HEADER MODAL */}
             <div className='flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4'>

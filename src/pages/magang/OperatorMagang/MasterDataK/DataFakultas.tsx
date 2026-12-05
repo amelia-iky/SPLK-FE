@@ -110,7 +110,7 @@ export default function DataFakultas() {
         {/* Tabel fakultas */}
         <section className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.04)]'>
           <div className='overflow-x-auto'>
-            <table className='w-full min-w-[600px] border-collapse text-left'>
+            <table className='w-full min-w-150 border-collapse text-left'>
               <thead>
                 <tr className='border-b border-[#D9E5F7] bg-[#EEF4FF]'>
                   <th className='w-20 px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>

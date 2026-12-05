@@ -128,7 +128,7 @@ export default function LogbookDosen() {
 
         <section className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.04)]'>
           <div className='overflow-x-auto'>
-            <table className='w-full min-w-[1100px] border-collapse text-left'>
+            <table className='w-full min-w-275 border-collapse text-left'>
               <thead>
                 <tr className='border-b border-[#D9E5F7] bg-[#EEF4FF]'>
                   {['No', 'Nama', 'NIM', 'Pembimbing', 'Tempat Magang', 'Jurusan', 'Aksi'].map(

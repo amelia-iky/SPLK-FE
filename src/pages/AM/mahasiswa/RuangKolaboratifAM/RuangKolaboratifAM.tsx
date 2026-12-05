@@ -1,5 +1,5 @@
+import { FileText, MessageSquare, Paperclip, Send, UserRound } from 'lucide-react';
 import { useRef, useState, type KeyboardEvent } from 'react';
-import { UserRound, Paperclip, Send, FileText, MessageSquare } from 'lucide-react';
 
 type Participant = {
   id: number;
@@ -21,8 +21,7 @@ const participants: Participant[] = [
     id: 1,
     role: 'DOSEN PEMBIMBING 1',
     name: 'Dr. I Gede Ketut Arya, S.Pd., M.Kom.',
-    subtitle:
-      'Dosen Pembimbing Lapangan • NIP: 197805122005001002 • SMA Negeri 1 Singaraja',
+    subtitle: 'Dosen Pembimbing Lapangan • NIP: 197805122005001002 • SMA Negeri 1 Singaraja',
   },
   {
     id: 2,
@@ -46,9 +45,9 @@ const participants: Participant[] = [
 
 export default function RuangKolaboratifAM() {
   const [activeParticipantId, setActiveParticipantId] = useState(1);
-  const [messagesByParticipant, setMessagesByParticipant] = useState<
-    Record<number, ChatMessage[]>
-  >({});
+  const [messagesByParticipant, setMessagesByParticipant] = useState<Record<number, ChatMessage[]>>(
+    {}
+  );
   const [messageInput, setMessageInput] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
@@ -56,7 +55,7 @@ export default function RuangKolaboratifAM() {
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   const activeParticipant = participants.find(
-    (participant) => participant.id === activeParticipantId,
+    (participant) => participant.id === activeParticipantId
   )!;
 
   const messages = messagesByParticipant[activeParticipantId] ?? [];
@@ -81,10 +80,7 @@ export default function RuangKolaboratifAM() {
 
     setMessagesByParticipant((current) => ({
       ...current,
-      [activeParticipantId]: [
-        ...(current[activeParticipantId] ?? []),
-        newMessage,
-      ],
+      [activeParticipantId]: [...(current[activeParticipantId] ?? []), newMessage],
     }));
 
     setMessageInput('');
@@ -107,28 +103,28 @@ export default function RuangKolaboratifAM() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="w-full">
+    <div className='min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7'>
+      <div className='w-full'>
         {/* JUDUL HALAMAN */}
-        <div className="mb-5">
-          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
+        <div className='mb-5'>
+          <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943]'>
             Ruang Kolaboratif Asistensi Mengajar
           </h1>
-          <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
-            Komunikasi dengan dosen pembimbing dan guru pamong selama pelaksanaan
-            Asistensi Mengajar.
+          <p className='mt-2 text-[12px] leading-5 text-[#71819B]'>
+            Komunikasi dengan dosen pembimbing dan guru pamong selama pelaksanaan Asistensi
+            Mengajar.
           </p>
         </div>
 
         {/* DAFTAR PESERTA */}
-        <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className='mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4'>
           {participants.map((participant) => {
             const active = participant.id === activeParticipantId;
 
             return (
               <button
                 key={participant.id}
-                type="button"
+                type='button'
                 onClick={() => setActiveParticipantId(participant.id)}
                 className={`flex min-w-0 items-center gap-3 rounded-[10px] border p-3 text-left transition ${
                   active
@@ -138,20 +134,18 @@ export default function RuangKolaboratifAM() {
               >
                 <div
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md ${
-                    active
-                      ? 'bg-[#3569F6] text-white'
-                      : 'bg-[#EEF4FF] text-[#3569F6]'
+                    active ? 'bg-[#3569F6] text-white' : 'bg-[#EEF4FF] text-[#3569F6]'
                   }`}
                 >
                   <UserRound size={17} />
                 </div>
 
-                <div className="min-w-0 flex-1">
-                  <p className="mb-1 text-[9px] font-bold tracking-wide text-[#8291A8]">
+                <div className='min-w-0 flex-1'>
+                  <p className='mb-1 text-[9px] font-bold tracking-wide text-[#8291A8]'>
                     {participant.role}
                   </p>
 
-                  <p className="break-words text-[10px] font-semibold leading-relaxed text-[#172943]">
+                  <p className='wrap-break-word text-[10px] font-semibold leading-relaxed text-[#172943]'>
                     {participant.name}
                   </p>
                 </div>
@@ -161,70 +155,60 @@ export default function RuangKolaboratifAM() {
         </div>
 
         {/* PANEL PERCAKAPAN */}
-        <div className="overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
+        <div className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>
           {/* HEADER CHAT */}
-          <div className="flex items-center gap-3 border-b border-[#E8EEF7] px-4 py-4 sm:px-5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+          <div className='flex items-center gap-3 border-b border-[#E8EEF7] px-4 py-4 sm:px-5'>
+            <div className='flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>
               <UserRound size={18} />
             </div>
 
-            <div className="min-w-0 flex-1">
-              <h2 className="text-[13px] font-bold text-[#172943]">
-                {activeParticipant.name}
-              </h2>
+            <div className='min-w-0 flex-1'>
+              <h2 className='text-[13px] font-bold text-[#172943]'>{activeParticipant.name}</h2>
 
-              <p className="mt-1 text-[11px] leading-relaxed text-[#71819B]">
+              <p className='mt-1 text-[11px] leading-relaxed text-[#71819B]'>
                 {activeParticipant.subtitle}
               </p>
             </div>
           </div>
 
           {/* AREA CHAT */}
-          <div className="flex min-h-[390px] flex-col px-4 py-4 sm:px-5">
+          <div className='flex min-h-[390px] flex-col px-4 py-4 sm:px-5'>
             {messages.length > 0 && (
-              <div className="mb-5 flex justify-center">
-                <span className="rounded-full border border-[#B8CCFF] bg-[#EEF4FF] px-3 py-1 text-[9px] text-[#71819B]">
+              <div className='mb-5 flex justify-center'>
+                <span className='rounded-full border border-[#B8CCFF] bg-[#EEF4FF] px-3 py-1 text-[9px] text-[#71819B]'>
                   Hari ini, 14 Oktober 2026
                 </span>
               </div>
             )}
 
-            <div className="flex-1 space-y-5">
+            <div className='flex-1 space-y-5'>
               {messages.length === 0 ? (
-                <div className="flex h-full min-h-[300px] flex-col items-center justify-center">
-                  <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#EEF4FF] text-[#3569F6]">
+                <div className='flex h-full min-h-[300px] flex-col items-center justify-center'>
+                  <div className='mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#EEF4FF] text-[#3569F6]'>
                     <MessageSquare size={22} />
                   </div>
-                  <p className="text-[11px] font-semibold text-[#52627A]">
-                    Belum ada pesan
-                  </p>
-                  <p className="mt-1 text-[10px] text-[#91A0B5]">
+                  <p className='text-[11px] font-semibold text-[#52627A]'>Belum ada pesan</p>
+                  <p className='mt-1 text-[10px] text-[#91A0B5]'>
                     Mulai percakapan dengan {activeParticipant.name}.
                   </p>
                 </div>
               ) : (
                 messages.map((message) => (
-                  <div key={message.id} className="flex flex-col items-end">
-                    <p className="mb-1.5 text-[9px] font-medium text-[#8291A8]">
-                      Anda (Mahasiswa)
-                    </p>
+                  <div key={message.id} className='flex flex-col items-end'>
+                    <p className='mb-1.5 text-[9px] font-medium text-[#8291A8]'>Anda (Mahasiswa)</p>
 
-                    <div className="max-w-[92%] rounded-xl rounded-tr-sm bg-[#3569F6] px-3 py-2.5 text-[11px] leading-relaxed text-white sm:max-w-[75%]">
+                    <div className='max-w-[92%] rounded-xl rounded-tr-sm bg-[#3569F6] px-3 py-2.5 text-[11px] leading-relaxed text-white sm:max-w-[75%]'>
                       {message.text && <p>{message.text}</p>}
 
                       {message.fileName && (
-                        <div className="mt-2 flex items-center gap-2 rounded-md bg-[#2558d9] p-2">
+                        <div className='mt-2 flex items-center gap-2 rounded-md bg-[#2558d9] p-2'>
                           <FileText size={15} />
-                          <span className="break-all text-[10px]">
-                            {message.fileName}
-                          </span>
+                          <span className='break-all text-[10px]'>{message.fileName}</span>
                         </div>
                       )}
                     </div>
 
-                    <p className="mt-1 text-[9px] text-[#91A0B5]">
-                      {message.time} • Terkirim
-                    </p>
+                    <p className='mt-1 text-[9px] text-[#91A0B5]'>{message.time} • Terkirim</p>
                   </div>
                 ))
               )}
@@ -234,16 +218,16 @@ export default function RuangKolaboratifAM() {
           </div>
 
           {/* INPUT PESAN */}
-          <div className="border-t border-[#E8EEF7] bg-white p-3 sm:p-4">
+          <div className='border-t border-[#E8EEF7] bg-white p-3 sm:p-4'>
             {selectedFile && (
-              <div className="mb-2 flex items-center justify-between gap-3 rounded-md border border-[#B8CCFF] bg-[#EEF4FF] px-3 py-2">
-                <div className="flex min-w-0 items-center gap-2 text-[10px] text-[#465670]">
-                  <FileText size={14} className="shrink-0 text-[#3569F6]" />
-                  <span className="truncate">{selectedFile.name}</span>
+              <div className='mb-2 flex items-center justify-between gap-3 rounded-md border border-[#B8CCFF] bg-[#EEF4FF] px-3 py-2'>
+                <div className='flex min-w-0 items-center gap-2 text-[10px] text-[#465670]'>
+                  <FileText size={14} className='shrink-0 text-[#3569F6]' />
+                  <span className='truncate'>{selectedFile.name}</span>
                 </div>
 
                 <button
-                  type="button"
+                  type='button'
                   onClick={() => {
                     setSelectedFile(null);
 
@@ -251,48 +235,46 @@ export default function RuangKolaboratifAM() {
                       fileInputRef.current.value = '';
                     }
                   }}
-                  aria-label="Hapus lampiran"
-                  className="shrink-0 text-[#8291A8] hover:text-rose-500"
+                  aria-label='Hapus lampiran'
+                  className='shrink-0 text-[#8291A8] hover:text-rose-500'
                 >
                   ×
                 </button>
               </div>
             )}
 
-            <div className="flex items-center gap-2">
+            <div className='flex items-center gap-2'>
               <input
                 ref={fileInputRef}
-                type="file"
-                className="hidden"
-                onChange={(event) =>
-                  setSelectedFile(event.target.files?.[0] ?? null)
-                }
+                type='file'
+                className='hidden'
+                onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)}
               />
 
               <button
-                type="button"
+                type='button'
                 onClick={() => fileInputRef.current?.click()}
-                title="Lampirkan file"
-                aria-label="Lampirkan file"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF]"
+                title='Lampirkan file'
+                aria-label='Lampirkan file'
+                className='flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF]'
               >
                 <Paperclip size={15} />
               </button>
 
               <input
-                type="text"
+                type='text'
                 value={messageInput}
                 onChange={(event) => setMessageInput(event.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Ketik pesan Anda... (Tekan Enter untuk mengirim)"
-                className="h-9 min-w-0 flex-1 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3 text-[11px] text-[#34445E] outline-none transition placeholder:text-[#91A4BF] focus:border-[#3569F6] focus:bg-white"
+                placeholder='Ketik pesan Anda... (Tekan Enter untuk mengirim)'
+                className='h-9 min-w-0 flex-1 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3 text-[11px] text-[#34445E] outline-none transition placeholder:text-[#91A4BF] focus:border-[#3569F6] focus:bg-white'
               />
 
               <button
-                type="button"
+                type='button'
                 onClick={sendMessage}
                 disabled={!messageInput.trim() && !selectedFile}
-                className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2558d9] disabled:cursor-not-allowed disabled:opacity-50"
+                className='inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2558d9] disabled:cursor-not-allowed disabled:opacity-50'
               >
                 Kirim
                 <Send size={12} />

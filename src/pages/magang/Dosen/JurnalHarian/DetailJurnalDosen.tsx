@@ -264,7 +264,7 @@ export default function DetailJurnalDosen() {
                           {sortAsc ? <span>↑</span> : <span>↓</span>}
                         </button>
                       </th>
-                      <th className='w-[245px] px-4 py-4 text-[10px] font-bold uppercase text-[#52627A]'>
+                      <th className='w-61.25 px-4 py-4 text-[10px] font-bold uppercase text-[#52627A]'>
                         Nama Jurnal
                       </th>
                       <th className='px-4 py-4 text-[10px] font-bold uppercase text-[#52627A]'>

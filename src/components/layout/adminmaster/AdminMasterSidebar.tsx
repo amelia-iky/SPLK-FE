@@ -1,29 +1,27 @@
-import { useState, useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  UserRound,
-  GraduationCap,
-  UsersRound,
-  ClipboardList,
+  GraduationCap as AcademicIcon,
+  BookOpen,
+  Building2,
   ChevronDown,
   ChevronRight,
-  UserCog,
-  Building2,
-  Layers,
-  BookOpen,
-  UserCheck,
+  ClipboardList,
+  GraduationCap,
   Landmark,
+  Layers,
   School,
-  GraduationCap as AcademicIcon,
+  UserCheck,
+  UserCog,
+  UserRound,
+  UsersRound,
 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 interface AdminMasterSidebarProps {
   isOpen?: boolean;
 }
 
-export default function AdminMasterSidebar({
-  isOpen = true,
-}: AdminMasterSidebarProps) {
+export default function AdminMasterSidebar({ isOpen = true }: AdminMasterSidebarProps) {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -59,8 +57,7 @@ export default function AdminMasterSidebar({
     isCurrentActive('/admin/master-data/pendamping/guru') ||
     isCurrentActive('/admin/master-data/guru');
 
-  const isAnyPendampingActive =
-    isMentorActive || isKepalaDesaActive || isGuruActive;
+  const isAnyPendampingActive = isMentorActive || isKepalaDesaActive || isGuruActive;
 
   // 5. DATA AKADEMIK & ANAK
   const isFakultasActive =
@@ -75,8 +72,7 @@ export default function AdminMasterSidebar({
     isCurrentActive('/admin/master-data/prodi') ||
     isCurrentActive('/admin/master-data/akademik/prodi');
 
-  const isAnyAkademikActive =
-    isFakultasActive || isJurusanActive || isProdiActive;
+  const isAnyAkademikActive = isFakultasActive || isJurusanActive || isProdiActive;
 
   // STATE EXPAND/COLLAPSE
   const [isPendampingExpanded, setIsPendampingExpanded] = useState<boolean>(true);
@@ -100,81 +96,73 @@ export default function AdminMasterSidebar({
   return (
     <aside
       className={`sticky top-0 flex h-screen min-h-0 shrink-0 flex-col overflow-hidden bg-[#093060] text-white transition-[width] duration-300 ${
-        isOpen ? 'w-[245px]' : 'w-[76px]'
+        isOpen ? 'w-61.25' : 'w-19'
       }`}
     >
       {/* LOGO */}
       <div
-        className={`flex h-[74px] min-h-[74px] shrink-0 items-center gap-3 border-b border-white/10 ${
+        className={`flex h-18.5 min-h-18.5 shrink-0 items-center gap-3 border-b border-white/10 ${
           isOpen ? 'px-4' : 'justify-center px-2'
         }`}
       >
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center">
+        <div className='flex h-10 w-10 shrink-0 items-center justify-center'>
           <img
-            src="/logo-undiksha.png"
-            alt="Logo Universitas Pendidikan Ganesha"
-            className="h-full w-full object-contain"
+            src='/logo-undiksha.png'
+            alt='Logo Universitas Pendidikan Ganesha'
+            className='h-full w-full object-contain'
           />
         </div>
 
         {isOpen && (
-          <div className="min-w-0 leading-tight">
-            <h1 className="truncate text-xs font-bold tracking-wide text-white">
+          <div className='min-w-0 leading-tight'>
+            <h1 className='truncate text-xs font-bold tracking-wide text-white'>
               Sistem Pembelajaran
             </h1>
-            <p className="truncate text-xs text-blue-100">Luar Kampus</p>
+            <p className='truncate text-xs text-blue-100'>Luar Kampus</p>
           </div>
         )}
       </div>
 
       {/* PROFIL ADMIN */}
-      <div className="relative isolate shrink-0 overflow-hidden px-4 py-4">
+      <div className='relative isolate shrink-0 overflow-hidden px-4 py-4'>
         <img
-          src="/sidebar.png"
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover"
+          src='/sidebar.png'
+          alt=''
+          aria-hidden='true'
+          className='pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover'
         />
 
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[#093060]/20" />
+        <div className='pointer-events-none absolute inset-0 -z-10 bg-[#093060]/20' />
 
-        <div
-          className={`relative flex items-center gap-3 ${
-            !isOpen ? 'justify-center' : ''
-          }`}
-        >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm">
-            <UserRound className="h-7 w-7 text-[#093060]" />
+        <div className={`relative flex items-center gap-3 ${!isOpen ? 'justify-center' : ''}`}>
+          <div className='flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm'>
+            <UserRound className='h-7 w-7 text-[#093060]' />
           </div>
 
           {isOpen && (
-            <div className="min-w-0">
-              <p className="truncate text-xs font-bold text-white">
-                Administrator
-              </p>
-              <p className="truncate text-[11px] text-blue-200">
-                Master Data
-              </p>
+            <div className='min-w-0'>
+              <p className='truncate text-xs font-bold text-white'>Administrator</p>
+              <p className='truncate text-[11px] text-blue-200'>Master Data</p>
             </div>
           )}
         </div>
       </div>
 
       {/* MENU NAVIGASI: SATU MENU INDUK BESAR MASTER DATA */}
-      <nav className="sidebar-menu-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3 pb-4 pt-3">
-        <div className="space-y-1.5">
+      <nav className='sidebar-menu-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3 pb-4 pt-3'>
+        <div className='space-y-1.5'>
           {isOpen && (
-            <p className="px-1 pb-2 text-[10px] font-semibold uppercase tracking-widest text-white/40">
+            <p className='px-1 pb-2 text-[10px] font-semibold uppercase tracking-widest text-white/40'>
               MASTER DATA
             </p>
           )}
 
           {/* 1. DATA OPERATOR */}
           <button
-            type="button"
+            type='button'
             title={!isOpen ? 'Data Operator' : undefined}
             onClick={() => navigate('/admin/master-data/operator')}
-            className={`group flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-xs transition-colors ${
+            className={`group flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-xs transition-colors ${
               !isOpen ? 'justify-center' : ''
             } ${
               isOperatorActive
@@ -182,20 +170,16 @@ export default function AdminMasterSidebar({
                 : 'font-normal text-white hover:bg-white/10'
             }`}
           >
-            <UserCog className="h-4 w-4 shrink-0 text-white" />
-            {isOpen && (
-              <span className="min-w-0 flex-1 py-2 leading-[1.5]">
-                Data Operator
-              </span>
-            )}
+            <UserCog className='h-4 w-4 shrink-0 text-white' />
+            {isOpen && <span className='min-w-0 flex-1 py-2 leading-normal'>Data Operator</span>}
           </button>
 
           {/* 2. MAHASISWA */}
           <button
-            type="button"
+            type='button'
             title={!isOpen ? 'Mahasiswa' : undefined}
             onClick={() => navigate('/admin/master-data/mahasiswa')}
-            className={`group flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-xs transition-colors ${
+            className={`group flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-xs transition-colors ${
               !isOpen ? 'justify-center' : ''
             } ${
               isMahasiswaActive
@@ -203,20 +187,16 @@ export default function AdminMasterSidebar({
                 : 'font-normal text-white hover:bg-white/10'
             }`}
           >
-            <GraduationCap className="h-4 w-4 shrink-0 text-white" />
-            {isOpen && (
-              <span className="min-w-0 flex-1 py-2 leading-[1.5]">
-                Mahasiswa
-              </span>
-            )}
+            <GraduationCap className='h-4 w-4 shrink-0 text-white' />
+            {isOpen && <span className='min-w-0 flex-1 py-2 leading-normal'>Mahasiswa</span>}
           </button>
 
           {/* 3. DOSEN */}
           <button
-            type="button"
+            type='button'
             title={!isOpen ? 'Dosen' : undefined}
             onClick={() => navigate('/admin/master-data/dosen')}
-            className={`group flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-xs transition-colors ${
+            className={`group flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-xs transition-colors ${
               !isOpen ? 'justify-center' : ''
             } ${
               isDosenActive
@@ -224,25 +204,21 @@ export default function AdminMasterSidebar({
                 : 'font-normal text-white hover:bg-white/10'
             }`}
           >
-            <UsersRound className="h-4 w-4 shrink-0 text-white" />
-            {isOpen && (
-              <span className="min-w-0 flex-1 py-2 leading-[1.5]">
-                Dosen
-              </span>
-            )}
+            <UsersRound className='h-4 w-4 shrink-0 text-white' />
+            {isOpen && <span className='min-w-0 flex-1 py-2 leading-normal'>Dosen</span>}
           </button>
 
           {/* 4. PENDAMPING (EXPAND/COLLAPSE DENGAN 3 ANAK: MENTOR, KEPALA DESA, GURU) */}
           <div>
             <button
-              type="button"
+              type='button'
               title={!isOpen ? 'Pendamping' : undefined}
               onClick={() => {
                 if (isOpen) {
                   setIsPendampingExpanded((prev) => !prev);
                 }
               }}
-              className={`group flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-xs transition-colors ${
+              className={`group flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-xs transition-colors ${
                 !isOpen ? 'justify-center' : ''
               } ${
                 isAnyPendampingActive
@@ -250,16 +226,14 @@ export default function AdminMasterSidebar({
                   : 'font-normal text-white hover:bg-white/10'
               }`}
             >
-              <ClipboardList className="h-4 w-4 shrink-0 text-white" />
+              <ClipboardList className='h-4 w-4 shrink-0 text-white' />
               {isOpen && (
                 <>
-                  <span className="min-w-0 flex-1 py-2 leading-[1.5]">
-                    Pendamping
-                  </span>
+                  <span className='min-w-0 flex-1 py-2 leading-normal'>Pendamping</span>
                   {isPendampingExpanded ? (
-                    <ChevronDown className="h-4 w-4 shrink-0 text-white/70" />
+                    <ChevronDown className='h-4 w-4 shrink-0 text-white/70' />
                   ) : (
-                    <ChevronRight className="h-4 w-4 shrink-0 text-white/70" />
+                    <ChevronRight className='h-4 w-4 shrink-0 text-white/70' />
                   )}
                 </>
               )}
@@ -267,10 +241,10 @@ export default function AdminMasterSidebar({
 
             {/* ANAK MENU PENDAMPING */}
             {(isPendampingExpanded || !isOpen) && (
-              <div className="mt-1 space-y-1">
+              <div className='mt-1 space-y-1'>
                 {/* 4.1 MENTOR */}
                 <button
-                  type="button"
+                  type='button'
                   title={!isOpen ? 'Mentor' : undefined}
                   onClick={() => navigate('/admin/master-data/pendamping/mentor')}
                   className={`group flex min-h-[40px] w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-left text-xs transition-colors ${
@@ -282,21 +256,15 @@ export default function AdminMasterSidebar({
                   }`}
                   style={isOpen ? { paddingLeft: '28px' } : undefined}
                 >
-                  <UserCheck className="h-3.5 w-3.5 shrink-0 text-white/80" />
-                  {isOpen && (
-                    <span className="min-w-0 flex-1 truncate">
-                      Mentor
-                    </span>
-                  )}
+                  <UserCheck className='h-3.5 w-3.5 shrink-0 text-white/80' />
+                  {isOpen && <span className='min-w-0 flex-1 truncate'>Mentor</span>}
                 </button>
 
                 {/* 4.2 KEPALA DESA */}
                 <button
-                  type="button"
+                  type='button'
                   title={!isOpen ? 'Kepala Desa' : undefined}
-                  onClick={() =>
-                    navigate('/admin/master-data/pendamping/kepala-desa')
-                  }
+                  onClick={() => navigate('/admin/master-data/pendamping/kepala-desa')}
                   className={`group flex min-h-[40px] w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-left text-xs transition-colors ${
                     !isOpen ? 'justify-center' : ''
                   } ${
@@ -306,17 +274,13 @@ export default function AdminMasterSidebar({
                   }`}
                   style={isOpen ? { paddingLeft: '28px' } : undefined}
                 >
-                  <Landmark className="h-3.5 w-3.5 shrink-0 text-white/80" />
-                  {isOpen && (
-                    <span className="min-w-0 flex-1 truncate">
-                      Kepala Desa
-                    </span>
-                  )}
+                  <Landmark className='h-3.5 w-3.5 shrink-0 text-white/80' />
+                  {isOpen && <span className='min-w-0 flex-1 truncate'>Kepala Desa</span>}
                 </button>
 
                 {/* 4.3 GURU */}
                 <button
-                  type="button"
+                  type='button'
                   title={!isOpen ? 'Guru' : undefined}
                   onClick={() => navigate('/admin/master-data/pendamping/guru')}
                   className={`group flex min-h-[40px] w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-left text-xs transition-colors ${
@@ -328,12 +292,8 @@ export default function AdminMasterSidebar({
                   }`}
                   style={isOpen ? { paddingLeft: '28px' } : undefined}
                 >
-                  <School className="h-3.5 w-3.5 shrink-0 text-white/80" />
-                  {isOpen && (
-                    <span className="min-w-0 flex-1 truncate">
-                      Guru
-                    </span>
-                  )}
+                  <School className='h-3.5 w-3.5 shrink-0 text-white/80' />
+                  {isOpen && <span className='min-w-0 flex-1 truncate'>Guru</span>}
                 </button>
               </div>
             )}
@@ -342,14 +302,14 @@ export default function AdminMasterSidebar({
           {/* 5. DATA AKADEMIK (EXPAND/COLLAPSE DENGAN 3 ANAK: FAKULTAS, JURUSAN, PRODI) */}
           <div>
             <button
-              type="button"
+              type='button'
               title={!isOpen ? 'Data Akademik' : undefined}
               onClick={() => {
                 if (isOpen) {
                   setIsAkademikExpanded((prev) => !prev);
                 }
               }}
-              className={`group flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-xs transition-colors ${
+              className={`group flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-xs transition-colors ${
                 !isOpen ? 'justify-center' : ''
               } ${
                 isAnyAkademikActive
@@ -357,16 +317,14 @@ export default function AdminMasterSidebar({
                   : 'font-normal text-white hover:bg-white/10'
               }`}
             >
-              <AcademicIcon className="h-4 w-4 shrink-0 text-white" />
+              <AcademicIcon className='h-4 w-4 shrink-0 text-white' />
               {isOpen && (
                 <>
-                  <span className="min-w-0 flex-1 py-2 leading-[1.5]">
-                    Data Akademik
-                  </span>
+                  <span className='min-w-0 flex-1 py-2 leading-normal'>Data Akademik</span>
                   {isAkademikExpanded ? (
-                    <ChevronDown className="h-4 w-4 shrink-0 text-white/70" />
+                    <ChevronDown className='h-4 w-4 shrink-0 text-white/70' />
                   ) : (
-                    <ChevronRight className="h-4 w-4 shrink-0 text-white/70" />
+                    <ChevronRight className='h-4 w-4 shrink-0 text-white/70' />
                   )}
                 </>
               )}
@@ -374,10 +332,10 @@ export default function AdminMasterSidebar({
 
             {/* ANAK MENU DATA AKADEMIK */}
             {(isAkademikExpanded || !isOpen) && (
-              <div className="mt-1 space-y-1">
+              <div className='mt-1 space-y-1'>
                 {/* 5.1 FAKULTAS */}
                 <button
-                  type="button"
+                  type='button'
                   title={!isOpen ? 'Fakultas' : undefined}
                   onClick={() => navigate('/admin/master-data/fakultas')}
                   className={`group flex min-h-[40px] w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-left text-xs transition-colors ${
@@ -389,17 +347,13 @@ export default function AdminMasterSidebar({
                   }`}
                   style={isOpen ? { paddingLeft: '28px' } : undefined}
                 >
-                  <Building2 className="h-3.5 w-3.5 shrink-0 text-white/80" />
-                  {isOpen && (
-                    <span className="min-w-0 flex-1 truncate">
-                      Fakultas
-                    </span>
-                  )}
+                  <Building2 className='h-3.5 w-3.5 shrink-0 text-white/80' />
+                  {isOpen && <span className='min-w-0 flex-1 truncate'>Fakultas</span>}
                 </button>
 
                 {/* 5.2 JURUSAN */}
                 <button
-                  type="button"
+                  type='button'
                   title={!isOpen ? 'Jurusan' : undefined}
                   onClick={() => navigate('/admin/master-data/jurusan')}
                   className={`group flex min-h-[40px] w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-left text-xs transition-colors ${
@@ -411,17 +365,13 @@ export default function AdminMasterSidebar({
                   }`}
                   style={isOpen ? { paddingLeft: '28px' } : undefined}
                 >
-                  <Layers className="h-3.5 w-3.5 shrink-0 text-white/80" />
-                  {isOpen && (
-                    <span className="min-w-0 flex-1 truncate">
-                      Jurusan
-                    </span>
-                  )}
+                  <Layers className='h-3.5 w-3.5 shrink-0 text-white/80' />
+                  {isOpen && <span className='min-w-0 flex-1 truncate'>Jurusan</span>}
                 </button>
 
                 {/* 5.3 PRODI */}
                 <button
-                  type="button"
+                  type='button'
                   title={!isOpen ? 'Prodi' : undefined}
                   onClick={() => navigate('/admin/master-data/prodi')}
                   className={`group flex min-h-[40px] w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-left text-xs transition-colors ${
@@ -433,12 +383,8 @@ export default function AdminMasterSidebar({
                   }`}
                   style={isOpen ? { paddingLeft: '28px' } : undefined}
                 >
-                  <BookOpen className="h-3.5 w-3.5 shrink-0 text-white/80" />
-                  {isOpen && (
-                    <span className="min-w-0 flex-1 truncate">
-                      Prodi
-                    </span>
-                  )}
+                  <BookOpen className='h-3.5 w-3.5 shrink-0 text-white/80' />
+                  {isOpen && <span className='min-w-0 flex-1 truncate'>Prodi</span>}
                 </button>
               </div>
             )}

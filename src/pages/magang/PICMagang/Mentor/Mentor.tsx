@@ -405,7 +405,7 @@ export default function DataMentor() {
             {/* Tabel mentor */}
             <section className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.04)]'>
               <div className='overflow-x-auto'>
-                <table className='w-full min-w-[1100px] border-collapse text-left'>
+                <table className='w-full min-w-275 border-collapse text-left'>
                   <thead>
                     <tr className='border-b border-[#D9E5F7] bg-[#EEF4FF]'>
                       {[
@@ -440,11 +440,11 @@ export default function DataMentor() {
                           {(safePage - 1) * pageSize + index + 1}
                         </td>
 
-                        <td className='min-w-[145px] px-3 py-3 text-[10px] font-semibold leading-4 text-[#273750]'>
+                        <td className='min-w-36.25 px-3 py-3 text-[10px] font-semibold leading-4 text-[#273750]'>
                           {item.tempatMagang}
                         </td>
 
-                        <td className='min-w-[155px] px-3 py-3'>
+                        <td className='min-w-38.75 px-3 py-3'>
                           <p className='text-[10px] font-semibold leading-4 text-[#273750]'>
                             {item.nama}
                           </p>
@@ -453,11 +453,11 @@ export default function DataMentor() {
                           </p>
                         </td>
 
-                        <td className='min-w-[165px] px-3 py-3 text-[9px] text-[#52627A]'>
+                        <td className='min-w-41.25 px-3 py-3 text-[9px] text-[#52627A]'>
                           {item.email}
                         </td>
 
-                        <td className='min-w-[130px] px-3 py-3 text-[9px] leading-4 text-[#52627A]'>
+                        <td className='min-w-32.5 px-3 py-3 text-[9px] leading-4 text-[#52627A]'>
                           {item.alamat}
                         </td>
 
@@ -465,11 +465,11 @@ export default function DataMentor() {
                           {item.noHp}
                         </td>
 
-                        <td className='min-w-[125px] px-3 py-3 text-[10px] leading-4 text-[#273750]'>
+                        <td className='min-w-31.25 px-3 py-3 text-[10px] leading-4 text-[#273750]'>
                           {item.jabatan}
                         </td>
 
-                        <td className='min-w-[90px] px-3 py-3 text-center text-[9px] text-[#52627A]'>
+                        <td className='min-w-22.5 px-3 py-3 text-center text-[9px] text-[#52627A]'>
                           {item.golongan}
                         </td>
 
@@ -797,7 +797,7 @@ export default function DataMentor() {
           {/* Modal detail mentor */}
           {viewingMentor && (
             <div
-              className='fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/40 p-3 sm:p-5'
+              className='fixed inset-0 z-60 flex items-center justify-center bg-slate-900/40 p-3 sm:p-5'
               onMouseDown={(event) => {
                 if (event.target === event.currentTarget) {
                   setViewingMentor(null);
@@ -848,7 +848,7 @@ export default function DataMentor() {
                           className='rounded-md border border-[#E8EEF7] bg-[#FAFCFF] p-3'
                         >
                           <p className='text-[9px] font-medium text-[#8291A8]'>{label}</p>
-                          <p className='mt-1 break-words text-[11px] font-semibold text-[#354760]'>
+                          <p className='mt-1 wrap-break-word text-[11px] font-semibold text-[#354760]'>
                             {value}
                           </p>
                         </div>

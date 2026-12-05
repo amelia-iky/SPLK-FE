@@ -278,25 +278,25 @@ export default function PeriodeAM() {
             <table className='w-full min-w-262.5 border-collapse text-left'>
               <thead>
                 <tr className='border-y border-[#DCE7F8] bg-[#EEF4FF]'>
-                  <th className='w-[55px] px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
+                  <th className='w-13.75 px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
                     NO
                   </th>
-                  <th className='w-[85px] px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
+                  <th className='w-21.25 px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
                     TAHUN
                   </th>
                   <th className='px-3 py-3 text-left text-[9px] font-bold tracking-wide text-[#52627A]'>
                     TAHAP AKTIVITAS
                   </th>
-                  <th className='w-[105px] px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
+                  <th className='w-26.25 px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
                     STATUS
                   </th>
-                  <th className='w-[190px] px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
+                  <th className='w-47.5 px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
                     RENTANG PENDAFTARAN
                   </th>
-                  <th className='w-[210px] px-3 py-3 text-left text-[9px] font-bold tracking-wide text-[#52627A]'>
+                  <th className='w-52.5 px-3 py-3 text-left text-[9px] font-bold tracking-wide text-[#52627A]'>
                     PRASYARAT
                   </th>
-                  <th className='w-[110px] px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
+                  <th className='w-27.5 px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
                     AKSI
                   </th>
                 </tr>

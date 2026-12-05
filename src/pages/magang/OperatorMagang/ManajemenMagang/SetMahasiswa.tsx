@@ -201,7 +201,7 @@ export default function SetMahasiswa() {
             </div>
 
             <div className='flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between'>
-              <div className='flex h-9 min-w-0 flex-1 items-center gap-2 rounded-md border border-[#C5D7F5] bg-[#E7F0FC] px-3 sm:max-w-[550px]'>
+              <div className='flex h-9 min-w-0 flex-1 items-center gap-2 rounded-md border border-[#C5D7F5] bg-[#E7F0FC] px-3 sm:max-w-137.5'>
                 <Search size={14} className='shrink-0 text-[#8EA3C0]' />
                 <input
                   value={search}

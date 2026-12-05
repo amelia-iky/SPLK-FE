@@ -519,13 +519,13 @@ export default function PendampingMagang() {
 
       {modal === 'add' && (
         <div
-          className='fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-3 sm:p-5'
+          className='fixed inset-0 z-60 flex items-center justify-center bg-slate-900/50 p-3 sm:p-5'
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) closeModal();
           }}
         >
           <div
-            className='flex max-h-[92vh] w-full max-w-[480px] flex-col overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'
+            className='flex max-h-[92vh] w-full max-w-120 flex-col overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'
             onClick={(event) => event.stopPropagation()}
           >
             <div className='flex shrink-0 items-center justify-between border-b border-[#E8EEF7] bg-white px-5 py-4'>
@@ -816,7 +816,7 @@ export default function PendampingMagang() {
 
       {modal === 'select' && selectedMentor && (
         <div
-          className='fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-3 sm:p-5'
+          className='fixed inset-0 z-60 flex items-center justify-center bg-slate-900/50 p-3 sm:p-5'
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) {
               setSelectedMentor(null);
@@ -890,7 +890,7 @@ export default function PendampingMagang() {
 
       {modal === 'edit' && fixedMentor && (
         <div
-          className='fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-3 sm:p-5'
+          className='fixed inset-0 z-60 flex items-center justify-center bg-slate-900/50 p-3 sm:p-5'
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) closeModal();
           }}

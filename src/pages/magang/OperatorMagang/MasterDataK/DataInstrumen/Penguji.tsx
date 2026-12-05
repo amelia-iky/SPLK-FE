@@ -241,7 +241,7 @@ export default function Penguji() {
 
         <section className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.04)]'>
           <div className='overflow-x-auto'>
-            <table className='w-full min-w-[720px] border-collapse text-left'>
+            <table className='w-full min-w-180 border-collapse text-left'>
               <thead>
                 <tr className='border-b border-[#D9E5F7] bg-[#EEF4FF]'>
                   <th className='w-16.25 px-4 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
@@ -250,13 +250,13 @@ export default function Penguji() {
                   <th className='px-4 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
                     Instrumen
                   </th>
-                  <th className='w-[110px] px-4 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
+                  <th className='w-27.5 px-4 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
                     Bobot
                   </th>
-                  <th className='w-[130px] px-4 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
+                  <th className='w-32.5 px-4 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
                     Status
                   </th>
-                  <th className='w-[110px] px-4 py-4 text-center text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
+                  <th className='w-27.5 px-4 py-4 text-center text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
                     Aksi
                   </th>
                 </tr>
@@ -344,7 +344,7 @@ export default function Penguji() {
             if (event.target === event.currentTarget) setFormOpen(false);
           }}
         >
-          <div className='w-full max-w-[480px] overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
+          <div className='w-full max-w-120 overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
             <div className='flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4'>
               <div className='flex items-center gap-2.5'>
                 <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>

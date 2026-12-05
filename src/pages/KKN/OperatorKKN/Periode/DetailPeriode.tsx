@@ -919,11 +919,11 @@ export default function DetailPeriode() {
                             {title}
                           </p>
 
-                          <p className='mt-1.5 break-words text-xs font-semibold leading-5 text-[#273750]'>
+                          <p className='mt-1.5 wrap-break-word text-xs font-semibold leading-5 text-[#273750]'>
                             {nilai(name)}
                           </p>
 
-                          <p className='mt-1 break-words text-[10px] text-[#8492A8]'>
+                          <p className='mt-1 wrap-break-word text-[10px] text-[#8492A8]'>
                             NIP/NIDN: {nilai(nip)}
                           </p>
                         </div>
@@ -946,7 +946,7 @@ export default function DetailPeriode() {
                         <span className='text-[11px] text-[#71819B]'>{label}</span>
 
                         <span
-                          className={`max-w-[62%] break-words text-right text-[11px] font-semibold ${
+                          className={`max-w-[62%] wrap-break-word text-right text-[11px] font-semibold ${
                             label === 'Status Periode'
                               ? periode.status === 'Aktif'
                                 ? 'text-[#16805D]'
@@ -985,7 +985,7 @@ export default function DetailPeriode() {
                       >
                         <span className='text-[11px] text-[#8492A8]'>{label}</span>
 
-                        <span className='max-w-[60%] break-words text-right text-[11px] font-semibold text-[#52627A]'>
+                        <span className='max-w-[60%] wrap-break-word text-right text-[11px] font-semibold text-[#52627A]'>
                           {nilai(value)}
                         </span>
                       </div>
@@ -1219,7 +1219,7 @@ export default function DetailPeriode() {
         <div className='fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto bg-[#1B2738]/55 p-3 sm:p-5'>
           <form
             onSubmit={simpanDesa}
-            className='my-auto max-h-[94vh] w-full max-w-[850px] overflow-y-auto rounded-xl bg-white shadow-2xl'
+            className='my-auto max-h-[94vh] w-full max-w-212.5 overflow-y-auto rounded-xl bg-white shadow-2xl'
           >
             <div className='sticky top-0 z-10 flex items-center justify-between border-b border-[#E8EEF7] bg-white px-5 py-4'>
               <div>

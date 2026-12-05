@@ -358,7 +358,7 @@ export default function SuratProposalLaporan() {
                   setPeriode(event.target.value);
                   setPage(1);
                 }}
-                className='h-9 min-w-[150px] rounded-md border border-[#B8CCFF] bg-white px-3 text-[11px] text-[#52627A] outline-none focus:border-[#3569F6]'
+                className='h-9 min-w-37.5 rounded-md border border-[#B8CCFF] bg-white px-3 text-[11px] text-[#52627A] outline-none focus:border-[#3569F6]'
               >
                 {periods.map((item) => (
                   <option key={item}>{item}</option>
@@ -421,7 +421,7 @@ export default function SuratProposalLaporan() {
                     <td className='px-3 py-3 text-[10px] text-[#465670]'>
                       {(currentPage - 1) * pageSize + index + 1}
                     </td>
-                    <td className='min-w-[145px] px-3 py-3'>
+                    <td className='min-w-36.25 px-3 py-3'>
                       <p className='text-[10px] font-semibold leading-4 text-[#273750]'>
                         {item.nama}
                       </p>
@@ -429,10 +429,10 @@ export default function SuratProposalLaporan() {
                     <td className='whitespace-nowrap px-3 py-3 text-[9px] text-[#52627A]'>
                       {item.nim}
                     </td>
-                    <td className='min-w-[145px] px-3 py-3 text-[10px] leading-4 text-[#273750]'>
+                    <td className='min-w-36.25 px-3 py-3 text-[10px] leading-4 text-[#273750]'>
                       {item.prodi}
                     </td>
-                    <td className='min-w-[150px] px-3 py-3 text-[10px] leading-4 text-[#273750]'>
+                    <td className='min-w-37.5 px-3 py-3 text-[10px] leading-4 text-[#273750]'>
                       {item.tempatMagang}
                     </td>
                     <td className='px-3 py-3 text-center align-middle'>
@@ -548,10 +548,10 @@ export default function SuratProposalLaporan() {
                         <td className='px-3 py-4 text-[12px] text-[#526783] sm:px-4'>
                           {index + 1}
                         </td>
-                        <td className='max-w-[150px] px-3 py-4 text-[12px] font-medium leading-5 text-[#273750] sm:px-4'>
+                        <td className='max-w-37.5 px-3 py-4 text-[12px] font-medium leading-5 text-[#273750] sm:px-4'>
                           {document.jenis}
                         </td>
-                        <td className='max-w-[250px] break-words px-3 py-4 text-[12px] leading-5 text-[#40536F] sm:px-4'>
+                        <td className='max-w-[250px] wrap-break-word px-3 py-4 text-[12px] leading-5 text-[#40536F] sm:px-4'>
                           {document.uploaded ? (
                             document.nama
                           ) : (
@@ -569,7 +569,7 @@ export default function SuratProposalLaporan() {
                             </span>
                           )}
                         </td>
-                        <td className='max-w-[210px] break-words whitespace-pre-wrap px-3 py-4 text-[12px] leading-4 text-[#52627A] sm:px-4'>
+                        <td className='max-w-52.5 wrap-break-word whitespace-pre-wrap px-3 py-4 text-[12px] leading-4 text-[#52627A] sm:px-4'>
                           {document.komentar?.trim() || '-'}
                         </td>
                         <td className='px-3 py-4 sm:px-4'>

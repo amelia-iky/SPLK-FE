@@ -342,7 +342,7 @@ export default function DataMentor() {
         {/* Card 2: mentor table */}
         <section className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.04)]'>
           <div className='overflow-x-auto'>
-            <table className='w-full min-w-[1100px] border-collapse text-left'>
+            <table className='w-full min-w-275 border-collapse text-left'>
               <thead>
                 <tr className='border-b border-[#D9E5F7] bg-[#EEF4FF]'>
                   {[
@@ -375,10 +375,10 @@ export default function DataMentor() {
                     <td className='px-3 py-3 text-[10px] text-[#465670]'>
                       {(safePage - 1) * pageSize + index + 1}
                     </td>
-                    <td className='min-w-[145px] px-3 py-3 text-[10px] font-semibold leading-4 text-[#273750]'>
+                    <td className='min-w-36.25 px-3 py-3 text-[10px] font-semibold leading-4 text-[#273750]'>
                       {item.tempatMagang}
                     </td>
-                    <td className='min-w-[155px] px-3 py-3'>
+                    <td className='min-w-38.75 px-3 py-3'>
                       <p className='text-[10px] font-semibold leading-4 text-[#273750]'>
                         {item.nama}
                       </p>
@@ -386,19 +386,19 @@ export default function DataMentor() {
                         ID: MTR-{String(item.id + 202400).padStart(6, '0')}
                       </p>
                     </td>
-                    <td className='min-w-[165px] px-3 py-3 text-[9px] text-[#52627A]'>
+                    <td className='min-w-41.25 px-3 py-3 text-[9px] text-[#52627A]'>
                       {item.email}
                     </td>
-                    <td className='min-w-[130px] px-3 py-3 text-[9px] leading-4 text-[#52627A]'>
+                    <td className='min-w-32.5 px-3 py-3 text-[9px] leading-4 text-[#52627A]'>
                       {item.alamat}
                     </td>
                     <td className='whitespace-nowrap px-3 py-3 text-[9px] text-[#52627A]'>
                       {item.noHp}
                     </td>
-                    <td className='min-w-[125px] px-3 py-3 text-[10px] leading-4 text-[#273750]'>
+                    <td className='min-w-31.25 px-3 py-3 text-[10px] leading-4 text-[#273750]'>
                       {item.jabatan}
                     </td>
-                    <td className='min-w-[90px] px-3 py-3 text-center text-[9px] text-[#52627A]'>
+                    <td className='min-w-22.5 px-3 py-3 text-center text-[9px] text-[#52627A]'>
                       {item.golongan}
                     </td>
                     <td className='px-3 py-3'>

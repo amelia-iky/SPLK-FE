@@ -141,7 +141,7 @@ export default function LogbookBimbinganDosen() {
             {/* Card 2: Tabel Logbook Bimbingan */}
             <section className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>
               <div className='overflow-x-auto'>
-                <table className='w-full min-w-[950px] border-collapse text-left'>
+                <table className='w-full min-w-237.5 border-collapse text-left'>
                   <thead>
                     <tr className='border-y border-[#DCE7F8] bg-[#F7F9FC]'>
                       {['No', 'Nama', 'NIM', 'Pembimbing', 'Tempat Magang', 'Jurusan', 'Aksi'].map(

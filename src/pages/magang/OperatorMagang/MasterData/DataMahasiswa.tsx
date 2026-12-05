@@ -243,7 +243,7 @@ export default function DataMahasiswa() {
                   setPage(1);
                 }}
                 aria-label='Filter program studi'
-                className='h-9 min-w-[190px] rounded-md border border-[#B8CCFF] bg-white px-3 text-[11px] text-[#52627A] outline-none focus:border-[#3569F6]'
+                className='h-9 min-w-47.5 rounded-md border border-[#B8CCFF] bg-white px-3 text-[11px] text-[#52627A] outline-none focus:border-[#3569F6]'
               >
                 <option>Semua Prodi</option>
                 {prodiOptions.map((prodi) => (
@@ -289,7 +289,7 @@ export default function DataMahasiswa() {
                       {(safePage - 1) * pageSize + index + 1}
                     </td>
 
-                    <td className='min-w-[190px] px-3 py-3'>
+                    <td className='min-w-47.5 px-3 py-3'>
                       <p className='text-[10px] font-semibold leading-4 text-[#273750]'>
                         {item.nama}
                       </p>
@@ -299,7 +299,7 @@ export default function DataMahasiswa() {
                       {item.nim}
                     </td>
 
-                    <td className='min-w-[150px] px-3 py-3 text-[10px] leading-4 text-[#465670]'>
+                    <td className='min-w-37.5 px-3 py-3 text-[10px] leading-4 text-[#465670]'>
                       {item.jurusan}
                     </td>
 
@@ -429,7 +429,7 @@ export default function DataMahasiswa() {
             }
           }}
         >
-          <div className='max-h-[94vh] w-full max-w-[700px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
+          <div className='max-h-[94vh] w-full max-w-175 overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
             <div className='sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-5 py-4'>
               <div className='flex items-center gap-2.5'>
                 <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>

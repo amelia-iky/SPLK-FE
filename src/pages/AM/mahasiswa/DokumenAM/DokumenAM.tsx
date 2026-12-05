@@ -377,7 +377,7 @@ export default function DokumenAM() {
       {/* MODAL DETAIL DOKUMEN */}
       {previewDocument !== null && (
         <div
-          className='fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-3 sm:p-5'
+          className='fixed inset-0 z-60 flex items-center justify-center bg-slate-900/50 p-3 sm:p-5'
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
               setPreviewDocument(null);

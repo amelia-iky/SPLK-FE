@@ -325,7 +325,7 @@ export default function PenilaianKKN() {
                           onChange={(event) =>
                             updateScore(student.id, aspectIndex, event.target.value)
                           }
-                          className='h-8 w-[58px] rounded-md border border-[#B8CCFF] bg-white px-1.5 text-center text-[11px] font-semibold text-[#273750] outline-none transition focus:border-[#3569F6]'
+                          className='h-8 w-14.5 rounded-md border border-[#B8CCFF] bg-white px-1.5 text-center text-[11px] font-semibold text-[#273750] outline-none transition focus:border-[#3569F6]'
                         />
                       </td>
                     ))}
@@ -399,7 +399,7 @@ export default function PenilaianKKN() {
       </div>
 
       {notification && (
-        <div className='fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4'>
+        <div className='fixed inset-0 z-60 flex items-center justify-center bg-slate-900/50 p-4'>
           <div
             role='dialog'
             aria-modal='true'

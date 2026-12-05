@@ -383,7 +383,7 @@ export default function ManajemenMagang() {
 
               <div className='border-b border-[#E8EEF7] p-4'>
                 <div className='flex flex-col gap-3 sm:flex-row sm:items-center'>
-                  <div className='relative min-w-0 w-full sm:max-w-[480px]'>
+                  <div className='relative min-w-0 w-full sm:max-w-120'>
                     <div className='flex h-10 min-w-0 w-full items-center gap-3 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3'>
                       <Search size={16} className='shrink-0 text-[#8EA3C0]' />
                       <input
@@ -453,16 +453,16 @@ export default function ManajemenMagang() {
                       <th className='w-28 px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
                         NIM
                       </th>
-                      <th className='min-w-[200px] px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
+                      <th className='min-w-50 px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
                         TEMPAT MAGANG
                       </th>
-                      <th className='min-w-[200px] px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
+                      <th className='min-w-50 px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
                         DOSEN PEMBIMBING (ADMIN)
                       </th>
-                      <th className='min-w-[190px] px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
+                      <th className='min-w-47.5 px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
                         DOSEN PENGUJI (ADMIN)
                       </th>
-                      <th className='min-w-[190px] px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
+                      <th className='min-w-47.5 px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
                         MENTOR LAPANGAN
                       </th>
                       <th className='w-28 px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
@@ -515,7 +515,7 @@ export default function ManajemenMagang() {
                             </td>
 
                             {/* Tempat Magang (Dikelola PIC) */}
-                            <td className='max-w-[210px] px-3 py-3.5'>
+                            <td className='max-w-52.5 px-3 py-3.5'>
                               <p className='text-[10px] font-medium leading-4 text-[#354760]'>
                                 {item.tempat || 'Belum diajukan'}
                               </p>
@@ -533,7 +533,7 @@ export default function ManajemenMagang() {
                             </td>
 
                             {/* Dosen Pembimbing (Read-only penetapan Admin) */}
-                            <td className='max-w-[210px] px-3 py-3.5'>
+                            <td className='max-w-52.5 px-3 py-3.5'>
                               <p
                                 className={`text-[10px] font-medium leading-4 ${
                                   dosenAssigned ? 'text-[#273750]' : 'italic text-[#91A4BF]'
@@ -703,7 +703,7 @@ export default function ManajemenMagang() {
             {/* Dosen Pembimbing & Penguji TAMPIL SEBAGAI INFORMASI TETAP  */}
             {/* ========================================================= */}
             {editTarget && (
-              <div className='fixed inset-0 z-[60] flex items-center justify-center bg-[#14233A]/50 p-4'>
+              <div className='fixed inset-0 z-60 flex items-center justify-center bg-[#14233A]/50 p-4'>
                 <div className='w-full max-w-lg overflow-hidden rounded-xl bg-white shadow-2xl'>
                   {/* Header Modal */}
                   <div className='flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4'>
@@ -890,7 +890,7 @@ export default function ManajemenMagang() {
             {/* MODAL 2: DETAIL MAHASISWA & PENETAPAN ADMIN               */}
             {/* ========================================================= */}
             {detailTarget && (
-              <div className='fixed inset-0 z-[60] flex items-center justify-center bg-[#14233A]/50 p-4'>
+              <div className='fixed inset-0 z-60 flex items-center justify-center bg-[#14233A]/50 p-4'>
                 <div className='w-full max-w-md overflow-hidden rounded-xl bg-white shadow-2xl'>
                   <div className='flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4'>
                     <div className='flex items-center gap-2.5'>

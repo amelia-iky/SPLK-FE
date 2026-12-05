@@ -299,12 +299,12 @@ export default function TempatMagang() {
 
   const renderFormModal = (isEdit: boolean) => (
     <div
-      className='fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-3 sm:p-5'
+      className='fixed inset-0 z-60 flex items-center justify-center bg-slate-900/50 p-3 sm:p-5'
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) setModal(null);
       }}
     >
-      <div className='flex max-h-[92vh] w-full max-w-[600px] flex-col overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
+      <div className='flex max-h-[92vh] w-full max-w-150 flex-col overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
         <div className='flex shrink-0 items-center justify-between border-b border-[#E8EEF7] bg-white px-5 py-4'>
           <div className='flex items-center gap-2.5'>
             <div className='flex h-9 w-9 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>
@@ -595,7 +595,7 @@ export default function TempatMagang() {
         {/* MODAL PILIH TEMPAT */}
         {modal === 'select' && selectedPlace && (
           <div
-            className='fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-3 sm:p-5'
+            className='fixed inset-0 z-60 flex items-center justify-center bg-slate-900/50 p-3 sm:p-5'
             onMouseDown={(e) => {
               if (e.target === e.currentTarget) setModal(null);
             }}

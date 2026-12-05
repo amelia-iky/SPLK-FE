@@ -335,7 +335,7 @@ export default function DesaKelurahan() {
       {/* HEADER HALAMAN */}
       <div className='mb-6'>
         <div className='flex items-center gap-2'>
-          <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943] leading-tight text-[#17365D]'>
+          <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943] leading-tight'>
             Data Desa/Kelurahan
           </h1>
         </div>
@@ -772,7 +772,7 @@ export default function DesaKelurahan() {
                     <button
                       type='button'
                       onClick={addMappingProdi}
-                      className='flex shrink-0 items-center rounded-md border border-[#B8CCFF] bg-[#F4F7FF] text-[#3569F6] transition hover:bg-[#EAF1FF] inline-flex h-8 justify-center gap-1.5 whitespace-nowrap px-3 text-[11px] font-semibold'
+                      className='shrink-0 items-center rounded-md border border-[#B8CCFF] bg-[#F4F7FF] text-[#3569F6] transition hover:bg-[#EAF1FF] inline-flex h-8 justify-center gap-1.5 whitespace-nowrap px-3 text-[11px] font-semibold'
                     >
                       <Plus size={12} />
                       Tambah Prodi
@@ -780,7 +780,7 @@ export default function DesaKelurahan() {
                   </div>
 
                   <div className='overflow-x-auto'>
-                    <table className='w-full min-w-[550px] border-collapse'>
+                    <table className='w-full min-w-137.5 border-collapse'>
                       <thead>
                         <tr className='h-8 bg-[#F4F7FC]'>
                           <th className='w-[58%] px-3 text-left text-[9px] font-semibold uppercase text-[#526783]'>
@@ -909,7 +909,7 @@ export default function DesaKelurahan() {
 
       {/* MODAL KONFIRMASI RESET PEMETAAN */}
       {showResetModal && (
-        <div className='fixed inset-0 z-[60] flex items-center justify-center bg-[#10233F]/55 px-4'>
+        <div className='fixed inset-0 z-60 flex items-center justify-center bg-[#10233F]/55 px-4'>
           <div className='w-full max-w-105 rounded-xl bg-white p-6 shadow-2xl'>
             <div className='mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#FFF4E5] text-[#E69A36]'>
               <RotateCcw size={25} />

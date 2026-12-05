@@ -613,7 +613,7 @@ export default function BlogKKN() {
 
       {/* MODAL BUAT / EDIT BLOG */}
       {modalOpen && (
-        <div className='fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-3 sm:p-5'>
+        <div className='fixed inset-0 z-60 flex items-center justify-center bg-slate-900/50 p-3 sm:p-5'>
           <div className='flex max-h-[94vh] w-full max-w-[620px] flex-col overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
             <div className='flex shrink-0 items-center justify-between border-b border-[#E8EEF7] bg-white px-5 py-4'>
               <div className='flex items-center gap-2.5'>
@@ -822,7 +822,7 @@ export default function BlogKKN() {
 
       {/* MODAL DETAIL BLOG */}
       {detailPost && (
-        <div className='fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-3 sm:p-5'>
+        <div className='fixed inset-0 z-60 flex items-center justify-center bg-slate-900/50 p-3 sm:p-5'>
           <div className='max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
             <div className='sticky top-0 z-10 flex items-center justify-between border-b border-[#E8EEF7] bg-white px-5 py-4'>
               <div className='flex items-center gap-2.5'>

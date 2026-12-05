@@ -124,9 +124,7 @@ export default function DataLaporan() {
     <div className='space-y-5'>
       {/* JUDUL HALAMAN */}
       <div>
-        <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943] text-[#263957]'>
-          Data Laporan
-        </h1>
+        <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943]'>Data Laporan</h1>
         <p className='mt-1 text-[11px] text-[#8291A8]'>
           Kelola dan unduh laporan Asistensi Mengajar mahasiswa.
         </p>
@@ -169,7 +167,7 @@ export default function DataLaporan() {
       {/* CARD TABEL */}
       <div className='overflow-hidden rounded-xl border border-[#B8CCFF] bg-white shadow-sm'>
         <div className='overflow-x-auto'>
-          <table className='w-full min-w-[950px] border-collapse text-left'>
+          <table className='w-full min-w-237.5 border-collapse text-left'>
             <thead>
               <tr className='bg-[#F4F7FC]'>
                 {['No', 'NIM', 'Nama', 'Prodi', 'Sekolah', 'Unduh Berkas'].map((heading) => (
@@ -202,11 +200,9 @@ export default function DataLaporan() {
                       {item.nama}
                     </td>
 
-                    <td className='min-w-[220px] px-4 py-4 text-[10px] text-[#52627A]'>
-                      {item.prodi}
-                    </td>
+                    <td className='min-w-55 px-4 py-4 text-[10px] text-[#52627A]'>{item.prodi}</td>
 
-                    <td className='min-w-[190px] px-4 py-4 text-[10px] text-[#52627A]'>
+                    <td className='min-w-47.5 px-4 py-4 text-[10px] text-[#52627A]'>
                       {item.sekolah}
                     </td>
 

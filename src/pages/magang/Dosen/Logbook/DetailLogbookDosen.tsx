@@ -235,11 +235,11 @@ export default function DetailLogbookDosen() {
 
         <section className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white'>
           <div className='overflow-x-auto'>
-            <table className='w-full min-w-[1000px] border-collapse text-left'>
+            <table className='w-full min-w-250 border-collapse text-left'>
               <thead>
                 <tr className='border-b border-[#D9E5F7] bg-[#EEF4FF]'>
                   <th className='w-16.25 px-4 py-4 text-[11px] font-bold text-[#52627A]'>No</th>
-                  <th className='w-[150px] px-4 py-4'>
+                  <th className='w-37.5 px-4 py-4'>
                     <button
                       type='button'
                       onClick={() => setSortAsc((current) => !current)}
@@ -252,7 +252,7 @@ export default function DetailLogbookDosen() {
                     Judul Kegiatan
                   </th>
                   <th className='px-4 py-4 text-[11px] font-bold text-[#52627A]'>Isi Kegiatan</th>
-                  <th className='w-[190px] px-4 py-4 text-[11px] font-bold text-[#52627A]'>
+                  <th className='w-47.5 px-4 py-4 text-[11px] font-bold text-[#52627A]'>
                     File Lampiran
                   </th>
                 </tr>

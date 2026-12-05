@@ -289,7 +289,7 @@ export default function DaftarPesertaAM() {
 
         <div className='flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between'>
           {/* SEARCH */}
-          <div className='relative w-full xl:max-w-[400px]'>
+          <div className='relative w-full xl:max-w-100'>
             <Search size={17} className='absolute left-3 top-1/2 -translate-y-1/2 text-[#8EA3C0]' />
             <input
               type='text'
@@ -388,7 +388,7 @@ export default function DaftarPesertaAM() {
 
         {/* ISI TABEL */}
         <div className='overflow-x-auto'>
-          <table className='w-full min-w-[1200px] border-collapse text-left'>
+          <table className='w-full min-w-300 border-collapse text-left'>
             <thead>
               <tr className='border-b border-[#DCE5F1] bg-[#F4F7FC]'>
                 <th className='w-12 px-4 py-3 text-center text-[11px] font-semibold text-[#536782]'>
@@ -592,7 +592,7 @@ export default function DaftarPesertaAM() {
 
             <div className='min-h-0 flex-1 overflow-y-auto p-5'>
               <div className='overflow-x-auto rounded-lg border border-[#DCE5F1]'>
-                <table className='w-full min-w-[680px] border-collapse text-left'>
+                <table className='w-full min-w-170 border-collapse text-left'>
                   <thead>
                     <tr className='border-b border-[#DCE5F1] bg-[#EEF4FF]'>
                       <th className='w-12 px-4 py-3 text-center text-[11px] font-bold text-[#52627A]'>
@@ -749,7 +749,7 @@ export default function DaftarPesertaAM() {
               </div>
 
               <div className='overflow-x-auto rounded-lg border border-[#DCE5F1]'>
-                <table className='w-full min-w-[600px] border-collapse text-left'>
+                <table className='w-full min-w-150 border-collapse text-left'>
                   <thead>
                     <tr className='border-b border-[#DCE5F1] bg-[#EEF4FF]'>
                       <th className='w-12 px-4 py-3 text-center text-[11px] font-bold text-[#52627A]'>

@@ -173,7 +173,7 @@ export default function Dosen() {
         <div className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>
           {/* TABEL DOSEN */}
           <div className='overflow-x-auto'>
-            <table className='w-full min-w-[1100px] border-collapse text-left'>
+            <table className='w-full min-w-275 border-collapse text-left'>
               <thead>
                 <tr className='border-y border-[#DCE7F8] bg-[#F7F9FC]'>
                   <th className='w-[5%] px-4 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>

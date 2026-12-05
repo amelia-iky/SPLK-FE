@@ -307,7 +307,7 @@ export default function TempatMagang() {
 
         <div className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.04)]'>
           <div className='overflow-x-auto'>
-            <table className='w-full min-w-[1000px] border-collapse text-left'>
+            <table className='w-full min-w-250 border-collapse text-left'>
               <thead>
                 <tr className='border-b border-[#E8EEF7] bg-[#EEF4FF]'>
                   {[
@@ -366,7 +366,7 @@ export default function TempatMagang() {
                         <td className='max-w-[160px] px-3 py-4 text-[10px] font-semibold leading-4 text-[#273750]'>
                           {item.nama}
                         </td>
-                        <td className='max-w-[150px] px-3 py-4 text-[10px] leading-4 text-[#465670]'>
+                        <td className='max-w-37.5 px-3 py-4 text-[10px] leading-4 text-[#465670]'>
                           {item.unit}
                         </td>
                         <td className='px-3 py-4 text-[10px] text-[#465670]'>{item.program}</td>
@@ -375,7 +375,7 @@ export default function TempatMagang() {
                           <div className='flex items-start gap-1.5'>
                             <MapPin size={12} className='mt-0.5 shrink-0 text-[#8295B0]' />
                             <div>
-                              <p className='max-w-[155px] break-words text-[10px] leading-4 text-[#465670]'>
+                              <p className='max-w-38.75 wrap-break-word text-[10px] leading-4 text-[#465670]'>
                                 {expanded ? item.lokasi : shortLocation}
                               </p>
                               {item.lokasi.length > 35 && (
@@ -471,7 +471,7 @@ export default function TempatMagang() {
             if (event.target === event.currentTarget) setFormOpen(false);
           }}
         >
-          <div className='max-h-[94vh] w-full max-w-[900px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
+          <div className='max-h-[94vh] w-full max-w-225 overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
             {/* MODAL HEADER */}
             <div className='sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-5 py-4'>
               <div className='flex items-center gap-2.5'>

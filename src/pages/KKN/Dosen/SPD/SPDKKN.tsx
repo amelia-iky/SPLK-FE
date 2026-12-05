@@ -391,7 +391,7 @@ export default function SPDKKN() {
           <div className='fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-[#14233B]/45 p-4'>
             <form
               onSubmit={simpanData}
-              className='my-auto w-full max-w-[480px] overflow-hidden rounded-xl border border-[#E2EAF5] bg-white shadow-xl'
+              className='my-auto w-full max-w-120 overflow-hidden rounded-xl border border-[#E2EAF5] bg-white shadow-xl'
             >
               <div className='flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4'>
                 <div className='flex items-center gap-3'>

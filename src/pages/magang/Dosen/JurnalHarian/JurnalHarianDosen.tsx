@@ -203,7 +203,7 @@ export default function JurnalHarianDosen() {
                         </th>
                       ))}
 
-                      <th className='w-[145px] px-4 py-4 text-center text-[10px] font-bold uppercase text-[#52627A]'>
+                      <th className='w-36.25 px-4 py-4 text-center text-[10px] font-bold uppercase text-[#52627A]'>
                         Aksi
                       </th>
                     </tr>

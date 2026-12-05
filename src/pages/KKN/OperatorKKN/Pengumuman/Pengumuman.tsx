@@ -333,7 +333,7 @@ export default function Pengumuman() {
         <div className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>
           {/* TABEL */}
           <div className='overflow-x-auto'>
-            <table className='w-full min-w-[650px] border-collapse text-left'>
+            <table className='w-full min-w-162.5 border-collapse text-left'>
               <thead>
                 <tr className='border-y border-[#DCE7F8] bg-[#EEF4FF]'>
                   <th className='w-[25%] px-4 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
@@ -344,7 +344,7 @@ export default function Pengumuman() {
                     JUDUL PENGUMUMAN
                   </th>
 
-                  <th className='w-[150px] px-4 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
+                  <th className='w-37.5 px-4 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
                     AKSI
                   </th>
                 </tr>

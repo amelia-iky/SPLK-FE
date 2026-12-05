@@ -195,7 +195,7 @@ export default function DokumenKelompokDesa({
       {/* TABEL DOKUMEN */}
       <div className='overflow-hidden rounded-lg border border-[#C7D9F5] bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]'>
         <div className='overflow-x-auto'>
-          <table className='w-full min-w-[950px] border-collapse'>
+          <table className='w-full min-w-237.5 border-collapse'>
             <thead>
               <tr className='bg-[#EEF4FF]'>
                 <th className='w-[6%] border-b border-[#C7D9F5] px-4 py-4 text-center text-[10px] font-bold uppercase tracking-wide text-[#64748B]'>

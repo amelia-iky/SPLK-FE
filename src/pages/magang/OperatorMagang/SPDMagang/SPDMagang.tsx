@@ -388,7 +388,7 @@ export default function SPDMagang() {
                 setPage(1);
               }}
               aria-label='Filter semester'
-              className='h-9 min-w-[155px] rounded-md border border-[#B8CCFF] bg-white px-3 text-[10px] text-[#52627A] outline-none focus:border-[#3569F6]'
+              className='h-9 min-w-38.75 rounded-md border border-[#B8CCFF] bg-white px-3 text-[10px] text-[#52627A] outline-none focus:border-[#3569F6]'
             >
               <option>Semua Semester</option>
               {tahunSemesterOptions.map((option) => (
@@ -400,7 +400,7 @@ export default function SPDMagang() {
 
         <div className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.04)]'>
           <div className='overflow-x-auto'>
-            <table className='w-full min-w-[950px] border-collapse text-left'>
+            <table className='w-full min-w-237.5 border-collapse text-left'>
               <thead>
                 <tr className='border-b border-[#E8EEF7] bg-[#EEF4FF]'>
                   {[

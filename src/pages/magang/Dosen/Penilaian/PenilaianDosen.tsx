@@ -577,16 +577,16 @@ export default function PenilaianDosen() {
                   <thead>
                     <tr className='bg-[#F1F5FB] text-[10px] font-bold uppercase tracking-wide text-[#586A83]'>
                       <th className='w-14 px-3 py-3 text-center'>No.</th>
-                      <th className='min-w-[155px] px-3 py-3'>Nama</th>
+                      <th className='min-w-38.75 px-3 py-3'>Nama</th>
                       <th className='min-w-[100px] px-3 py-3'>NIM</th>
                       <th className='min-w-35 px-3 py-3'>Prodi</th>
-                      <th className='min-w-[150px] px-3 py-3'>Tempat Magang</th>
+                      <th className='min-w-37.5 px-3 py-3'>Tempat Magang</th>
                       <th className='min-w-[95px] px-3 py-3'>Jenis</th>
                       <th className='w-20 px-3 py-3 text-center'>Blog</th>
                       <th className='w-24 px-3 py-3 text-center'>Jurnal</th>
                       <th className='w-24 px-3 py-3 text-center'>Laporan</th>
                       <th className='min-w-[135px] px-3 py-3 text-center'>Nilai Pembimbing</th>
-                      <th className='min-w-[125px] px-3 py-3 text-center'>Nilai Penguji</th>
+                      <th className='min-w-31.25 px-3 py-3 text-center'>Nilai Penguji</th>
                       <th className='min-w-[290px] px-3 py-3 text-center'>Aksi Penilaian Dosen</th>
                     </tr>
                   </thead>

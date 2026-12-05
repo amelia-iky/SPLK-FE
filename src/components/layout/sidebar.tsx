@@ -1,15 +1,15 @@
 import {
-  Home,
+  BookOpen,
   Briefcase,
   Calendar,
-  Megaphone,
-  FileText,
-  BookOpen,
   ClipboardCheck,
-  UserRound,
   Download,
-  Video,
+  FileText,
+  Home,
+  Megaphone,
   MessagesSquare,
+  UserRound,
+  Video,
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useProfile } from '../../context/useprofile';
@@ -25,13 +25,11 @@ export default function Sidebar({ isOpen = true }: SidebarProps) {
 
   const isAM =
     currentPath.startsWith('/am') ||
-    (currentPath === '/profil' &&
-      sessionStorage.getItem('active-program') === 'am');
+    (currentPath === '/profil' && sessionStorage.getItem('active-program') === 'am');
 
   const isKKN =
     currentPath.startsWith('/kkn') ||
-    (currentPath === '/profil' &&
-      sessionStorage.getItem('active-program') === 'kkn');
+    (currentPath === '/profil' && sessionStorage.getItem('active-program') === 'kkn');
 
   const menuMagang = [
     {
@@ -179,19 +177,19 @@ export default function Sidebar({ isOpen = true }: SidebarProps) {
   return (
     <aside
       className={`sticky top-0 flex h-screen min-h-0 shrink-0 flex-col overflow-hidden bg-[#093060] text-white transition-[width] duration-300 ${
-        isOpen ? 'w-[260px]' : 'w-[76px]'
+        isOpen ? 'w-65' : 'w-19'
       }`}
     >
       <div
-        className={`flex h-[74px] min-h-[74px] shrink-0 items-center gap-3 border-b border-white/10 ${
+        className={`flex h-18.5 min-h-18.5 shrink-0 items-center gap-3 border-b border-white/10 ${
           isOpen ? 'px-4' : 'justify-center px-2'
         }`}
       >
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center">
+        <div className='flex h-10 w-10 shrink-0 items-center justify-center'>
           <img
-            src="/logo-undiksha.png"
-            alt="Logo Universitas Pendidikan Ganesha"
-            className="h-full w-full object-contain"
+            src='/logo-undiksha.png'
+            alt='Logo Universitas Pendidikan Ganesha'
+            className='h-full w-full object-contain'
             onError={(e) => {
               e.currentTarget.style.display = 'none';
               const parent = e.currentTarget.parentElement;
@@ -202,7 +200,7 @@ export default function Sidebar({ isOpen = true }: SidebarProps) {
                   'bg-white',
                   'text-[#093060]',
                   'font-bold',
-                  'text-sm',
+                  'text-sm'
                 );
                 parent.innerText = 'U';
               }
@@ -211,63 +209,49 @@ export default function Sidebar({ isOpen = true }: SidebarProps) {
         </div>
 
         {isOpen && (
-          <div className="min-w-0 leading-tight">
-            <h1 className="truncate text-xs font-bold tracking-wide text-white">
+          <div className='min-w-0 leading-tight'>
+            <h1 className='truncate text-xs font-bold tracking-wide text-white'>
               Sistem Pembelajaran
             </h1>
-            <p className="truncate text-xs font-normal text-blue-100">
-              Luar Kampus
-            </p>
+            <p className='truncate text-xs font-normal text-blue-100'>Luar Kampus</p>
           </div>
         )}
       </div>
 
-      <div className="relative isolate shrink-0 overflow-hidden px-4 py-4">
+      <div className='relative isolate shrink-0 overflow-hidden px-4 py-4'>
         <img
-          src="/sidebar.png"
-          alt=""
-          className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover"
-          aria-hidden="true"
+          src='/sidebar.png'
+          alt=''
+          className='pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover'
+          aria-hidden='true'
         />
 
         <div
-          className="pointer-events-none absolute inset-0 -z-10 bg-[#093060]/20"
-          aria-hidden="true"
+          className='pointer-events-none absolute inset-0 -z-10 bg-[#093060]/20'
+          aria-hidden='true'
         />
 
-        <div
-          className={`relative z-10 flex items-center gap-3 ${
-            !isOpen ? 'justify-center' : ''
-          }`}
-        >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm">
+        <div className={`relative z-10 flex items-center gap-3 ${!isOpen ? 'justify-center' : ''}`}>
+          <div className='flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm'>
             {profile.photo ? (
-              <img
-                src={profile.photo}
-                alt="Foto profil"
-                className="h-full w-full object-cover"
-              />
+              <img src={profile.photo} alt='Foto profil' className='h-full w-full object-cover' />
             ) : (
-              <UserRound className="h-7 w-7 text-[#093060]" />
+              <UserRound className='h-7 w-7 text-[#093060]' />
             )}
           </div>
 
           {isOpen && (
-            <div className="min-w-0">
-              <p className="truncate text-xs font-bold text-white">
-                {profile.fullName}
-              </p>
-              <p className="truncate text-[11px] text-blue-200">Mahasiswa</p>
+            <div className='min-w-0'>
+              <p className='truncate text-xs font-bold text-white'>{profile.fullName}</p>
+              <p className='truncate text-[11px] text-blue-200'>Mahasiswa</p>
             </div>
           )}
         </div>
       </div>
 
       {isOpen && (
-        <div className="px-4 pt-5 pb-2">
-          <p className="text-[11px] font-normal tracking-wide text-white/70">
-            Menu
-          </p>
+        <div className='px-4 pt-5 pb-2'>
+          <p className='text-[11px] font-normal tracking-wide text-white/70'>Menu</p>
         </div>
       )}
 
@@ -291,7 +275,7 @@ export default function Sidebar({ isOpen = true }: SidebarProps) {
               to={item.path}
               title={!isOpen ? item.label : undefined}
               onClick={rememberProgram}
-              className={`group flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-xs transition-colors ${
+              className={`group flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-xs transition-colors ${
                 !isOpen ? 'justify-center' : ''
               } ${
                 isActive
@@ -299,8 +283,8 @@ export default function Sidebar({ isOpen = true }: SidebarProps) {
                   : 'font-normal text-white hover:bg-white/10'
               }`}
             >
-              <Icon className="h-4 w-4 shrink-0 text-white" />
-              {isOpen && <span className="min-w-0 flex-1 truncate">{item.label}</span>}
+              <Icon className='h-4 w-4 shrink-0 text-white' />
+              {isOpen && <span className='min-w-0 flex-1 truncate'>{item.label}</span>}
             </Link>
           );
         })}

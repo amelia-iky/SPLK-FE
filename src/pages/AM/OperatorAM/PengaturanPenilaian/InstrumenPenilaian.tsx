@@ -319,7 +319,7 @@ export default function InstrumenPenilaian() {
         {/* CARD TABEL */}
         <div className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>
           <div className='overflow-x-auto hide-scrollbar'>
-            <table className='w-full min-w-[1000px] border-collapse text-left'>
+            <table className='w-full min-w-250 border-collapse text-left'>
               <thead>
                 <tr className='border-y border-[#DCE7F8] bg-[#EEF4FF]'>
                   <th className='w-16.25 whitespace-nowrap px-3 py-3 text-center text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
@@ -328,16 +328,16 @@ export default function InstrumenPenilaian() {
                   <th className='whitespace-nowrap px-3 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
                     Nama Instrumen
                   </th>
-                  <th className='min-w-[220px] px-3 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
+                  <th className='min-w-55 px-3 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
                     Keterangan
                   </th>
-                  <th className='min-w-[170px] px-3 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
+                  <th className='min-w-47.5 px-3 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
                     Target Penilai
                   </th>
                   <th className='whitespace-nowrap px-3 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
                     Status
                   </th>
-                  <th className='w-[110px] whitespace-nowrap px-3 py-3 text-center text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
+                  <th className='w-27.5 whitespace-nowrap px-3 py-3 text-center text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
                     Aksi
                   </th>
                 </tr>
@@ -474,8 +474,8 @@ export default function InstrumenPenilaian() {
 
         {/* MODAL TAMBAH / EDIT */}
         {modalForm && (
-          <div className='fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-slate-900/45 p-3 sm:p-5'>
-            <div className='my-auto w-full max-w-[650px] overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
+          <div className='fixed inset-0 z-60 flex items-center justify-center overflow-y-auto bg-slate-900/45 p-3 sm:p-5'>
+            <div className='my-auto w-full max-w-162.5 overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
               {/* HEADER MODAL */}
               <div className='flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4'>
                 <div className='flex items-center gap-2.5'>

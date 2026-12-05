@@ -383,7 +383,7 @@ export default function PenilaianKelompokBimbingan() {
                             <button
                               type='button'
                               onClick={() => setPreviewLaporan(student)}
-                              className='inline-flex max-w-[150px] items-center gap-1.5 rounded-md border border-[#B8CCFF] bg-[#EEF4FF] px-2.5 py-1 text-[10px] font-semibold text-[#3569F6] transition hover:bg-blue-100'
+                              className='inline-flex max-w-37.5 items-center gap-1.5 rounded-md border border-[#B8CCFF] bg-[#EEF4FF] px-2.5 py-1 text-[10px] font-semibold text-[#3569F6] transition hover:bg-blue-100'
                               title={`Buka file berkas laporan ${student.nama}`}
                             >
                               <FileText size={12} className='shrink-0 text-[#3569F6]' />
@@ -410,7 +410,7 @@ export default function PenilaianKelompokBimbingan() {
                               onChange={(e) =>
                                 handleUpdateScore(student.id, aspectIndex, e.target.value)
                               }
-                              className='h-8 w-[58px] rounded-md border border-[#B8CCFF] bg-white px-1.5 text-center text-[11px] font-semibold text-[#273750] outline-none transition focus:border-[#3569F6]'
+                              className='h-8 w-14.5 rounded-md border border-[#B8CCFF] bg-white px-1.5 text-center text-[11px] font-semibold text-[#273750] outline-none transition focus:border-[#3569F6]'
                             />
                           </td>
                         ))}
@@ -571,7 +571,7 @@ export default function PenilaianKelompokBimbingan() {
 
         {/* MODAL NOTIFIKASI SUKSES / PERHATIAN */}
         {notification && (
-          <div className='fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4'>
+          <div className='fixed inset-0 z-60 flex items-center justify-center bg-slate-900/50 p-4'>
             <div
               role='dialog'
               aria-modal='true'

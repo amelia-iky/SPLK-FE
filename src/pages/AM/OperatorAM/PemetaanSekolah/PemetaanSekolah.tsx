@@ -148,11 +148,11 @@ export default function PemetaanSekolahAM() {
             <table className='w-full min-w-212.5 border-collapse text-left'>
               <thead>
                 <tr className='border-y border-[#DCE7F8] bg-[#EEF4FF]'>
-                  <th className='w-[55px] px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
+                  <th className='w-13.75 px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
                     NO
                   </th>
 
-                  <th className='w-[190px] px-3 py-3 text-left text-[9px] font-bold tracking-wide text-[#52627A]'>
+                  <th className='w-47.5 px-3 py-3 text-left text-[9px] font-bold tracking-wide text-[#52627A]'>
                     KODE ASISTENSI MENGAJAR
                   </th>
 
@@ -160,15 +160,15 @@ export default function PemetaanSekolahAM() {
                     SEKOLAH
                   </th>
 
-                  <th className='w-[110px] px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
+                  <th className='w-27.5 px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
                     TOTAL KUOTA
                   </th>
 
-                  <th className='w-[140px] px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
+                  <th className='w-35 px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
                     DIPERBARUI
                   </th>
 
-                  <th className='w-[110px] px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
+                  <th className='w-27.5 px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
                     AKSI
                   </th>
                 </tr>
@@ -268,11 +268,11 @@ export default function PemetaanSekolahAM() {
       {/* MODAL DETAIL SEKOLAH */}
       {selectedSekolah && (
         <div
-          className='fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/45 p-3 sm:p-5'
+          className='fixed inset-0 z-60 flex items-center justify-center bg-slate-900/45 p-3 sm:p-5'
           onClick={() => setSelectedSekolah(null)}
         >
           <div
-            className='max-h-[90vh] w-full max-w-[650px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'
+            className='max-h-[90vh] w-full max-w-162.5 overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'
             onClick={(e) => e.stopPropagation()}
           >
             {/* HEADER MODAL */}

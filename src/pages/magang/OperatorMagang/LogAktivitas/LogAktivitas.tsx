@@ -249,7 +249,7 @@ export default function LogAktivitas() {
         {/* CARD TABEL */}
         <section className='w-full overflow-hidden rounded-xl border border-[#B8CCFF] bg-white shadow-sm'>
           <div className='overflow-x-auto'>
-            <table className='w-full min-w-[1000px] border-collapse text-left'>
+            <table className='w-full min-w-250 border-collapse text-left'>
               <thead>
                 <tr className='border-b border-[#D9E5F7] bg-[#EEF4FF]'>
                   <th className='w-16.25 px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
@@ -260,7 +260,7 @@ export default function LogAktivitas() {
                     User
                   </th>
 
-                  <th className='w-[140px] px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
+                  <th className='w-35 px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
                     Role
                   </th>
 
@@ -268,7 +268,7 @@ export default function LogAktivitas() {
                     Waktu
                   </th>
 
-                  <th className='w-[155px] px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
+                  <th className='w-38.75 px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
                     IP
                   </th>
 

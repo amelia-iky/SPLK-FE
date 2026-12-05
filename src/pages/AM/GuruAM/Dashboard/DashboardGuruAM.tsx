@@ -297,7 +297,7 @@ export const DashboardGuruAM: React.FC = () => {
                   <span className='text-[10px] font-bold uppercase tracking-wider text-slate-400'>
                     {item.label}
                   </span>
-                  <span className='mt-1 break-words text-xs font-bold text-slate-800'>
+                  <span className='mt-1 wrap-break-word text-xs font-bold text-slate-800'>
                     {item.value || '-'}
                   </span>
                 </div>

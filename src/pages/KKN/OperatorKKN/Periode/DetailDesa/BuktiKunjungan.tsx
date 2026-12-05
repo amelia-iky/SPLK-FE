@@ -130,7 +130,7 @@ export default function BuktiKunjungan({ namaDesa = 'Desa Sembiran' }: BuktiKunj
       {/* TABEL */}
       <div className='overflow-hidden rounded-lg border border-[#C7D9F5] bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]'>
         <div className='overflow-x-auto'>
-          <table className='w-full min-w-[720px] border-collapse'>
+          <table className='w-full min-w-180 border-collapse'>
             <thead>
               <tr className='bg-[#EEF4FF]'>
                 <th className='w-[10%] border-b border-[#C7D9F5] px-5 py-4 text-center text-[10px] font-bold uppercase tracking-wide text-[#64748B]'>
@@ -178,7 +178,7 @@ export default function BuktiKunjungan({ namaDesa = 'Desa Sembiran' }: BuktiKunj
                         <img
                           src={item.foto}
                           alt={`Bukti kunjungan ${item.tanggal}`}
-                          className='h-11 w-[62px] object-cover'
+                          className='h-11 w-15.5 object-cover'
                         />
                       </div>
                     </td>

@@ -224,7 +224,7 @@ export default function Blog({ periodeId, desaId, namaDesa }: BlogProps) {
             key={item.id}
             className='flex min-w-0 flex-col rounded-[10px] border border-[#B8CCFF] bg-[#F7F9FE] p-4 transition hover:border-[#3569F6] hover:shadow-[0_2px_8px_rgba(53,105,246,0.08)]'
           >
-            <h3 className='line-clamp-2 min-h-[40px] text-[12px] font-bold leading-[1.5] text-[#172943]'>
+            <h3 className='line-clamp-2 min-h-[40px] text-[12px] font-bold leading-normal text-[#172943]'>
               {item.judul}
             </h3>
 
@@ -243,7 +243,7 @@ export default function Blog({ periodeId, desaId, namaDesa }: BlogProps) {
               <div className='flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-[#64748B]'>
                 <span className='inline-flex items-center gap-1'>
                   <UserRound size={11} />
-                  <span className='max-w-[125px] truncate'>{item.penulis}</span>
+                  <span className='max-w-31.25 truncate'>{item.penulis}</span>
                 </span>
 
                 <span className='inline-flex items-center gap-1'>

@@ -240,7 +240,7 @@ export default function SettingProker() {
                 <th className='whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-[9px] font-bold uppercase text-[#71819B]'>
                   Diperbarui
                 </th>
-                <th className='w-[110px] whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-center text-[9px] font-bold uppercase text-[#71819B]'>
+                <th className='w-27.5 whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-center text-[9px] font-bold uppercase text-[#71819B]'>
                   Aksi
                 </th>
               </tr>

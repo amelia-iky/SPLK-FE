@@ -36,17 +36,14 @@ export default function AdminAutocompleteInput({
       .filter(
         (opt) =>
           opt.label.toLowerCase().includes(keyword) ||
-          (opt.subtitle && opt.subtitle.toLowerCase().includes(keyword)),
+          (opt.subtitle && opt.subtitle.toLowerCase().includes(keyword))
       )
       .slice(0, 20);
   }, [options, value]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setIsOpen(false);
         setActiveIndex(-1);
       }
@@ -74,14 +71,14 @@ export default function AdminAutocompleteInput({
     if (event.key === 'ArrowDown') {
       event.preventDefault();
       setActiveIndex((prev) =>
-        filteredOptions.length === 0 ? -1 : (prev + 1) % filteredOptions.length,
+        filteredOptions.length === 0 ? -1 : (prev + 1) % filteredOptions.length
       );
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
       setActiveIndex((prev) =>
         filteredOptions.length === 0
           ? -1
-          : (prev - 1 + filteredOptions.length) % filteredOptions.length,
+          : (prev - 1 + filteredOptions.length) % filteredOptions.length
       );
     } else if (event.key === 'Enter' && activeIndex >= 0 && filteredOptions[activeIndex]) {
       event.preventDefault();
@@ -93,13 +90,13 @@ export default function AdminAutocompleteInput({
   };
 
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} className='relative'>
       <input
-        type="text"
+        type='text'
         required={required}
         value={value}
         placeholder={placeholder}
-        autoComplete="off"
+        autoComplete='off'
         onFocus={() => setIsOpen(true)}
         onChange={(e) => {
           onChange(e.target.value);
@@ -107,20 +104,20 @@ export default function AdminAutocompleteInput({
           setActiveIndex(-1);
         }}
         onKeyDown={handleKeyDown}
-        className="h-9 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
+        className='h-9 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]'
       />
 
       {isOpen && (
         <div
-          role="listbox"
-          className="absolute left-0 right-0 top-full z-[60] mt-1 max-h-48 overflow-y-auto rounded-md border border-[#B8CCFF] bg-white py-1 shadow-lg"
+          role='listbox'
+          className='absolute left-0 right-0 top-full z-60 mt-1 max-h-48 overflow-y-auto rounded-md border border-[#B8CCFF] bg-white py-1 shadow-lg'
         >
           {filteredOptions.length > 0 ? (
             filteredOptions.map((option, idx) => (
               <button
                 key={`${option.id}-${option.label}`}
-                type="button"
-                role="option"
+                type='button'
+                role='option'
                 aria-selected={idx === activeIndex}
                 onMouseDown={(e) => {
                   e.preventDefault();
@@ -133,18 +130,14 @@ export default function AdminAutocompleteInput({
                     : 'text-[#354760] hover:bg-[#F4F7FC]'
                 }`}
               >
-                <span className="text-[12px] font-medium">{option.label}</span>
+                <span className='text-[12px] font-medium'>{option.label}</span>
                 {option.subtitle && (
-                  <span className="text-[10px] text-[#71819B]">
-                    {option.subtitle}
-                  </span>
+                  <span className='text-[10px] text-[#71819B]'>{option.subtitle}</span>
                 )}
               </button>
             ))
           ) : (
-            <div className="px-3 py-2 text-[11px] text-[#71819B]">
-              {emptyText}
-            </div>
+            <div className='px-3 py-2 text-[11px] text-[#71819B]'>{emptyText}</div>
           )}
         </div>
       )}

@@ -286,7 +286,7 @@ export default function DataDosen() {
                     <td className='px-3 py-3 text-[10px] text-[#465670]'>
                       {(safePage - 1) * pageSize + index + 1}
                     </td>
-                    <td className='min-w-[190px] px-3 py-3'>
+                    <td className='min-w-47.5 px-3 py-3'>
                       <p className='text-[10px] font-semibold leading-4 text-[#273750]'>
                         {item.nama}
                       </p>
@@ -306,7 +306,7 @@ export default function DataDosen() {
                     <td className='whitespace-nowrap px-3 py-3 text-[9px] text-[#52627A]'>
                       {item.nidn}
                     </td>
-                    <td className='min-w-[145px] px-3 py-3 text-[9px] leading-4 text-[#354760]'>
+                    <td className='min-w-36.25 px-3 py-3 text-[9px] leading-4 text-[#354760]'>
                       {item.prodi}
                     </td>
                     <td className='px-3 py-3'>
@@ -325,10 +325,10 @@ export default function DataDosen() {
                     <td className='whitespace-nowrap px-3 py-3 text-[9px] text-[#52627A]'>
                       {item.golongan}
                     </td>
-                    <td className='min-w-[130px] px-3 py-3 text-[9px] leading-4 text-[#52627A]'>
+                    <td className='min-w-32.5 px-3 py-3 text-[9px] leading-4 text-[#52627A]'>
                       {item.pangkat}
                     </td>
-                    <td className='min-w-[125px] px-3 py-3 text-[9px] leading-4 text-[#52627A]'>
+                    <td className='min-w-31.25 px-3 py-3 text-[9px] leading-4 text-[#52627A]'>
                       {item.jabatanFungsional}
                     </td>
                     <td className='px-3 py-3'>

@@ -277,7 +277,7 @@ export default function PembimbingAM() {
             </button>
 
             {dropdownOpen && (
-              <div className='absolute right-0 top-12 z-30 w-full min-w-[235px] overflow-hidden rounded-lg border border-[#DCE5F1] bg-white py-1 shadow-lg sm:w-[245px]'>
+              <div className='absolute right-0 top-12 z-30 w-full min-w-[235px] overflow-hidden rounded-lg border border-[#DCE5F1] bg-white py-1 shadow-lg sm:w-61.25'>
                 <button
                   type='button'
                   onClick={() => unduhPemetaan(true)}

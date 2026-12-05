@@ -333,7 +333,7 @@ function AdminLayout({ program }: AdminLayoutProps) {
 
       <div
         className={`fixed inset-y-0 left-0 z-30 shrink-0 overflow-hidden transition-all duration-300 lg:relative lg:inset-auto lg:z-auto lg:translate-x-0 ${
-          sidebarOpen ? 'w-[245px] translate-x-0' : '-translate-x-full lg:w-[76px]'
+          sidebarOpen ? 'w-61.25 translate-x-0' : '-translate-x-full lg:w-19'
         }`}
       >
         <SidebarAdmin isOpen={sidebarOpen} program={program} />

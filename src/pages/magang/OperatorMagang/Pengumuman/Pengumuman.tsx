@@ -339,7 +339,7 @@ export default function Pengumuman() {
                         {(safePage - 1) * pageSize + index + 1}
                       </td>
                       <td className='px-4 py-4'>
-                        <p className='max-w-[240px] text-[10px] font-bold leading-4 text-[#273750]'>
+                        <p className='max-w-60 text-[10px] font-bold leading-4 text-[#273750]'>
                           {item.judul}
                         </p>
                         <p className='mt-1 line-clamp-2 max-w-70 text-[9px] leading-4 text-[#8291A8]'>
@@ -350,7 +350,7 @@ export default function Pengumuman() {
                         {item.lampiran ? (
                           <div className='flex items-center gap-2 text-[9px] text-[#52627A]'>
                             <Paperclip size={12} className='shrink-0' />
-                            <span className='max-w-[150px] truncate'>{item.lampiran}</span>
+                            <span className='max-w-37.5 truncate'>{item.lampiran}</span>
                           </div>
                         ) : (
                           <span className='text-[9px] text-[#A0AEC0]'>—</span>
@@ -451,7 +451,7 @@ export default function Pengumuman() {
 
       {viewItem && (
         <div
-          className='fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/40 p-4'
+          className='fixed inset-0 z-60 flex items-center justify-center bg-slate-900/40 p-4'
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setViewItem(null);
           }}
@@ -538,7 +538,7 @@ export default function Pengumuman() {
             if (event.target === event.currentTarget) setModalOpen(false);
           }}
         >
-          <div className='max-h-[94vh] w-full max-w-[900px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
+          <div className='max-h-[94vh] w-full max-w-225 overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
             <div className='sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-5 py-4'>
               <div className='flex items-center gap-2.5'>
                 <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>
@@ -638,7 +638,7 @@ export default function Pengumuman() {
                         rows={7}
                         value={form.isi}
                         onChange={(event) => setForm({ ...form, isi: event.target.value })}
-                        className='block min-h-[155px] w-full resize-y border-0 bg-white px-3 py-3 text-[12px] leading-5 text-[#354760] outline-none'
+                        className='block min-h-38.75 w-full resize-y border-0 bg-white px-3 py-3 text-[12px] leading-5 text-[#354760] outline-none'
                         placeholder='Tuliskan rincian dan deskripsi lengkap pengumuman di sini...'
                       />
                     </div>

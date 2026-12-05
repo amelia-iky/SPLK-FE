@@ -226,7 +226,7 @@ export default function DataUser() {
                 setPage(1);
               }}
               aria-label='Filter tipe user'
-              className='h-9 w-full shrink-0 rounded-md border border-[#B8CCFF] bg-white px-3 text-[11px] text-[#52627A] outline-none focus:border-[#3569F6] sm:w-[170px]'
+              className='h-9 w-full shrink-0 rounded-md border border-[#B8CCFF] bg-white px-3 text-[11px] text-[#52627A] outline-none focus:border-[#3569F6] sm:w-42.5'
             >
               <option>Semua Tipe User</option>
               <option>Supervisor</option>
@@ -309,7 +309,7 @@ export default function DataUser() {
                     <td className='px-3 py-4 text-[10px] text-[#465670]'>
                       {(safePage - 1) * pageSize + index + 1}
                     </td>
-                    <td className='max-w-[240px] px-3 py-4 text-[10px] font-medium leading-4 text-[#273750]'>
+                    <td className='max-w-60 px-3 py-4 text-[10px] font-medium leading-4 text-[#273750]'>
                       {item.username}
                     </td>
                     <td className='px-3 py-4 text-[10px] text-[#465670]'>{item.kodeUser}</td>
@@ -320,13 +320,13 @@ export default function DataUser() {
                         onClick={() => toggleStatus(item.id)}
                         aria-label={`Ubah status ${item.username} menjadi ${item.status === 'Aktif' ? 'Nonaktif' : 'Aktif'}`}
                         title='Klik untuk mengubah status'
-                        className='inline-flex min-w-[92px] items-center gap-2'
+                        className='inline-flex min-w-23 items-center gap-2'
                       >
                         <span
-                          className={`relative inline-flex h-[18px] w-[32px] shrink-0 items-center rounded-full transition-colors ${item.status === 'Aktif' ? 'bg-[#3569F6]' : 'bg-[#CBD5E1]'}`}
+                          className={`relative inline-flex h-[18px] w-8 shrink-0 items-center rounded-full transition-colors ${item.status === 'Aktif' ? 'bg-[#3569F6]' : 'bg-[#CBD5E1]'}`}
                         >
                           <span
-                            className={`h-[14px] w-[14px] rounded-full bg-white shadow-sm transition-transform ${item.status === 'Aktif' ? 'translate-x-[16px]' : 'translate-x-[2px]'}`}
+                            className={`h-[14px] w-3.5 rounded-full bg-white shadow-sm transition-transform ${item.status === 'Aktif' ? 'translate-x-[16px]' : 'translate-x-[2px]'}`}
                           />
                         </span>
                         <span
@@ -417,7 +417,7 @@ export default function DataUser() {
             if (event.target === event.currentTarget) setFormOpen(false);
           }}
         >
-          <div className='max-h-[94vh] w-full max-w-[700px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
+          <div className='max-h-[94vh] w-full max-w-175 overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
             <div className='sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-5 py-4'>
               <div className='flex items-center gap-2.5'>
                 <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>

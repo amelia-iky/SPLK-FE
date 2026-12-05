@@ -232,13 +232,13 @@ export default function DetailLogbookBimbinganDosen() {
             {/* Section 3: Tabel Logbook Bimbingan */}
             <section className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>
               <div className='overflow-x-auto'>
-                <table className='w-full min-w-[950px] border-collapse text-left'>
+                <table className='w-full min-w-237.5 border-collapse text-left'>
                   <thead>
                     <tr className='border-y border-[#DCE7F8] bg-[#F7F9FC]'>
                       <th className='w-16.25 px-4 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
                         No
                       </th>
-                      <th className='w-[150px] px-4 py-3'>
+                      <th className='w-37.5 px-4 py-3'>
                         <button
                           type='button'
                           onClick={() => setSortAsc((current) => !current)}
@@ -253,7 +253,7 @@ export default function DetailLogbookBimbinganDosen() {
                       <th className='px-4 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
                         Catatan Bimbingan
                       </th>
-                      <th className='w-[190px] px-4 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
+                      <th className='w-47.5 px-4 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
                         File Dokumentasi
                       </th>
                     </tr>

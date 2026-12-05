@@ -385,11 +385,11 @@ export default function LinkVicon() {
                 <tr className='border-y border-[#DCE7F8] bg-[#EEF4FF] text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
                   <th className='w-12.5 px-3 py-3'>NO.</th>
                   <th className='px-3 py-3'>NAMA KEGIATAN</th>
-                  <th className='w-[140px] px-3 py-3'>TANGGAL PELAKSANAAN</th>
+                  <th className='w-35 px-3 py-3'>TANGGAL PELAKSANAAN</th>
                   <th className='px-3 py-3'>LINK VICON</th>
                   <th className='px-3 py-3'>LINK REKAMAN VICON</th>
-                  <th className='w-[110px] px-3 py-3 text-center'>STATUS</th>
-                  <th className='w-[130px] px-3 py-3 text-center'>AKSI</th>
+                  <th className='w-27.5 px-3 py-3 text-center'>STATUS</th>
+                  <th className='w-32.5 px-3 py-3 text-center'>AKSI</th>
                 </tr>
               </thead>
               <tbody>
@@ -506,7 +506,7 @@ export default function LinkVicon() {
                   key={pageNum}
                   type='button'
                   onClick={() => setPage(pageNum)}
-                  className={`flex h-7 min-w-[28px] items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${
+                  className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${
                     pageNum === currentPage
                       ? 'bg-[#3569F6] text-white'
                       : 'border border-[#DCE5F1] text-[#52627A] hover:bg-[#F4F7FC]'

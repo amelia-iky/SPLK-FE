@@ -360,14 +360,14 @@ export default function LogActivity() {
       {/* MODAL DETAIL AKTIVITAS */}
       {selectedActivity && (
         <div
-          className='fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-3 sm:p-5'
+          className='fixed inset-0 z-60 flex items-center justify-center bg-slate-900/50 p-3 sm:p-5'
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
               closeDetail();
             }
           }}
         >
-          <div className='flex max-h-[92vh] w-full max-w-[850px] flex-col overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
+          <div className='flex max-h-[92vh] w-full max-w-212.5 flex-col overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
             {/* HEADER MODAL */}
             <div className='flex shrink-0 items-center justify-between border-b border-[#E8EEF7] bg-white px-5 py-4'>
               <div className='flex items-center gap-2.5'>
@@ -495,7 +495,7 @@ export default function LogActivity() {
 
                 <div className='overflow-hidden rounded-lg border border-[#B8CCFF]'>
                   <div className='overflow-x-auto'>
-                    <table className='w-full min-w-[450px] border-collapse text-left'>
+                    <table className='w-full min-w-112.5 border-collapse text-left'>
                       <thead>
                         <tr className='border-b border-[#DCE7F8] bg-[#EEF4FF]'>
                           <th className='w-[35%] px-4 py-3 text-right text-[10px] font-bold text-[#52627A]'>

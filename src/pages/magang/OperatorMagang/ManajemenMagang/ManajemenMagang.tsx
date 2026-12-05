@@ -433,7 +433,7 @@ export default function ManajemenMagang() {
           </div>
           <div className='border-b border-[#E8EEF7] p-4'>
             <div className='flex flex-col gap-3 xl:flex-row xl:items-center'>
-              <div className='relative min-w-0 w-full xl:max-w-[550px]'>
+              <div className='relative min-w-0 w-full xl:max-w-137.5'>
                 <div className='flex h-10 min-w-0 w-full items-center gap-3 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3'>
                   <Search size={16} className='shrink-0 text-[#8EA3C0]' />
                   <input
@@ -672,7 +672,7 @@ export default function ManajemenMagang() {
                           {item.statusDosen === 'Telah Ditetapkan' ? 'Ubah' : 'Tetapkan'}
                         </button>
                       </td>
-                      <td className='max-w-[170px] px-3 py-3.5'>
+                      <td className='max-w-42.5 px-3 py-3.5'>
                         <p className='text-[10px] leading-4 text-[#465670]'>{item.penguji}</p>
                         <span
                           className={`mt-1 inline-flex rounded-full px-2 py-1 text-[9px] font-medium ${item.statusPenguji === 'Telah Ditetapkan' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}
@@ -802,7 +802,7 @@ export default function ManajemenMagang() {
 
         {/* Modal aksi admin */}
         {actionTarget && actionType && (
-          <div className='fixed inset-0 z-[60] flex items-center justify-center bg-[#14233A]/45 p-4'>
+          <div className='fixed inset-0 z-60 flex items-center justify-center bg-[#14233A]/45 p-4'>
             <div className='w-full max-w-lg overflow-visible rounded-xl bg-white shadow-2xl'>
               <div className='flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4'>
                 <div className='flex items-center gap-2.5'>
