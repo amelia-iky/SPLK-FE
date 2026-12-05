@@ -1,5 +1,15 @@
+import {
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { useMemo, useState, type FormEvent } from 'react';
-import { Search, Plus, Pencil, Trash2, X, ChevronDown, ChevronLeft, ChevronRight, Check } from 'lucide-react';
 import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
 
 type KecamatanData = {
@@ -37,7 +47,9 @@ const inputClass =
 
 export default function Kecamatan() {
   const [data, setData] = useState<KecamatanData[]>(initialData);
-  const [pendingDeleteAction, setPendingDeleteAction] = useState<(() => void | Promise<void>) | null>(null);
+  const [pendingDeleteAction, setPendingDeleteAction] = useState<
+    (() => void | Promise<void>) | null
+  >(null);
   const [search, setSearch] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -59,7 +71,7 @@ export default function Kecamatan() {
     return data.filter(
       (item) =>
         item.kabupaten.toLowerCase().includes(keyword) ||
-        item.kecamatan.toLowerCase().includes(keyword),
+        item.kecamatan.toLowerCase().includes(keyword)
     );
   }, [data, search]);
 
@@ -67,7 +79,7 @@ export default function Kecamatan() {
 
   const visibleData = filteredData.slice(
     (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage,
+    currentPage * itemsPerPage
   );
 
   function openAddModal() {
@@ -108,7 +120,7 @@ export default function Kecamatan() {
       (item) =>
         item.id !== selectedId &&
         item.kabupaten === namaKabupaten &&
-        item.kecamatan.toLowerCase() === namaKecamatan.trim().toLowerCase(),
+        item.kecamatan.toLowerCase() === namaKecamatan.trim().toLowerCase()
     );
 
     if (isDuplicate) {
@@ -136,8 +148,8 @@ export default function Kecamatan() {
                 kabupaten: namaKabupaten,
                 kecamatan: namaKecamatan.trim(),
               }
-            : item,
-        ),
+            : item
+        )
       );
 
       setNotice('Data kecamatan berhasil diperbarui.');
@@ -152,7 +164,6 @@ export default function Kecamatan() {
   }
 
   function executeDeleteData(id: number) {
-
     const updatedData = data.filter((item) => item.id !== id);
     setData(updatedData);
 
@@ -165,10 +176,7 @@ export default function Kecamatan() {
       );
     });
 
-    const lastPage = Math.max(
-      1,
-      Math.ceil(remainingData.length / itemsPerPage),
-    );
+    const lastPage = Math.max(1, Math.ceil(remainingData.length / itemsPerPage));
 
     if (currentPage > lastPage) {
       setCurrentPage(lastPage);
@@ -178,68 +186,59 @@ export default function Kecamatan() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F8FD] px-8 py-8 font-[Inter,sans-serif]">
+    <div className='min-h-screen bg-[#F5F8FD] px-8 py-8 font-[Inter,sans-serif]'>
       {/* HEADER HALAMAN */}
-      <div className="mb-6">
-        <div className="flex items-center gap-2">
-          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943] leading-tight text-[#17365D]">
+      <div className='mb-6'>
+        <div className='flex items-center gap-2'>
+          <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943] leading-tight text-[#17365D]'>
             Data Kecamatan
           </h1>
         </div>
 
-        <p className="mt-3 text-[13px] text-[#8294B1]">
+        <p className='mt-3 text-[13px] text-[#8294B1]'>
           Kelola dan lihat daftar kecamatan yang terdaftar pada sistem.
         </p>
       </div>
 
       {/* NOTIFIKASI */}
       {notice && (
-        <div className="mb-4 flex items-center justify-between rounded-lg border border-[#B8CCFF] bg-[#EEF4FF] px-4 py-3 text-[12px] text-[#3569F6]">
+        <div className='mb-4 flex items-center justify-between rounded-lg border border-[#B8CCFF] bg-[#EEF4FF] px-4 py-3 text-[12px] text-[#3569F6]'>
           <span>{notice}</span>
 
-          <button
-            type="button"
-            onClick={() => setNotice('')}
-            aria-label="Tutup notifikasi"
-          >
+          <button type='button' onClick={() => setNotice('')} aria-label='Tutup notifikasi'>
             <X size={16} />
           </button>
         </div>
       )}
 
       {/* KARTU PENCARIAN */}
-      <div className="mb-5 rounded-xl border border-[#B8CCFF] bg-white px-[22px] py-[18px] shadow-[0_2px_5px_rgba(30,64,175,0.06)]">
-        <h2 className="text-[14px] font-semibold text-[#183B67]">
-          Data Kecamatan
-        </h2>
+      <div className='mb-5 rounded-xl border border-[#B8CCFF] bg-white px-[22px] py-[18px] shadow-[0_2px_5px_rgba(30,64,175,0.06)]'>
+        <h2 className='text-[14px] font-semibold text-[#183B67]'>Data Kecamatan</h2>
 
-        <p className="mt-1 text-[12px] text-[#8294B1]">
+        <p className='mt-1 text-[12px] text-[#8294B1]'>
           Cari dan kelola informasi kecamatan berdasarkan kabupaten.
         </p>
 
-        <div className="mt-3 flex items-center justify-between gap-4">
-          <div className="relative w-full max-w-[562px]">
-            <Search
-              size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8CA2C2]"
-            />
+        <div className='mt-3 flex items-center justify-between gap-4'>
+          <div className='relative w-full max-w-[562px]'>
+            <Search size={16} className='absolute left-3 top-1/2 -translate-y-1/2 text-[#8CA2C2]' />
 
             <input
-              type="text"
+              type='text'
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
                 setCurrentPage(1);
               }}
-              placeholder="Cari nama kabupaten atau kecamatan..."
-              className="h-10 w-full rounded-md border border-[#B8CCFF] bg-[#EAF1FF] pl-9 pr-3 text-[12px] text-[#354760] outline-none placeholder:text-[#8299BC] focus:border-[#3569F6] focus:bg-white"
+              placeholder='Cari nama kabupaten atau kecamatan...'
+              className='h-10 w-full rounded-md border border-[#B8CCFF] bg-[#EAF1FF] pl-9 pr-3 text-[12px] text-[#354760] outline-none placeholder:text-[#8299BC] focus:border-[#3569F6] focus:bg-white'
             />
           </div>
 
           <button
-            type="button"
+            type='button'
             onClick={openAddModal}
-            className="shrink-0 items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2456DC] inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
+            className='shrink-0 items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2456DC] inline-flex h-9 min-w-35 gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold'
           >
             <Plus size={15} />
             Tambah Data
@@ -248,24 +247,24 @@ export default function Kecamatan() {
       </div>
 
       {/* TABEL KECAMATAN */}
-      <div className="overflow-hidden rounded-xl border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(30,64,175,0.04)]">
-        <div className="overflow-x-auto">
-          <table className="w-full table-fixed border-collapse text-left">
+      <div className='overflow-hidden rounded-xl border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(30,64,175,0.04)]'>
+        <div className='overflow-x-auto'>
+          <table className='w-full table-fixed border-collapse text-left'>
             <thead>
-              <tr className="h-[41px] bg-[#EEF4FF]">
-                <th className="w-[12%] border-b border-[#DCE7FA] px-5 text-center text-[10px] font-semibold uppercase text-[#526783]">
+              <tr className='h-[41px] bg-[#EEF4FF]'>
+                <th className='w-[12%] border-b border-[#DCE7FA] px-5 text-center text-[10px] font-semibold uppercase text-[#526783]'>
                   No.
                 </th>
 
-                <th className="w-[39%] border-b border-[#DCE7FA] px-5 text-[10px] font-semibold uppercase text-[#526783]">
+                <th className='w-[39%] border-b border-[#DCE7FA] px-5 text-[10px] font-semibold uppercase text-[#526783]'>
                   Nama Kabupaten
                 </th>
 
-                <th className="w-[34%] border-b border-[#DCE7FA] px-5 text-[10px] font-semibold uppercase text-[#526783]">
+                <th className='w-[34%] border-b border-[#DCE7FA] px-5 text-[10px] font-semibold uppercase text-[#526783]'>
                   Nama Kecamatan
                 </th>
 
-                <th className="w-[15%] border-b border-[#DCE7FA] px-5 text-center text-[10px] font-semibold uppercase text-[#526783]">
+                <th className='w-[15%] border-b border-[#DCE7FA] px-5 text-center text-[10px] font-semibold uppercase text-[#526783]'>
                   Aksi
                 </th>
               </tr>
@@ -276,38 +275,36 @@ export default function Kecamatan() {
                 visibleData.map((item, index) => (
                   <tr
                     key={item.id}
-                    className="h-[69px] border-b border-[#E8EFFA] transition-colors hover:bg-[#F8FAFE]"
+                    className='h-[69px] border-b border-[#E8EFFA] transition-colors hover:bg-[#F8FAFE]'
                   >
-                    <td className="px-5 text-center text-[11px] text-[#526783]">
+                    <td className='px-5 text-center text-[11px] text-[#526783]'>
                       {(currentPage - 1) * itemsPerPage + index + 1}
                     </td>
 
-                    <td className="px-5 text-[11px] font-medium text-[#183B67]">
+                    <td className='px-5 text-[11px] font-medium text-[#183B67]'>
                       {item.kabupaten}
                     </td>
 
-                    <td className="px-5 text-[11px] text-[#526783]">
-                      {item.kecamatan}
-                    </td>
+                    <td className='px-5 text-[11px] text-[#526783]'>{item.kecamatan}</td>
 
-                    <td className="px-5">
-                      <div className="flex items-center justify-center gap-2">
+                    <td className='px-5'>
+                      <div className='flex items-center justify-center gap-2'>
                         <button
-                          type="button"
+                          type='button'
                           onClick={() => openEditModal(item)}
-                          title="Edit kecamatan"
-                          aria-label="Edit kecamatan"
-                          className="flex h-9 w-9 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF]"
+                          title='Edit kecamatan'
+                          aria-label='Edit kecamatan'
+                          className='flex h-9 w-9 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF]'
                         >
                           <Pencil size={15} />
                         </button>
 
                         <button
-                          type="button"
+                          type='button'
                           onClick={() => deleteData(item.id)}
-                          title="Hapus kecamatan"
-                          aria-label="Hapus kecamatan"
-                          className="flex h-9 w-9 items-center justify-center rounded-md border border-[#FFB8B8] bg-white text-[#FF3333] transition hover:bg-red-50"
+                          title='Hapus kecamatan'
+                          aria-label='Hapus kecamatan'
+                          className='flex h-9 w-9 items-center justify-center rounded-md border border-[#FFB8B8] bg-white text-[#FF3333] transition hover:bg-red-50'
                         >
                           <Trash2 size={15} />
                         </button>
@@ -317,10 +314,7 @@ export default function Kecamatan() {
                 ))
               ) : (
                 <tr>
-                  <td
-                    colSpan={4}
-                    className="h-[100px] text-center text-[12px] text-[#8294B1]"
-                  >
+                  <td colSpan={4} className='h-[100px] text-center text-[12px] text-[#8294B1]'>
                     Data kecamatan tidak ditemukan.
                   </td>
                 </tr>
@@ -330,48 +324,43 @@ export default function Kecamatan() {
         </div>
 
         {/* PAGINATION */}
-        <div className="flex min-h-[62px] items-center justify-between gap-3 px-5">
-          <p className="text-[11px] text-[#8294B1]">
-            Menampilkan{' '}
-            {filteredData.length === 0
-              ? 0
-              : (currentPage - 1) * itemsPerPage + 1}{' '}
-            - {Math.min(currentPage * itemsPerPage, filteredData.length)} dari{' '}
-            {filteredData.length} data
+        <div className='flex min-h-[62px] items-center justify-between gap-3 px-5'>
+          <p className='text-[11px] text-[#8294B1]'>
+            Menampilkan {filteredData.length === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1} -{' '}
+            {Math.min(currentPage * itemsPerPage, filteredData.length)} dari {filteredData.length}{' '}
+            data
           </p>
 
-          <div className="flex items-center gap-2">
+          <div className='flex items-center gap-2'>
             <button
-              type="button"
+              type='button'
               disabled={currentPage === 1}
               onClick={() => setCurrentPage((page) => page - 1)}
-              className="flex h-8 w-8 items-center justify-center rounded-md border border-[#DCE5F1] text-[#8294B1] hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40"
+              className='flex h-8 w-8 items-center justify-center rounded-md border border-[#DCE5F1] text-[#8294B1] hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40'
             >
               <ChevronLeft size={15} />
             </button>
 
-            {Array.from({ length: totalPages }, (_, index) => index + 1).map(
-              (page) => (
-                <button
-                  key={page}
-                  type="button"
-                  onClick={() => setCurrentPage(page)}
-                  className={`h-8 min-w-8 rounded-md border px-2 text-[11px] font-medium ${
-                    currentPage === page
-                      ? 'border-[#3569F6] bg-[#3569F6] text-white'
-                      : 'border-[#DCE5F1] bg-white text-[#526783] hover:bg-[#F4F7FC]'
-                  }`}
-                >
-                  {page}
-                </button>
-              ),
-            )}
+            {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
+              <button
+                key={page}
+                type='button'
+                onClick={() => setCurrentPage(page)}
+                className={`h-8 min-w-8 rounded-md border px-2 text-[11px] font-medium ${
+                  currentPage === page
+                    ? 'border-[#3569F6] bg-[#3569F6] text-white'
+                    : 'border-[#DCE5F1] bg-white text-[#526783] hover:bg-[#F4F7FC]'
+                }`}
+              >
+                {page}
+              </button>
+            ))}
 
             <button
-              type="button"
+              type='button'
               disabled={currentPage >= totalPages || totalPages === 0}
               onClick={() => setCurrentPage((page) => page + 1)}
-              className="flex h-8 w-8 items-center justify-center rounded-md border border-[#DCE5F1] text-[#8294B1] hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40"
+              className='flex h-8 w-8 items-center justify-center rounded-md border border-[#DCE5F1] text-[#8294B1] hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40'
             >
               <ChevronRight size={15} />
             </button>
@@ -381,21 +370,21 @@ export default function Kecamatan() {
 
       {/* MODAL TAMBAH DAN EDIT */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#10233F]/40 px-4 py-6">
-          <div className="w-full max-w-[560px] overflow-hidden rounded-xl bg-white shadow-xl">
+        <div className='fixed inset-0 z-50 flex items-center justify-center bg-[#10233F]/40 px-4 py-6'>
+          <div className='w-full max-w-140 overflow-hidden rounded-xl bg-white shadow-xl'>
             {/* HEADER MODAL */}
-            <div className="flex items-start justify-between border-b border-[#E8EEF6] px-[22px] py-[18px]">
+            <div className='flex items-start justify-between border-b border-[#E8EEF6] px-[22px] py-[18px]'>
               <div>
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                <div className='flex items-center gap-2.5'>
+                  <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>
                     {modalMode === 'add' ? <Plus size={17} /> : <Pencil size={17} />}
                   </div>
-                <h2 className="text-[15px] font-bold text-[#183B67]">
-                  {modalMode === 'add' ? 'Tambah Kecamatan' : 'Edit Kecamatan'}
-                </h2>
+                  <h2 className='text-[15px] font-bold text-[#183B67]'>
+                    {modalMode === 'add' ? 'Tambah Kecamatan' : 'Edit Kecamatan'}
+                  </h2>
                 </div>
 
-                <p className="mt-1 text-[11px] text-[#8294B1]">
+                <p className='mt-1 text-[11px] text-[#8294B1]'>
                   {modalMode === 'add'
                     ? 'Masukkan informasi untuk menambahkan kecamatan baru.'
                     : 'Perbarui informasi kecamatan sesuai data yang diperlukan.'}
@@ -403,10 +392,10 @@ export default function Kecamatan() {
               </div>
 
               <button
-                type="button"
+                type='button'
                 onClick={closeModal}
-                aria-label="Tutup modal"
-                className="flex h-7 w-7 items-center justify-center rounded-md text-[#64748B] transition hover:bg-[#F1F5F9]"
+                aria-label='Tutup modal'
+                className='flex h-7 w-7 items-center justify-center rounded-md text-[#64748B] transition hover:bg-[#F1F5F9]'
               >
                 <X size={18} />
               </button>
@@ -414,14 +403,14 @@ export default function Kecamatan() {
 
             {/* FORM MODAL */}
             <form onSubmit={handleSubmit}>
-              <div className="space-y-5 px-[22px] py-6">
+              <div className='space-y-5 px-[22px] py-6'>
                 {/* NAMA KABUPATEN */}
                 <div>
-                  <label className="text-[11px] font-semibold text-[#354760]">
-                    Nama Kabupaten <span className="text-red-500">*</span>
+                  <label className='text-[11px] font-semibold text-[#354760]'>
+                    Nama Kabupaten <span className='text-red-500'>*</span>
                   </label>
 
-                  <div className="relative">
+                  <div className='relative'>
                     <select
                       value={namaKabupaten}
                       onChange={(e) => {
@@ -431,7 +420,7 @@ export default function Kecamatan() {
                       required
                       className={`${inputClass} appearance-none pr-9`}
                     >
-                      <option value="" disabled>
+                      <option value='' disabled>
                         Pilih kabupaten
                       </option>
 
@@ -444,53 +433,51 @@ export default function Kecamatan() {
 
                     <ChevronDown
                       size={15}
-                      className="pointer-events-none absolute right-3 top-[22px] text-[#8294B1]"
+                      className='pointer-events-none absolute right-3 top-[22px] text-[#8294B1]'
                     />
                   </div>
                 </div>
 
                 {/* NAMA KECAMATAN */}
                 <div>
-                  <label className="text-[11px] font-semibold text-[#354760]">
-                    Nama Kecamatan <span className="text-red-500">*</span>
+                  <label className='text-[11px] font-semibold text-[#354760]'>
+                    Nama Kecamatan <span className='text-red-500'>*</span>
                   </label>
 
                   <input
-                    type="text"
+                    type='text'
                     value={namaKecamatan}
                     onChange={(e) => {
                       setNamaKecamatan(e.target.value);
                       setErrorMessage('');
                     }}
-                    placeholder="Masukkan nama kecamatan"
+                    placeholder='Masukkan nama kecamatan'
                     required
                     className={inputClass}
                   />
                 </div>
 
-                {errorMessage && (
-                  <p className="text-[11px] text-red-500">{errorMessage}</p>
-                )}
+                {errorMessage && <p className='text-[11px] text-red-500'>{errorMessage}</p>}
               </div>
 
               {/* FOOTER MODAL */}
-              <div className="flex items-center justify-between gap-3 border-t border-[#E8EEF6] px-[22px] py-4">
-                <p className="text-[10px] text-[#8294B1]">
+              <div className='flex items-center justify-between gap-3 border-t border-[#E8EEF6] px-[22px] py-4'>
+                <p className='text-[10px] text-[#8294B1]'>
                   Pastikan informasi kecamatan sudah sesuai sebelum disimpan.
                 </p>
 
-                <div className="flex shrink-0 items-center gap-2">
+                <div className='flex shrink-0 items-center gap-2'>
                   <button
-                    type="button"
+                    type='button'
                     onClick={closeModal}
-                    className="h-9 rounded-md border border-[#DCE5F1] bg-white px-4 text-[11px] font-semibold text-[#526783] transition hover:bg-[#F4F7FC]"
+                    className='h-9 rounded-md border border-[#DCE5F1] bg-white px-4 text-[11px] font-semibold text-[#526783] transition hover:bg-[#F4F7FC]'
                   >
                     Batal
                   </button>
 
                   <button
-                    type="submit"
-                    className="flex h-9 items-center justify-center rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2456DC] gap-1.5"
+                    type='submit'
+                    className='flex h-9 items-center justify-center rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2456DC] gap-1.5'
                   >
                     <Check size={14} strokeWidth={2.5} />
 
@@ -505,10 +492,10 @@ export default function Kecamatan() {
 
       <DeleteConfirmModal
         isOpen={pendingDeleteAction !== null}
-        title="Konfirmasi Hapus"
-        description="Apakah Anda yakin ingin menghapus data ini?"
-        confirmLabel="Hapus"
-        cancelLabel="Batal"
+        title='Konfirmasi Hapus'
+        description='Apakah Anda yakin ingin menghapus data ini?'
+        confirmLabel='Hapus'
+        cancelLabel='Batal'
         onClose={() => setPendingDeleteAction(null)}
         onConfirm={() => {
           const action = pendingDeleteAction;

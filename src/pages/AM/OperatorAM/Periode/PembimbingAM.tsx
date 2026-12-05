@@ -1,15 +1,15 @@
-import { useMemo, useState } from 'react';
 import {
-  Search,
-  Download,
-  ChevronDown,
-  Pencil,
-  X,
-  Users,
-  CheckCircle2,
   Check,
+  CheckCircle2,
+  ChevronDown,
+  Download,
+  Pencil,
   Plus,
+  Search,
+  Users,
+  X,
 } from 'lucide-react';
+import { useMemo, useState } from 'react';
 
 type PembimbingItem = {
   id: number;
@@ -129,7 +129,7 @@ export default function PembimbingAM() {
       ]
         .join(' ')
         .toLowerCase()
-        .includes(keyword),
+        .includes(keyword)
     );
   }, [data, search]);
 
@@ -137,8 +137,7 @@ export default function PembimbingAM() {
     const keyword = cariPembimbing.toLowerCase().trim();
     return daftarPembimbing.filter(
       (nama) =>
-        !pembimbingTerpilih.includes(nama) &&
-        (!keyword || nama.toLowerCase().includes(keyword)),
+        !pembimbingTerpilih.includes(nama) && (!keyword || nama.toLowerCase().includes(keyword))
     );
   }, [cariPembimbing, pembimbingTerpilih]);
 
@@ -171,9 +170,7 @@ export default function PembimbingAM() {
       pembimbing: pembimbingTerpilih.join('; '),
     };
 
-    setData((current) =>
-      current.map((item) => (item.id === updatedItem.id ? updatedItem : item)),
-    );
+    setData((current) => current.map((item) => (item.id === updatedItem.id ? updatedItem : item)));
 
     setModalOpen(false);
     setDataEdit(null);
@@ -183,9 +180,7 @@ export default function PembimbingAM() {
 
   const unduhPemetaan = (sudahMemilikiPembimbing: boolean) => {
     const hasil = data.filter((item) =>
-      sudahMemilikiPembimbing
-        ? item.pembimbing.trim() !== ''
-        : item.pembimbing.trim() === '',
+      sudahMemilikiPembimbing ? item.pembimbing.trim() !== '' : item.pembimbing.trim() === ''
     );
 
     const header = [
@@ -213,9 +208,7 @@ export default function PembimbingAM() {
     ]);
 
     const csv = [header, ...rows]
-      .map((row) =>
-        row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(','),
-      )
+      .map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(','))
       .join('\n');
 
     const blob = new Blob(['\uFEFF' + csv], {
@@ -239,50 +232,44 @@ export default function PembimbingAM() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className='space-y-5'>
       {/* JUDUL HALAMAN */}
       <div>
-        <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#263957]">
+        <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#263957]'>
           Daftar Pembimbing
         </h1>
-        <p className="mt-1 text-[11px] text-[#8291A8]">
-          Kelola pemetaan pembimbing, kepala sekolah, dan guru pamong peserta
-          Asistensi Mengajar.
+        <p className='mt-1 text-[11px] text-[#8291A8]'>
+          Kelola pemetaan pembimbing, kepala sekolah, dan guru pamong peserta Asistensi Mengajar.
         </p>
       </div>
 
       {/* CARD PENCARIAN */}
-      <div className="rounded-xl border border-[#B8CCFF] bg-white p-5 shadow-sm">
-        <div className="mb-4">
-          <h2 className="text-[13px] font-bold text-[#263957]">
-            Data Pembimbing
-          </h2>
-          <p className="mt-1 text-[10px] text-[#8291A8]">
+      <div className='rounded-xl border border-[#B8CCFF] bg-white p-5 shadow-sm'>
+        <div className='mb-4'>
+          <h2 className='text-[13px] font-bold text-[#263957]'>Data Pembimbing</h2>
+          <p className='mt-1 text-[10px] text-[#8291A8]'>
             Cari dan kelola pemetaan pembimbing peserta pada periode ini.
           </p>
         </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative w-full sm:max-w-[430px]">
-            <Search
-              size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8EA3C0]"
-            />
+        <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+          <div className='relative w-full sm:max-w-[430px]'>
+            <Search size={16} className='absolute left-3 top-1/2 -translate-y-1/2 text-[#8EA3C0]' />
             <input
-              type="text"
+              type='text'
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Cari nama, NIM, sekolah, atau pembimbing..."
-              className="h-10 w-full rounded-md border border-[#B8CCFF] bg-[#E7F0FC] pl-10 pr-3 text-[11px] text-[#34445E] outline-none transition placeholder:text-[#91A4BF] focus:border-[#3569F6] focus:bg-white"
+              placeholder='Cari nama, NIM, sekolah, atau pembimbing...'
+              className='h-10 w-full rounded-md border border-[#B8CCFF] bg-[#E7F0FC] pl-10 pr-3 text-[11px] text-[#34445E] outline-none transition placeholder:text-[#91A4BF] focus:border-[#3569F6] focus:bg-white'
             />
           </div>
 
           {/* DROPDOWN UNDUH */}
-          <div className="relative shrink-0">
+          <div className='relative shrink-0'>
             <button
-              type="button"
+              type='button'
               onClick={() => setDropdownOpen((current) => !current)}
-              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2856D9] sm:w-auto"
+              className='inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2856D9] sm:w-auto'
             >
               <Download size={14} />
               Unduh Pemetaan Pembimbing
@@ -290,22 +277,22 @@ export default function PembimbingAM() {
             </button>
 
             {dropdownOpen && (
-              <div className="absolute right-0 top-12 z-30 w-full min-w-[235px] overflow-hidden rounded-lg border border-[#DCE5F1] bg-white py-1 shadow-lg sm:w-[245px]">
+              <div className='absolute right-0 top-12 z-30 w-full min-w-[235px] overflow-hidden rounded-lg border border-[#DCE5F1] bg-white py-1 shadow-lg sm:w-[245px]'>
                 <button
-                  type="button"
+                  type='button'
                   onClick={() => unduhPemetaan(true)}
-                  className="flex w-full items-center gap-3 px-4 py-3 text-left text-[10px] text-[#263957] transition hover:bg-[#F0F5FF]"
+                  className='flex w-full items-center gap-3 px-4 py-3 text-left text-[10px] text-[#263957] transition hover:bg-[#F0F5FF]'
                 >
-                  <CheckCircle2 size={15} className="text-[#269653]" />
+                  <CheckCircle2 size={15} className='text-[#269653]' />
                   Sudah Memiliki Pembimbing
                 </button>
 
                 <button
-                  type="button"
+                  type='button'
                   onClick={() => unduhPemetaan(false)}
-                  className="flex w-full items-center gap-3 px-4 py-3 text-left text-[10px] text-[#263957] transition hover:bg-[#F0F5FF]"
+                  className='flex w-full items-center gap-3 px-4 py-3 text-left text-[10px] text-[#263957] transition hover:bg-[#F0F5FF]'
                 >
-                  <Users size={15} className="text-[#8291A8]" />
+                  <Users size={15} className='text-[#8291A8]' />
                   Belum Memiliki Pembimbing
                 </button>
               </div>
@@ -316,18 +303,18 @@ export default function PembimbingAM() {
 
       {/* NOTIFIKASI */}
       {pesan && (
-        <div className="flex items-center gap-2 rounded-lg border border-[#B7E4C7] bg-[#F0FBF4] px-4 py-3 text-[10px] text-[#23834B]">
+        <div className='flex items-center gap-2 rounded-lg border border-[#B7E4C7] bg-[#F0FBF4] px-4 py-3 text-[10px] text-[#23834B]'>
           <CheckCircle2 size={15} />
           {pesan}
         </div>
       )}
 
       {/* CARD TABEL */}
-      <div className="overflow-hidden rounded-xl border border-[#B8CCFF] bg-white shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[1050px] border-collapse text-left">
+      <div className='overflow-hidden rounded-xl border border-[#B8CCFF] bg-white shadow-sm'>
+        <div className='overflow-x-auto'>
+          <table className='w-full min-w-262.5 border-collapse text-left'>
             <thead>
-              <tr className="bg-[#F4F7FC]">
+              <tr className='bg-[#F4F7FC]'>
                 {[
                   'No',
                   'Nama (NIM)',
@@ -340,7 +327,7 @@ export default function PembimbingAM() {
                 ].map((heading) => (
                   <th
                     key={heading}
-                    className="whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-[9px] font-bold uppercase text-[#71819B]"
+                    className='whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-[9px] font-bold uppercase text-[#71819B]'
                   >
                     {heading}
                   </th>
@@ -356,73 +343,57 @@ export default function PembimbingAM() {
                   return (
                     <tr
                       key={item.id}
-                      className="border-b border-[#EDF1F7] transition hover:bg-[#F9FBFF]"
+                      className='border-b border-[#EDF1F7] transition hover:bg-[#F9FBFF]'
                     >
-                      <td className="px-4 py-4 text-[10px] text-[#8291A8]">
-                        {index + 1}
-                      </td>
+                      <td className='px-4 py-4 text-[10px] text-[#8291A8]'>{index + 1}</td>
 
-                      <td className="px-4 py-4">
-                        <p className="whitespace-nowrap text-[10px] font-semibold text-[#263957]">
+                      <td className='px-4 py-4'>
+                        <p className='whitespace-nowrap text-[10px] font-semibold text-[#263957]'>
                           {item.nama}
                         </p>
-                        <p className="mt-1 text-[9px] text-[#8291A8]">
-                          {item.nim}
-                        </p>
+                        <p className='mt-1 text-[9px] text-[#8291A8]'>{item.nim}</p>
                       </td>
 
-                      <td className="px-4 py-4 text-[10px] text-[#52627A]">
-                        {item.tempatKuliah}
-                      </td>
+                      <td className='px-4 py-4 text-[10px] text-[#52627A]'>{item.tempatKuliah}</td>
 
-                      <td className="px-4 py-4">
-                        <p className="text-[10px] font-medium text-[#263957]">
-                          {item.sekolah}
-                        </p>
-                        <p className="mt-1 text-[9px] text-[#8291A8]">
+                      <td className='px-4 py-4'>
+                        <p className='text-[10px] font-medium text-[#263957]'>{item.sekolah}</p>
+                        <p className='mt-1 text-[9px] text-[#8291A8]'>
                           {item.kecamatan}, {item.kabupaten}
                         </p>
                       </td>
 
-                      <td className="px-4 py-4 text-[10px] text-[#52627A]">
+                      <td className='px-4 py-4 text-[10px] text-[#52627A]'>
                         {listPembimbing.length > 0 ? (
-                          <div className="space-y-1">
+                          <div className='space-y-1'>
                             {listPembimbing.map((p, pIdx) => (
                               <div key={`${item.id}-p-${pIdx}`}>
-                                {listPembimbing.length > 1
-                                  ? `${pIdx + 1}. ${p}`
-                                  : p}
+                                {listPembimbing.length > 1 ? `${pIdx + 1}. ${p}` : p}
                               </div>
                             ))}
                           </div>
                         ) : (
-                          <span className="text-[#C08A3E]">
-                            Belum ditentukan
-                          </span>
+                          <span className='text-[#C08A3E]'>Belum ditentukan</span>
                         )}
                       </td>
 
-                      <td className="px-4 py-4 text-[10px] text-[#52627A]">
+                      <td className='px-4 py-4 text-[10px] text-[#52627A]'>
                         {item.kepalaSekolah || (
-                          <span className="text-[#C08A3E]">
-                            Belum ditentukan
-                          </span>
+                          <span className='text-[#C08A3E]'>Belum ditentukan</span>
                         )}
                       </td>
 
-                      <td className="px-4 py-4 text-[10px] text-[#52627A]">
+                      <td className='px-4 py-4 text-[10px] text-[#52627A]'>
                         {item.guruPamong || (
-                          <span className="text-[#C08A3E]">
-                            Belum ditentukan
-                          </span>
+                          <span className='text-[#C08A3E]'>Belum ditentukan</span>
                         )}
                       </td>
 
-                      <td className="px-4 py-4">
+                      <td className='px-4 py-4'>
                         <button
-                          type="button"
+                          type='button'
                           onClick={() => bukaEdit(item)}
-                          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#B8CCFF] bg-white px-3 text-[10px] font-semibold text-[#3569F6] transition hover:bg-[#EEF4FF]"
+                          className='inline-flex h-8 items-center gap-1.5 rounded-md border border-[#B8CCFF] bg-white px-3 text-[10px] font-semibold text-[#3569F6] transition hover:bg-[#EEF4FF]'
                         >
                           <Pencil size={12} />
                         </button>
@@ -432,10 +403,7 @@ export default function PembimbingAM() {
                 })
               ) : (
                 <tr>
-                  <td
-                    colSpan={8}
-                    className="px-4 py-12 text-center text-[11px] text-[#8291A8]"
-                  >
+                  <td colSpan={8} className='px-4 py-12 text-center text-[11px] text-[#8291A8]'>
                     Data peserta tidak ditemukan.
                   </td>
                 </tr>
@@ -447,49 +415,45 @@ export default function PembimbingAM() {
 
       {/* MODAL EDIT */}
       {modalOpen && dataEdit && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#172B4D]/40 p-4">
-          <div className="max-h-[90vh] w-full max-w-[560px] overflow-y-auto rounded-xl bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+        <div className='fixed inset-0 z-50 flex items-center justify-center bg-[#172B4D]/40 p-4'>
+          <div className='max-h-[90vh] w-full max-w-140 overflow-y-auto rounded-xl bg-white shadow-xl'>
+            <div className='flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4'>
+              <div className='flex items-center gap-2.5'>
+                <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>
                   <Pencil size={17} />
                 </div>
                 <div>
-                  <h2 className="text-[14px] font-bold text-[#263957]">
-                    Edit Pemetaan Pembimbing
-                  </h2>
-                  <p className="mt-1 text-[10px] text-[#8291A8]">
+                  <h2 className='text-[14px] font-bold text-[#263957]'>Edit Pemetaan Pembimbing</h2>
+                  <p className='mt-1 text-[10px] text-[#8291A8]'>
                     Perbarui data penugasan peserta.
                   </p>
                 </div>
               </div>
 
               <button
-                type="button"
+                type='button'
                 onClick={() => setModalOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-md text-[#8291A8] transition hover:bg-[#F1F4F9] hover:text-[#263957]"
-                aria-label="Tutup modal"
+                className='flex h-8 w-8 items-center justify-center rounded-md text-[#8291A8] transition hover:bg-[#F1F4F9] hover:text-[#263957]'
+                aria-label='Tutup modal'
               >
                 <X size={17} />
               </button>
             </div>
 
-            <div className="space-y-4 p-5">
-              <div className="rounded-lg bg-[#F4F7FC] p-3">
-                <p className="text-[10px] font-semibold text-[#263957]">
-                  {dataEdit.nama}
-                </p>
-                <p className="mt-1 text-[9px] text-[#8291A8]">
+            <div className='space-y-4 p-5'>
+              <div className='rounded-lg bg-[#F4F7FC] p-3'>
+                <p className='text-[10px] font-semibold text-[#263957]'>{dataEdit.nama}</p>
+                <p className='mt-1 text-[9px] text-[#8291A8]'>
                   {dataEdit.nim} · {dataEdit.sekolah}
                 </p>
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[10px] font-semibold text-[#52627A]">
+                <label className='mb-1.5 block text-[10px] font-semibold text-[#52627A]'>
                   Tempat Kuliah
                 </label>
                 <input
-                  type="text"
+                  type='text'
                   value={dataEdit.tempatKuliah}
                   onChange={(event) =>
                     setDataEdit({
@@ -497,17 +461,17 @@ export default function PembimbingAM() {
                       tempatKuliah: event.target.value,
                     })
                   }
-                  placeholder="Masukkan tempat kuliah"
-                  className="h-10 w-full rounded-md border border-[#DCE5F1] px-3 text-[11px] text-[#263957] outline-none focus:border-[#3569F6]"
+                  placeholder='Masukkan tempat kuliah'
+                  className='h-10 w-full rounded-md border border-[#DCE5F1] px-3 text-[11px] text-[#263957] outline-none focus:border-[#3569F6]'
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[10px] font-semibold text-[#52627A]">
+                <label className='mb-1.5 block text-[10px] font-semibold text-[#52627A]'>
                   Sekolah
                 </label>
                 <input
-                  type="text"
+                  type='text'
                   value={dataEdit.sekolah}
                   onChange={(event) =>
                     setDataEdit({
@@ -515,35 +479,33 @@ export default function PembimbingAM() {
                       sekolah: event.target.value,
                     })
                   }
-                  placeholder="Masukkan nama sekolah"
-                  className="h-10 w-full rounded-md border border-[#DCE5F1] px-3 text-[11px] text-[#263957] outline-none focus:border-[#3569F6]"
+                  placeholder='Masukkan nama sekolah'
+                  className='h-10 w-full rounded-md border border-[#DCE5F1] px-3 text-[11px] text-[#263957] outline-none focus:border-[#3569F6]'
                 />
               </div>
 
               <div>
-                <div className="mb-1.5 flex items-center justify-between">
-                  <label className="block text-[10px] font-semibold text-[#52627A]">
+                <div className='mb-1.5 flex items-center justify-between'>
+                  <label className='block text-[10px] font-semibold text-[#52627A]'>
                     Pembimbing (Maksimal 3)
                   </label>
-                  <span className="text-[10px] font-semibold text-[#3569F6]">
+                  <span className='text-[10px] font-semibold text-[#3569F6]'>
                     {pembimbingTerpilih.length}/3 dipilih
                   </span>
                 </div>
 
                 {/* SATU FORM UNTUK CARI & TAMBAH PEMBIMBING */}
-                <div className="space-y-2 rounded-lg border border-[#DCE5F1] bg-[#F8FAFD] p-3">
-                  <div className="flex gap-2">
-                    <div className="relative flex-1">
+                <div className='space-y-2 rounded-lg border border-[#DCE5F1] bg-[#F8FAFD] p-3'>
+                  <div className='flex gap-2'>
+                    <div className='relative flex-1'>
                       <Search
                         size={14}
-                        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#8EA3C0]"
+                        className='pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#8EA3C0]'
                       />
                       <input
-                        type="text"
+                        type='text'
                         value={cariPembimbing}
-                        onChange={(event) =>
-                          setCariPembimbing(event.target.value)
-                        }
+                        onChange={(event) => setCariPembimbing(event.target.value)}
                         onKeyDown={(event) => {
                           if (event.key === 'Enter') {
                             event.preventDefault();
@@ -556,17 +518,15 @@ export default function PembimbingAM() {
                             : 'Cari atau ketik nama pembimbing...'
                         }
                         disabled={pembimbingTerpilih.length >= 3}
-                        className="h-9 w-full rounded-md border border-[#DCE5F1] bg-white pl-9 pr-3 text-[11px] text-[#263957] outline-none focus:border-[#3569F6] disabled:bg-slate-100"
+                        className='h-9 w-full rounded-md border border-[#DCE5F1] bg-white pl-9 pr-3 text-[11px] text-[#263957] outline-none focus:border-[#3569F6] disabled:bg-slate-100'
                       />
                     </div>
 
                     <button
-                      type="button"
+                      type='button'
                       onClick={() => tambahPembimbing()}
-                      disabled={
-                        !cariPembimbing.trim() || pembimbingTerpilih.length >= 3
-                      }
-                      className="inline-flex h-9 items-center gap-1 rounded-md bg-[#3569F6] px-3 text-[10px] font-semibold text-white transition hover:bg-[#2856D9] disabled:cursor-not-allowed disabled:opacity-40"
+                      disabled={!cariPembimbing.trim() || pembimbingTerpilih.length >= 3}
+                      className='inline-flex h-9 items-center gap-1 rounded-md bg-[#3569F6] px-3 text-[10px] font-semibold text-white transition hover:bg-[#2856D9] disabled:cursor-not-allowed disabled:opacity-40'
                     >
                       <Plus size={13} />
                       Tambah
@@ -576,13 +536,13 @@ export default function PembimbingAM() {
                   {cariPembimbing.trim() &&
                     pembimbingTerpilih.length < 3 &&
                     opsiPembimbingTersedia.length > 0 && (
-                      <div className="max-h-32 space-y-1 overflow-y-auto rounded-md border border-[#DCE5F1] bg-white p-1.5">
+                      <div className='max-h-32 space-y-1 overflow-y-auto rounded-md border border-[#DCE5F1] bg-white p-1.5'>
                         {opsiPembimbingTersedia.map((nama) => (
                           <button
                             key={nama}
-                            type="button"
+                            type='button'
                             onClick={() => tambahPembimbing(nama)}
-                            className="flex w-full items-center justify-between rounded px-2.5 py-1.5 text-left text-[11px] text-[#263957] transition hover:bg-[#EEF4FF] hover:text-[#3569F6]"
+                            className='flex w-full items-center justify-between rounded px-2.5 py-1.5 text-left text-[11px] text-[#263957] transition hover:bg-[#EEF4FF] hover:text-[#3569F6]'
                           >
                             <span>{nama}</span>
                             <Plus size={12} />
@@ -592,19 +552,19 @@ export default function PembimbingAM() {
                     )}
 
                   {pembimbingTerpilih.length > 0 && (
-                    <div className="space-y-1.5 pt-1">
+                    <div className='space-y-1.5 pt-1'>
                       {pembimbingTerpilih.map((nama, idx) => (
                         <div
                           key={nama}
-                          className="flex items-center justify-between gap-2 rounded-md border border-[#DCE5F1] bg-white px-3 py-2 text-[11px] text-[#263957]"
+                          className='flex items-center justify-between gap-2 rounded-md border border-[#DCE5F1] bg-white px-3 py-2 text-[11px] text-[#263957]'
                         >
-                          <span className="truncate font-medium">
+                          <span className='truncate font-medium'>
                             {idx + 1}. {nama}
                           </span>
                           <button
-                            type="button"
+                            type='button'
                             onClick={() => hapusPembimbing(nama)}
-                            className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-[#8291A8] transition hover:bg-red-50 hover:text-red-500"
+                            className='flex h-5 w-5 shrink-0 items-center justify-center rounded text-[#8291A8] transition hover:bg-red-50 hover:text-red-500'
                             aria-label={`Hapus ${nama}`}
                           >
                             <X size={13} />
@@ -617,11 +577,11 @@ export default function PembimbingAM() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[10px] font-semibold text-[#52627A]">
+                <label className='mb-1.5 block text-[10px] font-semibold text-[#52627A]'>
                   Kepala Sekolah
                 </label>
                 <input
-                  type="text"
+                  type='text'
                   value={dataEdit.kepalaSekolah}
                   onChange={(event) =>
                     setDataEdit({
@@ -629,17 +589,17 @@ export default function PembimbingAM() {
                       kepalaSekolah: event.target.value,
                     })
                   }
-                  placeholder="Masukkan nama kepala sekolah"
-                  className="h-10 w-full rounded-md border border-[#DCE5F1] px-3 text-[11px] text-[#263957] outline-none focus:border-[#3569F6]"
+                  placeholder='Masukkan nama kepala sekolah'
+                  className='h-10 w-full rounded-md border border-[#DCE5F1] px-3 text-[11px] text-[#263957] outline-none focus:border-[#3569F6]'
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[10px] font-semibold text-[#52627A]">
+                <label className='mb-1.5 block text-[10px] font-semibold text-[#52627A]'>
                   Guru Pamong
                 </label>
                 <input
-                  type="text"
+                  type='text'
                   value={dataEdit.guruPamong}
                   onChange={(event) =>
                     setDataEdit({
@@ -647,25 +607,25 @@ export default function PembimbingAM() {
                       guruPamong: event.target.value,
                     })
                   }
-                  placeholder="Masukkan nama guru pamong"
-                  className="h-10 w-full rounded-md border border-[#DCE5F1] px-3 text-[11px] text-[#263957] outline-none focus:border-[#3569F6]"
+                  placeholder='Masukkan nama guru pamong'
+                  className='h-10 w-full rounded-md border border-[#DCE5F1] px-3 text-[11px] text-[#263957] outline-none focus:border-[#3569F6]'
                 />
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-[#E8EEF7] px-5 py-4">
+            <div className='flex justify-end gap-2 border-t border-[#E8EEF7] px-5 py-4'>
               <button
-                type="button"
+                type='button'
                 onClick={() => setModalOpen(false)}
-                className="h-9 rounded-md border border-[#DCE5F1] px-4 text-[10px] font-semibold text-[#71819B] transition hover:bg-[#F4F7FC]"
+                className='h-9 rounded-md border border-[#DCE5F1] px-4 text-[10px] font-semibold text-[#71819B] transition hover:bg-[#F4F7FC]'
               >
                 Batal
               </button>
 
               <button
-                type="button"
+                type='button'
                 onClick={simpanEdit}
-                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2856D9]"
+                className='inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2856D9]'
               >
                 <Check size={14} />
                 Simpan Perubahan

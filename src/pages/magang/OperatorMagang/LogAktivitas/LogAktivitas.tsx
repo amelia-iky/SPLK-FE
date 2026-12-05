@@ -1,5 +1,5 @@
+import { Activity, CalendarDays, Check, Eye, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Search, RefreshCw, Eye, Trash2, X, Check, CalendarDays, Activity } from 'lucide-react';
 import { ApiError, logaktivitasService } from '../../../../services';
 
 type LogAktivitasItem = {
@@ -79,11 +79,7 @@ export default function LogAktivitas() {
         setNotice('Data log aktivitas berhasil dimuat ulang dari server.');
       }
     } catch (err) {
-      setNotice(
-        err instanceof ApiError
-          ? err.message
-          : 'Gagal memuat log aktivitas dari server.',
-      );
+      setNotice(err instanceof ApiError ? err.message : 'Gagal memuat log aktivitas dari server.');
     }
   }, []);
 
@@ -127,8 +123,7 @@ export default function LogAktivitas() {
 
       const cocokTanggalMulai = !tanggalMulai || item.tanggal >= tanggalMulai;
 
-      const cocokTanggalSelesai =
-        !tanggalSelesai || item.tanggal <= tanggalSelesai;
+      const cocokTanggalSelesai = !tanggalSelesai || item.tanggal <= tanggalSelesai;
 
       return cocokPencarian && cocokTanggalMulai && cocokTanggalSelesai;
     });
@@ -156,139 +151,132 @@ export default function LogAktivitas() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-64px)] w-full bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="w-full space-y-5">
+    <div className='min-h-[calc(100vh-64px)] w-full bg-[#F4F7FC] p-4 sm:p-6 lg:p-7'>
+      <div className='w-full space-y-5'>
         {/* HEADER */}
         <header>
-          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
-            Log Aktivitas
-          </h1>
+          <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943]'>Log Aktivitas</h1>
 
-          <p className="mt-1.5 text-[12px] leading-5 text-[#71819B]">
+          <p className='mt-1.5 text-[12px] leading-5 text-[#71819B]'>
             Pantau riwayat aktivitas pengguna selama menggunakan sistem.
           </p>
         </header>
 
         {/* INFORMASI */}
-        <section className="flex w-full items-start gap-3 rounded-xl border border-[#B8CCFF] bg-[#EEF4FF] p-4 sm:p-5">
-          <Activity size={19} className="mt-0.5 shrink-0 text-[#3569F6]" />
+        <section className='flex w-full items-start gap-3 rounded-xl border border-[#B8CCFF] bg-[#EEF4FF] p-4 sm:p-5'>
+          <Activity size={19} className='mt-0.5 shrink-0 text-[#3569F6]' />
 
-          <div className="min-w-0">
-            <h2 className="text-[11px] font-bold tracking-wide text-[#3569F6]">
-              INFORMASI
-            </h2>
+          <div className='min-w-0'>
+            <h2 className='text-[11px] font-bold tracking-wide text-[#3569F6]'>INFORMASI</h2>
 
-            <p className="mt-1 text-[12px] leading-5 text-[#52627A]">
-              Log aktivitas mencatat informasi pengguna, waktu akses, alamat IP,
-              browser, serta tindakan yang dilakukan pada sistem. Klik ikon mata
-              untuk melihat detail aktivitas.
+            <p className='mt-1 text-[12px] leading-5 text-[#52627A]'>
+              Log aktivitas mencatat informasi pengguna, waktu akses, alamat IP, browser, serta
+              tindakan yang dilakukan pada sistem. Klik ikon mata untuk melihat detail aktivitas.
             </p>
           </div>
         </section>
 
         {/* CARD FILTER */}
-        <section className="w-full rounded-xl border border-[#B8CCFF] bg-white p-4 shadow-sm sm:p-5">
-          <div className="mb-5">
-            <h2 className="text-[14px] font-bold text-[#172943]">
-              Riwayat Aktivitas Pengguna
-            </h2>
+        <section className='w-full rounded-xl border border-[#B8CCFF] bg-white p-4 shadow-sm sm:p-5'>
+          <div className='mb-5'>
+            <h2 className='text-[14px] font-bold text-[#172943]'>Riwayat Aktivitas Pengguna</h2>
 
-            <p className="mt-1 text-[11px] text-[#71819B]">
+            <p className='mt-1 text-[11px] text-[#71819B]'>
               Cari dan filter riwayat aktivitas berdasarkan tanggal.
             </p>
           </div>
 
           {/* SEARCH KIRI, FILTER TANGGAL KANAN */}
-          <div className="flex w-full flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+          <div className='flex w-full flex-col gap-4 xl:flex-row xl:items-center xl:justify-between'>
             {/* SEARCH */}
-            <div className="flex h-10 w-full min-w-0 items-center gap-2 rounded-lg border border-[#B8CCFF] bg-[#F4F8FF] px-3 xl:max-w-[380px]">
-              <Search size={16} className="shrink-0 text-[#8EA3C0]" />
+            <div className='flex h-10 w-full min-w-0 items-center gap-2 rounded-lg border border-[#B8CCFF] bg-[#F4F8FF] px-3 xl:max-w-[380px]'>
+              <Search size={16} className='shrink-0 text-[#8EA3C0]' />
 
               <input
-                type="text"
+                type='text'
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Cari user, role, IP, atau aktivitas..."
-                className="w-full min-w-0 bg-transparent text-[12px] text-[#34445E] outline-none placeholder:text-[#91A4BF]"
+                placeholder='Cari user, role, IP, atau aktivitas...'
+                className='w-full min-w-0 bg-transparent text-[12px] text-[#34445E] outline-none placeholder:text-[#91A4BF]'
               />
             </div>
 
             {/* FILTER TANGGAL KANAN */}
-            <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-end xl:w-auto">
+            <div className='flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-end xl:w-auto'>
               {/* TANGGAL MULAI */}
-              <div className="flex h-10 w-full items-center gap-2 rounded-lg border border-[#DCE5F1] bg-white px-3 sm:w-[185px]">
-                <CalendarDays size={15} className="shrink-0 text-[#8295B0]" />
+              <div className='flex h-10 w-full items-center gap-2 rounded-lg border border-[#DCE5F1] bg-white px-3 sm:w-[185px]'>
+                <CalendarDays size={15} className='shrink-0 text-[#8295B0]' />
 
                 <input
-                  type="date"
-                  aria-label="Tanggal mulai"
+                  type='date'
+                  aria-label='Tanggal mulai'
                   value={tanggalMulai}
                   max={tanggalSelesai || undefined}
                   onChange={(event) => setTanggalMulai(event.target.value)}
-                  className="w-full min-w-0 bg-transparent text-[11px] text-[#52627A] outline-none"
+                  className='w-full min-w-0 bg-transparent text-[11px] text-[#52627A] outline-none'
                 />
               </div>
 
               {/* TANGGAL SELESAI */}
-              <div className="flex h-10 w-full items-center gap-2 rounded-lg border border-[#DCE5F1] bg-white px-3 sm:w-[185px]">
-                <CalendarDays size={15} className="shrink-0 text-[#8295B0]" />
+              <div className='flex h-10 w-full items-center gap-2 rounded-lg border border-[#DCE5F1] bg-white px-3 sm:w-[185px]'>
+                <CalendarDays size={15} className='shrink-0 text-[#8295B0]' />
 
                 <input
-                  type="date"
-                  aria-label="Tanggal selesai"
+                  type='date'
+                  aria-label='Tanggal selesai'
                   value={tanggalSelesai}
                   min={tanggalMulai || undefined}
                   onChange={(event) => setTanggalSelesai(event.target.value)}
-                  className="w-full min-w-0 bg-transparent text-[11px] text-[#52627A] outline-none"
+                  className='w-full min-w-0 bg-transparent text-[11px] text-[#52627A] outline-none'
                 />
               </div>
 
               {/* RESET */}
               <button
-                type="button"
+                type='button'
                 onClick={handleReset}
-                title="Reset filter dan pencarian"
-                aria-label="Reset filter dan pencarian"
-                className="flex h-10 w-full shrink-0 items-center justify-center gap-2 rounded-lg border border-[#B8CCFF] bg-white px-4 text-[11px] font-medium text-[#52627A] transition hover:bg-[#EEF4FF] hover:text-[#3569F6] sm:w-10 sm:px-0"
+                title='Reset filter dan pencarian'
+                aria-label='Reset filter dan pencarian'
+                className='flex h-10 w-full shrink-0 items-center justify-center gap-2 rounded-lg border border-[#B8CCFF] bg-white px-4 text-[11px] font-medium text-[#52627A] transition hover:bg-[#EEF4FF] hover:text-[#3569F6] sm:w-10 sm:px-0'
               >
                 <RefreshCw size={15} />
-                <span className="sm:hidden">Reset</span>
+                <span className='sm:hidden'>Reset</span>
               </button>
             </div>
           </div>
         </section>
 
         {/* CARD TABEL */}
-        <section className="w-full overflow-hidden rounded-xl border border-[#B8CCFF] bg-white shadow-sm">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[1000px] border-collapse text-left">
+        <section className='w-full overflow-hidden rounded-xl border border-[#B8CCFF] bg-white shadow-sm'>
+          <div className='overflow-x-auto'>
+            <table className='w-full min-w-[1000px] border-collapse text-left'>
               <thead>
-                <tr className="border-b border-[#D9E5F7] bg-[#EEF4FF]">
-                  <th className="w-[65px] px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]">
+                <tr className='border-b border-[#D9E5F7] bg-[#EEF4FF]'>
+                  <th className='w-16.25 px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
                     No.
                   </th>
 
-                  <th className="w-[230px] px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]">
+                  <th className='w-[230px] px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
                     User
                   </th>
 
-                  <th className="w-[140px] px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]">
+                  <th className='w-[140px] px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
                     Role
                   </th>
 
-                  <th className="w-[160px] px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]">
+                  <th className='w-[160px] px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
                     Waktu
                   </th>
 
-                  <th className="w-[155px] px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]">
+                  <th className='w-[155px] px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
                     IP
                   </th>
 
-                  <th className="w-[180px] px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]">
+                  <th className='w-45 px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
                     Agent
                   </th>
 
-                  <th className="w-[120px] px-5 py-4 text-center text-[10px] font-bold uppercase tracking-wide text-[#52627A]">
+                  <th className='w-[120px] px-5 py-4 text-center text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
                     Aksi
                   </th>
                 </tr>
@@ -298,72 +286,64 @@ export default function LogAktivitas() {
                 {filteredData.map((item, index) => (
                   <tr
                     key={item.id}
-                    className="border-b border-[#E5EBF4] last:border-b-0 transition-colors hover:bg-[#F8FAFF]"
+                    className='border-b border-[#E5EBF4] last:border-b-0 transition-colors hover:bg-[#F8FAFF]'
                   >
-                    <td className="px-5 py-4 text-[11px] text-[#465670]">
-                      {index + 1}
+                    <td className='px-5 py-4 text-[11px] text-[#465670]'>{index + 1}</td>
+
+                    <td className='px-5 py-4'>
+                      <p className='text-[11px] font-semibold text-[#172943]'>{item.user}</p>
+
+                      <p className='mt-1 break-all text-[10px] text-[#71819B]'>{item.email}</p>
                     </td>
 
-                    <td className="px-5 py-4">
-                      <p className="text-[11px] font-semibold text-[#172943]">
-                        {item.user}
-                      </p>
-
-                      <p className="mt-1 break-all text-[10px] text-[#71819B]">
-                        {item.email}
-                      </p>
-                    </td>
-
-                    <td className="px-5 py-4">
-                      <span className="inline-flex whitespace-nowrap rounded-md border border-[#DCE5F1] bg-[#F1F5F9] px-2.5 py-1 text-[10px] font-medium text-[#34445E]">
+                    <td className='px-5 py-4'>
+                      <span className='inline-flex whitespace-nowrap rounded-md border border-[#DCE5F1] bg-[#F1F5F9] px-2.5 py-1 text-[10px] font-medium text-[#34445E]'>
                         {item.role}
                       </span>
                     </td>
 
-                    <td className="whitespace-nowrap px-5 py-4">
-                      <p className="text-[11px] font-medium text-[#172943]">
+                    <td className='whitespace-nowrap px-5 py-4'>
+                      <p className='text-[11px] font-medium text-[#172943]'>
                         {formatTanggal(item.tanggal)}
                       </p>
 
-                      <p className="mt-1 text-[10px] text-[#71819B]">
-                        {item.waktu} WITA
-                      </p>
+                      <p className='mt-1 text-[10px] text-[#71819B]'>{item.waktu} WITA</p>
                     </td>
 
-                    <td className="px-5 py-4">
-                      <span className="whitespace-nowrap rounded-md border border-[#E0E7F0] bg-[#F1F5F9] px-2 py-1 font-mono text-[10px] text-[#52627A]">
+                    <td className='px-5 py-4'>
+                      <span className='whitespace-nowrap rounded-md border border-[#E0E7F0] bg-[#F1F5F9] px-2 py-1 font-mono text-[10px] text-[#52627A]'>
                         {item.ip}
                       </span>
                     </td>
 
-                    <td className="px-5 py-4">
-                      <p className="text-[11px] font-medium text-[#34445E]">
+                    <td className='px-5 py-4'>
+                      <p className='text-[11px] font-medium text-[#34445E]'>
                         {item.browser} {item.browserVersion}
                       </p>
 
-                      <p className="mt-1 text-[10px] text-[#71819B]">
+                      <p className='mt-1 text-[10px] text-[#71819B]'>
                         {item.os} ({item.architecture})
                       </p>
                     </td>
 
-                    <td className="px-5 py-4">
-                      <div className="flex items-center justify-center gap-2">
+                    <td className='px-5 py-4'>
+                      <div className='flex items-center justify-center gap-2'>
                         <button
-                          type="button"
+                          type='button'
                           onClick={() => void handleOpenDetail(item)}
-                          title="Lihat detail"
-                          aria-label="Lihat detail aktivitas"
-                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#3569F6] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF]"
+                          title='Lihat detail'
+                          aria-label='Lihat detail aktivitas'
+                          className='flex h-8 w-8 items-center justify-center rounded-lg border border-[#3569F6] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF]'
                         >
                           <Eye size={15} />
                         </button>
 
                         <button
-                          type="button"
+                          type='button'
                           onClick={() => handleDelete(item)}
-                          title="Hapus log"
-                          aria-label="Hapus log aktivitas"
-                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#FF5263] bg-white text-[#FF334B] transition hover:bg-[#FFF0F1]"
+                          title='Hapus log'
+                          aria-label='Hapus log aktivitas'
+                          className='flex h-8 w-8 items-center justify-center rounded-lg border border-[#FF5263] bg-white text-[#FF334B] transition hover:bg-[#FFF0F1]'
                         >
                           <Trash2 size={14} />
                         </button>
@@ -374,12 +354,8 @@ export default function LogAktivitas() {
 
                 {filteredData.length === 0 && (
                   <tr>
-                    <td
-                      colSpan={7}
-                      className="px-5 py-14 text-center text-[12px] text-[#8A99B0]"
-                    >
-                      Tidak ada log aktivitas yang sesuai dengan pencarian atau
-                      rentang tanggal.
+                    <td colSpan={7} className='px-5 py-14 text-center text-[12px] text-[#8A99B0]'>
+                      Tidak ada log aktivitas yang sesuai dengan pencarian atau rentang tanggal.
                     </td>
                   </tr>
                 )}
@@ -388,8 +364,8 @@ export default function LogAktivitas() {
           </div>
 
           {/* FOOTER TABEL */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EDF1F7] bg-white px-5 py-3">
-            <p className="text-[10px] text-[#8A99B0]">
+          <div className='flex flex-wrap items-center justify-between gap-2 border-t border-[#EDF1F7] bg-white px-5 py-3'>
+            <p className='text-[10px] text-[#8A99B0]'>
               Menampilkan {filteredData.length} dari {data.length} aktivitas
             </p>
           </div>
@@ -399,7 +375,7 @@ export default function LogAktivitas() {
       {/* MODAL DETAIL */}
       {selectedLog && (
         <div
-          className="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-[#172943]/40 px-3 py-6 backdrop-blur-[2px] sm:px-5 sm:py-10"
+          className='fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-[#172943]/40 px-3 py-6 backdrop-blur-[2px] sm:px-5 sm:py-10'
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
               setSelectedLog(null);
@@ -407,124 +383,119 @@ export default function LogAktivitas() {
           }}
         >
           <section
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="detail-log-title"
-            className="my-auto w-full max-w-[780px] overflow-hidden rounded-xl border border-[#E1E8F2] bg-white shadow-[0_16px_48px_rgba(15,23,42,0.18)]"
+            role='dialog'
+            aria-modal='true'
+            aria-labelledby='detail-log-title'
+            className='my-auto w-full max-w-[780px] overflow-hidden rounded-xl border border-[#E1E8F2] bg-white shadow-[0_16px_48px_rgba(15,23,42,0.18)]'
           >
             {/* HEADER MODAL */}
-            <div className="flex items-center justify-between border-b border-[#E8EDF5] px-5 py-4 sm:px-6">
+            <div className='flex items-center justify-between border-b border-[#E8EDF5] px-5 py-4 sm:px-6'>
               <div>
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                <div className='flex items-center gap-2.5'>
+                  <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>
                     <Eye size={17} />
                   </div>
-                <h2
-                  id="detail-log-title"
-                  className="text-[16px] font-bold text-[#273449]"
-                >
-                  Detail Log Aktivitas
-                </h2>
+                  <h2 id='detail-log-title' className='text-[16px] font-bold text-[#273449]'>
+                    Detail Log Aktivitas
+                  </h2>
                 </div>
 
-                <p className="mt-1 text-[11px] text-[#91A4BF]">
+                <p className='mt-1 text-[11px] text-[#91A4BF]'>
                   Informasi lengkap aktivitas pengguna.
                 </p>
               </div>
 
               <button
-                type="button"
+                type='button'
                 onClick={() => setSelectedLog(null)}
-                aria-label="Tutup detail"
-                className="rounded-lg p-1.5 text-[#91A4BF] transition hover:bg-[#F1F5F9] hover:text-[#34445E]"
+                aria-label='Tutup detail'
+                className='rounded-lg p-1.5 text-[#91A4BF] transition hover:bg-[#F1F5F9] hover:text-[#34445E]'
               >
                 <X size={18} />
               </button>
             </div>
 
             {/* INFORMASI UTAMA */}
-            <div className="grid grid-cols-1 gap-4 border-b border-[#E8EDF5] bg-[#F8FAFC] px-5 py-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
-              <div className="min-w-0">
-                <p className="text-[10px] text-[#91A4BF]">User</p>
+            <div className='grid grid-cols-1 gap-4 border-b border-[#E8EDF5] bg-[#F8FAFC] px-5 py-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4'>
+              <div className='min-w-0'>
+                <p className='text-[10px] text-[#91A4BF]'>User</p>
 
-                <p className="mt-1 break-all text-[11px] font-medium text-[#34445E]">
+                <p className='mt-1 break-all text-[11px] font-medium text-[#34445E]'>
                   {selectedLog.email}
                 </p>
               </div>
 
               <div>
-                <p className="text-[10px] text-[#91A4BF]">Role</p>
+                <p className='text-[10px] text-[#91A4BF]'>Role</p>
 
-                <p className="mt-1 text-[11px] font-medium text-[#34445E]">
-                  {selectedLog.role}
-                </p>
+                <p className='mt-1 text-[11px] font-medium text-[#34445E]'>{selectedLog.role}</p>
               </div>
 
               <div>
-                <p className="text-[10px] text-[#91A4BF]">Waktu</p>
+                <p className='text-[10px] text-[#91A4BF]'>Waktu</p>
 
-                <p className="mt-1 text-[11px] font-medium text-[#34445E]">
+                <p className='mt-1 text-[11px] font-medium text-[#34445E]'>
                   {formatTanggal(selectedLog.tanggal)} {selectedLog.waktu}
                 </p>
               </div>
 
               <div>
-                <p className="text-[10px] text-[#91A4BF]">IP Address</p>
+                <p className='text-[10px] text-[#91A4BF]'>IP Address</p>
 
-                <p className="mt-1 break-all font-mono text-[11px] text-[#34445E]">
+                <p className='mt-1 break-all font-mono text-[11px] text-[#34445E]'>
                   {selectedLog.ip}
                 </p>
               </div>
             </div>
 
             {/* ISI DETAIL */}
-            <div className="max-h-[60vh] space-y-4 overflow-y-auto px-5 py-5 sm:px-6">
+            <div className='max-h-[60vh] space-y-4 overflow-y-auto px-5 py-5 sm:px-6'>
               <div>
-                <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wide text-[#71819B]">
+                <label className='mb-1.5 block text-[10px] font-semibold uppercase tracking-wide text-[#71819B]'>
                   URL
                 </label>
 
-                <div className="break-all rounded-lg border border-[#E0E7F0] bg-[#F8FAFC] px-3 py-3 font-mono text-[11px] leading-5 text-[#40516B]">
+                <div className='break-all rounded-lg border border-[#E0E7F0] bg-[#F8FAFC] px-3 py-3 font-mono text-[11px] leading-5 text-[#40516B]'>
                   {selectedLog.url}
                 </div>
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wide text-[#71819B]">
+                <label className='mb-1.5 block text-[10px] font-semibold uppercase tracking-wide text-[#71819B]'>
                   Request {selectedLog.requestMethod}
                 </label>
 
-                <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-lg border border-[#E0E7F0] bg-[#F8FAFC] px-3 py-3 font-mono text-[11px] leading-5 text-[#40516B]">
+                <pre className='overflow-x-auto whitespace-pre-wrap break-all rounded-lg border border-[#E0E7F0] bg-[#F8FAFC] px-3 py-3 font-mono text-[11px] leading-5 text-[#40516B]'>
                   {selectedLog.request || 'Tidak ada data request.'}
                 </pre>
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wide text-[#71819B]">
+                <label className='mb-1.5 block text-[10px] font-semibold uppercase tracking-wide text-[#71819B]'>
                   Controller → Method
                 </label>
 
-                <div className="break-all rounded-lg border border-[#E0E7F0] bg-[#F8FAFC] px-3 py-3 font-mono text-[11px] text-[#40516B]">
+                <div className='break-all rounded-lg border border-[#E0E7F0] bg-[#F8FAFC] px-3 py-3 font-mono text-[11px] text-[#40516B]'>
                   {selectedLog.controller} → {selectedLog.method}
                 </div>
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wide text-[#71819B]">
+                <label className='mb-1.5 block text-[10px] font-semibold uppercase tracking-wide text-[#71819B]'>
                   Aktivitas
                 </label>
 
-                <div className="rounded-lg border border-[#E0E7F0] bg-[#F8FAFC] px-3 py-3 text-[11px] leading-6 text-[#40516B]">
+                <div className='rounded-lg border border-[#E0E7F0] bg-[#F8FAFC] px-3 py-3 text-[11px] leading-6 text-[#40516B]'>
                   {selectedLog.aktivitas}
                 </div>
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wide text-[#71819B]">
+                <label className='mb-1.5 block text-[10px] font-semibold uppercase tracking-wide text-[#71819B]'>
                   Browser dan Sistem Operasi
                 </label>
 
-                <div className="rounded-lg border border-[#E0E7F0] bg-[#F8FAFC] px-3 py-3 text-[11px] leading-5 text-[#40516B]">
+                <div className='rounded-lg border border-[#E0E7F0] bg-[#F8FAFC] px-3 py-3 text-[11px] leading-5 text-[#40516B]'>
                   {selectedLog.browser} {selectedLog.browserVersion}
                   {' · '}
                   {selectedLog.os} ({selectedLog.architecture})
@@ -533,11 +504,11 @@ export default function LogAktivitas() {
             </div>
 
             {/* FOOTER MODAL */}
-            <div className="flex justify-end border-t border-[#E5EBF4] bg-[#F8FAFC] px-5 py-3 sm:px-6">
+            <div className='flex justify-end border-t border-[#E5EBF4] bg-[#F8FAFC] px-5 py-3 sm:px-6'>
               <button
-                type="button"
+                type='button'
                 onClick={() => setSelectedLog(null)}
-                className="h-9 rounded-lg border border-[#3569F6] bg-white px-5 text-[11px] font-medium text-[#3569F6] transition hover:bg-[#EEF4FF]"
+                className='h-9 rounded-lg border border-[#3569F6] bg-white px-5 text-[11px] font-medium text-[#3569F6] transition hover:bg-[#EEF4FF]'
               >
                 Tutup
               </button>
@@ -549,29 +520,25 @@ export default function LogAktivitas() {
       {/* NOTIFIKASI */}
       {notice && (
         <div
-          role="status"
-          aria-live="polite"
-          className="fixed right-5 top-5 z-[100] flex w-[326px] max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]"
+          role='status'
+          aria-live='polite'
+          className='fixed right-5 top-5 z-100 flex w-81.5 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]'
         >
-          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+          <span className='mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600'>
             <Check size={19} />
           </span>
 
-          <div className="min-w-0 flex-1">
-            <p className="text-[12px] font-semibold text-[#172943]">
-              Log Aktivitas
-            </p>
+          <div className='min-w-0 flex-1'>
+            <p className='text-[12px] font-semibold text-[#172943]'>Log Aktivitas</p>
 
-            <p className="mt-1 text-[11px] leading-4 text-[#71819B]">
-              {notice}
-            </p>
+            <p className='mt-1 text-[11px] leading-4 text-[#71819B]'>{notice}</p>
           </div>
 
           <button
-            type="button"
+            type='button'
             onClick={() => setNotice(null)}
-            aria-label="Tutup notifikasi"
-            className="shrink-0 rounded p-0.5 text-slate-400 hover:bg-slate-100"
+            aria-label='Tutup notifikasi'
+            className='shrink-0 rounded p-0.5 text-slate-400 hover:bg-slate-100'
           >
             <X size={16} />
           </button>

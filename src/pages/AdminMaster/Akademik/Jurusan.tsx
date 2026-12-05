@@ -1,13 +1,5 @@
+import { Check, ChevronLeft, ChevronRight, Info, RefreshCw, Search, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  Search,
-  X,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  RefreshCw,
-  Info,
-} from 'lucide-react';
 import { ApiError, akademikService } from '../../../services';
 
 export type JurusanItem = {
@@ -46,23 +38,20 @@ export default function MasterJurusan() {
           kodeJurusan: j.kode_jurusan || `J${String(j.id).padStart(3, '0')}`,
           namaJurusan: j.nama,
           fakultas: j.nama_fakultas || fakMap.get(j.id_fakultas) || '-',
-        })),
+        }))
       );
       if (notifyOnDone) {
         showNotice('Data jurusan berhasil disegarkan dari server.');
       }
     } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : 'Gagal memuat data jurusan dari server.',
-      );
+      setError(err instanceof ApiError ? err.message : 'Gagal memuat data jurusan dari server.');
     } finally {
       setIsLoading(false);
     }
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void fetchJurusan(false);
   }, [fetchJurusan]);
 
@@ -92,73 +81,71 @@ export default function MasterJurusan() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 font-sans text-[#24334D] sm:p-6 lg:p-7">
-      <div className="w-full">
+    <div className='min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 font-sans text-[#24334D] sm:p-6 lg:p-7'>
+      <div className='w-full'>
         {/* HEADER */}
-        <header className="mb-5">
-          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
+        <header className='mb-5'>
+          <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943]'>
             Data Akademik — Jurusan
           </h1>
-          <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
-            Daftar jurusan akademik pada seluruh fakultas di Universitas Pendidikan Ganesha (Read-only data akademik).
+          <p className='mt-2 text-[12px] leading-5 text-[#71819B]'>
+            Daftar jurusan akademik pada seluruh fakultas di Universitas Pendidikan Ganesha
+            (Read-only data akademik).
           </p>
         </header>
 
         {/* INFO BANNER */}
-        <div className="mb-6 flex items-start gap-3 rounded-[10px] border border-[#B8CCFF] bg-[#EEF4FF] p-4">
-          <Info size={17} className="mt-0.5 shrink-0 text-[#3569F6]" />
+        <div className='mb-6 flex items-start gap-3 rounded-[10px] border border-[#B8CCFF] bg-[#EEF4FF] p-4'>
+          <Info size={17} className='mt-0.5 shrink-0 text-[#3569F6]' />
           <div>
-            <p className="text-[10px] font-bold tracking-wide text-[#3569F6]">
-              INFORMASI AKADEMIK
-            </p>
-            <p className="mt-1 text-[11px] leading-5 text-[#354660]">
-              Data jurusan berfungsi mengelompokkan program studi di bawah naungan fakultas masing-masing dan bersifat read-only.
+            <p className='text-[10px] font-bold tracking-wide text-[#3569F6]'>INFORMASI AKADEMIK</p>
+            <p className='mt-1 text-[11px] leading-5 text-[#354660]'>
+              Data jurusan berfungsi mengelompokkan program studi di bawah naungan fakultas
+              masing-masing dan bersifat read-only.
             </p>
           </div>
         </div>
 
         {/* CARD PENCARIAN */}
-        <section className="mb-6 rounded-[10px] border border-[#B8CCFF] bg-white p-4 shadow-[0_3px_7px_rgba(31,52,80,0.08)]">
-          <div className="mb-3 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <section className='mb-6 rounded-[10px] border border-[#B8CCFF] bg-white p-4 shadow-[0_3px_7px_rgba(31,52,80,0.08)]'>
+          <div className='mb-3 flex flex-col justify-between gap-3 sm:flex-row sm:items-center'>
             <div>
-              <h2 className="text-[13px] font-bold text-[#172943]">
-                Daftar Jurusan
-              </h2>
-              <p className="mt-1 text-[10px] text-[#8291A8]">
+              <h2 className='text-[13px] font-bold text-[#172943]'>Daftar Jurusan</h2>
+              <p className='mt-1 text-[10px] text-[#8291A8]'>
                 Pencarian data jurusan dan fakultas pembina.
               </p>
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex h-9 min-w-0 max-w-[520px] flex-1 items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3">
-              <Search size={15} className="shrink-0 text-[#8EA3C0]" />
+          <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+            <div className='flex h-9 min-w-0 max-w-130 flex-1 items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3'>
+              <Search size={15} className='shrink-0 text-[#8EA3C0]' />
               <input
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value);
                   setPage(1);
                 }}
-                placeholder="Cari kode, nama jurusan, atau fakultas..."
-                className="w-full bg-transparent text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF]"
+                placeholder='Cari kode, nama jurusan, atau fakultas...'
+                className='w-full bg-transparent text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF]'
               />
               {search && (
                 <button
-                  type="button"
+                  type='button'
                   onClick={() => setSearch('')}
-                  className="text-[#8EA3C0] hover:text-[#52627A]"
+                  className='text-[#8EA3C0] hover:text-[#52627A]'
                 >
                   <X size={13} />
                 </button>
               )}
             </div>
 
-            <div className="flex shrink-0 items-center gap-2">
+            <div className='flex shrink-0 items-center gap-2'>
               <button
-                type="button"
+                type='button'
                 onClick={handleRefresh}
-                title="Sinkronisasi data"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#B8CCFF] text-[#8295B0] transition hover:bg-blue-50 hover:text-[#3569F6]"
+                title='Sinkronisasi data'
+                className='flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#B8CCFF] text-[#8295B0] transition hover:bg-blue-50 hover:text-[#3569F6]'
               >
                 <RefreshCw size={14} />
               </button>
@@ -169,26 +156,22 @@ export default function MasterJurusan() {
         {/* NOTIFIKASI TOAST */}
         {notice && (
           <div
-            role="status"
-            aria-live="polite"
-            className="fixed right-5 top-5 z-[70] flex w-[326px] max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]"
+            role='status'
+            aria-live='polite'
+            className='fixed right-5 top-5 z-70 flex w-81.5 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]'
           >
-            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+            <div className='mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600'>
               <Check size={19} strokeWidth={2} />
             </div>
-            <div className="min-w-0 flex-1 pr-1">
-              <p className="text-[12px] font-semibold text-[#24334D]">
-                Berhasil
-              </p>
-              <p className="mt-1 text-[11px] leading-4 text-[#71819B]">
-                {notice}
-              </p>
+            <div className='min-w-0 flex-1 pr-1'>
+              <p className='text-[12px] font-semibold text-[#24334D]'>Berhasil</p>
+              <p className='mt-1 text-[11px] leading-4 text-[#71819B]'>{notice}</p>
             </div>
             <button
-              type="button"
+              type='button'
               onClick={() => setNotice(null)}
-              aria-label="Tutup notifikasi"
-              className="shrink-0 rounded p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+              aria-label='Tutup notifikasi'
+              className='shrink-0 rounded p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600'
             >
               <X size={16} />
             </button>
@@ -196,21 +179,21 @@ export default function MasterJurusan() {
         )}
 
         {/* TABEL DATA JURUSAN */}
-        <section className="overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.04)]">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[700px] border-collapse text-left">
+        <section className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.04)]'>
+          <div className='overflow-x-auto'>
+            <table className='w-full border-collapse text-left'>
               <thead>
-                <tr className="border-b border-[#D9E5F7] bg-[#EEF4FF]">
-                  <th className="px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]">
+                <tr className='border-b border-[#D9E5F7] bg-[#EEF4FF]'>
+                  <th className='px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
                     NO.
                   </th>
-                  <th className="px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]">
+                  <th className='px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
                     KODE JURUSAN
                   </th>
-                  <th className="px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]">
+                  <th className='px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
                     NAMA JURUSAN
                   </th>
-                  <th className="px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]">
+                  <th className='px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
                     FAKULTAS
                   </th>
                 </tr>
@@ -218,28 +201,19 @@ export default function MasterJurusan() {
               <tbody>
                 {isLoading ? (
                   <tr>
-                    <td
-                      colSpan={4}
-                      className="px-4 py-12 text-center text-[12px] text-[#8A99B0]"
-                    >
+                    <td colSpan={4} className='px-4 py-12 text-center text-[12px] text-[#8A99B0]'>
                       Memuat data jurusan...
                     </td>
                   </tr>
                 ) : error ? (
                   <tr>
-                    <td
-                      colSpan={4}
-                      className="px-4 py-12 text-center text-[12px] text-red-600"
-                    >
+                    <td colSpan={4} className='px-4 py-12 text-center text-[12px] text-red-600'>
                       {error}
                     </td>
                   </tr>
                 ) : paginatedData.length === 0 ? (
                   <tr>
-                    <td
-                      colSpan={4}
-                      className="px-4 py-12 text-center text-[12px] text-[#8A99B0]"
-                    >
+                    <td colSpan={4} className='px-4 py-12 text-center text-[12px] text-[#8A99B0]'>
                       Tidak ada data jurusan yang sesuai dengan pencarian.
                     </td>
                   </tr>
@@ -247,20 +221,18 @@ export default function MasterJurusan() {
                   paginatedData.map((item, index) => (
                     <tr
                       key={item.id}
-                      className="border-b border-[#EDF1F7] last:border-b-0 hover:bg-[#FCFDFF]"
+                      className='border-b border-[#EDF1F7] last:border-b-0 hover:bg-[#FCFDFF]'
                     >
-                      <td className="px-3 py-3 text-[10px] text-[#465670]">
+                      <td className='px-3 py-3 text-[10px] text-[#465670]'>
                         {(safePage - 1) * pageSize + index + 1}
                       </td>
-                      <td className="px-3 py-3 text-[10px] font-mono text-[#52627A]">
+                      <td className='px-3 py-3 text-[10px] font-mono text-[#52627A]'>
                         {item.kodeJurusan}
                       </td>
-                      <td className="px-3 py-3 text-[10px] font-semibold text-[#273750]">
+                      <td className='px-3 py-3 text-[10px] font-semibold text-[#273750]'>
                         {item.namaJurusan}
                       </td>
-                      <td className="px-3 py-3 text-[10px] text-[#465670]">
-                        {item.fakultas}
-                      </td>
+                      <td className='px-3 py-3 text-[10px] text-[#465670]'>{item.fakultas}</td>
                     </tr>
                   ))
                 )}
@@ -269,32 +241,31 @@ export default function MasterJurusan() {
           </div>
 
           {/* PAGINATION */}
-          <div className="flex flex-col gap-3 border-t border-[#EDF1F7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[9px] text-[#8A99B0]">
-              Menampilkan{' '}
-              {filteredData.length === 0 ? 0 : (safePage - 1) * pageSize + 1}–
-              {Math.min(safePage * pageSize, filteredData.length)} dari{' '}
-              {filteredData.length} data jurusan
+          <div className='flex flex-col gap-3 border-t border-[#EDF1F7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between'>
+            <p className='text-[9px] text-[#8A99B0]'>
+              Menampilkan {filteredData.length === 0 ? 0 : (safePage - 1) * pageSize + 1}–
+              {Math.min(safePage * pageSize, filteredData.length)} dari {filteredData.length} data
+              jurusan
             </p>
-            <div className="flex items-center gap-1">
+            <div className='flex items-center gap-1'>
               <button
-                type="button"
+                type='button'
                 disabled={safePage <= 1}
                 onClick={() => setPage((c) => Math.max(1, c - 1))}
-                aria-label="Halaman sebelumnya"
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E1E8F2] text-[#8295B0] disabled:opacity-40 hover:bg-slate-50"
+                aria-label='Halaman sebelumnya'
+                className='flex h-7 w-7 items-center justify-center rounded-md border border-[#E1E8F2] text-[#8295B0] disabled:opacity-40 hover:bg-slate-50'
               >
                 <ChevronLeft size={14} />
               </button>
-              <span className="px-2 text-[10px] font-medium text-[#465670]">
+              <span className='px-2 text-[10px] font-medium text-[#465670]'>
                 {safePage} / {totalPages}
               </span>
               <button
-                type="button"
+                type='button'
                 disabled={safePage >= totalPages}
                 onClick={() => setPage((c) => Math.min(totalPages, c + 1))}
-                aria-label="Halaman selanjutnya"
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E1E8F2] text-[#8295B0] disabled:opacity-40 hover:bg-slate-50"
+                aria-label='Halaman selanjutnya'
+                className='flex h-7 w-7 items-center justify-center rounded-md border border-[#E1E8F2] text-[#8295B0] disabled:opacity-40 hover:bg-slate-50'
               >
                 <ChevronRight size={14} />
               </button>

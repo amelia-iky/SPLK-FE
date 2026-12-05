@@ -1,20 +1,8 @@
+import { ChevronDown, Download, Pencil, Trash2, Upload, Users, X } from 'lucide-react';
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  ChevronDown,
-  Download,
-  Pencil,
-  Trash2,
-  Upload,
-  Users,
-  X,
-} from 'lucide-react';
-import {
-  kknService,
-  pendaftaranService,
-  periodeService,
-} from '../../../../services';
 import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
+import { kknService, pendaftaranService, periodeService } from '../../../../services';
 import { STORAGE_KEY, type PeriodeKKNData } from './Periode';
 import { downloadPdf, downloadXlsx } from './exportPeriodeKKN';
 
@@ -103,9 +91,7 @@ export default function AksiPeriode({
     ]);
 
     const detailItems = await Promise.all(
-      daftarRes.data.map((item) =>
-        pendaftaranService.getById(item.id).catch(() => null),
-      ),
+      daftarRes.data.map((item) => pendaftaranService.getById(item.id).catch(() => null))
     );
 
     const kelompokList = kelompokRes.data;
@@ -113,22 +99,18 @@ export default function AksiPeriode({
       const d = detailItems[idx];
       const kelompokMatch = kelompokList.find(
         (k) =>
-          k.id === d?.kelompok_kkn?.id ||
-          k.anggota?.some((a) => a.id_peserta_program === item.id),
+          k.id === d?.kelompok_kkn?.id || k.anggota?.some((a) => a.id_peserta_program === item.id)
       );
       const desaMatch = daftarDesa.find(
         (desa) =>
           (desa.namaDesa || desa.nama || '').toLowerCase() ===
-          (kelompokMatch?.desa || d?.tempat_program?.nama || '').toLowerCase(),
+          (kelompokMatch?.desa || d?.tempat_program?.nama || '').toLowerCase()
       );
       return {
         nim: d?.mahasiswa.nim || item.nim_mahasiswa || '-',
         nama: d?.mahasiswa.nama || item.nama_mahasiswa || '-',
         prodi: d?.mahasiswa.prodi || '-',
-        kelompok:
-          d?.kelompok_kkn?.nama_kelompok ||
-          kelompokMatch?.nama_kelompok ||
-          '-',
+        kelompok: d?.kelompok_kkn?.nama_kelompok || kelompokMatch?.nama_kelompok || '-',
         desa:
           kelompokMatch?.desa ||
           d?.tempat_program?.nama ||
@@ -145,10 +127,7 @@ export default function AksiPeriode({
           desaMatch?.dosenPembimbing ||
           desaMatch?.pembimbing ||
           '-',
-        kepdes:
-          kelompokMatch?.nama_pembimbing_lapangan ||
-          desaMatch?.kepalaDesa ||
-          '-',
+        kepdes: kelompokMatch?.nama_pembimbing_lapangan || desaMatch?.kepalaDesa || '-',
       };
     });
 
@@ -197,28 +176,20 @@ export default function AksiPeriode({
         `Periode: ${periodeLabel} | Putaran ${periode.putaran}`,
         suratTugasRows.length > 0
           ? suratTugasRows.map(
-            (r, i) =>
-              `${i + 1}. ${r.nama} (NIP: ${r.nip}) | No. Surat: ${r.nomorSurat} | Tanggal: ${r.tanggalSurat}`,
-          )
-          : ['Belum ada data surat tugas pembimbing pada periode ini.'],
+              (r, i) =>
+                `${i + 1}. ${r.nama} (NIP: ${r.nip}) | No. Surat: ${r.nomorSurat} | Tanggal: ${r.tanggalSurat}`
+            )
+          : ['Belum ada data surat tugas pembimbing pada periode ini.']
       );
     } else {
       downloadXlsx(
         `rekap-surat-tugas-pembimbing-${periode.id}.xlsx`,
         'Rekap Surat Tugas',
         ['No', 'NIP', 'Nama Pembimbing', 'Nomor Surat Tugas', 'Tanggal Surat'],
-        suratTugasRows.map((r, i) => [
-          i + 1,
-          r.nip,
-          r.nama,
-          r.nomorSurat,
-          r.tanggalSurat,
-        ]),
+        suratTugasRows.map((r, i) => [i + 1, r.nip, r.nama, r.nomorSurat, r.tanggalSurat])
       );
     }
-    onNotice(
-      `Rekap Surat Tugas Pembimbing (${format.toUpperCase()}) berhasil diunduh.`,
-    );
+    onNotice(`Rekap Surat Tugas Pembimbing (${format.toUpperCase()}) berhasil diunduh.`);
   }
 
   async function handleExportMenu(key: string) {
@@ -233,10 +204,10 @@ export default function AksiPeriode({
           `Periode: ${periodeLabel}`,
           pesertaRows.length > 0
             ? pesertaRows.map(
-              (p, i) =>
-                `${i + 1}. ${p.nama} (${p.nim}) | Prodi: ${p.prodi} | Kelompok: ${p.kelompok} | Desa: ${p.desa}`,
-            )
-            : ['Belum ada data peserta KKN terdaftar pada periode ini.'],
+                (p, i) =>
+                  `${i + 1}. ${p.nama} (${p.nim}) | Prodi: ${p.prodi} | Kelompok: ${p.kelompok} | Desa: ${p.desa}`
+              )
+            : ['Belum ada data peserta KKN terdaftar pada periode ini.']
         );
         onNotice('Export Biodata Peserta (PDF) berhasil diunduh.');
         break;
@@ -254,7 +225,7 @@ export default function AksiPeriode({
             p.nama,
             p.prodi,
             p.pembimbing,
-          ]),
+          ])
         );
         onNotice('Export Pembagian Kelompok (XLSX) berhasil diunduh.');
         break;
@@ -264,14 +235,7 @@ export default function AksiPeriode({
           `daftar-peserta-ukuran-baju-${periode.id}.xlsx`,
           'Peserta dan Ukuran Baju',
           ['No', 'NIM', 'Nama Peserta', 'Prodi', 'Desa', 'Ukuran Baju'],
-          pesertaRows.map((p, i) => [
-            i + 1,
-            p.nim,
-            p.nama,
-            p.prodi,
-            p.desa,
-            p.ukuranBaju,
-          ]),
+          pesertaRows.map((p, i) => [i + 1, p.nim, p.nama, p.prodi, p.desa, p.ukuranBaju])
         );
         onNotice('Export Daftar Peserta + Ukuran Baju (XLSX) berhasil diunduh.');
         break;
@@ -303,11 +267,9 @@ export default function AksiPeriode({
             d.kepalaDesa || '-',
             Number(d.jumlahPeserta ?? d.peserta ?? 0),
             Number(d.jumlahBlog ?? 0),
-          ]),
+          ])
         );
-        onNotice(
-          'Export Data Pembimbing, Penguji, Kepdes, Laporan (XLSX) berhasil diunduh.',
-        );
+        onNotice('Export Data Pembimbing, Penguji, Kepdes, Laporan (XLSX) berhasil diunduh.');
         break;
       }
       case 'jumlah-desa': {
@@ -322,7 +284,7 @@ export default function AksiPeriode({
             d.kabupaten || '-',
             d.klaster || '-',
             Number(d.jumlahPeserta ?? d.peserta ?? 0),
-          ]),
+          ])
         );
         onNotice('Export Jumlah Mahasiswa Per Desa (XLSX) berhasil diunduh.');
         break;
@@ -332,15 +294,7 @@ export default function AksiPeriode({
           `nilai-akhir-kkn-${periode.id}.xlsx`,
           'Nilai Akhir KKN',
           ['No', 'NIM', 'Nama Peserta', 'Prodi', 'Desa', 'Nilai Akhir', 'Grade'],
-          pesertaRows.map((p, i) => [
-            i + 1,
-            p.nim,
-            p.nama,
-            p.prodi,
-            p.desa,
-            p.nilaiAkhir,
-            p.grade,
-          ]),
+          pesertaRows.map((p, i) => [i + 1, p.nim, p.nama, p.prodi, p.desa, p.nilaiAkhir, p.grade])
         );
         onNotice('Export Nilai Akhir (XLSX) berhasil diunduh.');
         break;
@@ -364,11 +318,9 @@ export default function AksiPeriode({
             statusParameter['Status Nilai Pembimbing'] ? 'Aktif' : 'Nonaktif',
             d.kepalaDesa || '-',
             statusParameter['Status Input Nilai Kades & Teman'] ? 'Aktif' : 'Nonaktif',
-          ]),
+          ])
         );
-        onNotice(
-          'Export Status Penilaian Dosen & Kades (XLSX) berhasil diunduh.',
-        );
+        onNotice('Export Status Penilaian Dosen & Kades (XLSX) berhasil diunduh.');
         break;
       }
       case 'form-penguji': {
@@ -386,11 +338,11 @@ export default function AksiPeriode({
             'Daftar Desa & Penguji Terjadwal:',
             ...(daftarDesa.length > 0
               ? daftarDesa.map(
-                (d, i) =>
-                  `${i + 1}. Desa ${d.namaDesa || d.nama || '-'} | Penguji 1: ${d.penguji1 || d.penguji || '-'} | Penguji 2: ${d.penguji2 || '-'}`,
-              )
+                  (d, i) =>
+                    `${i + 1}. Desa ${d.namaDesa || d.nama || '-'} | Penguji 1: ${d.penguji1 || d.penguji || '-'} | Penguji 2: ${d.penguji2 || '-'}`
+                )
               : ['Belum ada data desa pada periode ini.']),
-          ],
+          ]
         );
         onNotice('Form Penilaian Penguji (PDF) berhasil diunduh.');
         break;
@@ -420,12 +372,12 @@ export default function AksiPeriode({
       (daftarDesa.length > 0
         ? daftarDesa
         : [
-          {
-            nama: 'Contoh Desa',
-            pembimbing: 'Nama DPL',
-            nipPembimbing: '198001012005011001',
-          },
-        ]
+            {
+              nama: 'Contoh Desa',
+              pembimbing: 'Nama DPL',
+              nipPembimbing: '198001012005011001',
+            },
+          ]
       ).map((d, idx) => [
         idx + 1,
         spdKegiatan,
@@ -434,7 +386,7 @@ export default function AksiPeriode({
         d.namaDesa || d.nama || '-',
         '',
         0,
-      ]),
+      ])
     );
     onNotice(`Template Excel untuk "${spdKegiatan}" berhasil diunduh.`);
   }
@@ -446,9 +398,7 @@ export default function AksiPeriode({
     }
     const lowerName = spdFile.name.toLowerCase();
     const isValidExt =
-      lowerName.endsWith('.xlsx') ||
-      lowerName.endsWith('.xls') ||
-      lowerName.endsWith('.csv');
+      lowerName.endsWith('.xlsx') || lowerName.endsWith('.xls') || lowerName.endsWith('.csv');
     if (!isValidExt) {
       setSpdError('Format file tidak valid. Gunakan file .xlsx, .xls, atau .csv.');
       return;
@@ -491,9 +441,7 @@ export default function AksiPeriode({
 
       setSpdModalOpen(false);
       setSpdFile(null);
-      onNotice(
-        `Import Harga SPD "${spdKegiatan}" (${spdFile.name}) berhasil diproses.`,
-      );
+      onNotice(`Import Harga SPD "${spdKegiatan}" (${spdFile.name}) berhasil diproses.`);
     } catch {
       setSpdError('Gagal membaca dan memproses file yang dipilih.');
     } finally {
@@ -517,9 +465,7 @@ export default function AksiPeriode({
         return;
       }
       const assignedIds = new Set(
-        kelompokList.flatMap((k) =>
-          (k.anggota ?? []).map((a) => a.id_peserta_program),
-        ),
+        kelompokList.flatMap((k) => (k.anggota ?? []).map((a) => a.id_peserta_program))
       );
       const unassigned = daftarRes.data.filter((p) => !assignedIds.has(p.id));
       let added = 0;
@@ -533,7 +479,7 @@ export default function AksiPeriode({
       onNotice(
         added > 0
           ? `Pengelompokan otomatis selesai: ${added} peserta ditempatkan ke ${kelompokList.length} kelompok.`
-          : `Seluruh ${daftarRes.data.length} peserta sudah tergabung dalam kelompok.`,
+          : `Seluruh ${daftarRes.data.length} peserta sudah tergabung dalam kelompok.`
       );
     } catch {
       onNotice('Gagal menjalankan pengelompokan otomatis.');
@@ -562,24 +508,24 @@ export default function AksiPeriode({
     const updated = list.map((item) =>
       item.id === periode.id
         ? {
-          ...item,
-          tahunAjar: editPeriodeForm.tahunAjar.trim() || item.tahunAjar,
-          semester: editPeriodeForm.semester,
-          putaran: Number(editPeriodeForm.putaran) || item.putaran,
-          detail: {
-            ...item.detail,
+            ...item,
             tahunAjar: editPeriodeForm.tahunAjar.trim() || item.tahunAjar,
             semester: editPeriodeForm.semester,
             putaran: Number(editPeriodeForm.putaran) || item.putaran,
-            pendaftaranAwal: editPeriodeForm.pendaftaranAwal,
-            pendaftaranAkhir: editPeriodeForm.pendaftaranAkhir,
-            pelaksanaanAwal: editPeriodeForm.pelaksanaanAwal,
-            pelaksanaanAkhir: editPeriodeForm.pelaksanaanAkhir,
-            ketuaLP2M: editPeriodeForm.ketuaLP2M,
-            ketuaPPKO: editPeriodeForm.ketuaPPKO,
-          },
-        }
-        : item,
+            detail: {
+              ...item.detail,
+              tahunAjar: editPeriodeForm.tahunAjar.trim() || item.tahunAjar,
+              semester: editPeriodeForm.semester,
+              putaran: Number(editPeriodeForm.putaran) || item.putaran,
+              pendaftaranAwal: editPeriodeForm.pendaftaranAwal,
+              pendaftaranAkhir: editPeriodeForm.pendaftaranAkhir,
+              pelaksanaanAwal: editPeriodeForm.pelaksanaanAwal,
+              pelaksanaanAkhir: editPeriodeForm.pelaksanaanAkhir,
+              ketuaLP2M: editPeriodeForm.ketuaLP2M,
+              ketuaPPKO: editPeriodeForm.ketuaPPKO,
+            },
+          }
+        : item
     );
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
     onPeriodeUpdated(updated.find((item) => item.id === periode.id) ?? null);
@@ -591,10 +537,8 @@ export default function AksiPeriode({
           periode.desa ||
           `KKN ${editPeriodeForm.tahunAjar} ${editPeriodeForm.semester} Putaran ${editPeriodeForm.putaran}`,
         tahun_semester: `${editPeriodeForm.tahunAjar} ${editPeriodeForm.semester}`,
-        tanggal_mulai:
-          editPeriodeForm.pelaksanaanAwal || existing?.tanggal_mulai || '',
-        tanggal_selesai:
-          editPeriodeForm.pelaksanaanAkhir || existing?.tanggal_selesai || '',
+        tanggal_mulai: editPeriodeForm.pelaksanaanAwal || existing?.tanggal_mulai || '',
+        tanggal_selesai: editPeriodeForm.pelaksanaanAkhir || existing?.tanggal_selesai || '',
       })
       .catch(() => null);
     setEditPeriodeModal(false);
@@ -614,35 +558,33 @@ export default function AksiPeriode({
   }
 
   return (
-    <div className="space-y-5 p-4 sm:p-6">
+    <div className='space-y-5 p-4 sm:p-6'>
       <div>
-        <h2 className="text-[15px] font-bold text-[#172943]">
-          Aksi Periode KKN
-        </h2>
-        <p className="mt-1 text-xs text-[#71819B]">
-          Kelola import biaya perjalanan dinas, unduh dokumen, export data,
-          serta manajemen periode KKN.
+        <h2 className='text-[15px] font-bold text-[#172943]'>Aksi Periode KKN</h2>
+        <p className='mt-1 text-xs text-[#71819B]'>
+          Kelola import biaya perjalanan dinas, unduh dokumen, export data, serta manajemen periode
+          KKN.
         </p>
       </div>
 
       {/* Baris 1: Import Biaya & Nomor Perjalanan Dinas + Unduh Dokumen & Rekap */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="rounded-xl border border-[#DCE7F7] bg-white p-4 sm:p-5">
-          <h3 className="text-[12px] font-bold text-[#172943]">
+      <div className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
+        <div className='rounded-xl border border-[#DCE7F7] bg-white p-4 sm:p-5'>
+          <h3 className='text-[12px] font-bold text-[#172943]'>
             Import Biaya &amp; Nomor Perjalanan Dinas
           </h3>
-          <p className="mt-1 text-[11px] text-[#71819B]">
-            Klik tombol di bawah untuk memilih jenis kegiatan dan membuka form
-            upload Excel harga SPD.
+          <p className='mt-1 text-[11px] text-[#71819B]'>
+            Klik tombol di bawah untuk memilih jenis kegiatan dan membuka form upload Excel harga
+            SPD.
           </p>
 
-          <div className="mt-3 space-y-2.5">
+          <div className='mt-3 space-y-2.5'>
             <button
-              type="button"
+              type='button'
               onClick={() => setSpdListOpen((prev) => !prev)}
-              className="flex h-10 w-full items-center justify-between rounded-lg border border-[#B8CCFF] bg-[#EEF4FF] px-3.5 text-[11px] font-semibold text-[#245BD6] transition hover:bg-[#E2ECFF]"
+              className='flex h-10 w-full items-center justify-between rounded-lg border border-[#B8CCFF] bg-[#EEF4FF] px-3.5 text-[11px] font-semibold text-[#245BD6] transition hover:bg-[#E2ECFF]'
             >
-              <span className="inline-flex items-center gap-2">
+              <span className='inline-flex items-center gap-2'>
                 <Upload size={14} />
                 Import Biaya &amp; Nomor Perjalanan Dinas
               </span>
@@ -653,21 +595,21 @@ export default function AksiPeriode({
             </button>
 
             {spdListOpen && (
-              <div className="space-y-2 rounded-lg border border-[#E8EEF7] bg-[#F8FAFD] p-2.5">
+              <div className='space-y-2 rounded-lg border border-[#E8EEF7] bg-[#F8FAFD] p-2.5'>
                 {spdKegiatanOptions.map((kegiatan) => (
                   <button
                     key={kegiatan}
-                    type="button"
+                    type='button'
                     onClick={() => {
                       setSpdKegiatan(kegiatan);
                       setSpdFile(null);
                       setSpdError('');
                       setSpdModalOpen(true);
                     }}
-                    className="flex w-full items-center justify-between gap-2 rounded-lg border border-[#DCE5F1] bg-white px-3.5 py-2.5 text-left text-[11px] font-semibold text-[#172943] transition hover:border-[#3569F6] hover:bg-[#EEF4FF]"
+                    className='flex w-full items-center justify-between gap-2 rounded-lg border border-[#DCE5F1] bg-white px-3.5 py-2.5 text-left text-[11px] font-semibold text-[#172943] transition hover:border-[#3569F6] hover:bg-[#EEF4FF]'
                   >
                     <span>{kegiatan}</span>
-                    <span className="shrink-0 rounded bg-[#EEF4FF] px-2 py-0.5 text-[10px] font-bold text-[#245BD6]">
+                    <span className='shrink-0 rounded bg-[#EEF4FF] px-2 py-0.5 text-[10px] font-bold text-[#245BD6]'>
                       IMPORT
                     </span>
                   </button>
@@ -677,53 +619,51 @@ export default function AksiPeriode({
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#DCE7F7] bg-white p-4 sm:p-5">
-          <h3 className="text-[12px] font-bold text-[#172943]">
-            Unduh Dokumen &amp; Rekap
-          </h3>
-          <p className="mt-1 text-[11px] text-[#71819B]">
+        <div className='rounded-xl border border-[#DCE7F7] bg-white p-4 sm:p-5'>
+          <h3 className='text-[12px] font-bold text-[#172943]'>Unduh Dokumen &amp; Rekap</h3>
+          <p className='mt-1 text-[11px] text-[#71819B]'>
             Unduh rekap surat tugas pembimbing dan form penilaian penguji.
           </p>
 
-          <div className="mt-3 space-y-2">
+          <div className='mt-3 space-y-2'>
             <button
-              type="button"
+              type='button'
               onClick={() => void handleUnduhRekapSuratTugas('pdf')}
-              className="flex w-full items-center justify-between gap-2 rounded-lg border border-[#DCE5F1] bg-white px-3.5 py-2.5 text-left text-[11px] font-semibold text-[#245BD6] transition hover:border-[#3569F6] hover:bg-[#EEF4FF]"
+              className='flex w-full items-center justify-between gap-2 rounded-lg border border-[#DCE5F1] bg-white px-3.5 py-2.5 text-left text-[11px] font-semibold text-[#245BD6] transition hover:border-[#3569F6] hover:bg-[#EEF4FF]'
             >
-              <span className="inline-flex items-center gap-2">
-                <Download size={14} className="shrink-0" />
+              <span className='inline-flex items-center gap-2'>
+                <Download size={14} className='shrink-0' />
                 Unduh Rekap Surat Tugas Pembimbing
               </span>
-              <span className="shrink-0 rounded bg-[#EEF4FF] px-2 py-0.5 text-[10px] font-bold text-[#245BD6]">
+              <span className='shrink-0 rounded bg-[#EEF4FF] px-2 py-0.5 text-[10px] font-bold text-[#245BD6]'>
                 PDF
               </span>
             </button>
 
             <button
-              type="button"
+              type='button'
               onClick={() => void handleUnduhRekapSuratTugas('xlsx')}
-              className="flex w-full items-center justify-between gap-2 rounded-lg border border-[#DCE5F1] bg-white px-3.5 py-2.5 text-left text-[11px] font-semibold text-[#15803D] transition hover:border-[#22C55E] hover:bg-[#F0FDF4]"
+              className='flex w-full items-center justify-between gap-2 rounded-lg border border-[#DCE5F1] bg-white px-3.5 py-2.5 text-left text-[11px] font-semibold text-[#15803D] transition hover:border-[#22C55E] hover:bg-[#F0FDF4]'
             >
-              <span className="inline-flex items-center gap-2">
-                <Download size={14} className="shrink-0" />
+              <span className='inline-flex items-center gap-2'>
+                <Download size={14} className='shrink-0' />
                 Unduh Rekap Surat Tugas Pembimbing
               </span>
-              <span className="shrink-0 rounded bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-bold text-[#15803D]">
+              <span className='shrink-0 rounded bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-bold text-[#15803D]'>
                 XLSX
               </span>
             </button>
 
             <button
-              type="button"
+              type='button'
               onClick={() => void handleExportMenu('form-penguji')}
-              className="flex w-full items-center justify-between gap-2 rounded-lg border border-[#DCE5F1] bg-white px-3.5 py-2.5 text-left text-[11px] font-semibold text-[#245BD6] transition hover:border-[#3569F6] hover:bg-[#EEF4FF]"
+              className='flex w-full items-center justify-between gap-2 rounded-lg border border-[#DCE5F1] bg-white px-3.5 py-2.5 text-left text-[11px] font-semibold text-[#245BD6] transition hover:border-[#3569F6] hover:bg-[#EEF4FF]'
             >
-              <span className="inline-flex items-center gap-2">
-                <Download size={14} className="shrink-0" />
+              <span className='inline-flex items-center gap-2'>
+                <Download size={14} className='shrink-0' />
                 Unduh Form Penilaian Penguji
               </span>
-              <span className="shrink-0 rounded bg-[#EEF4FF] px-2 py-0.5 text-[10px] font-bold text-[#245BD6]">
+              <span className='shrink-0 rounded bg-[#EEF4FF] px-2 py-0.5 text-[10px] font-bold text-[#245BD6]'>
                 PDF
               </span>
             </button>
@@ -732,14 +672,14 @@ export default function AksiPeriode({
       </div>
 
       {/* Baris 2: Export Data */}
-      <div className="rounded-xl border border-[#DCE7F7] bg-white p-4 sm:p-5">
-        <h3 className="text-[12px] font-bold text-[#172943]">Export Data</h3>
-        <p className="mt-1 text-[11px] text-[#71819B]">
-          Klik salah satu kartu untuk mengekspor laporan, biodata, pembagian
-          kelompok, atau rekap nilai.
+      <div className='rounded-xl border border-[#DCE7F7] bg-white p-4 sm:p-5'>
+        <h3 className='text-[12px] font-bold text-[#172943]'>Export Data</h3>
+        <p className='mt-1 text-[11px] text-[#71819B]'>
+          Klik salah satu kartu untuk mengekspor laporan, biodata, pembagian kelompok, atau rekap
+          nilai.
         </p>
 
-        <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className='mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3'>
           {[
             {
               key: 'biodata',
@@ -781,22 +721,22 @@ export default function AksiPeriode({
             return (
               <button
                 key={item.key}
-                type="button"
+                type='button'
                 onClick={() => void handleExportMenu(item.key)}
-                className={`flex items-center justify-between gap-2 rounded-lg border border-[#DCE5F1] bg-white px-3.5 py-2.5 text-left text-[11px] font-semibold transition ${isPdf
+                className={`flex items-center justify-between gap-2 rounded-lg border border-[#DCE5F1] bg-white px-3.5 py-2.5 text-left text-[11px] font-semibold transition ${
+                  isPdf
                     ? 'text-[#245BD6] hover:border-[#3569F6] hover:bg-[#EEF4FF]'
                     : 'text-[#15803D] hover:border-[#22C55E] hover:bg-[#F0FDF4]'
-                  }`}
+                }`}
               >
-                <span className="inline-flex items-center gap-2">
-                  <Download size={14} className="shrink-0" />
+                <span className='inline-flex items-center gap-2'>
+                  <Download size={14} className='shrink-0' />
                   <span>{item.label}</span>
                 </span>
                 <span
-                  className={`shrink-0 rounded px-2 py-0.5 text-[10px] font-bold ${isPdf
-                      ? 'bg-[#EEF4FF] text-[#245BD6]'
-                      : 'bg-[#DCFCE7] text-[#15803D]'
-                    }`}
+                  className={`shrink-0 rounded px-2 py-0.5 text-[10px] font-bold ${
+                    isPdf ? 'bg-[#EEF4FF] text-[#245BD6]' : 'bg-[#DCFCE7] text-[#15803D]'
+                  }`}
                 >
                   {item.format}
                 </span>
@@ -807,36 +747,33 @@ export default function AksiPeriode({
       </div>
 
       {/* Baris 3: Manajemen Periode */}
-      <div className="rounded-xl border border-[#DCE7F7] bg-white p-4 sm:p-5">
-        <h3 className="text-[12px] font-bold text-[#172943]">
-          Manajemen Periode
-        </h3>
-        <p className="mt-1 text-[11px] text-[#71819B]">
-          Pengaturan pengelompokan otomatis serta pembaruan atau penghapusan
-          periode.
+      <div className='rounded-xl border border-[#DCE7F7] bg-white p-4 sm:p-5'>
+        <h3 className='text-[12px] font-bold text-[#172943]'>Manajemen Periode</h3>
+        <p className='mt-1 text-[11px] text-[#71819B]'>
+          Pengaturan pengelompokan otomatis serta pembaruan atau penghapusan periode.
         </p>
 
-        <div className="mt-3 flex flex-wrap gap-3">
+        <div className='mt-3 flex flex-wrap gap-3'>
           <button
-            type="button"
+            type='button'
             onClick={() => void handlePengelompokanOtomatis()}
-            className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#2864F0] px-4 text-[11px] font-semibold text-white transition hover:bg-[#1E50C7]"
+            className='inline-flex h-9 items-center gap-2 rounded-lg bg-[#2864F0] px-4 text-[11px] font-semibold text-white transition hover:bg-[#1E50C7]'
           >
             <Users size={14} />
             Pengelompokan Otomatis
           </button>
           <button
-            type="button"
+            type='button'
             onClick={bukaModalUbahPeriode}
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#B8CCFF] bg-white px-4 text-[11px] font-semibold text-[#245BD6] transition hover:bg-[#EEF4FF]"
+            className='inline-flex h-9 items-center gap-2 rounded-lg border border-[#B8CCFF] bg-white px-4 text-[11px] font-semibold text-[#245BD6] transition hover:bg-[#EEF4FF]'
           >
             <Pencil size={14} />
             Ubah Periode
           </button>
           <button
-            type="button"
+            type='button'
             onClick={() => setPendingDeletePeriode(true)}
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#FFCACA] bg-white px-4 text-[11px] font-semibold text-[#D64545] transition hover:bg-[#FFF3F3]"
+            className='inline-flex h-9 items-center gap-2 rounded-lg border border-[#FFCACA] bg-white px-4 text-[11px] font-semibold text-[#D64545] transition hover:bg-[#FFF3F3]'
           >
             <Trash2 size={14} />
             Hapus Periode
@@ -846,95 +783,91 @@ export default function AksiPeriode({
 
       {spdModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/45 p-4"
+          className='fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/45 p-4'
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setSpdModalOpen(false);
           }}
         >
-          <div className="w-full max-w-[520px] overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
-            <header className="flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4">
-              <h2 className="text-[15px] font-bold text-[#172943]">
-                Import Harga SPD
-              </h2>
+          <div className='w-full max-w-130 overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
+            <header className='flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4'>
+              <h2 className='text-[15px] font-bold text-[#172943]'>Import Harga SPD</h2>
               <button
-                type="button"
-                aria-label="Tutup modal"
+                type='button'
+                aria-label='Tutup modal'
                 onClick={() => setSpdModalOpen(false)}
-                className="flex h-7 w-7 items-center justify-center rounded text-[#7B8AA1] hover:bg-[#F3F6FA]"
+                className='flex h-7 w-7 items-center justify-center rounded text-[#7B8AA1] hover:bg-[#F3F6FA]'
               >
                 <X size={16} />
               </button>
             </header>
 
-            <div className="space-y-4 p-5">
+            <div className='space-y-4 p-5'>
               <div>
-                <label className="mb-1.5 block text-[11px] font-semibold text-[#40516A]">
+                <label className='mb-1.5 block text-[11px] font-semibold text-[#40516A]'>
                   Nama Kegiatan
                 </label>
                 <input
-                  type="text"
+                  type='text'
                   readOnly
                   disabled
                   value={spdKegiatan}
-                  className="h-9 w-full rounded-md border border-[#DCE5F1] bg-[#F8FAFD] px-3 text-[12px] text-[#354760] outline-none"
+                  className='h-9 w-full rounded-md border border-[#DCE5F1] bg-[#F8FAFD] px-3 text-[12px] text-[#354760] outline-none'
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[11px] font-semibold text-[#40516A]">
+                <label className='mb-1.5 block text-[11px] font-semibold text-[#40516A]'>
                   File Excel
                 </label>
                 <input
                   ref={spdFileInputRef}
-                  type="file"
-                  accept=".xlsx,.xls,.csv"
+                  type='file'
+                  accept='.xlsx,.xls,.csv'
                   onChange={(e: ChangeEvent<HTMLInputElement>) => {
                     const picked = e.target.files?.[0] ?? null;
                     setSpdFile(picked);
                     setSpdError('');
                   }}
-                  className="hidden"
+                  className='hidden'
                 />
-                <div className="flex flex-wrap items-center gap-3 rounded-md border border-[#DCE5F1] bg-white px-3 py-2">
+                <div className='flex flex-wrap items-center gap-3 rounded-md border border-[#DCE5F1] bg-white px-3 py-2'>
                   <button
-                    type="button"
+                    type='button'
                     onClick={() => spdFileInputRef.current?.click()}
-                    className="rounded-md border border-[#DCE5F1] bg-[#F4F7FC] px-3 py-1.5 text-[11px] font-semibold text-[#354760] transition hover:bg-[#E8EEF7]"
+                    className='rounded-md border border-[#DCE5F1] bg-[#F4F7FC] px-3 py-1.5 text-[11px] font-semibold text-[#354760] transition hover:bg-[#E8EEF7]'
                   >
                     Pilih File
                   </button>
-                  <span className="min-w-0 flex-1 truncate text-[11px] text-[#71819B]">
+                  <span className='min-w-0 flex-1 truncate text-[11px] text-[#71819B]'>
                     {spdFile ? spdFile.name : 'Tidak ada file yang dipilih'}
                   </span>
                 </div>
                 {spdError && (
-                  <p className="mt-1.5 text-[11px] font-medium text-[#D64545]">
-                    {spdError}
-                  </p>
+                  <p className='mt-1.5 text-[11px] font-medium text-[#D64545]'>{spdError}</p>
                 )}
               </div>
             </div>
 
-            <footer className="flex items-center justify-end gap-2 border-t border-[#E8EEF7] bg-[#F8FAFD] px-5 py-3">
+            <footer className='flex items-center justify-end gap-2 border-t border-[#E8EEF7] bg-[#F8FAFD] px-5 py-3'>
               <button
-                type="button"
+                type='button'
                 onClick={() => setSpdModalOpen(false)}
-                className="px-4 py-2 text-[11px] font-semibold text-[#52627A] transition hover:text-[#172943]"
+                className='px-4 py-2 text-[11px] font-semibold text-[#52627A] transition hover:text-[#172943]'
               >
                 TUTUP
               </button>
               <button
-                type="button"
+                type='button'
                 onClick={handleUnduhFormatSpd}
-                className="rounded-md bg-[#06B6D4] px-4 py-2 text-[11px] font-semibold text-white transition hover:bg-[#0891B2]"
+                className='rounded-md bg-[#06B6D4] px-4 py-2 text-[11px] font-semibold text-white transition hover:bg-[#0891B2]'
               >
                 UNDUH FORMAT
               </button>
               <button
-                type="button"
+                type='button'
                 disabled={spdSubmitting}
                 onClick={() => void handleSubmitSpd()}
-                className="rounded-md bg-[#2864F0] px-4 py-2 text-[11px] font-semibold text-white transition hover:bg-[#1E50C7] disabled:opacity-60"
+                className='rounded-md bg-[#2864F0] px-4 py-2 text-[11px] font-semibold text-white transition hover:bg-[#1E50C7] disabled:opacity-60'
               >
                 {spdSubmitting ? 'MEMPROSES...' : 'SUBMIT'}
               </button>
@@ -945,43 +878,41 @@ export default function AksiPeriode({
 
       {editPeriodeModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/45 p-4"
+          className='fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/45 p-4'
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setEditPeriodeModal(false);
           }}
         >
-          <div className="w-full max-w-[560px] overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
-            <header className="flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4">
-              <h2 className="text-[15px] font-bold text-[#172943]">
-                Ubah Periode KKN
-              </h2>
+          <div className='w-full max-w-140 overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
+            <header className='flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4'>
+              <h2 className='text-[15px] font-bold text-[#172943]'>Ubah Periode KKN</h2>
               <button
-                type="button"
-                aria-label="Tutup modal"
+                type='button'
+                aria-label='Tutup modal'
                 onClick={() => setEditPeriodeModal(false)}
-                className="flex h-7 w-7 items-center justify-center rounded text-[#7B8AA1] hover:bg-[#F3F6FA]"
+                className='flex h-7 w-7 items-center justify-center rounded text-[#7B8AA1] hover:bg-[#F3F6FA]'
               >
                 <X size={16} />
               </button>
             </header>
-            <form onSubmit={simpanUbahPeriode} className="space-y-3 p-5">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <form onSubmit={simpanUbahPeriode} className='space-y-3 p-5'>
+              <div className='grid grid-cols-1 gap-3 sm:grid-cols-3'>
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-[#40516A]">
+                  <label className='mb-1 block text-[11px] font-semibold text-[#40516A]'>
                     Tahun Ajar
                   </label>
                   <input
-                    type="text"
+                    type='text'
                     required
                     value={editPeriodeForm.tahunAjar}
                     onChange={(e) =>
                       setEditPeriodeForm((p) => ({ ...p, tahunAjar: e.target.value }))
                     }
-                    className="h-9 w-full rounded-md border border-[#DCE5F1] px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
+                    className='h-9 w-full rounded-md border border-[#DCE5F1] px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]'
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-[#40516A]">
+                  <label className='mb-1 block text-[11px] font-semibold text-[#40516A]'>
                     Semester
                   </label>
                   <select
@@ -989,34 +920,32 @@ export default function AksiPeriode({
                     onChange={(e) =>
                       setEditPeriodeForm((p) => ({ ...p, semester: e.target.value }))
                     }
-                    className="h-9 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
+                    className='h-9 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]'
                   >
-                    <option value="Ganjil">Ganjil</option>
-                    <option value="Genap">Genap</option>
+                    <option value='Ganjil'>Ganjil</option>
+                    <option value='Genap'>Genap</option>
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-[#40516A]">
+                  <label className='mb-1 block text-[11px] font-semibold text-[#40516A]'>
                     Putaran Ke
                   </label>
                   <input
-                    type="number"
+                    type='number'
                     min={1}
                     value={editPeriodeForm.putaran}
-                    onChange={(e) =>
-                      setEditPeriodeForm((p) => ({ ...p, putaran: e.target.value }))
-                    }
-                    className="h-9 w-full rounded-md border border-[#DCE5F1] px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
+                    onChange={(e) => setEditPeriodeForm((p) => ({ ...p, putaran: e.target.value }))}
+                    className='h-9 w-full rounded-md border border-[#DCE5F1] px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]'
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-[#40516A]">
+                  <label className='mb-1 block text-[11px] font-semibold text-[#40516A]'>
                     Tanggal Mulai Pelaksanaan
                   </label>
                   <input
-                    type="date"
+                    type='date'
                     value={editPeriodeForm.pelaksanaanAwal}
                     onChange={(e) =>
                       setEditPeriodeForm((p) => ({
@@ -1024,15 +953,15 @@ export default function AksiPeriode({
                         pelaksanaanAwal: e.target.value,
                       }))
                     }
-                    className="h-9 w-full rounded-md border border-[#DCE5F1] px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
+                    className='h-9 w-full rounded-md border border-[#DCE5F1] px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]'
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-[#40516A]">
+                  <label className='mb-1 block text-[11px] font-semibold text-[#40516A]'>
                     Tanggal Selesai Pelaksanaan
                   </label>
                   <input
-                    type="date"
+                    type='date'
                     value={editPeriodeForm.pelaksanaanAkhir}
                     onChange={(e) =>
                       setEditPeriodeForm((p) => ({
@@ -1040,49 +969,49 @@ export default function AksiPeriode({
                         pelaksanaanAkhir: e.target.value,
                       }))
                     }
-                    className="h-9 w-full rounded-md border border-[#DCE5F1] px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
+                    className='h-9 w-full rounded-md border border-[#DCE5F1] px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]'
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-[#40516A]">
+                  <label className='mb-1 block text-[11px] font-semibold text-[#40516A]'>
                     Ketua LP2M
                   </label>
                   <input
-                    type="text"
+                    type='text'
                     value={editPeriodeForm.ketuaLP2M}
                     onChange={(e) =>
                       setEditPeriodeForm((p) => ({ ...p, ketuaLP2M: e.target.value }))
                     }
-                    className="h-9 w-full rounded-md border border-[#DCE5F1] px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
+                    className='h-9 w-full rounded-md border border-[#DCE5F1] px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]'
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-[#40516A]">
+                  <label className='mb-1 block text-[11px] font-semibold text-[#40516A]'>
                     Ketua PPKO
                   </label>
                   <input
-                    type="text"
+                    type='text'
                     value={editPeriodeForm.ketuaPPKO}
                     onChange={(e) =>
                       setEditPeriodeForm((p) => ({ ...p, ketuaPPKO: e.target.value }))
                     }
-                    className="h-9 w-full rounded-md border border-[#DCE5F1] px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
+                    className='h-9 w-full rounded-md border border-[#DCE5F1] px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]'
                   />
                 </div>
               </div>
-              <footer className="flex justify-end gap-2 border-t border-[#E8EEF7] pt-3">
+              <footer className='flex justify-end gap-2 border-t border-[#E8EEF7] pt-3'>
                 <button
-                  type="button"
+                  type='button'
                   onClick={() => setEditPeriodeModal(false)}
-                  className="h-9 rounded-md border border-[#D7E0EC] bg-white px-4 text-[11px] font-semibold text-[#52627A] hover:bg-[#F7F9FC]"
+                  className='h-9 rounded-md border border-[#D7E0EC] bg-white px-4 text-[11px] font-semibold text-[#52627A] hover:bg-[#F7F9FC]'
                 >
                   Batal
                 </button>
                 <button
-                  type="submit"
-                  className="h-9 rounded-md bg-[#2864F0] px-4 text-[11px] font-semibold text-white hover:bg-[#1E50C7]"
+                  type='submit'
+                  className='h-9 rounded-md bg-[#2864F0] px-4 text-[11px] font-semibold text-white hover:bg-[#1E50C7]'
                 >
                   Simpan Perubahan
                 </button>
@@ -1094,10 +1023,10 @@ export default function AksiPeriode({
 
       <DeleteConfirmModal
         isOpen={pendingDeletePeriode}
-        title="Konfirmasi Hapus Periode"
+        title='Konfirmasi Hapus Periode'
         description={`Apakah Anda yakin ingin menghapus periode ${periode.tahunAjar} Semester ${periode.semester}?`}
-        confirmLabel="Hapus"
-        cancelLabel="Batal"
+        confirmLabel='Hapus'
+        cancelLabel='Batal'
         onClose={() => setPendingDeletePeriode(false)}
         onConfirm={() => {
           setPendingDeletePeriode(false);

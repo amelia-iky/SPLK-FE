@@ -1,12 +1,6 @@
-import {
-  useMemo,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type FormEvent,
-} from 'react';
+import { useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 
-import { Search, Plus, Pencil, Trash2, X, FileText, Upload, Download, Check } from 'lucide-react';
+import { Check, Download, FileText, Pencil, Plus, Search, Trash2, Upload, X } from 'lucide-react';
 import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
 
 type Instrumen = {
@@ -83,7 +77,7 @@ export default function LokasiInstrumen() {
       [item.nama, item.keterangan, item.status, item.namaBerkas]
         .join(' ')
         .toLowerCase()
-        .includes(keyword),
+        .includes(keyword)
     );
   }, [data, search]);
 
@@ -163,8 +157,8 @@ export default function LokasiInstrumen() {
                 status,
                 diperbarui: formatTanggal(),
               }
-            : item,
-        ),
+            : item
+        )
       );
     } else {
       const itemBaru: Instrumen = {
@@ -211,52 +205,47 @@ export default function LokasiInstrumen() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className='space-y-5'>
       {/* JUDUL HALAMAN */}
       <div>
-        <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943] text-[#263957]">
+        <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943] text-[#263957]'>
           Lokasi Instrumen
         </h1>
 
-        <p className="mt-1 text-[11px] text-[#8291A8]">
+        <p className='mt-1 text-[11px] text-[#8291A8]'>
           Kelola data instrumen penilaian Asistensi Mengajar.
         </p>
       </div>
 
       {/* CARD PENCARIAN */}
-      <div className="rounded-xl border border-[#B8CCFF] bg-white p-5 shadow-sm">
-        <div className="mb-4">
-          <h2 className="text-[13px] font-bold text-[#263957]">
-            Data Instrumen
-          </h2>
+      <div className='rounded-xl border border-[#B8CCFF] bg-white p-5 shadow-sm'>
+        <div className='mb-4'>
+          <h2 className='text-[13px] font-bold text-[#263957]'>Data Instrumen</h2>
 
-          <p className="mt-1 text-[10px] text-[#8291A8]">
+          <p className='mt-1 text-[10px] text-[#8291A8]'>
             Cari dan kelola instrumen penilaian yang digunakan.
           </p>
         </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
           {/* SEARCH */}
-          <div className="relative w-full sm:max-w-[420px]">
-            <Search
-              size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8EA3C0]"
-            />
+          <div className='relative w-full sm:max-w-105'>
+            <Search size={16} className='absolute left-3 top-1/2 -translate-y-1/2 text-[#8EA3C0]' />
 
             <input
-              type="text"
+              type='text'
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Cari nama instrumen atau keterangan..."
-              className="h-10 w-full rounded-md border border-[#B8CCFF] bg-[#E7F0FC] pl-10 pr-3 text-[11px] text-[#34445E] outline-none transition placeholder:text-[#91A4BF] focus:border-[#3569F6] focus:bg-white"
+              placeholder='Cari nama instrumen atau keterangan...'
+              className='h-10 w-full rounded-md border border-[#B8CCFF] bg-[#E7F0FC] pl-10 pr-3 text-[11px] text-[#34445E] outline-none transition placeholder:text-[#91A4BF] focus:border-[#3569F6] focus:bg-white'
             />
           </div>
 
           {/* BUTTON TAMBAH */}
           <button
-            type="button"
+            type='button'
             onClick={bukaTambah}
-            className="shrink-0 items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2856D9] inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
+            className='shrink-0 items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2856D9] inline-flex h-9 min-w-35 gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold'
           >
             <Plus size={15} />
             Tambah Data
@@ -265,11 +254,11 @@ export default function LokasiInstrumen() {
       </div>
 
       {/* TABEL DATA */}
-      <div className="overflow-hidden rounded-xl border border-[#B8CCFF] bg-white shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[1050px] border-collapse text-left">
+      <div className='overflow-hidden rounded-xl border border-[#B8CCFF] bg-white shadow-sm'>
+        <div className='overflow-x-auto'>
+          <table className='w-full min-w-262.5 border-collapse text-left'>
             <thead>
-              <tr className="bg-[#F4F7FC]">
+              <tr className='bg-[#F4F7FC]'>
                 {[
                   'No',
                   'Nama Instrumen',
@@ -281,7 +270,7 @@ export default function LokasiInstrumen() {
                 ].map((heading) => (
                   <th
                     key={heading}
-                    className="whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-[9px] font-bold uppercase text-[#71819B]"
+                    className='whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-[9px] font-bold uppercase text-[#71819B]'
                   >
                     {heading}
                   </th>
@@ -294,48 +283,42 @@ export default function LokasiInstrumen() {
                 dataFilter.map((item, index) => (
                   <tr
                     key={item.id}
-                    className="border-b border-[#EDF1F7] transition hover:bg-[#F9FBFF]"
+                    className='border-b border-[#EDF1F7] transition hover:bg-[#F9FBFF]'
                   >
                     {/* NOMOR */}
-                    <td className="px-4 py-4 text-[10px] text-[#8291A8]">
-                      {index + 1}
-                    </td>
+                    <td className='px-4 py-4 text-[10px] text-[#8291A8]'>{index + 1}</td>
 
                     {/* NAMA INSTRUMEN */}
-                    <td className="min-w-[220px] px-4 py-4 text-[10px] font-semibold text-[#263957]">
+                    <td className='min-w-[220px] px-4 py-4 text-[10px] font-semibold text-[#263957]'>
                       {item.nama}
                     </td>
 
                     {/* KETERANGAN */}
-                    <td className="min-w-[190px] px-4 py-4 text-[10px] text-[#52627A]">
+                    <td className='min-w-[190px] px-4 py-4 text-[10px] text-[#52627A]'>
                       {item.keterangan}
                     </td>
 
                     {/* BERKAS */}
-                    <td className="px-4 py-4">
+                    <td className='px-4 py-4'>
                       {item.namaBerkas ? (
                         <button
-                          type="button"
+                          type='button'
                           onClick={() => unduhBerkas(item)}
-                          className="inline-flex items-center gap-1.5 text-[10px] font-medium text-[#3569F6] hover:underline"
+                          className='inline-flex items-center gap-1.5 text-[10px] font-medium text-[#3569F6] hover:underline'
                         >
                           <FileText size={13} />
 
-                          <span className="max-w-[150px] truncate">
-                            {item.namaBerkas}
-                          </span>
+                          <span className='max-w-[150px] truncate'>{item.namaBerkas}</span>
 
                           <Download size={12} />
                         </button>
                       ) : (
-                        <span className="text-[10px] text-[#A0AABD]">
-                          Belum ada berkas
-                        </span>
+                        <span className='text-[10px] text-[#A0AABD]'>Belum ada berkas</span>
                       )}
                     </td>
 
                     {/* STATUS */}
-                    <td className="whitespace-nowrap px-4 py-4 text-center">
+                    <td className='whitespace-nowrap px-4 py-4 text-center'>
                       <span
                         className={`inline-flex rounded-full px-3 py-1 text-[10px] font-semibold ${
                           item.status === 'Aktif'
@@ -348,27 +331,27 @@ export default function LokasiInstrumen() {
                     </td>
 
                     {/* DIPERBARUI */}
-                    <td className="whitespace-nowrap px-4 py-4 text-[10px] text-[#8291A8]">
+                    <td className='whitespace-nowrap px-4 py-4 text-[10px] text-[#8291A8]'>
                       {item.diperbarui}
                     </td>
 
                     {/* AKSI */}
-                    <td className="px-4 py-4">
-                      <div className="flex items-center gap-2">
+                    <td className='px-4 py-4'>
+                      <div className='flex items-center gap-2'>
                         <button
-                          type="button"
+                          type='button'
                           onClick={() => bukaEdit(item)}
-                          title="Edit"
-                          className="flex h-8 w-8 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF]"
+                          title='Edit'
+                          className='flex h-8 w-8 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF]'
                         >
                           <Pencil size={14} />
                         </button>
 
                         <button
-                          type="button"
+                          type='button'
                           onClick={() => setKonfirmasiHapus(item.id)}
-                          title="Hapus"
-                          className="flex h-8 w-8 items-center justify-center rounded-md border border-[#F2CACA] bg-white text-[#DC5555] transition hover:bg-[#FFF1F1]"
+                          title='Hapus'
+                          className='flex h-8 w-8 items-center justify-center rounded-md border border-[#F2CACA] bg-white text-[#DC5555] transition hover:bg-[#FFF1F1]'
                         >
                           <Trash2 size={14} />
                         </button>
@@ -378,10 +361,7 @@ export default function LokasiInstrumen() {
                 ))
               ) : (
                 <tr>
-                  <td
-                    colSpan={7}
-                    className="px-5 py-12 text-center text-[11px] text-[#8291A8]"
-                  >
+                  <td colSpan={7} className='px-5 py-12 text-center text-[11px] text-[#8291A8]'>
                     Data instrumen tidak ditemukan.
                   </td>
                 </tr>
@@ -391,8 +371,8 @@ export default function LokasiInstrumen() {
         </div>
 
         {/* FOOTER TABEL */}
-        <div className="border-t border-[#EDF1F7] px-4 py-3">
-          <p className="text-[10px] text-[#8291A8]">
+        <div className='border-t border-[#EDF1F7] px-4 py-3'>
+          <p className='text-[10px] text-[#8291A8]'>
             Menampilkan {dataFilter.length} dari {data.length} data instrumen
           </p>
         </div>
@@ -401,7 +381,7 @@ export default function LokasiInstrumen() {
       {/* MODAL TAMBAH DAN EDIT */}
       {modalTerbuka && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#17243B]/45 p-4"
+          className='fixed inset-0 z-50 flex items-center justify-center bg-[#17243B]/45 p-4'
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
               tutupModal();
@@ -410,142 +390,138 @@ export default function LokasiInstrumen() {
         >
           <form
             onSubmit={simpanData}
-            className="w-full max-w-[550px] overflow-hidden rounded-xl bg-white shadow-xl"
+            className='w-full max-w-[550px] overflow-hidden rounded-xl bg-white shadow-xl'
           >
             {/* HEADER MODAL */}
-            <div className="flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4">
+            <div className='flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4'>
               <div>
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                <div className='flex items-center gap-2.5'>
+                  <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>
                     {modeEdit ? <Pencil size={17} /> : <Plus size={17} />}
                   </div>
-                <h2 className="text-[14px] font-bold text-[#263957]">
-                  {modeEdit ? 'Edit Instrumen' : 'Tambah Instrumen'}
-                </h2>
+                  <h2 className='text-[14px] font-bold text-[#263957]'>
+                    {modeEdit ? 'Edit Instrumen' : 'Tambah Instrumen'}
+                  </h2>
                 </div>
 
-                <p className="mt-1 text-[10px] text-[#8291A8]">
+                <p className='mt-1 text-[10px] text-[#8291A8]'>
                   Lengkapi informasi instrumen penilaian.
                 </p>
               </div>
 
               <button
-                type="button"
+                type='button'
                 onClick={tutupModal}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-[#8291A8] hover:bg-[#F1F4F9]"
+                className='flex h-8 w-8 items-center justify-center rounded-lg text-[#8291A8] hover:bg-[#F1F4F9]'
               >
                 <X size={17} />
               </button>
             </div>
 
             {/* ISI FORM */}
-            <div className="space-y-4 p-5">
+            <div className='space-y-4 p-5'>
               {/* NAMA */}
               <div>
-                <label className="mb-1.5 block text-[10px] font-semibold text-[#52627A]">
-                  Nama Instrumen <span className="text-red-500">*</span>
+                <label className='mb-1.5 block text-[10px] font-semibold text-[#52627A]'>
+                  Nama Instrumen <span className='text-red-500'>*</span>
                 </label>
 
                 <input
-                  type="text"
+                  type='text'
                   value={nama}
                   onChange={(event) => setNama(event.target.value)}
-                  placeholder="Masukkan nama instrumen"
-                  className="h-10 w-full rounded-md border border-[#DCE5F1] px-3 text-[11px] text-[#263957] outline-none focus:border-[#3569F6]"
+                  placeholder='Masukkan nama instrumen'
+                  className='h-10 w-full rounded-md border border-[#DCE5F1] px-3 text-[11px] text-[#263957] outline-none focus:border-[#3569F6]'
                   required
                 />
               </div>
 
               {/* KETERANGAN */}
               <div>
-                <label className="mb-1.5 block text-[10px] font-semibold text-[#52627A]">
-                  Keterangan <span className="text-red-500">*</span>
+                <label className='mb-1.5 block text-[10px] font-semibold text-[#52627A]'>
+                  Keterangan <span className='text-red-500'>*</span>
                 </label>
 
                 <textarea
                   value={keterangan}
                   onChange={(event) => setKeterangan(event.target.value)}
-                  placeholder="Masukkan keterangan instrumen"
+                  placeholder='Masukkan keterangan instrumen'
                   rows={3}
-                  className="w-full resize-none rounded-md border border-[#DCE5F1] px-3 py-2.5 text-[11px] text-[#263957] outline-none focus:border-[#3569F6]"
+                  className='w-full resize-none rounded-md border border-[#DCE5F1] px-3 py-2.5 text-[11px] text-[#263957] outline-none focus:border-[#3569F6]'
                   required
                 />
               </div>
 
               {/* BERKAS */}
               <div>
-                <label className="mb-1.5 block text-[10px] font-semibold text-[#52627A]">
+                <label className='mb-1.5 block text-[10px] font-semibold text-[#52627A]'>
                   Berkas Instrumen
                 </label>
 
                 <input
                   ref={inputFileRef}
-                  type="file"
-                  accept=".pdf,.doc,.docx,.xls,.xlsx"
+                  type='file'
+                  accept='.pdf,.doc,.docx,.xls,.xlsx'
                   onChange={pilihBerkas}
-                  className="hidden"
+                  className='hidden'
                 />
 
                 <button
-                  type="button"
+                  type='button'
                   onClick={() => inputFileRef.current?.click()}
-                  className="flex min-h-11 w-full items-center gap-2 rounded-md border border-dashed border-[#B8CCFF] bg-[#F8FAFF] px-3 py-2 text-left text-[10px] text-[#52627A] transition hover:bg-[#EEF4FF]"
+                  className='flex min-h-11 w-full items-center gap-2 rounded-md border border-dashed border-[#B8CCFF] bg-[#F8FAFF] px-3 py-2 text-left text-[10px] text-[#52627A] transition hover:bg-[#EEF4FF]'
                 >
-                  <Upload size={15} className="shrink-0 text-[#3569F6]" />
+                  <Upload size={15} className='shrink-0 text-[#3569F6]' />
 
-                  <span className="min-w-0 flex-1 truncate">
+                  <span className='min-w-0 flex-1 truncate'>
                     {berkas?.name || namaBerkasLama || 'Pilih berkas instrumen'}
                   </span>
 
-                  <span className="shrink-0 font-semibold text-[#3569F6]">
-                    Pilih File
-                  </span>
+                  <span className='shrink-0 font-semibold text-[#3569F6]'>Pilih File</span>
                 </button>
 
-                <p className="mt-1 text-[9px] text-[#91A0B5]">
+                <p className='mt-1 text-[9px] text-[#91A0B5]'>
                   Format PDF, DOC, DOCX, XLS, atau XLSX.
                 </p>
               </div>
 
               {/* STATUS */}
               <div>
-                <label className="mb-1.5 block text-[10px] font-semibold text-[#52627A]">
+                <label className='mb-1.5 block text-[10px] font-semibold text-[#52627A]'>
                   Status
                 </label>
 
                 <select
                   value={status}
-                  onChange={(event) =>
-                    setStatus(event.target.value as 'Aktif' | 'Tidak Aktif')
-                  }
-                  className="h-10 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[11px] text-[#263957] outline-none focus:border-[#3569F6]"
+                  onChange={(event) => setStatus(event.target.value as 'Aktif' | 'Tidak Aktif')}
+                  className='h-10 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[11px] text-[#263957] outline-none focus:border-[#3569F6]'
                 >
-                  <option value="Aktif">Aktif</option>
-                  <option value="Tidak Aktif">Tidak Aktif</option>
+                  <option value='Aktif'>Aktif</option>
+                  <option value='Tidak Aktif'>Tidak Aktif</option>
                 </select>
               </div>
 
               {/* PESAN ERROR */}
               {pesan && (
-                <p className="rounded-md bg-[#FFF1F1] px-3 py-2 text-[10px] text-[#C34D4D]">
+                <p className='rounded-md bg-[#FFF1F1] px-3 py-2 text-[10px] text-[#C34D4D]'>
                   {pesan}
                 </p>
               )}
             </div>
 
             {/* FOOTER MODAL */}
-            <div className="flex justify-end gap-2 border-t border-[#E8EEF7] px-5 py-3">
+            <div className='flex justify-end gap-2 border-t border-[#E8EEF7] px-5 py-3'>
               <button
-                type="button"
+                type='button'
                 onClick={tutupModal}
-                className="h-9 rounded-md border border-[#DCE5F1] px-4 text-[10px] font-semibold text-[#52627A] hover:bg-[#F4F7FC]"
+                className='h-9 rounded-md border border-[#DCE5F1] px-4 text-[10px] font-semibold text-[#52627A] hover:bg-[#F4F7FC]'
               >
                 Batal
               </button>
 
               <button
-                type="submit"
-                className="inline-flex h-9 items-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white hover:bg-[#2856D9] justify-center gap-1.5"
+                type='submit'
+                className='inline-flex h-9 items-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white hover:bg-[#2856D9] justify-center gap-1.5'
               >
                 <Check size={14} />
                 {modeEdit ? 'Simpan Perubahan' : 'Simpan Data'}
@@ -558,9 +534,9 @@ export default function LokasiInstrumen() {
       {/* MODAL KONFIRMASI HAPUS */}
       <DeleteConfirmModal
         isOpen={konfirmasiHapus !== null}
-        title="Konfirmasi Hapus"
-        description="Apakah Anda yakin ingin menghapus data ini?"
-        confirmLabel="Hapus"
+        title='Konfirmasi Hapus'
+        description='Apakah Anda yakin ingin menghapus data ini?'
+        confirmLabel='Hapus'
         onClose={() => setKonfirmasiHapus(null)}
         onConfirm={() => {
           if (konfirmasiHapus !== null) hapusData(konfirmasiHapus);
