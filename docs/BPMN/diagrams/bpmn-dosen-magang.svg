@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 420" width="100%" height="100%" style="background-color: #f8fafc; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+<defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08" />
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+    </marker>
+    <linearGradient id="startGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4ade80" />
+      <stop offset="100%" stop-color="#22c55e" />
+    </linearGradient>
+    <linearGradient id="endGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f87171" />
+      <stop offset="100%" stop-color="#ef4444" />
+    </linearGradient>
+    <linearGradient id="taskGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f1f5f9" />
+    </linearGradient>
+    <linearGradient id="gwGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="100%" stop-color="#facc15" />
+    </linearGradient>
+  </defs>
+<rect x="20" y="20" width="1200" height="50" rx="8" fill="#1e293b" />
+<text x="40" y="52" fill="#ffffff" font-size="18" font-weight="700" letter-spacing="0.5">Dosen Magang Supervision &amp; Assessment Workflow (SPLK)</text>
+<text x="1200" y="51" fill="#94a3b8" font-size="12" text-anchor="end">BPMN 2.0 Standard Process Flow</text>
+<path d="M 96 238 L 130 238" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M 270 238 L 300 238" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M 440 238 L 470 238" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M 610 238 L 640 238" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M 660 218 L 660 155" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="625.0" y="166.5" width="70" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" opacity="0.95" />
+<text x="660.0" y="178.5" fill="#0f172a" font-size="10" font-weight="600" text-anchor="middle">Perlu Revisi</text>
+<path d="M 590 122 L 540 122 L 540 200" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M 680 238 L 720 238" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="665.0" y="218.0" width="70" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" opacity="0.95" />
+<text x="700.0" y="230.0" fill="#0f172a" font-size="10" font-weight="600" text-anchor="middle">Disetujui</text>
+<path d="M 860 238 L 890 238" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M 910 218 L 910 175 L 970 175" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="905.0" y="155.0" width="70" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" opacity="0.95" />
+<text x="940.0" y="167.0" fill="#0f172a" font-size="10" font-weight="600" text-anchor="middle">Pembimbing</text>
+<path d="M 910 258 L 910 295 L 970 295" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="905.0" y="275.0" width="70" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" opacity="0.95" />
+<text x="940.0" y="287.0" fill="#0f172a" font-size="10" font-weight="600" text-anchor="middle">Penguji</text>
+<path d="M 1110 175 L 1135 175 L 1135 238 L 1160 238" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M 1110 295 L 1135 295 L 1135 238 L 1160 238" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<circle cx="78.0" cy="238.0" r="18.0" fill="url(#startGrad)" stroke="#16a34a" stroke-width="2.5" filter="url(#shadow)" />
+<polygon points="74.0,232.0 85.0,238.0 74.0,244.0" fill="#ffffff" />
+<text x="78.0" y="263.0" fill="#15803d" font-size="11" font-weight="600" text-anchor="middle">Dosen Magang</text>
+<text x="78.0" y="277.0" fill="#15803d" font-size="11" font-weight="600" text-anchor="middle">Membuka Dashboard</text>
+<rect x="130" y="200" width="140" height="75" rx="8" fill="url(#taskGrad)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)" />
+<path d="M 131 201 L 269 201 L 269 208 L 131 208 Z" fill="#3b82f6" opacity="0.8" />
+<circle cx="144" cy="216" r="3.5" fill="#3b82f6" />
+<path d="M 138 224 a 6 4 0 0 1 12 0 Z" fill="#3b82f6" />
+<text x="200.0" y="211.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Buka Menu Bimbingan</text>
+<text x="200.0" y="225.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">(Lihat Daftar</text>
+<text x="200.0" y="239.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Mahasiswa)</text>
+<rect x="300" y="200" width="140" height="75" rx="8" fill="url(#taskGrad)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)" />
+<path d="M 301 201 L 439 201 L 439 208 L 301 208 Z" fill="#3b82f6" opacity="0.8" />
+<circle cx="314" cy="216" r="3.5" fill="#3b82f6" />
+<path d="M 308 224 a 6 4 0 0 1 12 0 Z" fill="#3b82f6" />
+<text x="370.0" y="211.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Validasi Jurnal</text>
+<text x="370.0" y="225.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Harian Mahasiswa</text>
+<text x="370.0" y="239.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Bimbingan</text>
+<rect x="470" y="200" width="140" height="75" rx="8" fill="url(#taskGrad)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)" />
+<path d="M 471 201 L 609 201 L 609 208 L 471 208 Z" fill="#3b82f6" opacity="0.8" />
+<circle cx="484" cy="216" r="3.5" fill="#3b82f6" />
+<path d="M 478 224 a 6 4 0 0 1 12 0 Z" fill="#3b82f6" />
+<text x="540.0" y="218.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Validasi Logbook</text>
+<text x="540.0" y="232.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Mingguan Mahasiswa</text>
+<polygon points="660.0,218 680,238.0 660.0,258 640,238.0" fill="url(#gwGrad)" stroke="#ca8a04" stroke-width="2.5" filter="url(#shadow)" />
+<path d="M 653.0 231.0 L 667.0 245.0 M 667.0 231.0 L 653.0 245.0" fill="none" stroke="#854d0e" stroke-width="2.5" stroke-linecap="round" />
+<text x="660.0" y="208.0" fill="#854d0e" font-size="11" font-weight="700" text-anchor="middle">Logbook Disetujui?</text>
+<rect x="590" y="90" width="140" height="65" rx="8" fill="url(#taskGrad)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)" />
+<path d="M 591 91 L 729 91 L 729 98 L 591 98 Z" fill="#3b82f6" opacity="0.8" />
+<circle cx="604" cy="106" r="3.5" fill="#3b82f6" />
+<path d="M 598 114 a 6 4 0 0 1 12 0 Z" fill="#3b82f6" />
+<text x="660.0" y="108.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Berikan Catatan</text>
+<text x="660.0" y="122.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Revisi ke Mahasiswa</text>
+<rect x="720" y="200" width="140" height="75" rx="8" fill="url(#taskGrad)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)" />
+<path d="M 721 201 L 859 201 L 859 208 L 721 208 Z" fill="#3b82f6" opacity="0.8" />
+<circle cx="734" cy="216" r="3.5" fill="#3b82f6" />
+<path d="M 728 224 a 6 4 0 0 1 12 0 Z" fill="#3b82f6" />
+<text x="790.0" y="211.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Pengajuan SPD</text>
+<text x="790.0" y="225.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Kunjungan Monitoring</text>
+<text x="790.0" y="239.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Mitra</text>
+<polygon points="910.0,218 930,238.0 910.0,258 890,238.0" fill="url(#gwGrad)" stroke="#ca8a04" stroke-width="2.5" filter="url(#shadow)" />
+<path d="M 903.0 231.0 L 917.0 245.0 M 917.0 231.0 L 903.0 245.0" fill="none" stroke="#854d0e" stroke-width="2.5" stroke-linecap="round" />
+<text x="910.0" y="208.0" fill="#854d0e" font-size="11" font-weight="700" text-anchor="middle">Peran Penilaian?</text>
+<rect x="970" y="140" width="140" height="70" rx="8" fill="url(#taskGrad)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)" />
+<path d="M 971 141 L 1109 141 L 1109 148 L 971 148 Z" fill="#3b82f6" opacity="0.8" />
+<circle cx="984" cy="156" r="3.5" fill="#3b82f6" />
+<path d="M 978 164 a 6 4 0 0 1 12 0 Z" fill="#3b82f6" />
+<text x="1040.0" y="151.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Input Penilaian</text>
+<text x="1040.0" y="165.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Pembimbing (Laporan</text>
+<text x="1040.0" y="179.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Akhir)</text>
+<rect x="970" y="260" width="140" height="70" rx="8" fill="url(#taskGrad)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)" />
+<path d="M 971 261 L 1109 261 L 1109 268 L 971 268 Z" fill="#3b82f6" opacity="0.8" />
+<circle cx="984" cy="276" r="3.5" fill="#3b82f6" />
+<path d="M 978 284 a 6 4 0 0 1 12 0 Z" fill="#3b82f6" />
+<text x="1040.0" y="271.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Input Penilaian</text>
+<text x="1040.0" y="285.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Penguji (Sidang</text>
+<text x="1040.0" y="299.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Ujian Magang)</text>
+<circle cx="1178.0" cy="238.0" r="18.0" fill="url(#endGrad)" stroke="#b91c1c" stroke-width="3.5" filter="url(#shadow)" />
+<rect x="1173.0" y="233.0" width="10" height="10" rx="1" fill="#ffffff" />
+<text x="1178.0" y="256.0" fill="#b91c1c" font-size="11" font-weight="600" text-anchor="middle">Tugas Pembimbingan</text>
+<text x="1178.0" y="270.0" fill="#b91c1c" font-size="11" font-weight="600" text-anchor="middle">&amp; Penilaian</text>
+<text x="1178.0" y="284.0" fill="#b91c1c" font-size="11" font-weight="600" text-anchor="middle">Selesai</text>
+</svg>

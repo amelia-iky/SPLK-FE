@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" width="100%" height="100%" style="background-color: #f8fafc; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+<defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08" />
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+    </marker>
+    <linearGradient id="startGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4ade80" />
+      <stop offset="100%" stop-color="#22c55e" />
+    </linearGradient>
+    <linearGradient id="endGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f87171" />
+      <stop offset="100%" stop-color="#ef4444" />
+    </linearGradient>
+    <linearGradient id="taskGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f1f5f9" />
+    </linearGradient>
+    <linearGradient id="gwGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="100%" stop-color="#facc15" />
+    </linearGradient>
+  </defs>
+<rect x="20" y="20" width="1060" height="50" rx="8" fill="#1e293b" />
+<text x="40" y="52" fill="#ffffff" font-size="18" font-weight="700" letter-spacing="0.5">Authentication &amp; Role-Based Access Control Flow (SPLK)</text>
+<text x="1060" y="51" fill="#94a3b8" font-size="12" text-anchor="end">BPMN 2.0 Standard Process Flow</text>
+<path d="M 116 238 L 160 238" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M 300 238 L 340 238" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M 480 238 L 520 238" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M 540 218 L 540 155" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="505.0" y="166.5" width="70" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" opacity="0.95" />
+<text x="540.0" y="178.5" fill="#0f172a" font-size="10" font-weight="600" text-anchor="middle">Tidak Valid</text>
+<path d="M 470 122 L 230 122 L 230 200" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="195.0" y="141.0" width="70" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" opacity="0.95" />
+<text x="230.0" y="153.0" fill="#0f172a" font-size="10" font-weight="600" text-anchor="middle">Coba Lagi</text>
+<path d="M 560 238 L 620 238" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="555.0" y="218.0" width="70" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" opacity="0.95" />
+<text x="590.0" y="230.0" fill="#0f172a" font-size="10" font-weight="600" text-anchor="middle">Valid</text>
+<path d="M 640 218 L 640 112 L 740 112" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="655.0" y="92.0" width="70" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" opacity="0.95" />
+<text x="690.0" y="104.0" fill="#0f172a" font-size="10" font-weight="600" text-anchor="middle">admin</text>
+<path d="M 660 238 L 700 238 L 700 197 L 740 197" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="665.0" y="197.5" width="70" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" opacity="0.95" />
+<text x="700.0" y="209.5" fill="#0f172a" font-size="10" font-weight="600" text-anchor="middle">operator</text>
+<path d="M 660 238 L 700 238 L 700 282 L 740 282" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="665.0" y="240.0" width="70" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" opacity="0.95" />
+<text x="700.0" y="252.0" fill="#0f172a" font-size="10" font-weight="600" text-anchor="middle">mahasiswa</text>
+<path d="M 640 258 L 640 367 L 740 367" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="655.0" y="347.0" width="70" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" opacity="0.95" />
+<text x="690.0" y="359.0" fill="#0f172a" font-size="10" font-weight="600" text-anchor="middle">dosen</text>
+<path d="M 640 258 L 640 452 L 740 452" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="655.0" y="432.0" width="70" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" opacity="0.95" />
+<text x="690.0" y="444.0" fill="#0f172a" font-size="10" font-weight="600" text-anchor="middle">guru_am</text>
+<path d="M 640 258 L 640 537 L 740 537" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<rect x="655.0" y="517.0" width="70" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" opacity="0.95" />
+<text x="690.0" y="529.0" fill="#0f172a" font-size="10" font-weight="600" text-anchor="middle">pic_magang</text>
+<path d="M 900 112 L 950 112 L 950 303 L 980 303" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M 900 197 L 940 197 L 940 303 L 980 303" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M 900 282 L 980 303" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M 900 367 L 940 367 L 940 303 L 980 303" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M 900 452 L 950 452 L 950 303 L 980 303" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<path d="M 900 537 L 960 537 L 960 303 L 980 303" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+<circle cx="98.0" cy="238.0" r="18.0" fill="url(#startGrad)" stroke="#16a34a" stroke-width="2.5" filter="url(#shadow)" />
+<polygon points="94.0,232.0 105.0,238.0 94.0,244.0" fill="#ffffff" />
+<text x="98.0" y="263.0" fill="#15803d" font-size="11" font-weight="600" text-anchor="middle">Akses Halaman</text>
+<text x="98.0" y="277.0" fill="#15803d" font-size="11" font-weight="600" text-anchor="middle">Login (/login)</text>
+<rect x="160" y="200" width="140" height="75" rx="8" fill="url(#taskGrad)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)" />
+<path d="M 161 201 L 299 201 L 299 208 L 161 208 Z" fill="#3b82f6" opacity="0.8" />
+<circle cx="174" cy="216" r="3.5" fill="#3b82f6" />
+<path d="M 168 224 a 6 4 0 0 1 12 0 Z" fill="#3b82f6" />
+<text x="230.0" y="218.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Masukkan Username &amp;</text>
+<text x="230.0" y="232.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Password</text>
+<rect x="340" y="200" width="140" height="75" rx="8" fill="url(#taskGrad)" stroke="#10b981" stroke-width="2" filter="url(#shadow)" />
+<path d="M 341 201 L 479 201 L 479 208 L 341 208 Z" fill="#10b981" opacity="0.8" />
+<circle cx="354" cy="218" r="4" fill="none" stroke="#10b981" stroke-width="2" />
+<text x="410.0" y="211.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Verifikasi</text>
+<text x="410.0" y="225.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Kredensial via Mock</text>
+<text x="410.0" y="239.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Auth Map</text>
+<polygon points="540.0,218 560,238.0 540.0,258 520,238.0" fill="url(#gwGrad)" stroke="#ca8a04" stroke-width="2.5" filter="url(#shadow)" />
+<path d="M 533.0 231.0 L 547.0 245.0 M 547.0 231.0 L 533.0 245.0" fill="none" stroke="#854d0e" stroke-width="2.5" stroke-linecap="round" />
+<text x="540.0" y="208.0" fill="#854d0e" font-size="11" font-weight="700" text-anchor="middle">Kredensial Valid?</text>
+<rect x="470" y="90" width="140" height="65" rx="8" fill="url(#taskGrad)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)" />
+<path d="M 471 91 L 609 91 L 609 98 L 471 98 Z" fill="#3b82f6" opacity="0.8" />
+<circle cx="484" cy="106" r="3.5" fill="#3b82f6" />
+<path d="M 478 114 a 6 4 0 0 1 12 0 Z" fill="#3b82f6" />
+<text x="540.0" y="101.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Tampilkan Alert</text>
+<text x="540.0" y="115.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Pesan Error</text>
+<text x="540.0" y="129.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Kredensial</text>
+<polygon points="640.0,218 660,238.0 640.0,258 620,238.0" fill="url(#gwGrad)" stroke="#ca8a04" stroke-width="2.5" filter="url(#shadow)" />
+<path d="M 633.0 231.0 L 647.0 245.0 M 647.0 231.0 L 633.0 245.0" fill="none" stroke="#854d0e" stroke-width="2.5" stroke-linecap="round" />
+<text x="640.0" y="208.0" fill="#854d0e" font-size="11" font-weight="700" text-anchor="middle">Cek Role Pengguna</text>
+<rect x="740" y="80" width="160" height="65" rx="8" fill="url(#taskGrad)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)" />
+<path d="M 741 81 L 899 81 L 899 88 L 741 88 Z" fill="#3b82f6" opacity="0.8" />
+<circle cx="754" cy="96" r="3.5" fill="#3b82f6" />
+<path d="M 748 104 a 6 4 0 0 1 12 0 Z" fill="#3b82f6" />
+<text x="820.0" y="91.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Redirect ke Admin</text>
+<text x="820.0" y="105.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Master</text>
+<text x="820.0" y="119.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">(/admin/master-data/mahasiswa)</text>
+<rect x="740" y="165" width="160" height="65" rx="8" fill="url(#taskGrad)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)" />
+<path d="M 741 166 L 899 166 L 899 173 L 741 173 Z" fill="#3b82f6" opacity="0.8" />
+<circle cx="754" cy="181" r="3.5" fill="#3b82f6" />
+<path d="M 748 189 a 6 4 0 0 1 12 0 Z" fill="#3b82f6" />
+<text x="820.0" y="176.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Redirect Dashboard</text>
+<text x="820.0" y="190.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Operator</text>
+<text x="820.0" y="204.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">(Magang/KKN/AM)</text>
+<rect x="740" y="250" width="160" height="65" rx="8" fill="url(#taskGrad)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)" />
+<path d="M 741 251 L 899 251 L 899 258 L 741 258 Z" fill="#3b82f6" opacity="0.8" />
+<circle cx="754" cy="266" r="3.5" fill="#3b82f6" />
+<path d="M 748 274 a 6 4 0 0 1 12 0 Z" fill="#3b82f6" />
+<text x="820.0" y="261.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Redirect Pendaftaran</text>
+<text x="820.0" y="275.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Program / Dashboard</text>
+<text x="820.0" y="289.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Mahasiswa</text>
+<rect x="740" y="335" width="160" height="65" rx="8" fill="url(#taskGrad)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)" />
+<path d="M 741 336 L 899 336 L 899 343 L 741 343 Z" fill="#3b82f6" opacity="0.8" />
+<circle cx="754" cy="351" r="3.5" fill="#3b82f6" />
+<path d="M 748 359 a 6 4 0 0 1 12 0 Z" fill="#3b82f6" />
+<text x="820.0" y="353.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Redirect Dashboard</text>
+<text x="820.0" y="367.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Dosen (Magang/KKN/AM)</text>
+<rect x="740" y="420" width="160" height="65" rx="8" fill="url(#taskGrad)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)" />
+<path d="M 741 421 L 899 421 L 899 428 L 741 428 Z" fill="#3b82f6" opacity="0.8" />
+<circle cx="754" cy="436" r="3.5" fill="#3b82f6" />
+<path d="M 748 444 a 6 4 0 0 1 12 0 Z" fill="#3b82f6" />
+<text x="820.0" y="431.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Redirect Dashboard Guru</text>
+<text x="820.0" y="445.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Pamong</text>
+<text x="820.0" y="459.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">(/am/guru/dashboard)</text>
+<rect x="740" y="505" width="160" height="65" rx="8" fill="url(#taskGrad)" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)" />
+<path d="M 741 506 L 899 506 L 899 513 L 741 513 Z" fill="#3b82f6" opacity="0.8" />
+<circle cx="754" cy="521" r="3.5" fill="#3b82f6" />
+<path d="M 748 529 a 6 4 0 0 1 12 0 Z" fill="#3b82f6" />
+<text x="820.0" y="516.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Redirect Dashboard PIC</text>
+<text x="820.0" y="530.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">Magang</text>
+<text x="820.0" y="544.0" fill="#1e293b" font-size="11" font-weight="500" text-anchor="middle">(/magang/pic/dashboard)</text>
+<circle cx="998.0" cy="303.0" r="18.0" fill="url(#endGrad)" stroke="#b91c1c" stroke-width="3.5" filter="url(#shadow)" />
+<rect x="993.0" y="298.0" width="10" height="10" rx="1" fill="#ffffff" />
+<text x="998.0" y="321.0" fill="#b91c1c" font-size="11" font-weight="600" text-anchor="middle">Sesi Pengguna</text>
+<text x="998.0" y="335.0" fill="#b91c1c" font-size="11" font-weight="600" text-anchor="middle">Aktif Sesuai Hak</text>
+<text x="998.0" y="349.0" fill="#b91c1c" font-size="11" font-weight="600" text-anchor="middle">Akses</text>
+</svg>

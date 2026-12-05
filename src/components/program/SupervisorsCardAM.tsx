@@ -1,56 +1,86 @@
+import { useEffect, useState } from 'react';
 import { Users, Mail, Building2, GraduationCap, School } from 'lucide-react';
+import { pendaftaranService } from '../../services';
+import type { PendaftaranDetail } from '../../types/api';
 
 export default function SupervisorsCardAM() {
+  const [detail, setDetail] = useState<PendaftaranDetail | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const res = await pendaftaranService.list({
+          jenis_program: 'asistensi_mengajar',
+          limit: 5,
+        });
+        const first = res.data[0];
+        if (!first || !active) return;
+        const det = await pendaftaranService.getById(first.id);
+        if (active) setDetail(det);
+      } catch {
+        // Biarkan kosong jika belum ada penempatan
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const supervisors = [
     {
       id: 'dosen-pembimbing-1',
       role: 'DOSEN PEMBIMBING 1',
       roleBadgeClass: 'bg-blue-50 text-blue-600 border-blue-100',
       iconBadge: GraduationCap,
-      name: 'Dr. I Gede Made Karma, M.Kom.',
-      identifier: 'Dosen Pembimbing 1',
+      name: detail?.dosen_pembimbing?.nama || 'Belum ditentukan',
+      identifier: detail?.dosen_pembimbing?.nip
+        ? `NIP. ${detail.dosen_pembimbing.nip}`
+        : 'Dosen Pembimbing 1',
       footerIcon: Mail,
-      footerText: 'made.karma@undiksha.ac.id',
+      footerText: detail?.tempat_program?.nama || '-',
     },
     {
       id: 'dosen-pembimbing-2',
       role: 'DOSEN PEMBIMBING 2',
       roleBadgeClass: 'bg-blue-50 text-blue-600 border-blue-100',
       iconBadge: GraduationCap,
-      name: 'Nama Dosen Pembimbing 2',
-      identifier: 'Dosen Pembimbing 2',
+      name: detail?.dosen_penguji?.nama || 'Belum ditentukan',
+      identifier: detail?.dosen_penguji?.nip
+        ? `NIP. ${detail.dosen_penguji.nip}`
+        : 'Dosen Pembimbing 2',
       footerIcon: Mail,
-      footerText: 'Email dosen belum tersedia',
+      footerText: detail?.periode?.nama_periode || '-',
     },
     {
       id: 'dosen-pembimbing-3',
       role: 'DOSEN PEMBIMBING 3',
       roleBadgeClass: 'bg-blue-50 text-blue-600 border-blue-100',
       iconBadge: GraduationCap,
-      name: 'Nama Dosen Pembimbing 3',
+      name: 'Belum ditentukan',
       identifier: 'Dosen Pembimbing 3',
       footerIcon: Mail,
-      footerText: 'Email dosen belum tersedia',
+      footerText: '-',
     },
     {
       id: 'guru-pamong',
       role: 'GURU PAMONG',
       roleBadgeClass: 'bg-amber-50 text-amber-700 border-amber-200/70',
       iconBadge: School,
-      name: 'Nama Guru Pamong',
-      identifier: 'Guru Pamong di Sekolah Mitra',
+      name: detail?.pembimbing_lapangan?.nama || 'Belum ditentukan',
+      identifier: detail?.pembimbing_lapangan?.jabatan || 'Guru Pamong di Sekolah Mitra',
       footerIcon: Building2,
-      footerText: 'Sekolah mitra',
+      footerText: detail?.tempat_program?.nama || 'Sekolah mitra',
     },
     {
       id: 'kepala-sekolah',
       role: 'KEPALA SEKOLAH',
       roleBadgeClass: 'bg-purple-50 text-purple-700 border-purple-200/70',
       iconBadge: School,
-      name: 'Nama Kepala Sekolah',
+      name: detail?.tempat_program?.nama || 'Sekolah Mitra',
       identifier: 'Kepala Sekolah Mitra',
       footerIcon: Building2,
-      footerText: 'Sekolah mitra',
+      footerText: detail?.tempat_program?.alamat || detail?.tempat_program?.nama || 'Sekolah mitra',
     },
   ];
 

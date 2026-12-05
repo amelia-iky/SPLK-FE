@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Process_OperatorAM" targetNamespace="http://bpmn.io/schema/bpmn" exporter="SPLK Architecture Analyzer" exporterVersion="1.0">
+  <bpmn:process id="Process_OperatorAM" name="Operator Asistensi Mengajar Workflow" isExecutable="false">
+    <bpmn:startEvent id="Start_OpAM" name="Operator AM Membuka Sistem">
+      <bpmn:outgoing>F5_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_SekolahAM" name="Master Data &amp; Pemetaan Sekolah Mitra">
+      <bpmn:incoming>F5_1</bpmn:incoming>
+      <bpmn:outgoing>F5_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_PeriodeAM" name="Konfigurasi Periode &amp; Prasyarat AM">
+      <bpmn:incoming>F5_2</bpmn:incoming>
+      <bpmn:outgoing>F5_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_PlotAM" name="Pemetaan Peserta ke Sekolah Mitra">
+      <bpmn:incoming>F5_3</bpmn:incoming>
+      <bpmn:outgoing>F5_4</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_PairingAM" name="Penetapan Pasangan Dosen AM &amp; Guru Pamong">
+      <bpmn:incoming>F5_4</bpmn:incoming>
+      <bpmn:outgoing>F5_5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_InstrumenAM" name="Konfigurasi Instrumen Penilaian &amp; Berkas">
+      <bpmn:incoming>F5_5</bpmn:incoming>
+      <bpmn:outgoing>F5_6</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_MonevAM" name="Monitoring &amp; Monev Aktivitas Mahasiswa">
+      <bpmn:incoming>F5_6</bpmn:incoming>
+      <bpmn:outgoing>F5_7</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_RekapAM" name="Kalkulasi Nilai Akhir (50% Pamong + 50% Dosen)">
+      <bpmn:incoming>F5_7</bpmn:incoming>
+      <bpmn:outgoing>F5_8</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_SPDAM" name="Verifikasi &amp; Approval Surat Perjalanan Dinas (SPD)">
+      <bpmn:incoming>F5_8</bpmn:incoming>
+      <bpmn:outgoing>F5_Finish</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_OpAM" name="Program AM Selesai &amp; Nilai Terbit">
+      <bpmn:incoming>F5_Finish</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F5_1" sourceRef="Start_OpAM" targetRef="Task_SekolahAM" />
+    <bpmn:sequenceFlow id="F5_2" sourceRef="Task_SekolahAM" targetRef="Task_PeriodeAM" />
+    <bpmn:sequenceFlow id="F5_3" sourceRef="Task_PeriodeAM" targetRef="Task_PlotAM" />
+    <bpmn:sequenceFlow id="F5_4" sourceRef="Task_PlotAM" targetRef="Task_PairingAM" />
+    <bpmn:sequenceFlow id="F5_5" sourceRef="Task_PairingAM" targetRef="Task_InstrumenAM" />
+    <bpmn:sequenceFlow id="F5_6" sourceRef="Task_InstrumenAM" targetRef="Task_MonevAM" />
+    <bpmn:sequenceFlow id="F5_7" sourceRef="Task_MonevAM" targetRef="Task_RekapAM" />
+    <bpmn:sequenceFlow id="F5_8" sourceRef="Task_RekapAM" targetRef="Task_SPDAM" />
+    <bpmn:sequenceFlow id="F5_Finish" sourceRef="Task_SPDAM" targetRef="End_OpAM" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Process_OperatorAM">
+    <bpmndi:BPMNPlane id="BPMNPlane_Process_OperatorAM" bpmnElement="Process_OperatorAM">
+      <bpmndi:BPMNShape id="Start_OpAM_di" bpmnElement="Start_OpAM">
+        <dc:Bounds x="60" y="220" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SekolahAM_di" bpmnElement="Task_SekolahAM">
+        <dc:Bounds x="130" y="200" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PeriodeAM_di" bpmnElement="Task_PeriodeAM">
+        <dc:Bounds x="300" y="200" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PlotAM_di" bpmnElement="Task_PlotAM">
+        <dc:Bounds x="470" y="200" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PairingAM_di" bpmnElement="Task_PairingAM">
+        <dc:Bounds x="640" y="200" width="150" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_InstrumenAM_di" bpmnElement="Task_InstrumenAM">
+        <dc:Bounds x="820" y="200" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_MonevAM_di" bpmnElement="Task_MonevAM">
+        <dc:Bounds x="820" y="310" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RekapAM_di" bpmnElement="Task_RekapAM">
+        <dc:Bounds x="640" y="310" width="150" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SPDAM_di" bpmnElement="Task_SPDAM">
+        <dc:Bounds x="470" y="310" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_OpAM_di" bpmnElement="End_OpAM">
+        <dc:Bounds x="340" y="330" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F5_1_di" bpmnElement="F5_1">
+        <di:waypoint x="96" y="238" />
+        <di:waypoint x="130" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F5_2_di" bpmnElement="F5_2">
+        <di:waypoint x="270" y="238" />
+        <di:waypoint x="300" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F5_3_di" bpmnElement="F5_3">
+        <di:waypoint x="440" y="238" />
+        <di:waypoint x="470" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F5_4_di" bpmnElement="F5_4">
+        <di:waypoint x="610" y="238" />
+        <di:waypoint x="640" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F5_5_di" bpmnElement="F5_5">
+        <di:waypoint x="790" y="238" />
+        <di:waypoint x="820" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F5_6_di" bpmnElement="F5_6">
+        <di:waypoint x="890" y="275" />
+        <di:waypoint x="890" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F5_7_di" bpmnElement="F5_7">
+        <di:waypoint x="820" y="347" />
+        <di:waypoint x="790" y="347" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F5_8_di" bpmnElement="F5_8">
+        <di:waypoint x="640" y="347" />
+        <di:waypoint x="610" y="347" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F5_Finish_di" bpmnElement="F5_Finish">
+        <di:waypoint x="470" y="347" />
+        <di:waypoint x="376" y="347" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

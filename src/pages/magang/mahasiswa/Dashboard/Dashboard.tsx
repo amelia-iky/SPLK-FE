@@ -5,28 +5,30 @@ import GroupMembersTable from '../../../../components/program/GroupMembersTable'
 
 export default function Dashboard() {
   return (
-    <div className="w-full space-y-6">
-      {/* Page Title & Subtitle */}
-      <div>
-        <h1 className="text-xl font-bold tracking-tight text-slate-800 sm:text-2xl">
-          Dashboard Magang
-        </h1>
-        <p className="mt-1 text-xs text-slate-500 sm:text-sm">
-          Kelola dan pantau seluruh kegiatan magang anda dengan mudah
-        </p>
+    <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
+      <div className="w-full space-y-5">
+        {/* Page Title & Subtitle */}
+        <div>
+          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
+            Dashboard Magang
+          </h1>
+          <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
+            Kelola dan pantau seluruh kegiatan magang anda dengan mudah
+          </p>
+        </div>
+
+        {/* 1. Progress / Tahapan Program Magang */}
+        <ProgramStepper />
+
+        {/* 2. Informasi Mahasiswa */}
+        <StudentInfoCard />
+
+        {/* 3. Pembimbing, Mentor, dan Penguji */}
+        <SupervisorsCard />
+
+        {/* 4. Daftar Kelompok */}
+        <GroupMembersTable />
       </div>
-
-      {/* 1. Progress / Tahapan Program Magang */}
-      <ProgramStepper />
-
-      {/* 2. Informasi Mahasiswa */}
-      <StudentInfoCard />
-
-      {/* 3. Pembimbing, Mentor, dan Penguji */}
-      <SupervisorsCard />
-
-      {/* 4. Daftar Kelompok */}
-      <GroupMembersTable />
     </div>
   );
 }

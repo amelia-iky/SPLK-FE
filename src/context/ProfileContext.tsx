@@ -1,52 +1,124 @@
-import { useState, useEffect, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ProfileContext } from './ProfileContextValue';
 import type { ProfileData } from './ProfileContextValue';
+import {
+  authService,
+  pendaftaranService,
+  tokenStorage,
+  userService,
+} from '../services';
 
-const defaultProfile: ProfileData = {
-  fullName: 'Amelia Rizky Yuniar',
-  nim: '2215101645',
-  semester: 'Ganjil 2026/2027',
-  faculty: 'Fakultas Teknik dan Kejuruan',
-  studyProgram: 'Sistem Informasi',
+const emptyProfile: ProfileData = {
+  fullName: '',
+  nim: '',
+  semester: '',
+  faculty: '',
+  studyProgram: '',
   photo: '',
 };
 
 const STORAGE_KEY = 'splk-profile';
 
-function loadProfile(): ProfileData {
+function loadCachedProfile(): ProfileData {
   try {
+    const authUser = tokenStorage.getUser();
     const saved = localStorage.getItem(STORAGE_KEY);
+    const parsed = saved ? (JSON.parse(saved) as Partial<ProfileData>) : {};
 
-    if (saved) {
-      return { ...defaultProfile, ...JSON.parse(saved) };
-    }
+    return {
+      ...emptyProfile,
+      ...parsed,
+      fullName: authUser?.username || parsed.fullName || '',
+    };
   } catch {
-    // Gunakan profil default jika data gagal dibaca.
+    return emptyProfile;
   }
-
-  return defaultProfile;
 }
 
 export function ProfileProvider({ children }: { children: ReactNode }) {
-  const [profile, setProfileState] = useState<ProfileData>(loadProfile);
+  const [profile, setProfileState] = useState<ProfileData>(loadCachedProfile);
 
   const setProfile = (updated: ProfileData) => {
     setProfileState(updated);
-
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
     } catch {
-      console.error('Profil gagal disimpan. Penyimpanan mungkin penuh.');
+      console.error('Profil gagal disimpan.');
     }
   };
 
-  useEffect(() => {
-    const syncProfile = () => setProfileState(loadProfile());
+  const syncFromBackend = useCallback(async () => {
+    if (!tokenStorage.getAccessToken()) {
+      setProfileState(emptyProfile);
+      return;
+    }
 
-    window.addEventListener('storage', syncProfile);
+    try {
+      const me = await authService.getMe();
+      let nextProfile: ProfileData = {
+        ...emptyProfile,
+        fullName: me.username || me.email,
+      };
 
-    return () => window.removeEventListener('storage', syncProfile);
+      if (me.profiles.id_mahasiswa) {
+        try {
+          const mhsDetail = await userService.admin.getMahasiswa(me.profiles.id_mahasiswa);
+          nextProfile = {
+            ...nextProfile,
+            fullName: mhsDetail.nama || nextProfile.fullName,
+            nim: mhsDetail.nim || '',
+            semester: mhsDetail.semester_sekarang ? `Semester ${mhsDetail.semester_sekarang}` : '',
+            faculty: 'Fakultas Teknik dan Kejuruan',
+            studyProgram: mhsDetail.nama_prodi || '',
+          };
+        } catch {
+          // Abaikan jika profil mahasiswa belum tersedia
+        }
+
+        try {
+          const daftarRes = await pendaftaranService.list({ limit: 1 });
+          const first = daftarRes.data[0];
+          if (first) {
+            const detail = await pendaftaranService.getById(first.id);
+            nextProfile = {
+              ...nextProfile,
+              fullName: detail.mahasiswa.nama || nextProfile.fullName,
+              nim: detail.mahasiswa.nim || nextProfile.nim,
+              semester: detail.periode.tahun_semester || nextProfile.semester,
+              studyProgram: detail.mahasiswa.prodi || nextProfile.studyProgram,
+            };
+          }
+        } catch {
+          // Mahasiswa belum memiliki pendaftaran; gunakan data profil mahasiswa
+        }
+      }
+
+      setProfileState(nextProfile);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextProfile));
+      } catch {
+        // ignore
+      }
+    } catch {
+      setProfileState(loadCachedProfile());
+    }
   }, []);
+
+  useEffect(() => {
+    void syncFromBackend();
+
+    const handleSync = () => {
+      void syncFromBackend();
+    };
+
+    window.addEventListener('storage', handleSync);
+    window.addEventListener('auth:updated', handleSync);
+
+    return () => {
+      window.removeEventListener('storage', handleSync);
+      window.removeEventListener('auth:updated', handleSync);
+    };
+  }, [syncFromBackend]);
 
   return (
     <ProfileContext.Provider value={{ profile, setProfile }}>

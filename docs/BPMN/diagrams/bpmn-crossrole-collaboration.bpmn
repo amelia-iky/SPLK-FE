@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Process_CrossRoleCollab" targetNamespace="http://bpmn.io/schema/bpmn" exporter="SPLK Architecture Analyzer" exporterVersion="1.0">
+  <bpmn:collaboration id="Collaboration_Process_CrossRoleCollab">
+    <bpmn:participant id="Pool_Mahasiswa" name="Mahasiswa" processRef="Process_Collab" />
+    <bpmn:participant id="Pool_Dosen" name="Dosen (Pembimbing / DPL / Penguji)" processRef="Process_Collab" />
+    <bpmn:participant id="Pool_MitraGuru" name="Mitra Lapangan / Guru Pamong" processRef="Process_Collab" />
+    <bpmn:participant id="Pool_Operator" name="Operator Program / Admin Master" processRef="Process_Collab" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_CrossRoleCollab" name="End-to-End Cross-Role Collaboration Pool" isExecutable="false">
+    <bpmn:startEvent id="C_StartMhs" name="Daftar Program SPLK">
+      <bpmn:outgoing>FC_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="C_Task_IsiJurnal" name="Isi Jurnal Harian &amp; Logbook">
+      <bpmn:incoming>FC_Ploted</bpmn:incoming>
+      <bpmn:outgoing>FC_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="C_Task_UnggahLap" name="Unggah Laporan Akhir &amp; Tagihan">
+      <bpmn:incoming>FC_3</bpmn:incoming>
+      <bpmn:outgoing>FC_Lap</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="C_EndMhs" name="Peroleh Nilai &amp; Kelulusan">
+      <bpmn:incoming>FC_Final</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="C_Task_ValLog" name="Validasi Jurnal &amp; Logbook">
+      <bpmn:incoming>FC_2</bpmn:incoming>
+      <bpmn:outgoing>FC_SPD</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="C_Task_SPDDosen" name="Pengajuan SPD Kunjungan Lapangan">
+      <bpmn:incoming>FC_SPD</bpmn:incoming>
+      <bpmn:outgoing>FC_SPDReq</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="C_Task_NilaiDos" name="Penilaian Dosen (50% / Ujian / Bimbingan)">
+      <bpmn:incoming>FC_Lap</bpmn:incoming>
+      <bpmn:incoming>FC_SPDAppr</bpmn:incoming>
+      <bpmn:outgoing>FC_NilaiDosDone</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="C_Task_BimLapangan" name="Bimbingan Lapangan &amp; Review Kehadiran">
+      <bpmn:incoming>FC_2</bpmn:incoming>
+      <bpmn:outgoing>FC_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="C_Task_NilaiMitra" name="Penilaian Pamong / Mentor (50%)">
+      <bpmn:incoming>FC_Lap</bpmn:incoming>
+      <bpmn:outgoing>FC_NilaiMitraDone</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="C_Task_PlotingOp" name="Verifikasi Lokasi &amp; Pemetaan Pembimbing">
+      <bpmn:incoming>FC_1</bpmn:incoming>
+      <bpmn:outgoing>FC_Ploted</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="C_Task_ApprSPD" name="Verifikasi &amp; Approval SPD Dosen">
+      <bpmn:incoming>FC_SPDReq</bpmn:incoming>
+      <bpmn:outgoing>FC_SPDAppr</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="C_Task_RekapOp" name="Rekapitulasi Nilai Akhir &amp; Konversi SKS">
+      <bpmn:incoming>FC_NilaiDosDone</bpmn:incoming>
+      <bpmn:incoming>FC_NilaiMitraDone</bpmn:incoming>
+      <bpmn:outgoing>FC_Final</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="FC_1" sourceRef="C_StartMhs" targetRef="C_Task_PlotingOp" />
+    <bpmn:sequenceFlow id="FC_Ploted" name="Penempatan Lengkap" sourceRef="C_Task_PlotingOp" targetRef="C_Task_IsiJurnal" />
+    <bpmn:sequenceFlow id="FC_2" sourceRef="C_Task_IsiJurnal" targetRef="C_Task_ValLog" />
+    <bpmn:sequenceFlow id="FC_SPD" sourceRef="C_Task_ValLog" targetRef="C_Task_SPDDosen" />
+    <bpmn:sequenceFlow id="FC_SPDReq" name="Usul SPD" sourceRef="C_Task_SPDDosen" targetRef="C_Task_ApprSPD" />
+    <bpmn:sequenceFlow id="FC_SPDAppr" name="SPD Disetujui" sourceRef="C_Task_ApprSPD" targetRef="C_Task_NilaiDos" />
+    <bpmn:sequenceFlow id="FC_3" sourceRef="C_Task_ValLog" targetRef="C_Task_BimLapangan" />
+    <bpmn:sequenceFlow id="FC_Lap" name="Laporan Terunggah" sourceRef="C_Task_UnggahLap" targetRef="C_Task_NilaiDos" />
+    <bpmn:sequenceFlow id="FC_NilaiDosDone" name="Nilai Dosen" sourceRef="C_Task_NilaiDos" targetRef="C_Task_RekapOp" />
+    <bpmn:sequenceFlow id="FC_NilaiMitraDone" name="Nilai Mitra" sourceRef="C_Task_NilaiMitra" targetRef="C_Task_RekapOp" />
+    <bpmn:sequenceFlow id="FC_Final" name="Nilai Rilis" sourceRef="C_Task_RekapOp" targetRef="C_EndMhs" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Process_CrossRoleCollab">
+    <bpmndi:BPMNPlane id="BPMNPlane_Process_CrossRoleCollab" bpmnElement="Collaboration_Process_CrossRoleCollab">
+      <bpmndi:BPMNShape id="Pool_Mahasiswa_di" bpmnElement="Pool_Mahasiswa" isHorizontal="true">
+        <dc:Bounds x="50" y="90" width="1100" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pool_Dosen_di" bpmnElement="Pool_Dosen" isHorizontal="true">
+        <dc:Bounds x="50" y="230" width="1100" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pool_MitraGuru_di" bpmnElement="Pool_MitraGuru" isHorizontal="true">
+        <dc:Bounds x="50" y="370" width="1100" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pool_Operator_di" bpmnElement="Pool_Operator" isHorizontal="true">
+        <dc:Bounds x="50" y="510" width="1100" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_StartMhs_di" bpmnElement="C_StartMhs">
+        <dc:Bounds x="100" y="140" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_Task_IsiJurnal_di" bpmnElement="C_Task_IsiJurnal">
+        <dc:Bounds x="370" y="125" width="130" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_Task_UnggahLap_di" bpmnElement="C_Task_UnggahLap">
+        <dc:Bounds x="660" y="125" width="130" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_EndMhs_di" bpmnElement="C_EndMhs">
+        <dc:Bounds x="1060" y="140" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_Task_ValLog_di" bpmnElement="C_Task_ValLog">
+        <dc:Bounds x="370" y="265" width="130" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_Task_SPDDosen_di" bpmnElement="C_Task_SPDDosen">
+        <dc:Bounds x="520" y="265" width="130" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_Task_NilaiDos_di" bpmnElement="C_Task_NilaiDos">
+        <dc:Bounds x="810" y="265" width="140" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_Task_BimLapangan_di" bpmnElement="C_Task_BimLapangan">
+        <dc:Bounds x="370" y="405" width="140" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_Task_NilaiMitra_di" bpmnElement="C_Task_NilaiMitra">
+        <dc:Bounds x="810" y="405" width="140" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_Task_PlotingOp_di" bpmnElement="C_Task_PlotingOp">
+        <dc:Bounds x="200" y="545" width="140" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_Task_ApprSPD_di" bpmnElement="C_Task_ApprSPD">
+        <dc:Bounds x="520" y="545" width="130" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_Task_RekapOp_di" bpmnElement="C_Task_RekapOp">
+        <dc:Bounds x="970" y="545" width="140" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="FC_1_di" bpmnElement="FC_1">
+        <di:waypoint x="136" y="158" />
+        <di:waypoint x="170" y="158" />
+        <di:waypoint x="170" y="577" />
+        <di:waypoint x="200" y="577" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="FC_Ploted_di" bpmnElement="FC_Ploted">
+        <di:waypoint x="340" y="577" />
+        <di:waypoint x="355" y="577" />
+        <di:waypoint x="355" y="158" />
+        <di:waypoint x="370" y="158" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="355" y="352" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="FC_2_di" bpmnElement="FC_2">
+        <di:waypoint x="435" y="190" />
+        <di:waypoint x="435" y="265" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="FC_SPD_di" bpmnElement="FC_SPD">
+        <di:waypoint x="500" y="297" />
+        <di:waypoint x="520" y="297" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="FC_SPDReq_di" bpmnElement="FC_SPDReq">
+        <di:waypoint x="585" y="330" />
+        <di:waypoint x="585" y="545" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="585" y="422" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="FC_SPDAppr_di" bpmnElement="FC_SPDAppr">
+        <di:waypoint x="650" y="577" />
+        <di:waypoint x="730" y="577" />
+        <di:waypoint x="730" y="297" />
+        <di:waypoint x="810" y="297" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="730" y="422" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="FC_3_di" bpmnElement="FC_3">
+        <di:waypoint x="435" y="330" />
+        <di:waypoint x="435" y="405" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="FC_Lap_di" bpmnElement="FC_Lap">
+        <di:waypoint x="790" y="158" />
+        <di:waypoint x="880" y="158" />
+        <di:waypoint x="880" y="265" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="835" y="196" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="FC_NilaiDosDone_di" bpmnElement="FC_NilaiDosDone">
+        <di:waypoint x="950" y="297" />
+        <di:waypoint x="1040" y="297" />
+        <di:waypoint x="1040" y="545" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="995" y="406" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="FC_NilaiMitraDone_di" bpmnElement="FC_NilaiMitraDone">
+        <di:waypoint x="950" y="437" />
+        <di:waypoint x="1010" y="437" />
+        <di:waypoint x="1010" y="545" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="980" y="476" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="FC_Final_di" bpmnElement="FC_Final">
+        <di:waypoint x="1040" y="545" />
+        <di:waypoint x="1078" y="545" />
+        <di:waypoint x="1078" y="176" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1059" y="345" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

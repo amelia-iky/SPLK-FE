@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckCircle2, ChevronDown, X } from 'lucide-react';
+import { CheckCircle2, ChevronDown, X, Plus } from 'lucide-react';
 import type { Program } from './ProgramTable';
 
 type Props = {
@@ -13,16 +13,16 @@ type Props = {
 
 const persyaratanProgram: Record<string, { nama: string; status: string }[]> = {
   Magang: [
-    { nama: 'Semester', status: 'Memenuhi' },
-    { nama: '190 SKS', status: 'Tidak Memenuhi' },
+    { nama: 'Semester Minimal (Semester 5)', status: 'Memenuhi' },
+    { nama: 'Jumlah SKS Minimal (110 SKS)', status: 'Memenuhi' },
   ],
   'Asistensi Mengajar': [
-    { nama: 'Microteaching', status: 'Memenuhi' },
-    { nama: '190 SKS', status: 'Tidak Memenuhi' },
+    { nama: 'Lulus Mata Kuliah Microteaching', status: 'Memenuhi' },
+    { nama: 'Jumlah SKS Minimal (110 SKS)', status: 'Memenuhi' },
   ],
   KKN: [
-    { nama: 'Jumlah SKS minimum', status: 'Memenuhi' },
-    { nama: 'Mata kuliah prasyarat', status: 'Tidak Memenuhi' },
+    { nama: 'Jumlah SKS Minimal (100 SKS)', status: 'Memenuhi' },
+    { nama: 'Mata Kuliah Prasyarat KKN', status: 'Memenuhi' },
   ],
 };
 
@@ -39,12 +39,20 @@ export default function ProgramRegistrationModal({
   if (!open) return null;
 
   const availablePrograms = programs.filter(
-    (program) => program.status !== 'Selesai',
+    (program) => program.status !== 'Sedang Berlangsung',
+  );
+
+  const selectedProgramObj = programs.find(
+    (program) => program.nama === selectedProgram,
   );
 
   const persyaratan = selectedProgram
     ? (persyaratanProgram[selectedProgram] ?? [])
     : [];
+
+  const allPrasyaratMet =
+    persyaratan.length > 0 &&
+    persyaratan.every((item) => item.status === 'Memenuhi');
 
   return (
     <div
@@ -56,6 +64,10 @@ export default function ProgramRegistrationModal({
         onClick={(event) => event.stopPropagation()}
       >
         <div className="mb-4 flex items-start justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+              <Plus size={17} />
+            </div>
           <div>
             <h2 className="text-base font-bold text-black sm:text-lg">
               Pilih Program
@@ -64,6 +76,7 @@ export default function ProgramRegistrationModal({
               Pilih salah satu program pembelajaran luar kampus yang akan anda
               ikuti.
             </p>
+          </div>
           </div>
 
           <button
@@ -100,6 +113,15 @@ export default function ProgramRegistrationModal({
                 }`}
               />
             </button>
+
+            {selectedProgramObj && (
+              <p className="mt-2 text-xs text-slate-600">
+                Periode Program:{' '}
+                <span className="font-semibold text-black">
+                  {selectedProgramObj.periode}
+                </span>
+              </p>
+            )}
 
             {dropdownOpen && (
               <div className="absolute left-0 right-0 top-full z-20 mt-0.5 overflow-hidden rounded-md border border-gray-200 bg-white shadow-lg">
@@ -194,11 +216,11 @@ export default function ProgramRegistrationModal({
           <button
             type="button"
             onClick={onSubmit}
-            disabled={!selectedProgram}
+            disabled={!selectedProgram || !allPrasyaratMet}
             className="inline-flex items-center gap-1.5 rounded-md bg-[#2453E6] px-3 py-2 text-[10px] font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:text-xs"
           >
             <CheckCircle2 size={13} />
-            Simpan Data
+            Daftar
           </button>
         </div>
       </div>

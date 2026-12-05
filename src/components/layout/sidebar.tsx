@@ -160,6 +160,12 @@ export default function Sidebar({ isOpen = true }: SidebarProps) {
       icon: MessagesSquare,
       path: '/am/mahasiswa/ruang-kolaboratif',
     },
+    {
+      id: 'penilaian-am',
+      label: 'Penilaian',
+      icon: ClipboardCheck,
+      path: '/am/mahasiswa/penilaian',
+    },
   ];
 
   const menuItems = isAM ? menuAM : isKKN ? menuKKN : menuMagang;
@@ -172,11 +178,15 @@ export default function Sidebar({ isOpen = true }: SidebarProps) {
 
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-30 flex h-screen w-61.25 shrink-0 flex-col bg-[#093060] text-white transition-transform duration-300 lg:static lg:translate-x-0 ${
-        isOpen ? 'translate-x-0' : '-translate-x-full'
+      className={`sticky top-0 flex h-screen min-h-0 shrink-0 flex-col overflow-hidden bg-[#093060] text-white transition-[width] duration-300 ${
+        isOpen ? 'w-[260px]' : 'w-[76px]'
       }`}
     >
-      <div className="flex items-center gap-3 px-4 pt-5 pb-4">
+      <div
+        className={`flex h-[74px] min-h-[74px] shrink-0 items-center gap-3 border-b border-white/10 ${
+          isOpen ? 'px-4' : 'justify-center px-2'
+        }`}
+      >
         <div className="flex h-10 w-10 shrink-0 items-center justify-center">
           <img
             src="/logo-undiksha.png"
@@ -200,30 +210,36 @@ export default function Sidebar({ isOpen = true }: SidebarProps) {
           />
         </div>
 
-        <div className="min-w-0 leading-tight">
-          <h1 className="truncate text-xs font-bold tracking-wide text-white">
-            Sistem Pembelajaran
-          </h1>
-          <p className="truncate text-xs font-normal text-blue-100">
-            Luar Kampus
-          </p>
-        </div>
+        {isOpen && (
+          <div className="min-w-0 leading-tight">
+            <h1 className="truncate text-xs font-bold tracking-wide text-white">
+              Sistem Pembelajaran
+            </h1>
+            <p className="truncate text-xs font-normal text-blue-100">
+              Luar Kampus
+            </p>
+          </div>
+        )}
       </div>
 
-      <div className="relative overflow-hidden bg-[#093060] px-4 py-4">
+      <div className="relative isolate shrink-0 overflow-hidden px-4 py-4">
         <img
           src="/sidebar.png"
           alt=""
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+          className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover"
           aria-hidden="true"
         />
 
         <div
-          className="pointer-events-none absolute inset-0 bg-[#093060]/20"
+          className="pointer-events-none absolute inset-0 -z-10 bg-[#093060]/20"
           aria-hidden="true"
         />
 
-        <div className="relative z-10 flex items-center gap-3">
+        <div
+          className={`relative z-10 flex items-center gap-3 ${
+            !isOpen ? 'justify-center' : ''
+          }`}
+        >
           <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm">
             {profile.photo ? (
               <img
@@ -236,22 +252,30 @@ export default function Sidebar({ isOpen = true }: SidebarProps) {
             )}
           </div>
 
-          <div className="min-w-0">
-            <p className="truncate text-xs font-bold text-white">
-              {profile.fullName}
-            </p>
-            <p className="truncate text-[11px] text-blue-200">Mahasiswa</p>
-          </div>
+          {isOpen && (
+            <div className="min-w-0">
+              <p className="truncate text-xs font-bold text-white">
+                {profile.fullName}
+              </p>
+              <p className="truncate text-[11px] text-blue-200">Mahasiswa</p>
+            </div>
+          )}
         </div>
       </div>
 
-      <div className="px-4 pt-5 pb-2">
-        <p className="text-[11px] font-normal tracking-wide text-white/70">
-          Menu
-        </p>
-      </div>
+      {isOpen && (
+        <div className="px-4 pt-5 pb-2">
+          <p className="text-[11px] font-normal tracking-wide text-white/70">
+            Menu
+          </p>
+        </div>
+      )}
 
-      <nav className="flex-1 space-y-1.5 overflow-y-auto px-3 pb-4">
+      <nav
+        className={`sidebar-menu-scroll min-h-0 flex-1 space-y-1.5 overflow-x-hidden overflow-y-auto px-3 pb-4 ${
+          !isOpen ? 'pt-3' : ''
+        }`}
+      >
         {menuItems.map((item) => {
           const Icon = item.icon;
 
@@ -265,17 +289,18 @@ export default function Sidebar({ isOpen = true }: SidebarProps) {
             <Link
               key={item.id}
               to={item.path}
+              title={!isOpen ? item.label : undefined}
               onClick={rememberProgram}
-              className={`group flex items-center rounded-lg px-3 py-3 text-xs transition-colors ${
+              className={`group flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-xs transition-colors ${
+                !isOpen ? 'justify-center' : ''
+              } ${
                 isActive
                   ? 'bg-[#7297C6] font-medium text-white shadow-xs'
                   : 'font-normal text-white hover:bg-white/10'
               }`}
             >
-              <div className="flex min-w-0 items-center gap-3">
-                <Icon className="h-4 w-4 shrink-0 text-white" />
-                <span className="truncate">{item.label}</span>
-              </div>
+              <Icon className="h-4 w-4 shrink-0 text-white" />
+              {isOpen && <span className="min-w-0 flex-1 truncate">{item.label}</span>}
             </Link>
           );
         })}

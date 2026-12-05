@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Process_DosenMagang" targetNamespace="http://bpmn.io/schema/bpmn" exporter="SPLK Architecture Analyzer" exporterVersion="1.0">
+  <bpmn:process id="Process_DosenMagang" name="Dosen Magang Workflow" isExecutable="false">
+    <bpmn:startEvent id="Start_DosMag" name="Dosen Magang Membuka Dashboard">
+      <bpmn:outgoing>F7_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_MhsBim" name="Buka Menu Bimbingan (Lihat Daftar Mahasiswa)">
+      <bpmn:incoming>F7_1</bpmn:incoming>
+      <bpmn:outgoing>F7_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_ValJurnal" name="Validasi Jurnal Harian Mahasiswa Bimbingan">
+      <bpmn:incoming>F7_2</bpmn:incoming>
+      <bpmn:outgoing>F7_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_ValLog" name="Validasi Logbook Mingguan Mahasiswa">
+      <bpmn:incoming>F7_3</bpmn:incoming>
+      <bpmn:outgoing>F7_4</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_Log" name="Logbook Disetujui?">
+      <bpmn:incoming>F7_4</bpmn:incoming>
+      <bpmn:outgoing>F7_Rev</bpmn:outgoing>
+      <bpmn:outgoing>F7_Appr</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_RevLog" name="Berikan Catatan Revisi ke Mahasiswa">
+      <bpmn:incoming>F7_Rev</bpmn:incoming>
+      <bpmn:outgoing>F7_Back</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_SPDMag" name="Pengajuan SPD Kunjungan Monitoring Mitra">
+      <bpmn:incoming>F7_Appr</bpmn:incoming>
+      <bpmn:outgoing>F7_5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_PeranNilai" name="Peran Penilaian?">
+      <bpmn:incoming>F7_5</bpmn:incoming>
+      <bpmn:outgoing>F7_Bim</bpmn:outgoing>
+      <bpmn:outgoing>F7_Uji</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_NilaiBim" name="Input Penilaian Pembimbing (Laporan Akhir)">
+      <bpmn:incoming>F7_Bim</bpmn:incoming>
+      <bpmn:outgoing>F7_EndBim</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_NilaiUji" name="Input Penilaian Penguji (Sidang Ujian Magang)">
+      <bpmn:incoming>F7_Uji</bpmn:incoming>
+      <bpmn:outgoing>F7_EndUji</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_DosMag" name="Tugas Pembimbingan &amp; Penilaian Selesai">
+      <bpmn:incoming>F7_EndBim</bpmn:incoming>
+      <bpmn:incoming>F7_EndUji</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F7_1" sourceRef="Start_DosMag" targetRef="Task_MhsBim" />
+    <bpmn:sequenceFlow id="F7_2" sourceRef="Task_MhsBim" targetRef="Task_ValJurnal" />
+    <bpmn:sequenceFlow id="F7_3" sourceRef="Task_ValJurnal" targetRef="Task_ValLog" />
+    <bpmn:sequenceFlow id="F7_4" sourceRef="Task_ValLog" targetRef="GW_Log" />
+    <bpmn:sequenceFlow id="F7_Rev" name="Perlu Revisi" sourceRef="GW_Log" targetRef="Task_RevLog" />
+    <bpmn:sequenceFlow id="F7_Back" sourceRef="Task_RevLog" targetRef="Task_ValLog" />
+    <bpmn:sequenceFlow id="F7_Appr" name="Disetujui" sourceRef="GW_Log" targetRef="Task_SPDMag" />
+    <bpmn:sequenceFlow id="F7_5" sourceRef="Task_SPDMag" targetRef="GW_PeranNilai" />
+    <bpmn:sequenceFlow id="F7_Bim" name="Pembimbing" sourceRef="GW_PeranNilai" targetRef="Task_NilaiBim" />
+    <bpmn:sequenceFlow id="F7_Uji" name="Penguji" sourceRef="GW_PeranNilai" targetRef="Task_NilaiUji" />
+    <bpmn:sequenceFlow id="F7_EndBim" sourceRef="Task_NilaiBim" targetRef="End_DosMag" />
+    <bpmn:sequenceFlow id="F7_EndUji" sourceRef="Task_NilaiUji" targetRef="End_DosMag" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Process_DosenMagang">
+    <bpmndi:BPMNPlane id="BPMNPlane_Process_DosenMagang" bpmnElement="Process_DosenMagang">
+      <bpmndi:BPMNShape id="Start_DosMag_di" bpmnElement="Start_DosMag">
+        <dc:Bounds x="60" y="220" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_MhsBim_di" bpmnElement="Task_MhsBim">
+        <dc:Bounds x="130" y="200" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ValJurnal_di" bpmnElement="Task_ValJurnal">
+        <dc:Bounds x="300" y="200" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ValLog_di" bpmnElement="Task_ValLog">
+        <dc:Bounds x="470" y="200" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Log_di" bpmnElement="GW_Log">
+        <dc:Bounds x="640" y="218" width="40" height="40" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RevLog_di" bpmnElement="Task_RevLog">
+        <dc:Bounds x="590" y="90" width="140" height="65" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SPDMag_di" bpmnElement="Task_SPDMag">
+        <dc:Bounds x="720" y="200" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_PeranNilai_di" bpmnElement="GW_PeranNilai">
+        <dc:Bounds x="890" y="218" width="40" height="40" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_NilaiBim_di" bpmnElement="Task_NilaiBim">
+        <dc:Bounds x="970" y="140" width="140" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_NilaiUji_di" bpmnElement="Task_NilaiUji">
+        <dc:Bounds x="970" y="260" width="140" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_DosMag_di" bpmnElement="End_DosMag">
+        <dc:Bounds x="1160" y="220" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F7_1_di" bpmnElement="F7_1">
+        <di:waypoint x="96" y="238" />
+        <di:waypoint x="130" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F7_2_di" bpmnElement="F7_2">
+        <di:waypoint x="270" y="238" />
+        <di:waypoint x="300" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F7_3_di" bpmnElement="F7_3">
+        <di:waypoint x="440" y="238" />
+        <di:waypoint x="470" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F7_4_di" bpmnElement="F7_4">
+        <di:waypoint x="610" y="238" />
+        <di:waypoint x="640" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F7_Rev_di" bpmnElement="F7_Rev">
+        <di:waypoint x="660" y="218" />
+        <di:waypoint x="660" y="155" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="660" y="171" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F7_Back_di" bpmnElement="F7_Back">
+        <di:waypoint x="590" y="122" />
+        <di:waypoint x="540" y="122" />
+        <di:waypoint x="540" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F7_Appr_di" bpmnElement="F7_Appr">
+        <di:waypoint x="680" y="238" />
+        <di:waypoint x="720" y="238" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="700" y="223" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F7_5_di" bpmnElement="F7_5">
+        <di:waypoint x="860" y="238" />
+        <di:waypoint x="890" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F7_Bim_di" bpmnElement="F7_Bim">
+        <di:waypoint x="910" y="218" />
+        <di:waypoint x="910" y="175" />
+        <di:waypoint x="970" y="175" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="940" y="181" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F7_Uji_di" bpmnElement="F7_Uji">
+        <di:waypoint x="910" y="258" />
+        <di:waypoint x="910" y="295" />
+        <di:waypoint x="970" y="295" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="940" y="261" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F7_EndBim_di" bpmnElement="F7_EndBim">
+        <di:waypoint x="1110" y="175" />
+        <di:waypoint x="1135" y="175" />
+        <di:waypoint x="1135" y="238" />
+        <di:waypoint x="1160" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F7_EndUji_di" bpmnElement="F7_EndUji">
+        <di:waypoint x="1110" y="295" />
+        <di:waypoint x="1135" y="295" />
+        <di:waypoint x="1135" y="238" />
+        <di:waypoint x="1160" y="238" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

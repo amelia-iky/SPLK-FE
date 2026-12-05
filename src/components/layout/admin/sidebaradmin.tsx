@@ -1,79 +1,214 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { UserRound, ChevronDown, ChevronRight } from 'lucide-react';
+
+import {
+  UserRound,
+  ChevronDown,
+  ChevronRight,
+} from 'lucide-react';
+
 import type { LucideIcon } from 'lucide-react';
+
 import { menuMagangAdmin } from './magang/menu';
+import { menuKKNAdmin } from './KKN/menu';
+import { menuAMAdmin } from './AM/menu';
 
 interface SidebarAdminProps {
   isOpen?: boolean;
+  program?: 'magang' | 'kkn' | 'am';
   activeMenu?: string;
   onMenuChange?: (menu: string) => void;
 }
 
-type MenuItem = {
+export type MenuItem = {
   label: string;
   icon: LucideIcon;
+  section?: string;
   children?: (string | MenuItem)[];
 };
 
-const menuItems = menuMagangAdmin as MenuItem[];
+// ==========================================
+// ROUTE MENU MAGANG (OPERATOR)
+// ==========================================
 
-const menuPaths: Record<string, string> = {
-  Dashboard: '/admin/magang/dashboard',
-  Periode: '/admin/magang/periode',
-  Tempat: '/admin/magang/tempat-magang',
-  Pengumuman: '/admin/magang/pengumuman',
-  'Surat perjalanan Dinas': '/admin/magang/spd',
-  'Kelola Peserta': '/admin/magang/manajemen',
-  Penilaian: '/admin/magang/penilaian',
-
-  'Data User': '/admin/magang/data-user',
-  'Data Dosen': '/admin/magang/data-dosen',
-  'Data Mahasiswa': '/admin/magang/data-mahasiswa',
-  'Data Mentor': '/admin/magang/data-mentor',
-
-  Penguji: '/admin/magang/data-instrumen-nilai/penguji',
-  Pemonitor: '/admin/magang/data-instrumen-nilai/pemonitor',
-  Mitra: '/admin/magang/data-instrumen-nilai/mitra',
-  Pembimbing: '/admin/magang/data-instrumen-nilai/pembimbing',
-
-  'Data Fakultas': '/admin/magang/data-fakultas',
-  'Data Jurusan': '/admin/magang/data-jurusan',
-  'Data Prodi': '/admin/magang/data-prodi',
-
-  Dokumen: '/admin/magang/surat',
-  'Jurnal Harian': '/admin/magang/jurnal-harian',
-  'Log Book Bimbingan': '/admin/magang/logbook-bimbingan',
-  Pengaturan: '/admin/magang/pengaturan',
-  'Sinkron User Perpus': '/admin/magang/set-mahasiswa',
-  'Log Aktivitas': '/admin/magang/log-aktivitas',
+const menuPathsMagang: Record<string, string> = {
+  Dashboard: '/operator/magang/dashboard',
+  Periode: '/operator/magang/periode',
+  Tempat: '/operator/magang/tempat-magang',
+  Pengumuman: '/operator/magang/pengumuman',
+  'Surat perjalanan Dinas': '/operator/magang/spd',
+  'Kelola Peserta': '/operator/magang/manajemen',
+  Penilaian: '/operator/magang/penilaian',
+  Dokumen: '/operator/magang/surat',
+  'Jurnal Harian': '/operator/magang/jurnal-harian',
+  'Log Book Bimbingan': '/operator/magang/logbook-bimbingan',
+  Pengaturan: '/operator/magang/pengaturan',
+  'Sinkron User Perpus': '/operator/magang/data-user',
+  'Log Aktivitas': '/operator/magang/log-aktivitas',
 };
+
+// ==========================================
+// ROUTE MENU KKN (OPERATOR)
+// ==========================================
+
+const menuPathsKKN: Record<string, string> = {
+  Dashboard: '/operator/kkn/dashboard',
+  Periode: '/operator/kkn/periode',
+  'Surat Perjalanan Dinas': '/operator/kkn/spd',
+  'Surat perjalanan Dinas': '/operator/kkn/spd',
+  SPD: '/operator/kkn/spd',
+  Pengumuman: '/operator/kkn/pengumuman',
+  'Running Text': '/operator/kkn/running-text',
+  Kabupaten: '/operator/kkn/lokasi-kkn/kabupaten',
+  Kecamatan: '/operator/kkn/lokasi-kkn/kecamatan',
+  DesaKelurahan: '/operator/kkn/lokasi-kkn/desa',
+};
+
+// ==========================================
+// ROUTE MENU ASISTENSI MENGAJAR (OPERATOR)
+// ==========================================
+
+const menuPathsAM: Record<string, string> = {
+  Dashboard: '/operator/am/dashboard',
+
+  // MASTER SEKOLAH
+  'Master Sekolah': '/operator/am/sekolah',
+  Sekolah: '/operator/am/sekolah',
+
+  // PENGATURAN
+  'Pengumuman Asistensi Mengajar': '/operator/am/pengumuman-asistensi-mengajar',
+  'Log Activity': '/operator/am/log-activity',
+
+  // MASTER ASISTENSI MENGAJAR
+  'Master Asistensi Mengajar': '/operator/am/master-asistensi',
+  'Jenis Asistensi Mengajar': '/operator/am/Jenis-Asistensi-Mengajar',
+  'Flag Jenis Asistensi Mengajar': '/operator/am/flag-jenis-asistensi-Mengajar',
+
+  // MASTER DATA
+  'Prasyarat Asistensi Mengajar': '/operator/am/Prasyarat-Asistensi-Mengajar',
+  'Jenis Berkas Asistensi Mengajar':
+    '/operator/am/Jenis-Berkas-Asistensi-Mengajar',
+  'Surat Perjalanan Dinas': '/operator/am/Surat-Perjalanan-Dinas',
+  'Periode Asistensi Mengajar': '/operator/am/periode-asistensi-mengajar',
+  'Pemetaan Sekolah': '/operator/am/pemetaan-sekolah',
+
+  'Pengaturan Indikator': '/operator/am/pengaturan-penilaian/indikator',
+  'Instrumen Penilaian Asistensi Mengajar':
+    '/operator/am/pengaturan-penilaian/instrumen',
+};
+
+// ==========================================
+// SIDEBAR OPERATOR
+// ==========================================
 
 export default function SidebarAdmin({
   isOpen = true,
-  activeMenu = 'Dashboard',
+  program = 'magang',
   onMenuChange,
 }: SidebarAdminProps) {
   const navigate = useNavigate();
   const location = useLocation();
+
   const menuScrollRef = useRef<HTMLElement>(null);
 
   const [expandedMenus, setExpandedMenus] = useState<string[]>([]);
+  const [collapsedMenus, setCollapsedMenus] = useState<string[]>([]);
 
+  // PILIH MENU BERDASARKAN PROGRAM
+  const menuItems: MenuItem[] =
+    program === 'kkn'
+      ? (menuKKNAdmin as MenuItem[])
+      : program === 'am'
+        ? (menuAMAdmin as MenuItem[])
+        : (menuMagangAdmin as MenuItem[]);
+
+  // PILIH ROUTE BERDASARKAN PROGRAM
+  const menuPaths =
+    program === 'kkn'
+      ? menuPathsKKN
+      : program === 'am'
+        ? menuPathsAM
+        : menuPathsMagang;
+
+  // RESET SCROLL SAAT PROGRAM BERUBAH
   useEffect(() => {
     if (menuScrollRef.current) {
       menuScrollRef.current.scrollTop = 0;
     }
-  }, []);
+  }, [program]);
 
-  const toggleMenu = (label: string) => {
+  // CEK MENU AKTIF
+  const isMenuActive = (label: string) => {
+    const path = menuPaths[label];
+    if (!path) return false;
+
+    const currentPath = location.pathname.replace(/\/+$/, '') || '/';
+    const targetPath = path.replace(/\/+$/, '') || '/';
+
+    if (
+      label === 'Master Sekolah' &&
+      (currentPath === '/operator/am/master-sekolah' ||
+        currentPath === '/operator/am/sekolah' ||
+        currentPath === '/admin/am/master-sekolah' ||
+        currentPath === '/admin/am/sekolah')
+    ) {
+      return true;
+    }
+
+    if (currentPath === targetPath) return true;
+
+    // Backward compatibility match (/admin/... vs /operator/...)
+    const altTarget = targetPath.replace(/^\/operator\//, '/admin/');
+    if (currentPath === altTarget) return true;
+
+    const opCurrent = currentPath.replace(/^\/admin\//, '/operator/');
+    if (opCurrent === targetPath) return true;
+
+    return false;
+  };
+
+  // CEK ANAK MENU AKTIF
+  const hasActiveChild = (item: MenuItem): boolean => {
+    if (!item.children) return false;
+
+    return item.children.some((child) => {
+      if (typeof child === 'string') {
+        return isMenuActive(child);
+      }
+
+      return isMenuActive(child.label) || hasActiveChild(child);
+    });
+  };
+
+  // TOGGLE MENU
+  const toggleMenu = (item: MenuItem) => {
+    const isActiveParent = hasActiveChild(item);
+
+    if (isActiveParent) {
+      setCollapsedMenus((current) =>
+        current.includes(item.label)
+          ? current.filter((label) => label !== item.label)
+          : [...current, item.label],
+      );
+      return;
+    }
+
     setExpandedMenus((current) =>
-      current.includes(label)
-        ? current.filter((item) => item !== label)
-        : [...current, label],
+      current.includes(item.label)
+        ? current.filter((label) => label !== item.label)
+        : [...current, item.label],
     );
   };
 
+  const isMenuExpanded = (item: MenuItem) => {
+    if (hasActiveChild(item)) {
+      return !collapsedMenus.includes(item.label);
+    }
+
+    return expandedMenus.includes(item.label);
+  };
+
+  // NAVIGASI
   const openMenu = (label: string) => {
     onMenuChange?.(label);
 
@@ -84,48 +219,35 @@ export default function SidebarAdmin({
     }
   };
 
-  const isMenuActive = (label: string) => {
-    const path = menuPaths[label];
-    if (path === undefined) return false;
-    return location.pathname === path;
-  };
-
-  const isAncestorActive = (item: MenuItem): boolean => {
-    if (!item.children) return false;
-    return item.children.some((child) => {
-      if (typeof child === 'string') {
-        const childPath = menuPaths[child];
-        return childPath !== undefined && location.pathname === childPath;
-      }
-      return isMenuActive(child.label) || isAncestorActive(child);
-    });
-  };
-
+  // RENDER MENU
   const renderMenu = (items: MenuItem[], level = 0) =>
     items.map((item) => {
       const Icon = item.icon;
       const children = item.children;
       const hasChildren = Boolean(children?.length);
-      const isExpanded = expandedMenus.includes(item.label);
-      const isActive = isMenuActive(item.label) || isAncestorActive(item);
+      const isExpanded = isMenuExpanded(item);
+
+      const isActive =
+        isMenuActive(item.label) || (hasChildren && hasActiveChild(item));
 
       return (
-        <div key={item.label}>
+        <div key={`${program}-${item.label}-${level}`}>
+          {/* MENU UTAMA DAN SUBMENU */}
           <button
             type="button"
             title={!isOpen ? item.label : undefined}
             onClick={() => {
               if (hasChildren) {
-                if (isOpen) toggleMenu(item.label);
+                if (isOpen) toggleMenu(item);
               } else {
                 openMenu(item.label);
               }
             }}
-            className={`group flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-left text-xs transition-colors ${
+            className={`group flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-xs transition-colors ${
               !isOpen ? 'justify-center' : ''
             } ${
               isActive
-                ? 'bg-[#7297C6] font-medium text-white shadow-xs'
+                ? 'bg-[#7297C6] font-medium text-white shadow-sm'
                 : 'font-normal text-white hover:bg-white/10'
             }`}
             style={
@@ -150,32 +272,23 @@ export default function SidebarAdmin({
             )}
           </button>
 
+          {/* SUBMENU BERTINGKAT */}
           {hasChildren && isExpanded && isOpen && (
             <div className="mt-1 space-y-1">
               {children!.map((child) => {
-                if (typeof child === 'string') {
-                  return (
-                    <button
-                      key={child}
-                      type="button"
-                      onClick={() => openMenu(child)}
-                      className={`flex min-h-[38px] w-full items-center gap-3 rounded-lg py-2 pr-2 text-left text-xs transition-colors ${
-                        activeMenu === child ||
-                        location.pathname === menuPaths[child]
-                          ? 'bg-[#7297C6] font-medium text-white'
-                          : 'text-white/80 hover:bg-white/10 hover:text-white'
-                      }`}
-                      style={{
-                        paddingLeft: `${24 + level * 16}px`,
-                      }}
-                    >
-                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
-                      <span className="leading-5">{child}</span>
-                    </button>
-                  );
-                }
+                const childItem: MenuItem =
+                  typeof child === 'string'
+                    ? {
+                        label: child,
+                        icon: item.icon,
+                      }
+                    : child;
 
-                return renderMenu([child], level + 1);
+                return (
+                  <div key={`${item.label}-${childItem.label}`}>
+                    {renderMenu([childItem], level + 1)}
+                  </div>
+                );
               })}
             </div>
           )}
@@ -183,13 +296,27 @@ export default function SidebarAdmin({
       );
     });
 
+  // PENGELOMPOKAN MENU
+  const dashboardItems = menuItems.filter((item) => item.label === 'Dashboard');
+  const otherItems = menuItems.filter((item) => item.label !== 'Dashboard');
+
+  const groupedSections =
+    program === 'am'
+      ? [
+          'MAIN',
+          'MASTER DATA',
+          'MASTER SEKOLAH',
+          'PENGATURAN',
+        ]
+      : ['MAIN', 'LOKASI'];
+
   return (
     <aside
       className={`sticky top-0 flex h-screen min-h-0 shrink-0 flex-col overflow-hidden bg-[#093060] text-white transition-[width] duration-300 ${
         isOpen ? 'w-[245px]' : 'w-[76px]'
       }`}
     >
-      {/* Logo */}
+      {/* LOGO */}
       <div
         className={`flex h-[74px] min-h-[74px] shrink-0 items-center gap-3 border-b border-white/10 ${
           isOpen ? 'px-4' : 'justify-center px-2'
@@ -208,12 +335,13 @@ export default function SidebarAdmin({
             <h1 className="truncate text-xs font-bold tracking-wide text-white">
               Sistem Pembelajaran
             </h1>
+
             <p className="truncate text-xs text-blue-100">Luar Kampus</p>
           </div>
         )}
       </div>
 
-      {/* Profil admin */}
+      {/* PROFIL OPERATOR */}
       <div className="relative isolate shrink-0 overflow-hidden px-4 py-4">
         <img
           src="/sidebar.png"
@@ -221,6 +349,7 @@ export default function SidebarAdmin({
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover"
         />
+
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[#093060]/20" />
 
         <div
@@ -235,55 +364,63 @@ export default function SidebarAdmin({
           {isOpen && (
             <div className="min-w-0">
               <p className="truncate text-xs font-bold text-white">
-                Admin Magang
+                {program === 'kkn'
+                  ? 'Operator KKN'
+                  : program === 'am'
+                    ? 'Operator Asistensi Mengajar'
+                    : 'Operator Magang'}
               </p>
+
               <p className="truncate text-[11px] text-blue-200">
-                Administrator
+                Operator
               </p>
             </div>
           )}
         </div>
       </div>
 
-      {/* Daftar menu */}
+      {/* DAFTAR MENU */}
       <nav
         ref={menuScrollRef}
-        className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain px-3 pb-4 pt-2"
+        className="sidebar-menu-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain px-3 pb-4 pt-2"
       >
-        {/* Dashboard — tanpa judul grup */}
-        <div className="space-y-1.5">
-          {renderMenu(menuItems.slice(0, 1))}
-        </div>
+        {program === 'magang' ? (
+          <>
+            <div className="space-y-1.5">{renderMenu(dashboardItems)}</div>
 
-        {/* MANAJEMEN MAGANG */}
-        <div className="mt-4 space-y-1.5">
-          {isOpen && (
-            <p className="px-1 pb-1 text-[10px] font-semibold uppercase tracking-widest text-white/40">
-              Manajemen Magang
-            </p>
-          )}
-          {renderMenu(menuItems.slice(1, 7))}
-        </div>
+            <div className="mt-4 space-y-1.5">
+              {isOpen && (
+                <p className="px-1 pb-1 text-[10px] font-semibold uppercase tracking-widest text-white/40">
+                  Manajemen Magang
+                </p>
+              )}
 
-        {/* MASTER DATA */}
-        <div className="mt-4 space-y-1.5">
-          {isOpen && (
-            <p className="px-1 pb-1 text-[10px] font-semibold uppercase tracking-widest text-white/40">
-              Master Data
-            </p>
-          )}
-          {renderMenu(menuItems.slice(7, 10))}
-        </div>
+              {renderMenu(otherItems)}
+            </div>
+          </>
+        ) : (
+          <div className="space-y-4">
+            {groupedSections.map((section) => {
+              const sectionItems = menuItems.filter(
+                (item) => item.section === section,
+              );
 
-        {/* MENU LAINNYA */}
-        <div className="mt-4 space-y-1.5">
-          {isOpen && (
-            <p className="px-1 pb-1 text-[10px] font-semibold uppercase tracking-widest text-white/40">
-              Menu Lainnya
-            </p>
-          )}
-          {renderMenu(menuItems.slice(10))}
-        </div>
+              if (sectionItems.length === 0) return null;
+
+              return (
+                <div key={section}>
+                  {isOpen && (
+                    <p className="px-1 pb-2 text-[10px] font-semibold uppercase tracking-widest text-white/40">
+                      {section}
+                    </p>
+                  )}
+
+                  <div className="space-y-1.5">{renderMenu(sectionItems)}</div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </nav>
     </aside>
   );

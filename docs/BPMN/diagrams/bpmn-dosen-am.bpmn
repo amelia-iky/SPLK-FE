@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Process_DosenAM" targetNamespace="http://bpmn.io/schema/bpmn" exporter="SPLK Architecture Analyzer" exporterVersion="1.0">
+  <bpmn:process id="Process_DosenAM" name="Dosen Asistensi Mengajar Workflow" isExecutable="false">
+    <bpmn:startEvent id="Start_DosAM" name="Dosen AM Membuka Dashboard Dosen AM">
+      <bpmn:outgoing>F10_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_AksesSekolah" name="Lihat Sekolah Binaan &amp; Daftar Mahasiswa AM">
+      <bpmn:incoming>F10_1</bpmn:incoming>
+      <bpmn:outgoing>F10_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_ExpandRow" name="Aktivitas Observasi: Expand Mahasiswa &amp; Cek Jurnal">
+      <bpmn:incoming>F10_2</bpmn:incoming>
+      <bpmn:outgoing>F10_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_TagihanAM" name="Modal Konfirmasi Tagihan (Set Lengkap / Belum)">
+      <bpmn:incoming>F10_3</bpmn:incoming>
+      <bpmn:outgoing>F10_4</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_DiskusiDaring" name="Modal Diskusi Daring &amp; Bagikan Link Vicon">
+      <bpmn:incoming>F10_4</bpmn:incoming>
+      <bpmn:outgoing>F10_5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_NilaiDosAM" name="Modal Penilaian: Masukkan Nilai Dosen (50%)">
+      <bpmn:incoming>F10_5</bpmn:incoming>
+      <bpmn:outgoing>F10_6</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_HitungAM" name="Kalkulasi Otomatis: (NilaiPamong*0.5)+(NilaiDosen*0.5)">
+      <bpmn:incoming>F10_6</bpmn:incoming>
+      <bpmn:outgoing>F10_7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_ProkerAM" name="Aktivitas Implementasi: Review Proker &amp; Modul Ajar">
+      <bpmn:incoming>F10_7</bpmn:incoming>
+      <bpmn:outgoing>F10_8</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_SPDDosAM" name="Booking SPD Kunjungan Sekolah Mitra &amp; Cek Status">
+      <bpmn:incoming>F10_8</bpmn:incoming>
+      <bpmn:outgoing>F10_Finish</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_DosAM" name="Pembimbingan &amp; Evaluasi AM Tuntas">
+      <bpmn:incoming>F10_Finish</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F10_1" sourceRef="Start_DosAM" targetRef="Task_AksesSekolah" />
+    <bpmn:sequenceFlow id="F10_2" sourceRef="Task_AksesSekolah" targetRef="Task_ExpandRow" />
+    <bpmn:sequenceFlow id="F10_3" sourceRef="Task_ExpandRow" targetRef="Task_TagihanAM" />
+    <bpmn:sequenceFlow id="F10_4" sourceRef="Task_TagihanAM" targetRef="Task_DiskusiDaring" />
+    <bpmn:sequenceFlow id="F10_5" sourceRef="Task_DiskusiDaring" targetRef="Task_NilaiDosAM" />
+    <bpmn:sequenceFlow id="F10_6" sourceRef="Task_NilaiDosAM" targetRef="Task_HitungAM" />
+    <bpmn:sequenceFlow id="F10_7" sourceRef="Task_HitungAM" targetRef="Task_ProkerAM" />
+    <bpmn:sequenceFlow id="F10_8" sourceRef="Task_ProkerAM" targetRef="Task_SPDDosAM" />
+    <bpmn:sequenceFlow id="F10_Finish" sourceRef="Task_SPDDosAM" targetRef="End_DosAM" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Process_DosenAM">
+    <bpmndi:BPMNPlane id="BPMNPlane_Process_DosenAM" bpmnElement="Process_DosenAM">
+      <bpmndi:BPMNShape id="Start_DosAM_di" bpmnElement="Start_DosAM">
+        <dc:Bounds x="50" y="220" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AksesSekolah_di" bpmnElement="Task_AksesSekolah">
+        <dc:Bounds x="120" y="200" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ExpandRow_di" bpmnElement="Task_ExpandRow">
+        <dc:Bounds x="290" y="200" width="150" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_TagihanAM_di" bpmnElement="Task_TagihanAM">
+        <dc:Bounds x="470" y="200" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DiskusiDaring_di" bpmnElement="Task_DiskusiDaring">
+        <dc:Bounds x="640" y="200" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_NilaiDosAM_di" bpmnElement="Task_NilaiDosAM">
+        <dc:Bounds x="810" y="200" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_HitungAM_di" bpmnElement="Task_HitungAM">
+        <dc:Bounds x="980" y="200" width="150" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ProkerAM_di" bpmnElement="Task_ProkerAM">
+        <dc:Bounds x="980" y="310" width="150" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SPDDosAM_di" bpmnElement="Task_SPDDosAM">
+        <dc:Bounds x="810" y="310" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_DosAM_di" bpmnElement="End_DosAM">
+        <dc:Bounds x="690" y="330" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F10_1_di" bpmnElement="F10_1">
+        <di:waypoint x="86" y="238" />
+        <di:waypoint x="120" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_2_di" bpmnElement="F10_2">
+        <di:waypoint x="260" y="238" />
+        <di:waypoint x="290" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_3_di" bpmnElement="F10_3">
+        <di:waypoint x="440" y="238" />
+        <di:waypoint x="470" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_4_di" bpmnElement="F10_4">
+        <di:waypoint x="610" y="238" />
+        <di:waypoint x="640" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_5_di" bpmnElement="F10_5">
+        <di:waypoint x="780" y="238" />
+        <di:waypoint x="810" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_6_di" bpmnElement="F10_6">
+        <di:waypoint x="950" y="238" />
+        <di:waypoint x="980" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_7_di" bpmnElement="F10_7">
+        <di:waypoint x="1055" y="275" />
+        <di:waypoint x="1055" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_8_di" bpmnElement="F10_8">
+        <di:waypoint x="980" y="347" />
+        <di:waypoint x="950" y="347" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_Finish_di" bpmnElement="F10_Finish">
+        <di:waypoint x="810" y="347" />
+        <di:waypoint x="726" y="347" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

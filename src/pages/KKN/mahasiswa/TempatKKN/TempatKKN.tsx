@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   MapPin,
   CheckCircle2,
@@ -12,189 +13,241 @@ import {
   LocateFixed,
   ArrowUpRight,
 } from 'lucide-react';
+import { kknService, pendaftaranService } from '../../../../services';
 
 export default function TempatKKN() {
+  const [namaDesa, setNamaDesa] = useState('Belum Ditentukan');
+  const [alamatDesa, setAlamatDesa] = useState('-');
+  const [kotaDesa, setKotaDesa] = useState('-');
+  const [kepalaDesa, setKepalaDesa] = useState('-');
+  const [kontakDesa, setKontakDesa] = useState('-');
+  const [kelompokNama, setKelompokNama] = useState('-');
+  const [confirmed, setConfirmed] = useState(false);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const res = await pendaftaranService.list({
+          jenis_program: 'kkn',
+          limit: 10,
+        });
+        const first = res.data[0];
+        if (!first) return;
+        const detail = await pendaftaranService.getById(first.id);
+        if (detail.tempat_program) {
+          setNamaDesa(detail.tempat_program.nama);
+          setAlamatDesa(detail.tempat_program.alamat || '-');
+          setKotaDesa(detail.tempat_program.kota || '-');
+          setConfirmed(true);
+        }
+        if (detail.pembimbing_lapangan) {
+          setKepalaDesa(detail.pembimbing_lapangan.nama);
+          setKontakDesa(detail.pembimbing_lapangan.kontak || '-');
+        }
+        if (detail.kelompok_kkn) {
+          setKelompokNama(detail.kelompok_kkn.nama_kelompok);
+          const klp = await kknService
+            .getKelompok(detail.kelompok_kkn.id)
+            .catch(() => null);
+          if (klp) {
+            setNamaDesa(klp.nama_tempat || detail.tempat_program?.nama || '-');
+            if (klp.nama_pembimbing_lapangan) {
+              setKepalaDesa(klp.nama_pembimbing_lapangan);
+            }
+          }
+        }
+      } catch {
+        // biarkan nilai default kosong jika belum terdaftar
+      }
+    })();
+  }, []);
+
   return (
-    <div className="min-h-screen bg-[#F8FAFC] px-6 py-6 md:px-8">
-      <div className="mb-5">
-        <h1 className="text-lg font-bold tracking-tight text-slate-800">
-          Informasi Penempatan KKN
-        </h1>
-        <p className="mt-2 text-sm text-slate-500">
-          Informasi tempat Anda akan melaksanakan program KKN.
-        </p>
-      </div>
+    <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
+      <div className="w-full">
+        {/* JUDUL HALAMAN */}
+        <div className="mb-5">
+          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
+            Informasi Penempatan KKN
+          </h1>
+          <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
+            Informasi tempat Anda akan melaksanakan program KKN.
+          </p>
+        </div>
 
-      <div className="overflow-hidden rounded-xl border border-blue-300 bg-white shadow-[0_4px_12px_rgba(15,23,42,0.12)]">
-        <div className="flex flex-col gap-4 p-4 md:p-5">
-          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-                <MapPin size={21} />
-              </div>
+        {/* CARD PENEMPATAN */}
+        <div className="overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
+          <div className="flex flex-col gap-4 p-4 sm:p-5">
+            <div className="flex flex-col justify-between gap-3 border-b border-[#E8EEF7] pb-4 sm:flex-row sm:items-center">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                  <MapPin size={20} />
+                </div>
 
-              <div>
-                <h2 className="text-sm font-bold text-slate-800">Desa BAKAS</h2>
-                <p className="mt-1 text-xs text-slate-500">
-                  Kecamatan Banjarangkan, Kabupaten Klungkung, Provinsi Bali
-                </p>
-              </div>
-            </div>
-
-            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-semibold text-emerald-600">
-              <CheckCircle2 size={12} />
-              Penempatan Terkonfirmasi
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.35fr_1fr]">
-            <div className="min-w-0">
-              <div className="mb-4">
-                <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Rincian Wilayah & Administrasi Desa
-                </h3>
-              </div>
-
-              <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
-                <InfoItem label="Nama Desa" value="Desa BAKAS" />
-
-                <InfoItem label="Kecamatan" value="Banjarangkan" />
-
-                <InfoItem label="Kabupaten" value="Klungkung" />
-
-                <InfoItem
-                  label="Nama Kepala Desa"
-                  value="Kepala Desa Dummy"
-                  detail="5105020005"
-                  icon={<UserRound size={12} />}
-                />
-
-                <InfoItem
-                  label="Telepon / No. HP Kantor"
-                  value="0815000044351"
-                  icon={<Phone size={12} />}
-                />
-
-                <InfoItem
-                  label="Estimasi Jarak dari Kampus"
-                  value="~82 km (Undiksha Singaraja)"
-                  icon={<Navigation size={12} />}
-                />
-              </div>
-
-              <div className="mt-5">
-                <h3 className="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Alamat Kantor Desa / Posko Utama
-                </h3>
-
-                <div className="flex gap-2 rounded-lg border border-blue-300 bg-slate-50 p-3">
-                  <Building2
-                    size={15}
-                    className="mt-0.5 shrink-0 text-slate-500"
-                  />
-
-                  <p className="text-[11px] leading-relaxed text-slate-600">
-                    Jl. Raya Bakas, Banjarangkan, Kabupaten Klungkung, Bali
-                    80752 (Kompleks Balai Serbaguna Banjar Dinas Kanginan).
+                <div>
+                  <h2 className="text-[13px] font-bold text-[#172943]">
+                    {namaDesa}
+                  </h2>
+                  <p className="mt-0.5 text-[11px] text-[#71819B]">
+                    {kotaDesa} {kelompokNama !== '-' ? `• ${kelompokNama}` : ''}
                   </p>
                 </div>
               </div>
+
+              <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[9px] font-semibold text-emerald-600">
+                <CheckCircle2 size={12} />
+                {confirmed ? 'Penempatan Terkonfirmasi' : 'Belum Ditempatkan'}
+              </span>
             </div>
 
-            <div className="min-w-0">
-              <div className="mb-3 flex items-center justify-between gap-2">
-                <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Peta Lokasi Posko Utama
-                </h3>
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.35fr_1fr]">
+              <div className="min-w-0">
+                <div className="mb-3">
+                  <h3 className="text-[10px] font-bold uppercase tracking-wider text-[#52627A]">
+                    Rincian Wilayah & Administrasi Desa
+                  </h3>
+                </div>
 
-                <span className="flex items-center gap-1 text-[9px] font-medium text-emerald-600">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  GPS Akurat
-                </span>
-              </div>
+                <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+                  <InfoItem label="Nama Desa" value={namaDesa} />
 
-              <div className="relative h-[240px] overflow-hidden rounded-lg border border-blue-300 bg-[#e8edf3] shadow-[0_4px_12px_rgba(15,23,42,0.15)]">
-                <MapBackground />
+                  <InfoItem label="Kelompok KKN" value={kelompokNama} />
 
-                <div className="absolute left-1/2 top-[43%] -translate-x-1/2 -translate-y-1/2">
-                  <div className="mb-2 whitespace-nowrap rounded bg-slate-800 px-3 py-1.5 text-[10px] font-semibold text-white shadow-lg">
-                    Posko KKN Desa Bakas
-                  </div>
+                  <InfoItem label="Wilayah / Kabupaten" value={kotaDesa} />
 
-                  <MapPin
-                    size={31}
-                    fill="#ef4444"
-                    className="mx-auto text-red-600 drop-shadow-md"
+                  <InfoItem
+                    label="Nama Kepala Desa"
+                    value={kepalaDesa}
+                    icon={<UserRound size={12} />}
+                  />
+
+                  <InfoItem
+                    label="Telepon / No. HP Kantor"
+                    value={kontakDesa}
+                    icon={<Phone size={12} />}
+                  />
+
+                  <InfoItem
+                    label="Alamat Lokasi"
+                    value={alamatDesa}
+                    icon={<Navigation size={12} />}
                   />
                 </div>
 
-                <div className="absolute left-2 top-2 flex flex-col overflow-hidden rounded border border-blue-300 bg-white shadow-lg">
-                  <button
-                    type="button"
-                    aria-label="Perbesar peta"
-                    className="border-b border-blue-200 p-2 text-slate-600 hover:bg-slate-50"
-                  >
-                    <Plus size={14} />
-                  </button>
+                <div className="mt-5">
+                  <h3 className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[#52627A]">
+                    Alamat Kantor Desa / Posko Utama
+                  </h3>
 
-                  <button
-                    type="button"
-                    aria-label="Perkecil peta"
-                    className="p-2 text-slate-600 hover:bg-slate-50"
-                  >
-                    <Minus size={14} />
-                  </button>
-                </div>
+                  <div className="flex gap-2 rounded-lg border border-[#B8CCFF] bg-[#F8FAFD] p-3">
+                    <Building2
+                      size={15}
+                      className="mt-0.5 shrink-0 text-[#3569F6]"
+                    />
 
-                <div className="absolute bottom-2 right-2 flex items-center gap-2">
-                  <button
-                    type="button"
-                    className="flex items-center gap-1 rounded bg-white px-2 py-1.5 text-[10px] text-slate-700 shadow-lg hover:bg-slate-50"
-                  >
-                    <LocateFixed size={12} />
-                    Pusatkan
-                  </button>
-
-                  <button
-                    type="button"
-                    aria-label="Perbesar tampilan peta"
-                    className="rounded bg-white p-1.5 text-slate-700 shadow-lg hover:bg-slate-50"
-                  >
-                    <Maximize size={13} />
-                  </button>
-                </div>
-
-                <div className="absolute bottom-1 left-2 text-[8px] text-slate-500">
-                  Peta ilustrasi
+                    <p className="text-[11px] leading-relaxed text-[#465670]">
+                      Jl. Raya Bakas, Banjarangkan, Kabupaten Klungkung, Bali
+                      80752 (Kompleks Balai Serbaguna Banjar Dinas Kanginan).
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              <div className="mt-3 flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
-                <div className="flex items-start gap-1.5 text-[10px] text-red-500">
-                  <MapPin size={12} className="mt-0.5 shrink-0" />
-                  <span>Lat: -8.58234, Long: 115.38921</span>
+              <div className="min-w-0">
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <h3 className="text-[10px] font-bold uppercase tracking-wider text-[#52627A]">
+                    Peta Lokasi Posko Utama
+                  </h3>
+
+                  <span className="flex items-center gap-1 text-[9px] font-semibold text-emerald-600">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    GPS Akurat
+                  </span>
                 </div>
 
-                <p className="text-[10px] italic text-slate-400 sm:max-w-[145px]">
-                  Titik posko induk KKN Desa Bakas
-                </p>
-              </div>
+                <div className="relative h-[240px] overflow-hidden rounded-lg border border-[#B8CCFF] bg-[#e8edf3] shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
+                  <MapBackground />
 
-              <button
-                type="button"
-                onClick={() =>
-                  window.open(
-                    'https://www.google.com/maps/search/?api=1&query=-8.58234,115.38921',
-                    '_blank',
-                    'noopener,noreferrer',
-                  )
-                }
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-blue-200 bg-white px-4 py-2.5 text-xs font-semibold text-blue-600 shadow-md transition hover:bg-blue-50 hover:shadow-lg"
-              >
-                <Map size={15} />
-                Buka di Google Maps
-                <ArrowUpRight size={14} />
-              </button>
+                  <div className="absolute left-1/2 top-[43%] -translate-x-1/2 -translate-y-1/2">
+                    <div className="mb-2 whitespace-nowrap rounded bg-[#172943] px-2.5 py-1 text-[10px] font-semibold text-white shadow-md">
+                      Posko KKN Desa Bakas
+                    </div>
+
+                    <MapPin
+                      size={31}
+                      fill="#ef4444"
+                      className="mx-auto text-red-600 drop-shadow-md"
+                    />
+                  </div>
+
+                  <div className="absolute left-2 top-2 flex flex-col overflow-hidden rounded border border-[#B8CCFF] bg-white shadow-sm">
+                    <button
+                      type="button"
+                      aria-label="Perbesar peta"
+                      className="border-b border-[#E8EEF7] p-2 text-[#52627A] hover:bg-[#F4F7FC]"
+                    >
+                      <Plus size={14} />
+                    </button>
+
+                    <button
+                      type="button"
+                      aria-label="Perkecil peta"
+                      className="p-2 text-[#52627A] hover:bg-[#F4F7FC]"
+                    >
+                      <Minus size={14} />
+                    </button>
+                  </div>
+
+                  <div className="absolute bottom-2 right-2 flex items-center gap-2">
+                    <button
+                      type="button"
+                      className="flex items-center gap-1 rounded border border-[#DCE5F1] bg-white px-2 py-1.5 text-[10px] font-semibold text-[#52627A] shadow-sm hover:bg-[#F4F7FC]"
+                    >
+                      <LocateFixed size={12} />
+                      Pusatkan
+                    </button>
+
+                    <button
+                      type="button"
+                      aria-label="Perbesar tampilan peta"
+                      className="rounded border border-[#DCE5F1] bg-white p-1.5 text-[#52627A] shadow-sm hover:bg-[#F4F7FC]"
+                    >
+                      <Maximize size={13} />
+                    </button>
+                  </div>
+
+                  <div className="absolute bottom-1 left-2 text-[8px] text-[#71819B]">
+                    Peta ilustrasi
+                  </div>
+                </div>
+
+                <div className="mt-3 flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
+                  <div className="flex items-start gap-1.5 text-[10px] text-red-500">
+                    <MapPin size={12} className="mt-0.5 shrink-0" />
+                    <span>Lat: -8.58234, Long: 115.38921</span>
+                  </div>
+
+                  <p className="text-[10px] italic text-[#8291A8] sm:max-w-[145px]">
+                    Titik posko induk KKN Desa Bakas
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    window.open(
+                      'https://www.google.com/maps/search/?api=1&query=-8.58234,115.38921',
+                      '_blank',
+                      'noopener,noreferrer',
+                    )
+                  }
+                  className="mt-4 inline-flex h-9 w-full items-center justify-center gap-2 rounded-md border border-[#B8CCFF] bg-white px-4 text-[10px] font-semibold text-[#3569F6] shadow-sm transition hover:bg-[#EEF4FF]"
+                >
+                  <Map size={14} />
+                  Buka di Google Maps
+                  <ArrowUpRight size={13} />
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -216,20 +269,22 @@ function InfoItem({
 }) {
   return (
     <div className="min-w-0">
-      <p className="mb-1.5 text-[9px] font-bold uppercase tracking-wider text-slate-400">
+      <p className="mb-1 text-[9px] font-bold uppercase tracking-wider text-[#8291A8]">
         {label}
       </p>
 
       <div className="flex items-start gap-1.5">
-        {icon && <span className="mt-0.5 shrink-0 text-slate-400">{icon}</span>}
+        {icon && (
+          <span className="mt-0.5 shrink-0 text-[#8EA3C0]">{icon}</span>
+        )}
 
         <div className="min-w-0">
-          <p className="break-words text-[11px] font-semibold text-slate-800">
+          <p className="break-words text-[11px] font-semibold text-[#172943]">
             {value}
           </p>
 
           {detail && (
-            <p className="mt-1 text-[10px] text-slate-500">{detail}</p>
+            <p className="mt-0.5 text-[10px] text-[#71819B]">{detail}</p>
           )}
         </div>
       </div>

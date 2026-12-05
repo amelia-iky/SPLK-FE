@@ -6,8 +6,6 @@ import {
   FileText,
   BriefcaseBusiness,
   SquarePen,
-  UsersRound,
-  Database,
   BookOpen,
   NotebookText,
   Settings,
@@ -25,27 +23,8 @@ export const menuMagangAdmin = [
   { label: 'Kelola Peserta', icon: BriefcaseBusiness },
   { label: 'Penilaian', icon: SquarePen },
   {
-    label: 'Master Data User',
-    icon: UsersRound,
-    children: ['Data User', 'Data Dosen', 'Data Mahasiswa', 'Data Mentor'],
-  },
-  {
     label: 'Dokumen',
     icon: BookOpen,
-  },
-  {
-    label: 'Master Data',
-    icon: Database,
-    children: [
-      {
-        label: 'Data Instrumen Nilai',
-        icon: ClipboardList,
-        children: ['Penguji', 'Pemonitor', 'Mitra', 'Pembimbing'],
-      },
-      'Data Fakultas',
-      'Data Jurusan',
-      'Data Prodi',
-    ],
   },
   { label: 'Jurnal Harian', icon: NotebookText },
   { label: 'Log Book Bimbingan', icon: ClipboardList },

@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Process_AdminMaster" targetNamespace="http://bpmn.io/schema/bpmn" exporter="SPLK Architecture Analyzer" exporterVersion="1.0">
+  <bpmn:process id="Process_AdminMaster" name="Admin Master Data Lifecycle" isExecutable="false">
+    <bpmn:startEvent id="Start_Admin" name="Admin Membuka Modul Master Data">
+      <bpmn:outgoing>F2_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_Menu" name="Pilih Kategori Master Data di Sidebar">
+      <bpmn:incoming>F2_1</bpmn:incoming>
+      <bpmn:outgoing>F2_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_Kat" name="Kategori Data?">
+      <bpmn:incoming>F2_2</bpmn:incoming>
+      <bpmn:outgoing>F2_Akad</bpmn:outgoing>
+      <bpmn:outgoing>F2_User</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_Fak" name="Kelola Master Fakultas (CRUD, Search, Pagination)">
+      <bpmn:incoming>F2_Akad</bpmn:incoming>
+      <bpmn:outgoing>F2_J1</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Jur" name="Kelola Master Jurusan (CRUD, Relasi Fakultas)">
+      <bpmn:incoming>F2_J1</bpmn:incoming>
+      <bpmn:outgoing>F2_J2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Prodi" name="Kelola Master Program Studi (Jenjang D3/S1)">
+      <bpmn:incoming>F2_J2</bpmn:incoming>
+      <bpmn:outgoing>F2_EndAkad</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Mhs" name="Kelola Mahasiswa (Import Excel, CRUD, Filter Prodi)">
+      <bpmn:incoming>F2_User</bpmn:incoming>
+      <bpmn:outgoing>F2_U1</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Dos" name="Kelola Data Dosen &amp; Pembimbing (CRUD, NIP, Status)">
+      <bpmn:incoming>F2_U1</bpmn:incoming>
+      <bpmn:outgoing>F2_U2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Pend" name="Kelola Data Pendamping (Guru Pamong / Mentor Mitra)">
+      <bpmn:incoming>F2_U2</bpmn:incoming>
+      <bpmn:outgoing>F2_U3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Op" name="Kelola Akun Operator Program (Magang, KKN, AM)">
+      <bpmn:incoming>F2_U3</bpmn:incoming>
+      <bpmn:outgoing>F2_EndUser</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_Sync" name="Sinkronisasi &amp; Simpan State Master Data">
+      <bpmn:incoming>F2_EndAkad</bpmn:incoming>
+      <bpmn:incoming>F2_EndUser</bpmn:incoming>
+      <bpmn:outgoing>F2_Finish</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_Admin" name="Master Data Terbarui">
+      <bpmn:incoming>F2_Finish</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F2_1" sourceRef="Start_Admin" targetRef="Task_Menu" />
+    <bpmn:sequenceFlow id="F2_2" sourceRef="Task_Menu" targetRef="GW_Kat" />
+    <bpmn:sequenceFlow id="F2_Akad" name="Akademik" sourceRef="GW_Kat" targetRef="Task_Fak" />
+    <bpmn:sequenceFlow id="F2_J1" sourceRef="Task_Fak" targetRef="Task_Jur" />
+    <bpmn:sequenceFlow id="F2_J2" sourceRef="Task_Jur" targetRef="Task_Prodi" />
+    <bpmn:sequenceFlow id="F2_EndAkad" sourceRef="Task_Prodi" targetRef="Task_Sync" />
+    <bpmn:sequenceFlow id="F2_User" name="Pengguna" sourceRef="GW_Kat" targetRef="Task_Mhs" />
+    <bpmn:sequenceFlow id="F2_U1" sourceRef="Task_Mhs" targetRef="Task_Dos" />
+    <bpmn:sequenceFlow id="F2_U2" sourceRef="Task_Dos" targetRef="Task_Pend" />
+    <bpmn:sequenceFlow id="F2_U3" sourceRef="Task_Pend" targetRef="Task_Op" />
+    <bpmn:sequenceFlow id="F2_EndUser" sourceRef="Task_Op" targetRef="Task_Sync" />
+    <bpmn:sequenceFlow id="F2_Finish" sourceRef="Task_Sync" targetRef="End_Admin" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Process_AdminMaster">
+    <bpmndi:BPMNPlane id="BPMNPlane_Process_AdminMaster" bpmnElement="Process_AdminMaster">
+      <bpmndi:BPMNShape id="Start_Admin_di" bpmnElement="Start_Admin">
+        <dc:Bounds x="60" y="240" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Menu_di" bpmnElement="Task_Menu">
+        <dc:Bounds x="140" y="220" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Kat_di" bpmnElement="GW_Kat">
+        <dc:Bounds x="320" y="238" width="40" height="40" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Fak_di" bpmnElement="Task_Fak">
+        <dc:Bounds x="420" y="120" width="150" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Jur_di" bpmnElement="Task_Jur">
+        <dc:Bounds x="600" y="120" width="150" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Prodi_di" bpmnElement="Task_Prodi">
+        <dc:Bounds x="780" y="120" width="150" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Mhs_di" bpmnElement="Task_Mhs">
+        <dc:Bounds x="420" y="310" width="150" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Dos_di" bpmnElement="Task_Dos">
+        <dc:Bounds x="600" y="310" width="150" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Pend_di" bpmnElement="Task_Pend">
+        <dc:Bounds x="780" y="310" width="150" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Op_di" bpmnElement="Task_Op">
+        <dc:Bounds x="780" y="410" width="150" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Sync_di" bpmnElement="Task_Sync">
+        <dc:Bounds x="970" y="220" width="140" height="75" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Admin_di" bpmnElement="End_Admin">
+        <dc:Bounds x="1140" y="240" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F2_1_di" bpmnElement="F2_1">
+        <di:waypoint x="96" y="258" />
+        <di:waypoint x="140" y="258" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F2_2_di" bpmnElement="F2_2">
+        <di:waypoint x="280" y="258" />
+        <di:waypoint x="320" y="258" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F2_Akad_di" bpmnElement="F2_Akad">
+        <di:waypoint x="340" y="238" />
+        <di:waypoint x="340" y="155" />
+        <di:waypoint x="420" y="155" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="380" y="181" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F2_J1_di" bpmnElement="F2_J1">
+        <di:waypoint x="570" y="155" />
+        <di:waypoint x="600" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F2_J2_di" bpmnElement="F2_J2">
+        <di:waypoint x="750" y="155" />
+        <di:waypoint x="780" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F2_EndAkad_di" bpmnElement="F2_EndAkad">
+        <di:waypoint x="930" y="155" />
+        <di:waypoint x="950" y="155" />
+        <di:waypoint x="950" y="258" />
+        <di:waypoint x="970" y="258" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F2_User_di" bpmnElement="F2_User">
+        <di:waypoint x="340" y="278" />
+        <di:waypoint x="340" y="345" />
+        <di:waypoint x="420" y="345" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="380" y="296" width="60" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F2_U1_di" bpmnElement="F2_U1">
+        <di:waypoint x="570" y="345" />
+        <di:waypoint x="600" y="345" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F2_U2_di" bpmnElement="F2_U2">
+        <di:waypoint x="750" y="345" />
+        <di:waypoint x="780" y="345" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F2_U3_di" bpmnElement="F2_U3">
+        <di:waypoint x="855" y="380" />
+        <di:waypoint x="855" y="410" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F2_EndUser_di" bpmnElement="F2_EndUser">
+        <di:waypoint x="930" y="445" />
+        <di:waypoint x="950" y="445" />
+        <di:waypoint x="950" y="258" />
+        <di:waypoint x="970" y="258" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F2_Finish_di" bpmnElement="F2_Finish">
+        <di:waypoint x="1110" y="258" />
+        <di:waypoint x="1140" y="258" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

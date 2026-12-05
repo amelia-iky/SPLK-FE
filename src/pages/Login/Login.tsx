@@ -1,6 +1,100 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
+import { ApiError, authService, userService } from '../../services';
+import type { BackendRole, MeResponse } from '../../types/api';
+
+function resolveSessionFromJabatan(
+  jabatan?: string,
+): { userRole: string; redirectTo: string; operatorProgram?: 'magang' | 'kkn' | 'am' } | null {
+  const j = (jabatan || '').trim().toLowerCase();
+  if (!j) return null;
+
+  if (j.includes('pic') || j.includes('kejur')) {
+    return {
+      userRole: 'pic_magang',
+      redirectTo: '/magang/pic/dashboard',
+    };
+  }
+  if (j.includes('kkn')) {
+    return {
+      userRole: 'operator',
+      operatorProgram: 'kkn',
+      redirectTo: '/operator/kkn/dashboard',
+    };
+  }
+  if (j.includes('asistensi') || /\bam\b/.test(j)) {
+    return {
+      userRole: 'operator',
+      operatorProgram: 'am',
+      redirectTo: '/operator/am/dashboard',
+    };
+  }
+  if (j.includes('magang') || j.includes('operator')) {
+    return {
+      userRole: 'operator',
+      operatorProgram: 'magang',
+      redirectTo: '/operator/magang/dashboard',
+    };
+  }
+  return null;
+}
+
+function resolveFrontendSession(
+  roles: BackendRole[],
+  identifier: string,
+  jabatan?: string,
+): { userRole: string; redirectTo: string; operatorProgram?: 'magang' | 'kkn' | 'am' } {
+  const primaryRole = roles[0];
+
+  if (roles.includes('admin') || primaryRole === 'admin') {
+    return {
+      userRole: 'admin',
+      redirectTo: '/admin/master-data/mahasiswa',
+    };
+  }
+
+  if (roles.includes('mahasiswa') || primaryRole === 'mahasiswa') {
+    return {
+      userRole: 'mahasiswa',
+      redirectTo: '/pendaftaran-program',
+    };
+  }
+
+  if (primaryRole === 'pegawai') {
+    const byJabatan = resolveSessionFromJabatan(jabatan);
+    if (byJabatan) return byJabatan;
+
+    return {
+      userRole: 'operator',
+      operatorProgram: 'magang',
+      redirectTo: '/operator/magang/dashboard',
+    };
+  }
+
+  if (primaryRole === 'dosen') {
+    const lower = identifier.toLowerCase();
+    if (lower.includes('kkn')) {
+      return { userRole: 'dosen_kkn', redirectTo: '/kkn/dosen/dashboard' };
+    }
+    if (lower.includes('am')) {
+      return { userRole: 'dosen_am', redirectTo: '/am/dosen/dashboard' };
+    }
+    return { userRole: 'dosen', redirectTo: '/magang/dosen/dashboard' };
+  }
+
+  if (primaryRole === 'pembimbing_lapangan') {
+    return {
+      userRole: 'guru_am',
+      redirectTo: '/am/guru/dashboard',
+    };
+  }
+
+  return {
+    userRole: 'mahasiswa',
+    redirectTo: '/pendaftaran-program',
+  };
+}
 
 export default function Login() {
   const navigate = useNavigate();
@@ -9,38 +103,81 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleLogin = (event: FormEvent<HTMLFormElement>) => {
+  const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError('');
 
-    const normalizedEmail = email.trim().toLowerCase();
+    const identifier = email.trim();
+    const normalizedEmail = identifier.toLowerCase();
 
-    // Login mahasiswa
-    if (
-      normalizedEmail === 'mahasiswa@undiksha.ac.id' &&
-      password === 'mahasiswa123'
-    ) {
-      sessionStorage.setItem('user-role', 'mahasiswa');
-      sessionStorage.setItem('user-email', normalizedEmail);
-
-      sessionStorage.removeItem('admin-program');
-
-      navigate('/pendaftaran-program');
+    if (!identifier || !password) {
+      setError('Username/email dan password wajib diisi.');
       return;
     }
 
-    // Login Admin Magang
-    if (normalizedEmail === 'admin@undiksha.ac.id' && password === 'admin123') {
-      sessionStorage.setItem('user-role', 'admin');
-      sessionStorage.setItem('user-email', normalizedEmail);
-      sessionStorage.setItem('admin-program', 'magang');
+    setIsLoading(true);
+    try {
+      const loginRes = await authService.login({
+        username: identifier,
+        email: identifier.includes('@') ? normalizedEmail : undefined,
+        password,
+      });
 
-      navigate('/admin/magang/dashboard');
+      let me: MeResponse | null = null;
+      let jabatan: string | undefined;
+      try {
+        me = await authService.getMe();
+        if (
+          me?.profiles?.id_pegawai &&
+          (loginRes.user.roles.includes('admin') || loginRes.user.roles.includes('pegawai'))
+        ) {
+          const peg = await userService.admin.getPegawai(me.profiles.id_pegawai);
+          jabatan = peg.jabatan;
+        }
+      } catch {
+        // Profil tambahan opsional; sesi login tetap valid
+      }
+
+      const resolved = resolveFrontendSession(
+        me?.roles ?? loginRes.user.roles,
+        loginRes.user.username || normalizedEmail,
+        jabatan,
+      );
+
+      localStorage.removeItem('user-role');
+      localStorage.removeItem('user-email');
+      localStorage.removeItem('user-name');
+      sessionStorage.setItem('user-role', resolved.userRole);
+      sessionStorage.setItem('user-email', loginRes.user.email || normalizedEmail);
+      sessionStorage.setItem('user-name', loginRes.user.username);
+
+      localStorage.removeItem('active-program');
+      sessionStorage.removeItem('active-program');
+
+      localStorage.removeItem('operator-program');
+      localStorage.removeItem('admin-program');
+      if (resolved.operatorProgram) {
+        sessionStorage.setItem('operator-program', resolved.operatorProgram);
+        sessionStorage.setItem('admin-program', resolved.operatorProgram);
+      } else {
+        sessionStorage.removeItem('operator-program');
+        sessionStorage.removeItem('admin-program');
+      }
+
+      navigate(resolved.redirectTo);
+      window.dispatchEvent(new Event('auth:updated'));
       return;
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.message);
+      } else {
+        setError('Login gagal. Periksa kembali username/email dan password Anda.');
+      }
+    } finally {
+      setIsLoading(false);
     }
-
-    setError('Username atau password yang Anda masukkan salah.');
   };
 
   return (
@@ -49,7 +186,7 @@ export default function Login() {
       style={{ backgroundColor: '#EBF3FF' }}
     >
       <section
-        className="flex w-full overflow-hidden"
+        className="flex w-full overflow-hidden max-md:flex-col"
         style={{
           maxWidth: '1150px',
           minHeight: '675px',
@@ -59,7 +196,7 @@ export default function Login() {
       >
         {/* KOLOM KIRI */}
         <aside
-          className="flex w-1/2 flex-col items-center px-11 py-10 text-white"
+          className="flex w-1/2 flex-col items-center px-11 py-10 text-white max-md:w-full max-md:px-6"
           style={{ backgroundColor: '#245AA5' }}
         >
           <div className="mb-6 flex justify-center">
@@ -119,7 +256,7 @@ export default function Login() {
         </aside>
 
         {/* KOLOM KANAN */}
-        <section className="flex w-1/2 items-center justify-center bg-white px-10 py-10">
+        <section className="flex w-1/2 items-center justify-center bg-white px-10 py-10 max-md:w-full max-md:px-6">
           <div className="w-full" style={{ maxWidth: '400px' }}>
             <div className="mb-6 flex justify-center">
               <img
@@ -272,7 +409,8 @@ export default function Login() {
               {/* TOMBOL LOGIN */}
               <button
                 type="submit"
-                className="w-full font-semibold text-white transition-colors"
+                disabled={isLoading}
+                className="w-full font-semibold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-60"
                 style={{
                   backgroundColor: '#1957B7',
                   borderRadius: '8px',
@@ -281,17 +419,16 @@ export default function Login() {
                   letterSpacing: '0.01em',
                 }}
                 onMouseEnter={(event) => {
-                  event.currentTarget.style.backgroundColor = '#154FA3';
+                  if (!isLoading) event.currentTarget.style.backgroundColor = '#154FA3';
                 }}
                 onMouseLeave={(event) => {
                   event.currentTarget.style.backgroundColor = '#1957B7';
                 }}
               >
-                Login
+                {isLoading ? 'Memproses...' : 'Login'}
               </button>
             </form>
 
-            {/* LOGO BLE */}
             <div className="mt-7 flex justify-center">
               <img
                 src="/logo-BLE.png"

@@ -1,0 +1,620 @@
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
+} from 'react';
+import {
+  Search,
+  RefreshCw,
+  Pencil,
+  X,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Info,
+} from 'lucide-react';
+import { ApiError, userService } from '../../../services';
+
+export type OperatorJenis = 'AM' | 'KKN' | 'Magang';
+export type OperatorStatus = 'Aktif' | 'Tidak Aktif';
+
+export type OperatorItem = {
+  id: number;
+  userId?: number;
+  nip?: string;
+  nama: string;
+  email: string;
+  status: OperatorStatus;
+  jenis: OperatorJenis;
+};
+
+export default function DataOperator() {
+  const [data, setData] = useState<OperatorItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [search, setSearch] = useState('');
+  const [filterJenis, setFilterJenis] = useState<'Semua' | OperatorJenis>(
+    'Semua',
+  );
+  const [filterStatus, setFilterStatus] = useState<'Semua' | OperatorStatus>(
+    'Semua',
+  );
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+
+  // Modal Edit
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [selectedOperator, setSelectedOperator] = useState<OperatorItem | null>(
+    null,
+  );
+  const [editForm, setEditForm] = useState<{
+    nama: string;
+    email: string;
+    status: OperatorStatus;
+    jenis: OperatorJenis;
+  }>({
+    nama: '',
+    email: '',
+    status: 'Aktif',
+    jenis: 'Magang',
+  });
+
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const showNotice = (msg: string) => {
+    setNotice(msg);
+    setTimeout(() => setNotice(null), 3000);
+  };
+
+  const fetchOperators = useCallback(async (notifyOnDone = false) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const res = await userService.admin.listPegawai({ limit: 100 });
+      setData(
+        res.data.map((p) => {
+          const jLower = (p.jabatan || '').toLowerCase();
+          const jenis: OperatorJenis = jLower.includes('kkn')
+            ? 'KKN'
+            : jLower.includes('am') || jLower.includes('asistensi')
+              ? 'AM'
+              : 'Magang';
+          const fullName = [p.gelar_depan, p.nama, p.gelar_belakang]
+            .filter(Boolean)
+            .join(' ');
+          return {
+            id: p.id,
+            userId: p.id_user,
+            nip: p.nip,
+            nama: fullName || p.nama,
+            email: p.email,
+            status: p.is_active ? 'Aktif' : 'Tidak Aktif',
+            jenis,
+          };
+        }),
+      );
+      if (notifyOnDone) {
+        showNotice('Data operator berhasil disegarkan dari server.');
+      }
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat data operator dari server.',
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) return fetchOperators(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [fetchOperators]);
+
+  const filteredData = useMemo(() => {
+    const keyword = search.trim().toLowerCase();
+
+    return data.filter((item) => {
+      const matchesSearch =
+        !keyword ||
+        item.nama.toLowerCase().includes(keyword) ||
+        item.email.toLowerCase().includes(keyword) ||
+        item.jenis.toLowerCase().includes(keyword);
+
+      const matchesJenis =
+        filterJenis === 'Semua' || item.jenis === filterJenis;
+
+      const matchesStatus =
+        filterStatus === 'Semua' || item.status === filterStatus;
+
+      return matchesSearch && matchesJenis && matchesStatus;
+    });
+  }, [data, search, filterJenis, filterStatus]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredData.length / itemsPerPage));
+  const safePage = Math.min(currentPage, totalPages);
+
+  const paginatedData = useMemo(() => {
+    const start = (safePage - 1) * itemsPerPage;
+    return filteredData.slice(start, start + itemsPerPage);
+  }, [filteredData, safePage, itemsPerPage]);
+
+  const handleEditClick = (operator: OperatorItem) => {
+    setSelectedOperator(operator);
+    setEditForm({
+      nama: operator.nama,
+      email: operator.email,
+      status: operator.status,
+      jenis: operator.jenis,
+    });
+    setIsEditModalOpen(true);
+  };
+
+  const handleSaveEdit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!selectedOperator) return;
+
+    try {
+      await userService.admin.updatePegawai(selectedOperator.id, {
+        nip: selectedOperator.nip || String(selectedOperator.id),
+        nama: editForm.nama.trim(),
+        jabatan: `Operator ${editForm.jenis}`,
+      });
+      if (
+        selectedOperator.userId &&
+        editForm.status !== selectedOperator.status
+      ) {
+        await userService.admin.toggleStatus(
+          selectedOperator.userId,
+          editForm.status === 'Aktif',
+        );
+      }
+      await fetchOperators(false);
+      setIsEditModalOpen(false);
+      setSelectedOperator(null);
+      showNotice(`Perubahan data operator ${editForm.nama} berhasil disimpan.`);
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menyimpan perubahan data operator.',
+      );
+    }
+  };
+
+  const handleReset = () => {
+    setSearch('');
+    setFilterJenis('Semua');
+    setFilterStatus('Semua');
+    setCurrentPage(1);
+    void fetchOperators(true);
+  };
+
+  return (
+    <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] px-6 py-6 sm:px-10 lg:px-12 lg:py-8">
+      <div className="w-full">
+        {/* HEADER */}
+        <header className="mb-5">
+          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
+            Data Operator
+          </h1>
+          <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
+            Kelola data operator dari tiga program pembelajaran luar kampus
+            (Asistensi Mengajar, KKN, dan Magang).
+          </p>
+        </header>
+
+        {/* INFO BANNER */}
+        <div className="mb-5 flex items-start gap-3 rounded-[10px] border border-[#B8CCFF] bg-[#EEF4FF] p-4">
+          <Info size={17} className="mt-0.5 shrink-0 text-[#3569F6]" />
+          <div>
+            <p className="text-[10px] font-bold tracking-wide text-[#3569F6]">
+              INFORMASI
+            </p>
+            <p className="mt-1 text-[11px] leading-5 text-[#354660]">
+              Data Operator mencakup seluruh penanggung jawab program AM, KKN,
+              dan Magang. Kolom Jenis menunjukkan program yang dikelola, dan
+              Operator dapat diedit melalui tombol pada kolom Aksi.
+            </p>
+          </div>
+        </div>
+
+        {/* CARD 1: PENCARIAN & FILTER */}
+        <section className="mb-5 rounded-[10px] border border-[#B8CCFF] bg-white p-4 shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
+          <div className="mb-3">
+            <h2 className="text-[13px] font-bold text-[#172943]">
+              Daftar Operator Program MBKM
+            </h2>
+            <p className="mt-1 text-[11px] text-[#71819B]">
+              Pengelolaan akun operator program Asistensi Mengajar, KKN, dan
+              Magang.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex h-9 w-full max-w-[520px] items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3">
+              <Search size={14} className="shrink-0 text-[#7B92B2]" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setCurrentPage(1);
+                }}
+                placeholder="Cari berdasarkan nama, email, atau jenis program..."
+                className="w-full bg-transparent text-[11px] text-[#34445E] outline-none placeholder:text-[#8EA3C0]"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  className="text-[#8EA3C0] hover:text-[#52627A]"
+                >
+                  <X size={13} />
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1.5 text-[11px] text-[#52627A]">
+                <span className="font-semibold">Jenis:</span>
+                <select
+                  value={filterJenis}
+                  onChange={(e) => {
+                    setFilterJenis(e.target.value as 'Semua' | OperatorJenis);
+                    setCurrentPage(1);
+                  }}
+                  className="h-9 rounded-md border border-[#B8CCFF] bg-white px-2.5 text-[11px] text-[#273750] outline-none focus:border-[#3569F6]"
+                >
+                  <option value="Semua">Semua Jenis</option>
+                  <option value="AM">AM</option>
+                  <option value="KKN">KKN</option>
+                  <option value="Magang">Magang</option>
+                </select>
+              </div>
+
+              <div className="flex items-center gap-1.5 text-[11px] text-[#52627A]">
+                <span className="font-semibold">Status:</span>
+                <select
+                  value={filterStatus}
+                  onChange={(e) => {
+                    setFilterStatus(e.target.value as 'Semua' | OperatorStatus);
+                    setCurrentPage(1);
+                  }}
+                  className="h-9 rounded-md border border-[#B8CCFF] bg-white px-2.5 text-[11px] text-[#273750] outline-none focus:border-[#3569F6]"
+                >
+                  <option value="Semua">Semua Status</option>
+                  <option value="Aktif">Aktif</option>
+                  <option value="Tidak Aktif">Tidak Aktif</option>
+                </select>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleReset}
+                title="Refresh data"
+                aria-label="Refresh data"
+                className="flex h-9 w-9 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF]"
+              >
+                <RefreshCw size={14} />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* NOTIFIKASI TOAST */}
+        {notice && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed right-5 top-5 z-[100] flex w-[326px] max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-lg"
+          >
+            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+              <Check size={19} strokeWidth={2} />
+            </div>
+            <div className="min-w-0 flex-1 pr-1">
+              <p className="text-[12px] font-semibold text-[#24334D]">
+                Berhasil
+              </p>
+              <p className="mt-1 text-[11px] leading-4 text-[#71819B]">
+                {notice}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setNotice(null)}
+              aria-label="Tutup notifikasi"
+              className="shrink-0 rounded p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+            >
+              <X size={16} />
+            </button>
+          </div>
+        )}
+
+        {/* CARD 2: TABEL DATA OPERATOR */}
+        <section className="overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[700px] border-collapse text-left">
+              <thead>
+                <tr className="border-y border-[#DCE7F8] bg-[#EEF4FF] text-[9px] font-bold uppercase tracking-wide text-[#52627A]">
+                  <th className="w-[50px] px-3 py-3">NO.</th>
+                  <th className="px-3 py-3">NAMA</th>
+                  <th className="px-3 py-3">EMAIL</th>
+                  <th className="px-3 py-3 text-center">STATUS</th>
+                  <th className="px-3 py-3 text-center">JENIS</th>
+                  <th className="w-[90px] px-3 py-3 text-center">AKSI</th>
+                </tr>
+              </thead>
+              <tbody>
+                {isLoading ? (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="px-4 py-10 text-center text-[11px] text-[#8A99B0]"
+                    >
+                      Memuat data operator...
+                    </td>
+                  </tr>
+                ) : error ? (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="px-4 py-10 text-center text-[11px] text-red-600"
+                    >
+                      {error}
+                    </td>
+                  </tr>
+                ) : paginatedData.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="px-4 py-10 text-center text-[11px] text-[#8A99B0]"
+                    >
+                      Tidak ada data operator yang sesuai dengan pencarian atau
+                      filter.
+                    </td>
+                  </tr>
+                ) : (
+                  paginatedData.map((item, index) => {
+                    const isAktif = item.status === 'Aktif';
+
+                    return (
+                      <tr
+                        key={item.id}
+                        className="border-b border-[#EDF1F7] text-[10px] text-[#465670] last:border-b-0 hover:bg-[#FCFDFF]"
+                      >
+                        <td className="px-3 py-3">
+                          {(safePage - 1) * itemsPerPage + index + 1}
+                        </td>
+                        <td className="px-3 py-3 font-semibold text-[#273750]">
+                          {item.nama}
+                        </td>
+                        <td className="px-3 py-3 text-[#3569F6]">
+                          {item.email}
+                        </td>
+                        <td className="px-3 py-3 text-center">
+                          {isAktif ? (
+                            <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[9px] font-semibold text-emerald-700">
+                              Aktif
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-[9px] font-semibold text-rose-600">
+                              Tidak Aktif
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-3 py-3 text-center">
+                          <span
+                            className={`inline-block rounded px-2 py-0.5 text-[9px] font-semibold ${
+                              item.jenis === 'AM'
+                                ? 'bg-purple-50 text-purple-700'
+                                : item.jenis === 'KKN'
+                                  ? 'bg-amber-50 text-amber-700'
+                                  : 'bg-blue-50 text-blue-700'
+                            }`}
+                          >
+                            {item.jenis}
+                          </span>
+                        </td>
+                        <td className="px-3 py-3">
+                          <div className="flex items-center justify-center">
+                            <button
+                              type="button"
+                              onClick={() => handleEditClick(item)}
+                              title={`Edit ${item.nama}`}
+                              aria-label={`Edit ${item.nama}`}
+                              className="flex h-7 w-7 items-center justify-center rounded-md border border-blue-200 bg-white text-blue-500 transition hover:bg-blue-50"
+                            >
+                              <Pencil size={13} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {/* FOOTER PAGINATION */}
+          <div className="flex flex-col gap-3 border-t border-[#EDF1F7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[10px] text-[#71819B]">
+              {filteredData.length === 0
+                ? 'Menampilkan 0 data'
+                : `Menampilkan ${(safePage - 1) * itemsPerPage + 1}–${Math.min(safePage * itemsPerPage, filteredData.length)} dari ${filteredData.length} data`}
+            </p>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => setCurrentPage((c) => Math.max(1, c - 1))}
+                aria-label="Halaman sebelumnya"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#52627A] transition hover:bg-[#F4F7FC] disabled:opacity-40"
+              >
+                <ChevronLeft size={14} />
+              </button>
+
+              {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+                (pageNum) => (
+                  <button
+                    key={pageNum}
+                    type="button"
+                    onClick={() => setCurrentPage(pageNum)}
+                    className={`flex h-7 min-w-[28px] items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${
+                      pageNum === safePage
+                        ? 'bg-[#3569F6] text-white'
+                        : 'border border-[#DCE5F1] text-[#52627A] hover:bg-[#F4F7FC]'
+                    }`}
+                  >
+                    {pageNum}
+                  </button>
+                ),
+              )}
+
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() =>
+                  setCurrentPage((c) => Math.min(totalPages, c + 1))
+                }
+                aria-label="Halaman berikutnya"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#52627A] transition hover:bg-[#F4F7FC] disabled:opacity-40"
+              >
+                <ChevronRight size={14} />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* MODAL EDIT DATA OPERATOR */}
+        {isEditModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-3 sm:p-5">
+            <div className="w-full max-w-lg overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
+              <header className="flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    <Pencil size={17} />
+                  </div>
+                  <h3 className="text-[15px] font-bold text-[#172943]">
+                    Edit Data Operator
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsEditModalOpen(false)}
+                  className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                >
+                  <X size={18} />
+                </button>
+              </header>
+
+              <form onSubmit={handleSaveEdit} className="space-y-3.5 p-5">
+                <div>
+                  <label className="mb-1 block text-[11px] font-semibold text-[#40516A]">
+                    Nama Operator <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editForm.nama}
+                    onChange={(e) =>
+                      setEditForm((prev) => ({ ...prev, nama: e.target.value }))
+                    }
+                    className="h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[12px] text-[#34445E] outline-none focus:border-[#3569F6]"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-[11px] font-semibold text-[#40516A]">
+                    Email Operator <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={editForm.email}
+                    onChange={(e) =>
+                      setEditForm((prev) => ({
+                        ...prev,
+                        email: e.target.value,
+                      }))
+                    }
+                    className="h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[12px] text-[#34445E] outline-none focus:border-[#3569F6]"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="mb-1 block text-[11px] font-semibold text-[#40516A]">
+                      Status
+                    </label>
+                    <select
+                      value={editForm.status}
+                      onChange={(e) =>
+                        setEditForm((prev) => ({
+                          ...prev,
+                          status: e.target.value as OperatorStatus,
+                        }))
+                      }
+                      className="h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[12px] text-[#34445E] outline-none focus:border-[#3569F6]"
+                    >
+                      <option value="Aktif">Aktif</option>
+                      <option value="Tidak Aktif">Tidak Aktif</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-[11px] font-semibold text-[#40516A]">
+                      Jenis Program
+                    </label>
+                    <select
+                      value={editForm.jenis}
+                      onChange={(e) =>
+                        setEditForm((prev) => ({
+                          ...prev,
+                          jenis: e.target.value as OperatorJenis,
+                        }))
+                      }
+                      className="h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[12px] text-[#34445E] outline-none focus:border-[#3569F6]"
+                    >
+                      <option value="AM">AM</option>
+                      <option value="KKN">KKN</option>
+                      <option value="Magang">Magang</option>
+                    </select>
+                  </div>
+                </div>
+
+                <footer className="flex justify-end gap-2 border-t border-[#E8EEF7] pt-3">
+                  <button
+                    type="button"
+                    onClick={() => setIsEditModalOpen(false)}
+                    className="h-9 rounded-md border border-[#DCE5F1] bg-white px-4 text-[11px] font-semibold text-[#52627A] hover:bg-slate-50"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4]"
+                  >
+                    <Check size={14} />
+                    Simpan Perubahan
+                  </button>
+                </footer>
+              </form>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
