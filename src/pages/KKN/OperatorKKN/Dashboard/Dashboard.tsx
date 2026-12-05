@@ -1,5 +1,5 @@
+import { useEffect, useState, type ElementType } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { ElementType } from 'react';
 import {
   Users,
   MapPin,
@@ -11,9 +11,13 @@ import {
   AlertCircle,
   UsersRound,
   UserRound,
-  LayoutDashboard,
   FileText,
 } from 'lucide-react';
+import {
+  dashboardService,
+  pendaftaranService,
+  tempatService,
+} from '../../../../services';
 
 type StatCardProps = {
   title: string;
@@ -249,58 +253,91 @@ function formatDate(value: string) {
 export default function Dashboard() {
   const navigate = useNavigate();
 
-  // Semua data di bawah ini merupakan dummy lokal khusus KKN.
-  const totalMahasiswa = mahasiswaKKN.length;
-  const totalLokasi = lokasiKKN.length;
-  const totalDosen = dosenKKN.length;
+  const [totalMahasiswa, setTotalMahasiswa] = useState(0);
+  const [totalLokasi, setTotalLokasi] = useState(0);
+  const [totalDosen, setTotalDosen] = useState(0);
+  const [lokasiAktif, setLokasiAktif] = useState(0);
+  const [mahasiswaBerlangsung, setMahasiswaBerlangsung] = useState(0);
+  const [belumMemilikiKelompok, setBelumMemilikiKelompok] = useState(0);
+  const [belumMemilikiPembimbing, setBelumMemilikiPembimbing] = useState(0);
+  const [kelompokTerbentuk, setKelompokTerbentuk] = useState(0);
+  const [completionRate, setCompletionRate] = useState(0);
+  const [recentActivities, setRecentActivities] = useState<AktivitasKKN[]>([]);
 
-  const lokasiAktif = lokasiKKN.filter(
-    (item) => item.status.toLowerCase() === 'aktif',
-  ).length;
+  useEffect(() => {
+    void (async () => {
+      try {
+        const [stats, daftarRes, tempatRes] = await Promise.all([
+          dashboardService.getStats().catch(() => null),
+          pendaftaranService
+            .list({ jenis_program: 'kkn', limit: 100 })
+            .catch(() => null),
+          tempatService
+            .list({ jenis_program: 'kkn', limit: 100 })
+            .catch(() => null),
+        ]);
 
-  const mahasiswaBerlangsung = mahasiswaKKN.filter(
-    (item) => item.status.toLowerCase() === 'berlangsung',
-  ).length;
-
-  const belumMemilikiKelompok = mahasiswaKKN.filter(
-    (item) => !item.kelompok.trim(),
-  ).length;
-
-  const belumMemilikiPembimbing = mahasiswaKKN.filter(
-    (item) => !item.pembimbing.trim(),
-  ).length;
-
-  const kelompokTerbentuk = new Set(
-    mahasiswaKKN
-      .map((item) => item.kelompok)
-      .filter((kelompok) => kelompok.trim() !== ''),
-  ).size;
-
-  const mahasiswaSudahDitempatkan = mahasiswaKKN.filter(
-    (item) => item.kelompok.trim() !== '' && item.lokasi.trim() !== '',
-  ).length;
-
-  const completionRate =
-    totalMahasiswa > 0
-      ? Math.round((mahasiswaSudahDitempatkan / totalMahasiswa) * 100)
-      : 0;
-
-  const recentActivities = [...aktivitasKKN]
-    .sort((a, b) => new Date(b.waktu).getTime() - new Date(a.waktu).getTime())
-    .slice(0, 5);
+        if (stats) {
+          setTotalMahasiswa(stats.ringkasan_program.total_kkn);
+          setTotalLokasi(stats.ringkasan_tempat.total_desa_kkn);
+          setTotalDosen(stats.ringkasan_pengguna.total_dosen);
+        }
+        if (tempatRes) {
+          setTotalLokasi(tempatRes.data.length);
+          setLokasiAktif(
+            tempatRes.data.filter((t) => t.is_aktif !== false).length,
+          );
+        }
+        if (daftarRes) {
+          setTotalMahasiswa(daftarRes.data.length);
+          setMahasiswaBerlangsung(
+            daftarRes.data.filter((d) => d.status === 'berjalan').length,
+          );
+          const details = await Promise.all(
+            daftarRes.data.map((d) =>
+              pendaftaranService.getById(d.id).catch(() => null),
+            ),
+          );
+          let noGroup = 0;
+          let noDosen = 0;
+          let placed = 0;
+          const groups = new Set<number>();
+          details.forEach((d) => {
+            if (!d) return;
+            if (!d.kelompok_kkn?.id) noGroup++;
+            else {
+              groups.add(d.kelompok_kkn.id);
+              placed++;
+            }
+            if (!d.dosen_pembimbing?.id) noDosen++;
+          });
+          setBelumMemilikiKelompok(noGroup);
+          setBelumMemilikiPembimbing(noDosen);
+          setKelompokTerbentuk(groups.size);
+          setCompletionRate(
+            daftarRes.data.length > 0
+              ? Math.round((placed / daftarRes.data.length) * 100)
+              : 0,
+          );
+        }
+        setRecentActivities([]);
+      } catch {
+        // tetap tampilkan nilai default 0
+      }
+    })();
+  }, []);
 
   const progressCardClass =
     'flex items-center gap-3 rounded-xl border border-[#B8CCFF] bg-white p-4 text-left transition hover:border-[#3569F6] hover:shadow-sm';
 
   return (
     <div className="min-h-full bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1500px] space-y-6">
+      <div className="w-full space-y-6">
         {/* Header */}
         <header>
           <div className="mb-2 flex items-center gap-2">
-            <LayoutDashboard size={20} className="text-[#3569F6]" />
             <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943] sm:text-2xl">
-              Dashboard Admin KKN
+              Dashboard Operator KKN
             </h1>
           </div>
 

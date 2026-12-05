@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Search,
   X,
@@ -8,6 +8,7 @@ import {
   RefreshCw,
   Info,
 } from 'lucide-react';
+import { ApiError, akademikService } from '../../../services';
 
 export type FakultasItem = {
   id: number;
@@ -16,19 +17,10 @@ export type FakultasItem = {
   singkatan: string;
 };
 
-const fakultasData: FakultasItem[] = [
-  { id: 1, kodeFakultas: '01', namaFakultas: 'Fakultas Ilmu Pendidikan', singkatan: 'FIP' },
-  { id: 2, kodeFakultas: '02', namaFakultas: 'Fakultas Bahasa dan Seni', singkatan: 'FBS' },
-  { id: 3, kodeFakultas: '03', namaFakultas: 'Fakultas Matematika dan Ilmu Pengetahuan Alam', singkatan: 'FMIPA' },
-  { id: 4, kodeFakultas: '04', namaFakultas: 'Fakultas Hukum dan Ilmu Sosial', singkatan: 'FHIS' },
-  { id: 5, kodeFakultas: '05', namaFakultas: 'Fakultas Teknik dan Kejuruan', singkatan: 'FTK' },
-  { id: 6, kodeFakultas: '06', namaFakultas: 'Fakultas Olahraga dan Kesehatan', singkatan: 'FOK' },
-  { id: 7, kodeFakultas: '07', namaFakultas: 'Pascasarjana', singkatan: 'Pasca' },
-  { id: 8, kodeFakultas: '08', namaFakultas: 'Fakultas Ekonomi', singkatan: 'FE' },
-  { id: 9, kodeFakultas: '09', namaFakultas: 'Fakultas Kedokteran', singkatan: 'FK' },
-];
-
 export default function MasterFakultas() {
+  const [fakultasData, setFakultasData] = useState<FakultasItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const pageSize = 8;
@@ -39,6 +31,37 @@ export default function MasterFakultas() {
     setTimeout(() => setNotice(null), 3000);
   };
 
+  const fetchFakultas = useCallback(async (notifyOnDone = false) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const res = await akademikService.listFakultas();
+      setFakultasData(
+        res.data.map((f) => ({
+          id: f.id,
+          kodeFakultas: f.kode || String(f.id).padStart(2, '0'),
+          namaFakultas: f.nama,
+          singkatan: f.kode || '-',
+        })),
+      );
+      if (notifyOnDone) {
+        showNotice('Data fakultas berhasil disegarkan dari server.');
+      }
+    } catch (err) {
+      const msg =
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat data fakultas dari server.';
+      setError(msg);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchFakultas(false);
+  }, [fetchFakultas]);
+
   const filteredData = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return fakultasData;
@@ -48,7 +71,7 @@ export default function MasterFakultas() {
         f.namaFakultas.toLowerCase().includes(q) ||
         f.singkatan.toLowerCase().includes(q)
     );
-  }, [search]);
+  }, [fakultasData, search]);
 
   const totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
   const safePage = Math.min(page, totalPages);
@@ -61,12 +84,12 @@ export default function MasterFakultas() {
   const handleRefresh = () => {
     setSearch('');
     setPage(1);
-    showNotice('Data fakultas berhasil disegarkan.');
+    void fetchFakultas(true);
   };
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 font-sans text-[#24334D] sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* HEADER */}
         <header className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -189,7 +212,25 @@ export default function MasterFakultas() {
                 </tr>
               </thead>
               <tbody>
-                {paginatedData.length === 0 ? (
+                {isLoading ? (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="px-4 py-12 text-center text-[12px] text-[#8A99B0]"
+                    >
+                      Memuat data fakultas...
+                    </td>
+                  </tr>
+                ) : error ? (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="px-4 py-12 text-center text-[12px] text-red-600"
+                    >
+                      {error}
+                    </td>
+                  </tr>
+                ) : paginatedData.length === 0 ? (
                   <tr>
                     <td
                       colSpan={4}

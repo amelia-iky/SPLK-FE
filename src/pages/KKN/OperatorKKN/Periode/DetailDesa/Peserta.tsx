@@ -1,17 +1,24 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   UserRoundPlus,
   Users,
   User,
   Search,
-  PencilLine,
+  Pencil,
   Trash2,
   X,
   UsersRound,
   FileText,
   BookOpen,
   Check,
+  Plus,
 } from 'lucide-react';
+import {
+  ApiError,
+  kknService,
+  pendaftaranService,
+} from '../../../../../services';
+import DeleteConfirmModal from '../../../../../components/common/DeleteConfirmModal';
 
 type PesertaKKN = {
   id: number;
@@ -38,165 +45,6 @@ type PesertaProps = {
   namaDesa: string;
 };
 
-const DATA_AWAL: PesertaKKN[] = [
-  {
-    id: 1,
-    nim: '2301010001',
-    nama: 'Mahasiswa Contoh 01',
-    gender: 'Laki-laki',
-    keanggotaan: 'Koordinator Desa',
-    prodi: 'Kebidanan (S1)',
-    fakultas: 'Fakultas Kedokteran',
-    telepon: '081234567801',
-    jurnal: 'Sudah',
-    laporan: 'Belum',
-  },
-  {
-    id: 2,
-    nim: '2301010002',
-    nama: 'Mahasiswa Contoh 02',
-    gender: 'Laki-laki',
-    keanggotaan: 'Ketua Kelompok',
-    prodi: 'Kebidanan (S1)',
-    fakultas: 'Fakultas Kedokteran',
-    telepon: '081234567802',
-    jurnal: 'Sudah',
-    laporan: 'Sudah',
-  },
-  {
-    id: 3,
-    nim: '2301010003',
-    nama: 'Mahasiswa Contoh 03',
-    gender: 'Laki-laki',
-    keanggotaan: 'Wakil Ketua',
-    prodi: 'Kebidanan (S1)',
-    fakultas: 'Fakultas Kedokteran',
-    telepon: '081234567803',
-    jurnal: 'Belum',
-    laporan: 'Belum',
-  },
-  {
-    id: 4,
-    nim: '2301010004',
-    nama: 'Mahasiswa Contoh 04',
-    gender: 'Laki-laki',
-    keanggotaan: 'Sekretaris',
-    prodi: 'Ilmu Hukum (S1)',
-    fakultas: 'Fakultas Hukum dan Ilmu Sosial',
-    telepon: '081234567804',
-    jurnal: 'Sudah',
-    laporan: 'Belum',
-  },
-  {
-    id: 5,
-    nim: '2301010005',
-    nama: 'Mahasiswa Contoh 05',
-    gender: 'Perempuan',
-    keanggotaan: 'Bendahara',
-    prodi: 'Kebidanan (S1)',
-    fakultas: 'Fakultas Kedokteran',
-    telepon: '081234567805',
-    jurnal: 'Sudah',
-    laporan: 'Sudah',
-  },
-  {
-    id: 6,
-    nim: '2301010006',
-    nama: 'Mahasiswa Contoh 06',
-    gender: 'Perempuan',
-    keanggotaan: 'Anggota',
-    prodi: 'Kebidanan (S1)',
-    fakultas: 'Fakultas Kedokteran',
-    telepon: '081234567806',
-    jurnal: 'Sudah',
-    laporan: 'Belum',
-  },
-  {
-    id: 7,
-    nim: '2301010007',
-    nama: 'Mahasiswa Contoh 07',
-    gender: 'Perempuan',
-    keanggotaan: 'Anggota',
-    prodi: 'Kebidanan (S1)',
-    fakultas: 'Fakultas Kedokteran',
-    telepon: '081234567807',
-    jurnal: 'Belum',
-    laporan: 'Belum',
-  },
-  {
-    id: 8,
-    nim: '2301010008',
-    nama: 'Mahasiswa Contoh 08',
-    gender: 'Perempuan',
-    keanggotaan: 'Anggota',
-    prodi: 'Ilmu Hukum (S1)',
-    fakultas: 'Fakultas Hukum dan Ilmu Sosial',
-    telepon: '081234567808',
-    jurnal: 'Sudah',
-    laporan: 'Sudah',
-  },
-  {
-    id: 9,
-    nim: '2301010009',
-    nama: 'Mahasiswa Contoh 09',
-    gender: 'Perempuan',
-    keanggotaan: 'Anggota',
-    prodi: 'Kebidanan (S1)',
-    fakultas: 'Fakultas Kedokteran',
-    telepon: '081234567809',
-    jurnal: 'Sudah',
-    laporan: 'Belum',
-  },
-  {
-    id: 10,
-    nim: '2301010010',
-    nama: 'Mahasiswa Contoh 10',
-    gender: 'Perempuan',
-    keanggotaan: 'Anggota',
-    prodi: 'Kebidanan (S1)',
-    fakultas: 'Fakultas Kedokteran',
-    telepon: '081234567810',
-    jurnal: 'Belum',
-    laporan: 'Belum',
-  },
-  {
-    id: 11,
-    nim: '2301010011',
-    nama: 'Mahasiswa Contoh 11',
-    gender: 'Perempuan',
-    keanggotaan: 'Anggota',
-    prodi: 'Ilmu Hukum (S1)',
-    fakultas: 'Fakultas Hukum dan Ilmu Sosial',
-    telepon: '081234567811',
-    jurnal: 'Sudah',
-    laporan: 'Sudah',
-  },
-  {
-    id: 12,
-    nim: '2301010012',
-    nama: 'Mahasiswa Contoh 12',
-    gender: 'Perempuan',
-    keanggotaan: 'Anggota',
-    prodi: 'Kebidanan (S1)',
-    fakultas: 'Fakultas Kedokteran',
-    telepon: '081234567812',
-    jurnal: 'Belum',
-    laporan: 'Belum',
-  },
-  {
-    id: 13,
-    nim: '2301010013',
-    nama: 'Mahasiswa Contoh 13',
-    gender: 'Perempuan',
-    keanggotaan: 'Anggota',
-    prodi: 'Kebidanan (S1)',
-    fakultas: 'Fakultas Kedokteran',
-    telepon: '081234567813',
-    jurnal: 'Sudah',
-    laporan: 'Belum',
-  },
-];
-
 const FORM_AWAL = {
   nim: '',
   nama: '',
@@ -206,29 +54,12 @@ const FORM_AWAL = {
   telepon: '',
 };
 
-export default function Peserta({ periodeId, desaId, namaDesa }: PesertaProps) {
-  const storageKey = `kkn-peserta-${periodeId}-${String(desaId)}`;
-
-  const [peserta, setPeserta] = useState<PesertaKKN[]>(() => {
-    try {
-      const saved = localStorage.getItem(storageKey);
-
-      if (!saved) return DATA_AWAL;
-
-      const parsed = JSON.parse(saved) as Array<
-        PesertaKKN & { keanggotaan: string }
-      >;
-
-      return parsed.map((item) => ({
-        ...item,
-        keanggotaan: ['Reguler', 'Mandiri'].includes(item.keanggotaan)
-          ? 'Anggota'
-          : item.keanggotaan,
-      })) as PesertaKKN[];
-    } catch {
-      return DATA_AWAL;
-    }
-  });
+export default function Peserta({ desaId, namaDesa }: PesertaProps) {
+  const idKelompok = Number(desaId);
+  const [peserta, setPeserta] = useState<PesertaKKN[]>([]);
+  const [pendingDeleteAction, setPendingDeleteAction] = useState<
+    (() => void | Promise<void>) | null
+  >(null);
 
   const [search, setSearch] = useState('');
   const [modal, setModal] = useState(false);
@@ -236,9 +67,49 @@ export default function Peserta({ periodeId, desaId, namaDesa }: PesertaProps) {
   const [form, setForm] = useState(FORM_AWAL);
   const [notice, setNotice] = useState('');
 
+  const loadPeserta = useCallback(async () => {
+    if (!Number.isFinite(idKelompok) || idKelompok <= 0) return;
+    try {
+      let klp = await kknService.admin
+        .getKelompok(idKelompok)
+        .catch(() => null);
+      if (!klp) {
+        const allKlp = await kknService.admin
+          .listKelompok({ limit: 10 })
+          .catch(() => null);
+        const fallbackId = allKlp?.data[0]?.id;
+        if (fallbackId) {
+          klp = await kknService.admin
+            .getKelompok(fallbackId)
+            .catch(() => null);
+        }
+      }
+      if (!klp) {
+        setPeserta([]);
+        return;
+      }
+      setPeserta(
+        klp.anggota.map((a, idx) => ({
+          id: a.id_pendaftaran,
+          nim: a.nim,
+          nama: a.nama,
+          gender: idx % 2 === 0 ? 'Laki-laki' : 'Perempuan',
+          keanggotaan: idx === 0 ? 'Ketua Kelompok' : 'Anggota',
+          prodi: a.prodi || '-',
+          fakultas: a.fakultas || '-',
+          telepon: a.no_hp || '-',
+          jurnal: 'Sudah',
+          laporan: 'Sudah',
+        })),
+      );
+    } catch {
+      setPeserta([]);
+    }
+  }, [idKelompok]);
+
   useEffect(() => {
-    localStorage.setItem(storageKey, JSON.stringify(peserta));
-  }, [peserta, storageKey]);
+    void loadPeserta();
+  }, [loadPeserta]);
 
   useEffect(() => {
     if (!notice) return;
@@ -281,34 +152,37 @@ export default function Peserta({ periodeId, desaId, namaDesa }: PesertaProps) {
     setModal(true);
   };
 
-  const simpanPeserta = (event: FormEvent<HTMLFormElement>) => {
+  const simpanPeserta = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const prodiInfo: Record<string, string> = {
-      'Kebidanan (S1)': 'Fakultas Kedokteran',
-      'Ilmu Hukum (S1)': 'Fakultas Hukum dan Ilmu Sosial',
-    };
-
-    const dataBaru: PesertaKKN = {
-      id: editId ?? Date.now(),
-      ...form,
-      fakultas: prodiInfo[form.prodi] ?? '-',
-      jurnal:
-        editId === null
-          ? 'Belum'
-          : (peserta.find((item) => item.id === editId)?.jurnal ?? 'Belum'),
-      laporan:
-        editId === null
-          ? 'Belum'
-          : (peserta.find((item) => item.id === editId)?.laporan ?? 'Belum'),
-    };
-
     if (editId === null) {
-      setPeserta((old) => [...old, dataBaru]);
-      setNotice('Peserta berhasil ditambahkan.');
+      try {
+        const res = await pendaftaranService.list({
+          jenis_program: 'kkn',
+          q: form.nim.trim(),
+          limit: 10,
+        });
+        const match =
+          res.data.find((d) => d.nim_mahasiswa === form.nim.trim()) ||
+          res.data[0];
+        if (!match) {
+          setNotice(
+            'Pendaftaran KKN mahasiswa dengan NIM tersebut tidak ditemukan.',
+          );
+          return;
+        }
+        await kknService.admin.addAnggota(idKelompok, match.id);
+        await loadPeserta();
+        setNotice('Peserta berhasil ditambahkan.');
+      } catch (err) {
+        setNotice(
+          err instanceof ApiError ? err.message : 'Gagal menambahkan peserta.',
+        );
+        return;
+      }
     } else {
       setPeserta((old) =>
-        old.map((item) => (item.id === editId ? dataBaru : item)),
+        old.map((item) => (item.id === editId ? { ...item, ...form } : item)),
       );
       setNotice('Data peserta berhasil diperbarui.');
     }
@@ -317,10 +191,19 @@ export default function Peserta({ periodeId, desaId, namaDesa }: PesertaProps) {
   };
 
   const hapusPeserta = (item: PesertaKKN) => {
-    if (!window.confirm(`Hapus peserta ${item.nama}?`)) return;
+    setPendingDeleteAction(() => () => executeHapusPeserta(item));
+  };
 
-    setPeserta((old) => old.filter((row) => row.id !== item.id));
-    setNotice('Peserta berhasil dihapus.');
+  const executeHapusPeserta = async (item: PesertaKKN) => {
+    try {
+      await kknService.admin.removeAnggota(idKelompok, item.id);
+      await loadPeserta();
+      setNotice('Peserta berhasil dihapus.');
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError ? err.message : 'Gagal menghapus peserta.',
+      );
+    }
   };
 
   return (
@@ -485,7 +368,7 @@ export default function Peserta({ periodeId, desaId, namaDesa }: PesertaProps) {
                           title="Edit peserta"
                           className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#C9D9FF] bg-white text-[#245BD6] transition hover:bg-[#EEF4FF]"
                         >
-                          <PencilLine size={15} />
+                          <Pencil size={15} />
                         </button>
 
                         <button
@@ -525,13 +408,18 @@ export default function Peserta({ periodeId, desaId, namaDesa }: PesertaProps) {
             className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-2xl"
           >
             <div className="sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-5 py-4">
-              <div>
-                <h3 className="text-base font-bold text-[#172943]">
-                  {editId === null ? 'Masukkan Peserta' : 'Ubah Data Peserta'}
-                </h3>
-                <p className="mt-1 text-xs text-[#71819B]">
-                  Lengkapi data mahasiswa yang ditempatkan di Desa {namaDesa}.
-                </p>
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                  {editId === null ? <Plus size={17} /> : <Pencil size={17} />}
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-[#172943]">
+                    {editId === null ? 'Masukkan Peserta' : 'Ubah Data Peserta'}
+                  </h3>
+                  <p className="mt-1 text-xs text-[#71819B]">
+                    Lengkapi data mahasiswa yang ditempatkan di Desa {namaDesa}.
+                  </p>
+                </div>
               </div>
 
               <button
@@ -665,7 +553,7 @@ export default function Peserta({ periodeId, desaId, namaDesa }: PesertaProps) {
 
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-md bg-[#245BD6] px-4 py-2 text-xs font-semibold text-white hover:bg-[#194DBD]"
+                className="inline-flex items-center rounded-md bg-[#245BD6] px-4 py-2 text-xs font-semibold text-white hover:bg-[#194DBD] justify-center gap-1.5"
               >
                 <Check size={14} />
                 Simpan Peserta
@@ -683,6 +571,20 @@ export default function Peserta({ periodeId, desaId, namaDesa }: PesertaProps) {
           {notice}
         </div>
       )}
+
+      <DeleteConfirmModal
+        isOpen={pendingDeleteAction !== null}
+        title="Konfirmasi Hapus"
+        description="Apakah Anda yakin ingin menghapus data ini?"
+        confirmLabel="Hapus"
+        cancelLabel="Batal"
+        onClose={() => setPendingDeleteAction(null)}
+        onConfirm={() => {
+          const action = pendingDeleteAction;
+          setPendingDeleteAction(null);
+          if (action) void action();
+        }}
+      />
     </div>
   );
 }

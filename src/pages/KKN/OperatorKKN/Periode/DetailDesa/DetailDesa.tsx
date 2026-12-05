@@ -1,17 +1,27 @@
-import { useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   MapPin,
   UserCheck,
   GraduationCap,
   Users,
-  PencilLine,
+  Pencil,
   Check,
   X,
 } from 'lucide-react';
 
+import {
+  ApiError,
+  kknService,
+  tempatService,
+  userService,
+} from '../../../../../services';
+import type {
+  DosenDetail,
+  PembimbingLapanganDetail,
+} from '../../../../../types/api';
 import { STORAGE_KEY } from '../Periode';
 import { useDesaContext } from './DesaContext';
-import type { DesaRecord, PeriodeDesa } from './DesaContext';
+import type { DesaRecord } from './DesaContext';
 
 const val = (value: unknown): string => {
   if (value === undefined || value === null || value === '') {
@@ -24,90 +34,236 @@ const val = (value: unknown): string => {
 type FormDesa = Record<string, string>;
 
 export default function DetailDesa() {
-  const { periodeId, desaId, namaDesa, desa, periode } = useDesaContext();
+  const {
+    periodeId,
+    desaId,
+    namaDesa: initialNamaDesa,
+    desa: contextDesa,
+    periode,
+  } = useDesaContext();
+  const kelompokId = Number(desaId);
 
+  const [desa, setDesa] = useState<DesaRecord>(contextDesa);
+  const [dosenList, setDosenList] = useState<DosenDetail[]>([]);
+  const [kadesList, setKadesList] = useState<PembimbingLapanganDetail[]>([]);
   const [modal, setModal] = useState(false);
   const [notice, setNotice] = useState('');
   const [form, setForm] = useState<FormDesa>({});
 
+  const [prevContextDesa, setPrevContextDesa] = useState(contextDesa);
+  if (contextDesa !== prevContextDesa) {
+    setPrevContextDesa(contextDesa);
+    setDesa(contextDesa);
+  }
+
+  const namaDesa = String(
+    desa.nama ?? desa.namaDesa ?? initialNamaDesa ?? 'Desa',
+  );
+
+  const loadRefs = useCallback(async () => {
+    const [klpRes, dosenRes, plRes] = await Promise.allSettled([
+      kelompokId && !Number.isNaN(kelompokId)
+        ? kknService.getKelompok(kelompokId)
+        : Promise.resolve(null),
+      userService.admin.listDosen({ limit: 100 }),
+      userService.admin.listPembimbingLapangan({ limit: 100 }),
+    ]);
+
+    if (
+      klpRes.status === 'fulfilled' &&
+      klpRes.value &&
+      typeof klpRes.value === 'object'
+    ) {
+      const k = klpRes.value as {
+        id: number;
+        id_tempat_program?: number;
+        nama_tempat?: string;
+        alamat_tempat?: string;
+        id_dosen_pembimbing?: number | null;
+        nama_dosen_pembimbing?: string | null;
+        id_pembimbing_lapangan?: number | null;
+        nama_pembimbing_lapangan?: string | null;
+        ketua?: { nama?: string } | null;
+      };
+      setDesa((prev) => ({
+        ...prev,
+        id: k.id,
+        idTempatProgram: k.id_tempat_program ?? prev.idTempatProgram,
+        idDosenPembimbing: k.id_dosen_pembimbing ?? prev.idDosenPembimbing,
+        idPembimbingLapangan:
+          k.id_pembimbing_lapangan ?? prev.idPembimbingLapangan,
+        nama: k.nama_tempat || prev.nama,
+        namaDesa: k.nama_tempat || prev.namaDesa,
+        alamat: k.alamat_tempat || prev.alamat,
+        pembimbing: k.nama_dosen_pembimbing || prev.pembimbing,
+        dosenPembimbing: k.nama_dosen_pembimbing || prev.dosenPembimbing,
+        kepalaDesa: k.nama_pembimbing_lapangan || prev.kepalaDesa,
+        koordinator: k.ketua?.nama || prev.koordinator,
+      }));
+    }
+
+    if (dosenRes.status === 'fulfilled') {
+      setDosenList(dosenRes.value.data);
+    }
+    if (plRes.status === 'fulfilled') {
+      const allKades = plRes.value.data.filter(
+        (p) => p.jenis === 'kepala_desa',
+      );
+      setKadesList(allKades);
+      if (klpRes.status === 'fulfilled' && klpRes.value) {
+        const k = klpRes.value as {
+          id_dosen_pembimbing?: number | null;
+          id_pembimbing_lapangan?: number | null;
+        };
+        const matchedDosen =
+          dosenRes.status === 'fulfilled'
+            ? dosenRes.value.data.find((d) => d.id === k.id_dosen_pembimbing)
+            : undefined;
+        const matchedKades = allKades.find(
+          (kd) => kd.id === k.id_pembimbing_lapangan,
+        );
+        setDesa((prev) => ({
+          ...prev,
+          nipPembimbing: matchedDosen?.nip || prev.nipPembimbing,
+          fakultasPembimbing:
+            matchedDosen?.nama_prodi || prev.fakultasPembimbing,
+          telepon: matchedKades?.kontak || prev.telepon,
+        }));
+      }
+    }
+  }, [kelompokId]);
+
+  useEffect(() => {
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) return loadRefs();
+    });
+    return () => {
+      active = false;
+    };
+  }, [loadRefs]);
+
   const bukaEdit = () => {
     setForm({
-      nama: desa.nama ?? desa.namaDesa ?? '',
-      kecamatan: desa.kecamatan ?? periode.kecamatan ?? '',
-      kabupaten: desa.kabupaten ?? periode.kabupaten ?? '',
-      alamat: desa.alamat ?? '',
-      kepalaDesa: desa.kepalaDesa ?? '',
-      telepon: desa.telepon ?? '',
-      klaster: desa.klaster ?? '',
-      pembimbing: desa.pembimbing ?? desa.dosenPembimbing ?? '',
-      nipPembimbing: desa.nipPembimbing ?? '',
-      fakultasPembimbing: desa.fakultasPembimbing ?? '',
-      penguji1: desa.penguji1 ?? desa.penguji ?? '',
-      nipPenguji1: desa.nipPenguji1 ?? '',
-      penguji2: desa.penguji2 ?? '',
-      nipPenguji2: desa.nipPenguji2 ?? '',
-      koordinator: desa.koordinator ?? desa.koordinatorDesa ?? '',
+      nama: String(desa.nama ?? desa.namaDesa ?? ''),
+      kecamatan: String(desa.kecamatan ?? periode.kecamatan ?? ''),
+      kabupaten: String(desa.kabupaten ?? periode.kabupaten ?? ''),
+      alamat: String(desa.alamat ?? ''),
+      kepalaDesa: String(desa.kepalaDesa ?? ''),
+      telepon: String(desa.telepon ?? ''),
+      klaster: String(desa.klaster ?? ''),
+      pembimbing: String(desa.pembimbing ?? desa.dosenPembimbing ?? ''),
+      nipPembimbing: String(desa.nipPembimbing ?? ''),
+      fakultasPembimbing: String(desa.fakultasPembimbing ?? ''),
+      penguji1: String(desa.penguji1 ?? desa.penguji ?? ''),
+      nipPenguji1: String(desa.nipPenguji1 ?? ''),
+      penguji2: String(desa.penguji2 ?? ''),
+      nipPenguji2: String(desa.nipPenguji2 ?? ''),
+      koordinator: String(desa.koordinator ?? desa.koordinatorDesa ?? ''),
     });
 
     setModal(true);
   };
 
-  const simpan = (event: FormEvent<HTMLFormElement>) => {
+  const simpan = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     try {
-      const parsed: unknown = JSON.parse(
-        localStorage.getItem(STORAGE_KEY) || '[]',
-      );
-
-      if (!Array.isArray(parsed)) {
-        throw new Error('Format data periode tidak valid');
+      const idTempat = Number(desa.idTempatProgram);
+      if (idTempat && form.nama.trim()) {
+        await tempatService.admin.update(idTempat, {
+          jenis_program: 'kkn',
+          nama: form.nama.trim(),
+          alamat: form.alamat.trim() || form.kecamatan.trim() || '-',
+        });
       }
 
-      const semua = parsed as PeriodeDesa[];
-
-      const next = semua.map((item) => {
-        if (String(item.id) !== String(periodeId)) {
-          return item;
+      const pembimbingInput = form.pembimbing.trim().toLowerCase();
+      if (pembimbingInput && pembimbingInput !== '-') {
+        const matchedDosen = dosenList.find(
+          (d) =>
+            d.nama.toLowerCase().includes(pembimbingInput) ||
+            d.nip.toLowerCase() === pembimbingInput,
+        );
+        if (!matchedDosen) {
+          setNotice('Dosen pembimbing tidak ditemukan pada data master dosen.');
+          return;
         }
+        await kknService.admin.setDosenPembimbing(kelompokId, matchedDosen.id);
+      }
 
-        const rows: DesaRecord[] = item.detail?.daftarDesa ?? [];
+      const kadesInput = form.kepalaDesa.trim().toLowerCase();
+      if (kadesInput && kadesInput !== '-') {
+        const matchedKades = kadesList.find((k) =>
+          k.nama.toLowerCase().includes(kadesInput),
+        );
+        if (!matchedKades) {
+          setNotice(
+            'Kepala desa tidak ditemukan pada data pembimbing lapangan.',
+          );
+          return;
+        }
+        await kknService.admin.setPembimbingLapangan(
+          kelompokId,
+          matchedKades.id,
+        );
+      }
 
-        const dataBaru: DesaRecord = {
-          ...desa,
-          ...form,
-          nama: form.nama,
-          namaDesa: form.nama,
-          dosenPembimbing: form.pembimbing,
-          penguji: form.penguji1,
-        };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as Array<{
+            id: number | string;
+            detail?: { daftarDesa?: DesaRecord[] };
+          }>;
+          const next = parsed.map((p) => {
+            if (String(p.id) !== String(periodeId)) return p;
+            const rows = p.detail?.daftarDesa ?? [];
+            const dataBaru: DesaRecord = {
+              ...desa,
+              ...form,
+              nama: form.nama,
+              namaDesa: form.nama,
+              dosenPembimbing: form.pembimbing,
+              penguji: form.penguji1,
+            };
+            const updatedRows =
+              rows.length > 0
+                ? rows.map((row, idx) =>
+                    String(row.id ?? idx + 1) === String(desaId)
+                      ? { ...row, ...dataBaru }
+                      : row,
+                  )
+                : [{ ...dataBaru, id: desa.id }];
+            return {
+              ...p,
+              detail: {
+                ...p.detail,
+                daftarDesa: updatedRows,
+              },
+            };
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+          setDesa((prev) => ({
+            ...prev,
+            ...form,
+            nama: form.nama,
+            namaDesa: form.nama,
+          }));
+        }
+      } catch {
+        // ignore
+      }
 
-        const updated =
-          rows.length > 0
-            ? rows.map((row, index) => {
-                const idBaris = String(row.id ?? index + 1);
-
-                return idBaris === String(desaId)
-                  ? { ...row, ...dataBaru }
-                  : row;
-              })
-            : [{ ...dataBaru, id: desa.id }];
-
-        return {
-          ...item,
-          detail: {
-            ...item.detail,
-            daftarDesa: updated,
-          },
-        };
-      });
-
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-
+      await loadRefs();
       setModal(false);
-      setNotice('Perubahan data desa berhasil disimpan.');
-    } catch {
-      setNotice('Gagal menyimpan perubahan data desa.');
+      setNotice('Perubahan data desa berhasil disimpan ke server.');
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menyimpan perubahan data desa ke server.',
+      );
     }
   };
 
@@ -181,7 +337,7 @@ export default function DetailDesa() {
           className="rounded-lg bg-[#EAF1FF] p-2 text-[#245BD6] hover:bg-[#DCE8FF]"
           aria-label="Ubah informasi desa"
         >
-          <PencilLine size={15} />
+          <Pencil size={15} />
         </button>
       </div>
 
@@ -299,7 +455,14 @@ export default function DetailDesa() {
           >
             <div className="sticky top-0 z-10 flex justify-between border-b border-[#C7D9F5] bg-white px-5 py-4">
               <div>
-                <h2 className="text-sm font-bold text-[#172943]">Ubah Desa</h2>
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    <Pencil size={17} />
+                  </div>
+                  <h2 className="text-sm font-bold text-[#172943]">
+                    Ubah Desa
+                  </h2>
+                </div>
 
                 <p className="mt-1 text-[10px] text-[#71819B]">
                   Perbarui informasi desa dan penanggung jawab KKN.
@@ -364,7 +527,7 @@ export default function DetailDesa() {
 
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-md bg-[#245BD6] px-4 py-2 text-[11px] font-semibold text-white"
+                className="inline-flex items-center rounded-md bg-[#245BD6] px-4 py-2 text-[11px] font-semibold text-white justify-center gap-1.5"
               >
                 <Check size={14} />
                 Simpan Perubahan

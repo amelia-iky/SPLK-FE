@@ -1,24 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import {
-  Search,
-  RefreshCw,
-  ChevronLeft,
-  ChevronRight,
-  Pencil,
-  Trash2,
-  Eye,
-  X,
-  Check,
-  Lock,
-  LockOpen,
-  Camera,
-  UserRound,
-  GraduationCap,
-  Hash,
-  Building2,
-  BookOpen,
-  Mail,
-} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { Search, RefreshCw, ChevronLeft, ChevronRight, Pencil, Trash2, Eye, X, Check, Lock, LockOpen, Camera, UserRound, GraduationCap, Hash, Building2, BookOpen, Mail } from 'lucide-react';
+import { ApiError, userService } from '../../../../services';
+import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
 
 type MahasiswaItem = {
   id: number;
@@ -43,64 +26,6 @@ type FormData = {
   foto: string;
 };
 
-const initialData: MahasiswaItem[] = [
-  {
-    id: 1,
-    nama: 'Amelia Rizky Yuniar',
-    nim: '2215101001',
-    email: 'amelia@example.com',
-    programStudi: 'Sistem Informasi',
-    jurusan: 'Teknik Informatika',
-    fakultas: 'Fakultas Teknik dan Kejuruan',
-    terkunci: false,
-    foto: '',
-  },
-  {
-    id: 2,
-    nama: 'I Made Aditya Pratama',
-    nim: '2215101002',
-    email: 'aditya@example.com',
-    programStudi: 'Sistem Informasi',
-    jurusan: 'Teknik Informatika',
-    fakultas: 'Fakultas Teknik dan Kejuruan',
-    terkunci: true,
-    foto: '',
-  },
-  {
-    id: 3,
-    nama: 'Ni Putu Ayu Lestari',
-    nim: '2215101003',
-    email: 'ayu@example.com',
-    programStudi: 'Sistem Informasi',
-    jurusan: 'Teknik Informatika',
-    fakultas: 'Fakultas Teknik dan Kejuruan',
-    terkunci: false,
-    foto: '',
-  },
-  {
-    id: 4,
-    nama: 'I Kadek Dwi Saputra',
-    nim: '2215101004',
-    email: 'kadek@example.com',
-    programStudi: 'Sistem Informasi',
-    jurusan: 'Teknik Informatika',
-    fakultas: 'Fakultas Teknik dan Kejuruan',
-    terkunci: true,
-    foto: '',
-  },
-  {
-    id: 5,
-    nama: 'Ni Made Citra Dewi',
-    nim: '2215101005',
-    email: 'citra@example.com',
-    programStudi: 'Pendidikan Teknik Informatika',
-    jurusan: 'Teknik Informatika',
-    fakultas: 'Fakultas Teknik dan Kejuruan',
-    terkunci: false,
-    foto: '',
-  },
-];
-
 const emptyForm: FormData = {
   nama: '',
   nim: '',
@@ -121,9 +46,44 @@ const getInitials = (nama: string) =>
     .join('') || 'M';
 
 export default function DataMahasiswa() {
-  const [data, setData] = useState<MahasiswaItem[]>(initialData);
+  const [data, setData] = useState<MahasiswaItem[]>([]);
+  const [pendingDeleteAction, setPendingDeleteAction] = useState<(() => void | Promise<void>) | null>(null);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
+
+  const loadData = useCallback(async (notifyOnDone = false) => {
+    try {
+      const res = await userService.admin.listMahasiswa({ limit: 100 });
+      setData(
+        res.data.map((m) => ({
+          id: m.id,
+          nama: m.nama,
+          nim: m.nim,
+          email: m.email,
+          programStudi: m.nama_prodi || '-',
+          jurusan: m.nama_jurusan || '-',
+          fakultas: m.nama_fakultas || '-',
+          terkunci: false,
+          foto: '',
+        })),
+      );
+      if (notifyOnDone) {
+        setNotice('Data mahasiswa berhasil disinkronkan dari server.');
+      }
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat data mahasiswa.',
+      );
+    } finally {
+      setSyncing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadData(false);
+  }, [loadData]);
 
   const [editOpen, setEditOpen] = useState(false);
   const [viewOpen, setViewOpen] = useState(false);
@@ -316,11 +276,11 @@ export default function DataMahasiswa() {
   }
 
   function deleteData(id: number) {
-    const confirmed = window.confirm(
-      'Apakah kamu yakin ingin menghapus data mahasiswa ini?',
-    );
+    setPendingDeleteAction(() => () => executeDeleteData(id));
+    return;
+  }
 
-    if (!confirmed) return;
+  function executeDeleteData(id: number) {
 
     setData((current) => current.filter((item) => item.id !== id));
     setPage(1);
@@ -342,7 +302,7 @@ export default function DataMahasiswa() {
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* JUDUL HALAMAN */}
         <div className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -639,9 +599,14 @@ export default function DataMahasiswa() {
             {/* HEADER */}
             <div className="flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4">
               <div>
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    <Eye size={17} />
+                  </div>
                 <h2 className="text-[14px] font-bold text-[#172943]">
                   Detail Mahasiswa
                 </h2>
+                </div>
 
                 <p className="mt-1 text-[10px] text-[#8291A8]">
                   Informasi lengkap data mahasiswa.
@@ -820,7 +785,7 @@ export default function DataMahasiswa() {
               <button
                 type="button"
                 onClick={() => setViewOpen(false)}
-                className="h-9 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-blue-700"
+                className="h-9 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
               >
                 Tutup
               </button>
@@ -844,9 +809,14 @@ export default function DataMahasiswa() {
             <div className="flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                      <Pencil size={17} />
+                    </div>
                   <h2 className="text-[14px] font-bold text-[#172943]">
                     Edit Data Mahasiswa
                   </h2>
+                  </div>
 
                   <span className="rounded-full border border-blue-100 bg-blue-50 px-2 py-0.5 text-[9px] font-medium text-[#3569F6]">
                     Mode Edit
@@ -903,7 +873,7 @@ export default function DataMahasiswa() {
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#3569F6] px-3 text-[9px] font-semibold text-white transition hover:bg-blue-700"
+                        className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#3569F6] px-3 text-[9px] font-semibold text-white transition hover:bg-[#2857E4]"
                       >
                         <Camera size={13} />
                         {form.foto ? 'Ganti Foto' : 'Pilih Foto'}
@@ -1192,9 +1162,9 @@ export default function DataMahasiswa() {
 
                   <button
                     type="submit"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-blue-700"
+                    className="inline-flex h-9 items-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4] justify-center gap-1.5"
                   >
-                    <Check size={13} />
+                    <Check size={14} />
                     Simpan Perubahan
                   </button>
                 </div>
@@ -1203,6 +1173,20 @@ export default function DataMahasiswa() {
           </div>
         </div>
       )}
+
+      <DeleteConfirmModal
+        isOpen={pendingDeleteAction !== null}
+        title="Konfirmasi Hapus"
+        description="Apakah Anda yakin ingin menghapus data ini?"
+        confirmLabel="Hapus"
+        cancelLabel="Batal"
+        onClose={() => setPendingDeleteAction(null)}
+        onConfirm={() => {
+          const action = pendingDeleteAction;
+          setPendingDeleteAction(null);
+          if (action) void action();
+        }}
+      />
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   MapPin,
   CheckCircle2,
@@ -12,11 +13,58 @@ import {
   LocateFixed,
   ArrowUpRight,
 } from 'lucide-react';
+import { kknService, pendaftaranService } from '../../../../services';
 
 export default function TempatKKN() {
+  const [namaDesa, setNamaDesa] = useState('Belum Ditentukan');
+  const [alamatDesa, setAlamatDesa] = useState('-');
+  const [kotaDesa, setKotaDesa] = useState('-');
+  const [kepalaDesa, setKepalaDesa] = useState('-');
+  const [kontakDesa, setKontakDesa] = useState('-');
+  const [kelompokNama, setKelompokNama] = useState('-');
+  const [confirmed, setConfirmed] = useState(false);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const res = await pendaftaranService.list({
+          jenis_program: 'kkn',
+          limit: 10,
+        });
+        const first = res.data[0];
+        if (!first) return;
+        const detail = await pendaftaranService.getById(first.id);
+        if (detail.tempat_program) {
+          setNamaDesa(detail.tempat_program.nama);
+          setAlamatDesa(detail.tempat_program.alamat || '-');
+          setKotaDesa(detail.tempat_program.kota || '-');
+          setConfirmed(true);
+        }
+        if (detail.pembimbing_lapangan) {
+          setKepalaDesa(detail.pembimbing_lapangan.nama);
+          setKontakDesa(detail.pembimbing_lapangan.kontak || '-');
+        }
+        if (detail.kelompok_kkn) {
+          setKelompokNama(detail.kelompok_kkn.nama_kelompok);
+          const klp = await kknService
+            .getKelompok(detail.kelompok_kkn.id)
+            .catch(() => null);
+          if (klp) {
+            setNamaDesa(klp.nama_tempat || detail.tempat_program?.nama || '-');
+            if (klp.nama_pembimbing_lapangan) {
+              setKepalaDesa(klp.nama_pembimbing_lapangan);
+            }
+          }
+        }
+      } catch {
+        // biarkan nilai default kosong jika belum terdaftar
+      }
+    })();
+  }, []);
+
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* JUDUL HALAMAN */}
         <div className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -38,17 +86,17 @@ export default function TempatKKN() {
 
                 <div>
                   <h2 className="text-[13px] font-bold text-[#172943]">
-                    Desa BAKAS
+                    {namaDesa}
                   </h2>
                   <p className="mt-0.5 text-[11px] text-[#71819B]">
-                    Kecamatan Banjarangkan, Kabupaten Klungkung, Provinsi Bali
+                    {kotaDesa} {kelompokNama !== '-' ? `• ${kelompokNama}` : ''}
                   </p>
                 </div>
               </div>
 
               <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[9px] font-semibold text-emerald-600">
                 <CheckCircle2 size={12} />
-                Penempatan Terkonfirmasi
+                {confirmed ? 'Penempatan Terkonfirmasi' : 'Belum Ditempatkan'}
               </span>
             </div>
 
@@ -61,28 +109,27 @@ export default function TempatKKN() {
                 </div>
 
                 <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-                  <InfoItem label="Nama Desa" value="Desa BAKAS" />
+                  <InfoItem label="Nama Desa" value={namaDesa} />
 
-                  <InfoItem label="Kecamatan" value="Banjarangkan" />
+                  <InfoItem label="Kelompok KKN" value={kelompokNama} />
 
-                  <InfoItem label="Kabupaten" value="Klungkung" />
+                  <InfoItem label="Wilayah / Kabupaten" value={kotaDesa} />
 
                   <InfoItem
                     label="Nama Kepala Desa"
-                    value="Kepala Desa Dummy"
-                    detail="5105020005"
+                    value={kepalaDesa}
                     icon={<UserRound size={12} />}
                   />
 
                   <InfoItem
                     label="Telepon / No. HP Kantor"
-                    value="0815000044351"
+                    value={kontakDesa}
                     icon={<Phone size={12} />}
                   />
 
                   <InfoItem
-                    label="Estimasi Jarak dari Kampus"
-                    value="~82 km (Undiksha Singaraja)"
+                    label="Alamat Lokasi"
+                    value={alamatDesa}
                     icon={<Navigation size={12} />}
                   />
                 </div>

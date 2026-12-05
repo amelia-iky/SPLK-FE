@@ -1,4 +1,10 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
+} from 'react';
 import {
   Search,
   RefreshCw,
@@ -9,104 +15,41 @@ import {
   ChevronRight,
   Info,
 } from 'lucide-react';
+import { ApiError, userService } from '../../../services';
 
 export type OperatorJenis = 'AM' | 'KKN' | 'Magang';
 export type OperatorStatus = 'Aktif' | 'Tidak Aktif';
 
 export type OperatorItem = {
   id: number;
+  userId?: number;
+  nip?: string;
   nama: string;
   email: string;
   status: OperatorStatus;
   jenis: OperatorJenis;
 };
 
-const STORAGE_KEY = 'splk_data_operator';
-
-const defaultOperators: OperatorItem[] = [
-  {
-    id: 1,
-    nama: 'Operator Magang',
-    email: 'operatormagang@undiksha.ac.id',
-    status: 'Aktif',
-    jenis: 'Magang',
-  },
-  {
-    id: 2,
-    nama: 'Operator KKN',
-    email: 'operatorkkn@undiksha.ac.id',
-    status: 'Aktif',
-    jenis: 'KKN',
-  },
-  {
-    id: 3,
-    nama: 'Operator Asistensi Mengajar',
-    email: 'operatoram@undiksha.ac.id',
-    status: 'Aktif',
-    jenis: 'AM',
-  },
-  {
-    id: 4,
-    nama: 'Putu Ariawan, S.Kom.',
-    email: 'putu.ariawan@undiksha.ac.id',
-    status: 'Aktif',
-    jenis: 'Magang',
-  },
-  {
-    id: 5,
-    nama: 'Made Dwi Gunawan, S.T.',
-    email: 'dwi.gunawan@undiksha.ac.id',
-    status: 'Aktif',
-    jenis: 'KKN',
-  },
-  {
-    id: 6,
-    nama: 'Kadek Ayu Sintya Dewi, S.Pd.',
-    email: 'ayu.sintya@undiksha.ac.id',
-    status: 'Aktif',
-    jenis: 'AM',
-  },
-  {
-    id: 7,
-    nama: 'I Gede Budi Pratama, M.Kom.',
-    email: 'budi.pratama@undiksha.ac.id',
-    status: 'Tidak Aktif',
-    jenis: 'Magang',
-  },
-  {
-    id: 8,
-    nama: 'Ni Luh Komang Wardani, S.Pd., M.Pd.',
-    email: 'komang.wardani@undiksha.ac.id',
-    status: 'Aktif',
-    jenis: 'AM',
-  },
-];
-
 export default function DataOperator() {
-  const [data, setData] = useState<OperatorItem[]>(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
-        }
-      }
-    } catch {
-      // fallback
-    }
-    return defaultOperators;
-  });
+  const [data, setData] = useState<OperatorItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const [search, setSearch] = useState('');
-  const [filterJenis, setFilterJenis] = useState<'Semua' | OperatorJenis>('Semua');
-  const [filterStatus, setFilterStatus] = useState<'Semua' | OperatorStatus>('Semua');
+  const [filterJenis, setFilterJenis] = useState<'Semua' | OperatorJenis>(
+    'Semua',
+  );
+  const [filterStatus, setFilterStatus] = useState<'Semua' | OperatorStatus>(
+    'Semua',
+  );
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 8;
 
   // Modal Edit
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [selectedOperator, setSelectedOperator] = useState<OperatorItem | null>(null);
+  const [selectedOperator, setSelectedOperator] = useState<OperatorItem | null>(
+    null,
+  );
   const [editForm, setEditForm] = useState<{
     nama: string;
     email: string;
@@ -125,6 +68,57 @@ export default function DataOperator() {
     setNotice(msg);
     setTimeout(() => setNotice(null), 3000);
   };
+
+  const fetchOperators = useCallback(async (notifyOnDone = false) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const res = await userService.admin.listPegawai({ limit: 100 });
+      setData(
+        res.data.map((p) => {
+          const jLower = (p.jabatan || '').toLowerCase();
+          const jenis: OperatorJenis = jLower.includes('kkn')
+            ? 'KKN'
+            : jLower.includes('am') || jLower.includes('asistensi')
+              ? 'AM'
+              : 'Magang';
+          const fullName = [p.gelar_depan, p.nama, p.gelar_belakang]
+            .filter(Boolean)
+            .join(' ');
+          return {
+            id: p.id,
+            userId: p.id_user,
+            nip: p.nip,
+            nama: fullName || p.nama,
+            email: p.email,
+            status: p.is_active ? 'Aktif' : 'Tidak Aktif',
+            jenis,
+          };
+        }),
+      );
+      if (notifyOnDone) {
+        showNotice('Data operator berhasil disegarkan dari server.');
+      }
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat data operator dari server.',
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) return fetchOperators(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [fetchOperators]);
 
   const filteredData = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -165,58 +159,57 @@ export default function DataOperator() {
     setIsEditModalOpen(true);
   };
 
-  const handleSaveEdit = (e: FormEvent) => {
+  const handleSaveEdit = async (e: FormEvent) => {
     e.preventDefault();
     if (!selectedOperator) return;
 
-    const updated = data.map((item) =>
-      item.id === selectedOperator.id
-        ? {
-            ...item,
-            nama: editForm.nama,
-            email: editForm.email,
-            status: editForm.status,
-            jenis: editForm.jenis,
-          }
-        : item
-    );
-
-    setData(updated);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-    } catch {
-      // ignore
+      await userService.admin.updatePegawai(selectedOperator.id, {
+        nip: selectedOperator.nip || String(selectedOperator.id),
+        nama: editForm.nama.trim(),
+        jabatan: `Operator ${editForm.jenis}`,
+      });
+      if (
+        selectedOperator.userId &&
+        editForm.status !== selectedOperator.status
+      ) {
+        await userService.admin.toggleStatus(
+          selectedOperator.userId,
+          editForm.status === 'Aktif',
+        );
+      }
+      await fetchOperators(false);
+      setIsEditModalOpen(false);
+      setSelectedOperator(null);
+      showNotice(`Perubahan data operator ${editForm.nama} berhasil disimpan.`);
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menyimpan perubahan data operator.',
+      );
     }
-
-    setIsEditModalOpen(false);
-    setSelectedOperator(null);
-    showNotice(`Perubahan data operator ${editForm.nama} berhasil disimpan.`);
   };
 
   const handleReset = () => {
-    setData([...defaultOperators]);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultOperators));
-    } catch {
-      // ignore
-    }
     setSearch('');
     setFilterJenis('Semua');
     setFilterStatus('Semua');
     setCurrentPage(1);
-    showNotice('Data operator berhasil disegarkan.');
+    void fetchOperators(true);
   };
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 font-sans text-[#24334D] sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* HEADER */}
         <header className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
             Data Operator
           </h1>
           <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
-            Kelola data operator dari tiga program pembelajaran luar kampus (Asistensi Mengajar, KKN, dan Magang).
+            Kelola data operator dari tiga program pembelajaran luar kampus
+            (Asistensi Mengajar, KKN, dan Magang).
           </p>
         </header>
 
@@ -228,7 +221,9 @@ export default function DataOperator() {
               INFORMASI
             </p>
             <p className="mt-1 text-[11px] leading-5 text-[#354660]">
-              Data Operator mencakup seluruh penanggung jawab program AM, KKN, dan Magang. Kolom Jenis menunjukkan program yang dikelola, dan Operator dapat diedit melalui tombol pada kolom Aksi.
+              Data Operator mencakup seluruh penanggung jawab program AM, KKN,
+              dan Magang. Kolom Jenis menunjukkan program yang dikelola, dan
+              Operator dapat diedit melalui tombol pada kolom Aksi.
             </p>
           </div>
         </div>
@@ -241,7 +236,8 @@ export default function DataOperator() {
                 Daftar Operator Program MBKM
               </h2>
               <p className="mt-1 text-[10px] text-[#8291A8]">
-                Pengelolaan akun operator program Asistensi Mengajar, KKN, dan Magang.
+                Pengelolaan akun operator program Asistensi Mengajar, KKN, dan
+                Magang.
               </p>
             </div>
           </div>
@@ -374,13 +370,32 @@ export default function DataOperator() {
                 </tr>
               </thead>
               <tbody>
-                {paginatedData.length === 0 ? (
+                {isLoading ? (
                   <tr>
                     <td
                       colSpan={6}
                       className="px-4 py-12 text-center text-[12px] text-[#8A99B0]"
                     >
-                      Tidak ada data operator yang sesuai dengan pencarian atau filter.
+                      Memuat data operator...
+                    </td>
+                  </tr>
+                ) : error ? (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="px-4 py-12 text-center text-[12px] text-red-600"
+                    >
+                      {error}
+                    </td>
+                  </tr>
+                ) : paginatedData.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="px-4 py-12 text-center text-[12px] text-[#8A99B0]"
+                    >
+                      Tidak ada data operator yang sesuai dengan pencarian atau
+                      filter.
                     </td>
                   </tr>
                 ) : (
@@ -436,7 +451,7 @@ export default function DataOperator() {
                               type="button"
                               onClick={() => handleEditClick(item)}
                               title={`Edit ${item.nama}`}
-                              className="flex h-7 w-7 items-center justify-center rounded-md border border-[#B8CCFF] text-[#3569F6] transition hover:bg-blue-50"
+                              className="flex h-7 w-7 items-center justify-center rounded-md border border-blue-200 text-blue-500 transition hover:bg-blue-50"
                             >
                               <Pencil size={12} />
                             </button>
@@ -454,8 +469,10 @@ export default function DataOperator() {
           <div className="flex flex-col gap-3 border-t border-[#EDF1F7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-[9px] text-[#8A99B0]">
               Menampilkan{' '}
-              {filteredData.length === 0 ? 0 : (safePage - 1) * itemsPerPage + 1}–
-              {Math.min(safePage * itemsPerPage, filteredData.length)} dari{' '}
+              {filteredData.length === 0
+                ? 0
+                : (safePage - 1) * itemsPerPage + 1}
+              –{Math.min(safePage * itemsPerPage, filteredData.length)} dari{' '}
               {filteredData.length} data operator
             </p>
             <div className="flex items-center gap-1">
@@ -474,7 +491,9 @@ export default function DataOperator() {
               <button
                 type="button"
                 disabled={safePage >= totalPages}
-                onClick={() => setCurrentPage((c) => Math.min(totalPages, c + 1))}
+                onClick={() =>
+                  setCurrentPage((c) => Math.min(totalPages, c + 1))
+                }
                 aria-label="Halaman selanjutnya"
                 className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E1E8F2] text-[#8295B0] disabled:opacity-40 hover:bg-slate-50"
               >
@@ -487,11 +506,16 @@ export default function DataOperator() {
         {/* MODAL EDIT DATA OPERATOR */}
         {isEditModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
-            <div className="w-full max-w-md rounded-xl border border-[#B8CCFF] bg-white p-6 shadow-2xl">
+            <div className="w-full max-w-lg rounded-xl border border-[#B8CCFF] bg-white p-6 shadow-2xl">
               <div className="mb-4 flex items-center justify-between border-b border-[#EDF1F7] pb-3">
-                <h3 className="text-[14px] font-bold text-[#172943]">
-                  Edit Data Operator
-                </h3>
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    <Pencil size={17} />
+                  </div>
+                  <h3 className="text-[14px] font-bold text-[#172943]">
+                    Edit Data Operator
+                  </h3>
+                </div>
                 <button
                   type="button"
                   onClick={() => setIsEditModalOpen(false)}
@@ -526,7 +550,10 @@ export default function DataOperator() {
                     required
                     value={editForm.email}
                     onChange={(e) =>
-                      setEditForm((prev) => ({ ...prev, email: e.target.value }))
+                      setEditForm((prev) => ({
+                        ...prev,
+                        email: e.target.value,
+                      }))
                     }
                     className="h-9 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
                   />
@@ -583,8 +610,9 @@ export default function DataOperator() {
                   </button>
                   <button
                     type="submit"
-                    className="h-9 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+                    className="inline-flex h-9 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4] items-center justify-center gap-1.5"
                   >
+                    <Check size={14} />
                     Simpan Perubahan
                   </button>
                 </div>

@@ -6,7 +6,7 @@ import GroupMembersTable from '../../../../components/program/GroupMembersTable'
 export default function Dashboard() {
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px] space-y-5">
+      <div className="w-full space-y-5">
         {/* Page Title & Subtitle */}
         <div>
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">

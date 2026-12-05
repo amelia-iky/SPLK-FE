@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   GraduationCap,
@@ -24,7 +24,16 @@ import {
   Search,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { INITIAL_STUDENTS_GURU_AM } from '../components/guruAMData';
+import {
+  INITIAL_STUDENTS_GURU_AM,
+  type MahasiswaGuruAM,
+} from '../components/guruAMData';
+import {
+  authService,
+  jurnalService,
+  pendaftaranService,
+  penilaianService,
+} from '../../../../services';
 
 export interface GuruAMProfileData {
   fullName: string;
@@ -128,30 +137,83 @@ export const DashboardGuruAM: React.FC = () => {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
 
-  // 1. Profil Guru Pamong State (membaca dari localStorage/sessionStorage agar tersinkronisasi)
-  const [guru] = useState<GuruAMProfileData>(() => {
+  const getInitialGuruProfile = (): GuruAMProfileData => {
     try {
-      const savedLocal =
-        localStorage.getItem('guru_am_profile') ||
-        localStorage.getItem('guru_profile');
-      if (savedLocal) return { ...defaultGuruProfileAM, ...JSON.parse(savedLocal) };
-    } catch (e) {
-      console.error('Gagal membaca data profil guru AM dari localStorage:', e);
+      const savedLocal = localStorage.getItem('guru_am_profile');
+      if (savedLocal) {
+        return { ...defaultGuruProfileAM, ...JSON.parse(savedLocal) };
+      }
+    } catch {
+      // ignore
     }
     try {
-      const savedSession =
-        sessionStorage.getItem('guru-profile') ||
-        sessionStorage.getItem('user-profile');
-      if (savedSession) return { ...defaultGuruProfileAM, ...JSON.parse(savedSession) };
-    } catch (e) {
-      console.error('Gagal membaca data profil guru AM dari sessionStorage:', e);
-    }
-    const sessionName = sessionStorage.getItem('user-name');
-    if (sessionName) {
-      return { ...defaultGuruProfileAM, fullName: sessionName };
+      const savedSession = sessionStorage.getItem('guru-profile');
+      if (savedSession) {
+        return { ...defaultGuruProfileAM, ...JSON.parse(savedSession) };
+      }
+    } catch {
+      // ignore
     }
     return defaultGuruProfileAM;
-  });
+  };
+
+  const [guru, setGuru] = useState<GuruAMProfileData>(getInitialGuruProfile);
+  const [studentsList, setStudentsList] = useState<MahasiswaGuruAM[]>(INITIAL_STUDENTS_GURU_AM);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const [me, daftarRes] = await Promise.all([
+          authService.getMe().catch(() => null),
+          pendaftaranService
+            .list({ jenis_program: 'asistensi_mengajar', limit: 20 })
+            .catch(() => null),
+        ]);
+        if (me) {
+          setGuru((prev) => ({
+            ...prev,
+            fullName: prev.fullName && prev.fullName !== '-' ? prev.fullName : me.username,
+            email: prev.email && prev.email !== '-' ? prev.email : me.email,
+          }));
+        }
+        if (daftarRes) {
+          const rows = await Promise.all(
+            daftarRes.data.map(async (item) => {
+              const [detail, nilai] = await Promise.all([
+                pendaftaranService.getById(item.id).catch(() => null),
+                penilaianService.getNilai(item.id).catch(() => null),
+              ]);
+              const nilaiItems = Array.isArray(nilai?.items) ? nilai.items : [];
+              const pamongScores = nilaiItems.filter(
+                (n) => n.role_penilai === 'pembimbing_lapangan',
+              );
+              return {
+                nim: detail?.mahasiswa.nim || item.nim_mahasiswa,
+                nama: detail?.mahasiswa.nama || item.nama_mahasiswa,
+                prodi: detail?.mahasiswa.prodi || '-',
+                sekolah: detail?.tempat_program?.nama || '-',
+                kelompok: 'Kelompok 34',
+                pembimbing: detail?.dosen_pembimbing?.nama || '-',
+                guruPamong:
+                  detail?.pembimbing_lapangan?.nama || defaultGuruProfileAM.fullName,
+                kontak: '-',
+                statusTagihan: 'Belum Lengkap',
+                statusPenilaian:
+                  pamongScores.length > 0 ? 'Sudah Dinilai' : 'Belum Dinilai',
+              } as MahasiswaGuruAM;
+            }),
+          );
+          const existingNims = new Set(rows.map((r) => r.nim));
+          setStudentsList([
+            ...rows,
+            ...INITIAL_STUDENTS_GURU_AM.filter((s) => !existingNims.has(s.nim)),
+          ]);
+        }
+      } catch {
+        // tetap tampilkan kosong
+      }
+    })();
+  }, []);
 
   // Info fields untuk kartu biodata guru pamong
   const infoFields = [
@@ -165,16 +227,16 @@ export const DashboardGuruAM: React.FC = () => {
   ];
 
   // Statistik Bimbingan
-  const totalMahasiswa = INITIAL_STUDENTS_GURU_AM.length;
-  const totalSudahDinilai = INITIAL_STUDENTS_GURU_AM.filter(
+  const totalMahasiswa = studentsList.length;
+  const totalSudahDinilai = studentsList.filter(
     (s) => s.statusPenilaian === 'Sudah Dinilai'
   ).length;
-  const totalTagihanLengkap = INITIAL_STUDENTS_GURU_AM.filter(
+  const totalTagihanLengkap = studentsList.filter(
     (s) => s.statusTagihan === 'Lengkap'
   ).length;
 
   // Filter daftar mahasiswa
-  const filteredStudents = INITIAL_STUDENTS_GURU_AM.filter(
+  const filteredStudents = studentsList.filter(
     (s) =>
       s.nama.toLowerCase().includes(searchTerm.toLowerCase()) ||
       s.nim.includes(searchTerm) ||
@@ -183,7 +245,7 @@ export const DashboardGuruAM: React.FC = () => {
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px] space-y-5">
+      <div className="w-full space-y-5">
         {/* ================================================================= */}
         {/* HEADER DASHBOARD                                                 */}
         {/* ================================================================= */}
@@ -206,7 +268,7 @@ export const DashboardGuruAM: React.FC = () => {
             </div>
 
             <div>
-              <h2 className="text-sm font-bold text-slate-800">
+              <h2 className="text-sm font-bold text-[#172943]">
                 Biodata Guru Pamong AM
               </h2>
               <p className="text-xs text-slate-400">
@@ -215,9 +277,9 @@ export const DashboardGuruAM: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-stretch">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
             {/* Foto Profil Guru Pamong */}
-            <div className="flex h-48 w-full shrink-0 items-center justify-center overflow-hidden rounded-lg border border-blue-300 bg-[#E2E8F0] sm:h-auto sm:w-40 md:w-44">
+            <div className="mx-auto flex aspect-square h-40 w-40 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-blue-300 bg-[#E2E8F0] sm:mx-0 md:h-44 md:w-44">
               {guru.photo ? (
                 <img
                   src={guru.photo}
@@ -262,7 +324,7 @@ export const DashboardGuruAM: React.FC = () => {
               <Sparkles className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-800">
+              <h3 className="text-sm font-bold text-[#172943]">
                 Akses Cepat Modul Pembimbingan Guru Pamong
               </h3>
               <p className="text-xs text-slate-400">
@@ -286,7 +348,7 @@ export const DashboardGuruAM: React.FC = () => {
               className="group flex cursor-pointer items-center justify-between rounded-xl border border-blue-300 bg-white p-4 transition hover:border-blue-500 hover:bg-blue-50/40 hover:shadow-sm"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-[#3569F6] group-hover:text-white">
                   <Compass size={17} />
                 </div>
                 <div>
@@ -320,7 +382,7 @@ export const DashboardGuruAM: React.FC = () => {
               className="group flex cursor-pointer items-center justify-between rounded-xl border border-blue-300 bg-white p-4 transition hover:border-blue-500 hover:bg-blue-50/40 hover:shadow-sm"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-[#3569F6] group-hover:text-white">
                   <FileCheck size={17} />
                 </div>
                 <div>
@@ -352,7 +414,7 @@ export const DashboardGuruAM: React.FC = () => {
               className="group flex cursor-pointer items-center justify-between rounded-xl border border-blue-300 bg-white p-4 transition hover:border-blue-500 hover:bg-blue-50/40 hover:shadow-sm"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-[#3569F6] group-hover:text-white">
                   <Award size={17} />
                 </div>
                 <div>
@@ -384,7 +446,7 @@ export const DashboardGuruAM: React.FC = () => {
               className="group flex cursor-pointer items-center justify-between rounded-xl border border-blue-300 bg-white p-4 transition hover:border-blue-500 hover:bg-blue-50/40 hover:shadow-sm"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-[#3569F6] group-hover:text-white">
                   <BookOpen size={17} />
                 </div>
                 <div>
@@ -413,7 +475,7 @@ export const DashboardGuruAM: React.FC = () => {
               <School className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-800">
+              <h3 className="text-sm font-bold text-[#172943]">
                 Ringkasan Statistik & Status Bimbingan
               </h3>
               <p className="text-xs text-slate-400">
@@ -438,18 +500,18 @@ export const DashboardGuruAM: React.FC = () => {
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <span className="text-[11px] font-medium text-slate-500">
+                  <span className="text-[10px] font-medium text-slate-500">
                     Mahasiswa Bimbingan
                   </span>
-                  <p className="mt-1 text-2xl font-bold tracking-tight text-slate-800">
+                  <p className="mt-1 text-lg font-bold tracking-tight text-slate-800">
                     {totalMahasiswa}
                   </p>
                 </div>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-600 transition group-hover:bg-[#3569F6] group-hover:text-white">
                   <GraduationCap size={18} />
                 </span>
               </div>
-              <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400">
+              <div className="mt-3 flex items-center justify-between text-[10px] text-slate-400">
                 <span>{totalMahasiswa} aktif di {guru.school}</span>
                 <ArrowRight size={13} className="transition group-hover:translate-x-0.5 group-hover:text-blue-600" />
               </div>
@@ -470,10 +532,10 @@ export const DashboardGuruAM: React.FC = () => {
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <span className="text-[11px] font-medium text-slate-500">
+                  <span className="text-[10px] font-medium text-slate-500">
                     Orientasi & Observasi
                   </span>
-                  <p className="mt-1 text-2xl font-bold tracking-tight text-slate-800">
+                  <p className="mt-1 text-lg font-bold tracking-tight text-slate-800">
                     {totalMahasiswa} Selesai
                   </p>
                 </div>
@@ -481,7 +543,7 @@ export const DashboardGuruAM: React.FC = () => {
                   <Eye size={18} />
                 </span>
               </div>
-              <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400">
+              <div className="mt-3 flex items-center justify-between text-[10px] text-slate-400">
                 <span>Observasi kultur & tata kelola</span>
                 <ArrowRight size={13} className="transition group-hover:translate-x-0.5 group-hover:text-blue-600" />
               </div>
@@ -504,10 +566,10 @@ export const DashboardGuruAM: React.FC = () => {
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <span className="text-[11px] font-medium text-slate-500">
+                  <span className="text-[10px] font-medium text-slate-500">
                     Proker & Modul Ajar
                   </span>
-                  <p className="mt-1 text-2xl font-bold tracking-tight text-slate-800">
+                  <p className="mt-1 text-lg font-bold tracking-tight text-slate-800">
                     4 Disetujui
                   </p>
                 </div>
@@ -515,7 +577,7 @@ export const DashboardGuruAM: React.FC = () => {
                   <Briefcase size={18} />
                 </span>
               </div>
-              <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400">
+              <div className="mt-3 flex items-center justify-between text-[10px] text-slate-400">
                 <span>Perangkat ajar kelas aktif</span>
                 <ArrowRight size={13} className="transition group-hover:translate-x-0.5 group-hover:text-blue-600" />
               </div>
@@ -536,10 +598,10 @@ export const DashboardGuruAM: React.FC = () => {
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <span className="text-[11px] font-medium text-slate-500">
+                  <span className="text-[10px] font-medium text-slate-500">
                     Penilaian Pamong (50%)
                   </span>
-                  <p className="mt-1 text-2xl font-bold tracking-tight text-slate-800">
+                  <p className="mt-1 text-lg font-bold tracking-tight text-slate-800">
                     {totalSudahDinilai} / {totalMahasiswa}
                   </p>
                 </div>
@@ -547,7 +609,7 @@ export const DashboardGuruAM: React.FC = () => {
                   <CheckCircle2 size={18} />
                 </span>
               </div>
-              <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400">
+              <div className="mt-3 flex items-center justify-between text-[10px] text-slate-400">
                 <span>{totalTagihanLengkap} tagihan tuntas lengkap</span>
                 <ArrowRight size={13} className="transition group-hover:translate-x-0.5 group-hover:text-blue-600" />
               </div>
@@ -565,7 +627,7 @@ export const DashboardGuruAM: React.FC = () => {
                 <GraduationCap className="h-4 w-4" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-800">
+                <h3 className="text-sm font-bold text-[#172943]">
                   Daftar Mahasiswa Bimbingan di Sekolah Mitra
                 </h3>
                 <p className="text-xs text-slate-400">
@@ -696,85 +758,6 @@ export const DashboardGuruAM: React.FC = () => {
                 )}
               </tbody>
             </table>
-          </div>
-        </section>
-
-        {/* ================================================================= */}
-        {/* 5. AKTIVITAS TERBARU MAHASISWA AM                                */}
-        {/* ================================================================= */}
-        <section className="rounded-xl border border-blue-300 bg-white p-6 shadow-sm">
-          <div className="mb-5 flex items-start gap-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-              <Clock3 className="h-4 w-4" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-800">
-                Aktivitas Terbaru Mahasiswa Asistensi Mengajar
-              </h3>
-              <p className="text-xs text-slate-400">
-                Riwayat pembaruan jurnal observasi, modul ajar, konsultasi bimbingan, dan evaluasi mahasiswa di sekolah mitra.
-              </p>
-            </div>
-          </div>
-
-          <div className="divide-y divide-blue-100">
-            {defaultActivitiesGuruAM.map((item) => {
-              const Icon = item.icon;
-
-              return (
-                <div
-                  key={item.id}
-                  className="flex flex-col gap-3 p-4 transition hover:bg-[#FCFDFF] sm:flex-row sm:items-center sm:justify-between sm:p-5"
-                >
-                  <div className="flex items-start gap-3.5">
-                    <span
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
-                      style={{
-                        backgroundColor: `${item.iconColor}15`,
-                        color: item.iconColor,
-                      }}
-                    >
-                      <Icon size={18} />
-                    </span>
-
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-xs font-semibold text-[#172943]">
-                          {item.description}
-                        </p>
-                        <span
-                          className="rounded-full px-2 py-0.5 text-[10px] font-bold"
-                          style={{
-                            backgroundColor: `${item.iconColor}15`,
-                            color: item.iconColor,
-                          }}
-                        >
-                          {item.category}
-                        </span>
-                      </div>
-
-                      <p className="mt-1 text-[11px] text-[#71819B]">
-                        {item.detailText}
-                      </p>
-
-                      <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-[#71819B]">
-                        <span className="inline-flex items-center gap-1 font-medium text-[#3569F6]">
-                          <User size={12} />
-                          {item.actorName} ({item.actorNim})
-                        </span>
-                        <span className="text-[#D1D5DB]">•</span>
-                        <span>{item.prodi}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex shrink-0 items-center gap-1.5 self-start text-[11px] text-[#71819B] sm:self-center">
-                    <Clock3 size={13} className="text-[#91A4BF]" />
-                    <span>{item.time}</span>
-                  </div>
-                </div>
-              );
-            })}
           </div>
         </section>
       </div>

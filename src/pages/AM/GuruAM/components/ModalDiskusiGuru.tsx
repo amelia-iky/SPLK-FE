@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, Send, User, ShieldCheck } from 'lucide-react';
+import { X, Send, User, ShieldCheck, Info } from 'lucide-react';
 import type { MahasiswaGuruAM } from './guruAMData';
 
 interface ModalDiskusiGuruProps {
@@ -76,6 +76,10 @@ export default function ModalDiskusiGuru({
       <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl bg-white shadow-xl">
         {/* HEADER MODAL */}
         <div className="flex items-center justify-between border-b border-[#DCE7F8] px-5 py-4">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+              <Info size={17} />
+            </div>
           <div>
             <h2 className="text-[15px] font-bold text-[#172943]">
               Diskusi Daring Pembimbingan (Guru Pamong)
@@ -83,6 +87,7 @@ export default function ModalDiskusiGuru({
             <p className="mt-1 text-[11px] text-[#71819B]">
               {student.nama} ({student.nim}) — {activityTitle}
             </p>
+          </div>
           </div>
           <button
             type="button"
@@ -160,7 +165,7 @@ export default function ModalDiskusiGuru({
             />
             <button
               type="submit"
-              className="flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+              className="flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4]"
             >
               <Send size={13} />
               Kirim

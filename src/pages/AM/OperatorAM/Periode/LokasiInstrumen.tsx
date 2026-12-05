@@ -6,17 +6,8 @@ import {
   type FormEvent,
 } from 'react';
 
-import {
-  Search,
-  Plus,
-  Pencil,
-  Trash2,
-  X,
-  FileText,
-  Upload,
-  Download,
-  Check,
-} from 'lucide-react';
+import { Search, Plus, Pencil, Trash2, X, FileText, Upload, Download, Check } from 'lucide-react';
+import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
 
 type Instrumen = {
   id: number;
@@ -223,7 +214,7 @@ export default function LokasiInstrumen() {
     <div className="space-y-5">
       {/* JUDUL HALAMAN */}
       <div>
-        <h1 className="text-[20px] font-bold text-[#263957]">
+        <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943] text-[#263957]">
           Lokasi Instrumen
         </h1>
 
@@ -249,7 +240,7 @@ export default function LokasiInstrumen() {
           <div className="relative w-full sm:max-w-[420px]">
             <Search
               size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8291A8]"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8EA3C0]"
             />
 
             <input
@@ -257,7 +248,7 @@ export default function LokasiInstrumen() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Cari nama instrumen atau keterangan..."
-              className="h-10 w-full rounded-md border border-[#B8CCFF] bg-[#F4F7FC] pl-10 pr-3 text-[11px] text-[#263957] outline-none placeholder:text-[#91A0B5] focus:border-[#3569F6] focus:bg-white"
+              className="h-10 w-full rounded-md border border-[#B8CCFF] bg-[#E7F0FC] pl-10 pr-3 text-[11px] text-[#34445E] outline-none transition placeholder:text-[#91A4BF] focus:border-[#3569F6] focus:bg-white"
             />
           </div>
 
@@ -265,7 +256,7 @@ export default function LokasiInstrumen() {
           <button
             type="button"
             onClick={bukaTambah}
-            className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2856D9]"
+            className="shrink-0 items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2856D9] inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
           >
             <Plus size={15} />
             Tambah Data
@@ -424,9 +415,14 @@ export default function LokasiInstrumen() {
             {/* HEADER MODAL */}
             <div className="flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4">
               <div>
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    {modeEdit ? <Pencil size={17} /> : <Plus size={17} />}
+                  </div>
                 <h2 className="text-[14px] font-bold text-[#263957]">
                   {modeEdit ? 'Edit Instrumen' : 'Tambah Instrumen'}
                 </h2>
+                </div>
 
                 <p className="mt-1 text-[10px] text-[#8291A8]">
                   Lengkapi informasi instrumen penilaian.
@@ -549,9 +545,9 @@ export default function LokasiInstrumen() {
 
               <button
                 type="submit"
-                className="inline-flex h-9 items-center gap-2 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white hover:bg-[#2856D9]"
+                className="inline-flex h-9 items-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white hover:bg-[#2856D9] justify-center gap-1.5"
               >
-                <Check size={13} />
+                <Check size={14} />
                 {modeEdit ? 'Simpan Perubahan' : 'Simpan Data'}
               </button>
             </div>
@@ -560,41 +556,16 @@ export default function LokasiInstrumen() {
       )}
 
       {/* MODAL KONFIRMASI HAPUS */}
-      {konfirmasiHapus !== null && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#17243B]/45 p-4">
-          <div className="w-full max-w-[380px] rounded-xl bg-white p-5 shadow-xl">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF1F1] text-[#DC5555]">
-              <Trash2 size={18} />
-            </div>
-
-            <h2 className="mt-3 text-[13px] font-bold text-[#263957]">
-              Hapus Instrumen?
-            </h2>
-
-            <p className="mt-1 text-[10px] leading-5 text-[#8291A8]">
-              Data instrumen yang dihapus tidak dapat dikembalikan.
-            </p>
-
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setKonfirmasiHapus(null)}
-                className="h-9 rounded-md border border-[#DCE5F1] px-4 text-[10px] font-semibold text-[#52627A] hover:bg-[#F4F7FC]"
-              >
-                Batal
-              </button>
-
-              <button
-                type="button"
-                onClick={() => hapusData(konfirmasiHapus)}
-                className="h-9 rounded-md bg-[#DC5555] px-4 text-[10px] font-semibold text-white hover:bg-[#C74444]"
-              >
-                Ya, Hapus
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <DeleteConfirmModal
+        isOpen={konfirmasiHapus !== null}
+        title="Konfirmasi Hapus"
+        description="Apakah Anda yakin ingin menghapus data ini?"
+        confirmLabel="Hapus"
+        onClose={() => setKonfirmasiHapus(null)}
+        onConfirm={() => {
+          if (konfirmasiHapus !== null) hapusData(konfirmasiHapus);
+        }}
+      />
     </div>
   );
 }

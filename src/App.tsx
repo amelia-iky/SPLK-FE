@@ -14,8 +14,25 @@ import Sidebar from './components/layout/sidebar';
 import SidebarAdmin from './components/layout/admin/sidebaradmin';
 import Header from './components/layout/header';
 import { ProfileProvider } from './context/ProfileContext';
+import { tokenStorage } from './services';
 
 import Login from './pages/Login/Login';
+
+// ======================================================
+// ADMIN MASTER DATA (ROLE ADMIN TERSENDIRI)
+// ======================================================
+
+import AdminMasterLayout from './components/layout/adminmaster/AdminMasterLayout';
+import MasterMahasiswa from './pages/AdminMaster/Mahasiswa/MasterMahasiswa';
+import MasterDosen from './pages/AdminMaster/Dosen/MasterDosen';
+import DataOperator from './pages/AdminMaster/Operator/DataOperator';
+import MentorMaster from './pages/AdminMaster/Pendamping/Mentor';
+import KepalaDesaMaster from './pages/AdminMaster/Pendamping/KepalaDesa';
+import GuruMaster from './pages/AdminMaster/Pendamping/Guru';
+import MasterAkademik from './pages/AdminMaster/Akademik/MasterAkademik';
+import FakultasMaster from './pages/AdminMaster/Akademik/Fakultas';
+import JurusanMaster from './pages/AdminMaster/Akademik/Jurusan';
+import ProdiMaster from './pages/AdminMaster/Akademik/Prodi';
 
 // ======================================================
 // MAHASISWA - MAGANG
@@ -35,7 +52,7 @@ import PICMagangLayout from './components/PICMagang/PICMagangLayout';
 import DashboardPICMagang from './pages/magang/PICMagang/Dashboard/Dashboard';
 import TempatPIC from './pages/magang/PICMagang/TempatPIC/TempatPIC';
 import Mentor from './pages/magang/PICMagang/Mentor/Mentor';
-import SPDPIC from './pages/magang/PICMagang/SPD/SPD';
+import SPD from './pages/magang/PICMagang/SPD/SPD';
 import ManajemenMagangPIC from './pages/magang/PICMagang/ManajemenMagang/ManajemenMagang';
 import PenilaianMagangPIC from './pages/magang/PICMagang/PenilaianMagang/PenilaianMagang';
 import DokumenPIC from './pages/magang/PICMagang/Dokumen/Dokumen';
@@ -46,47 +63,23 @@ import DetailLogbookBimbinganPIC from './pages/magang/PICMagang/LogbookBimbingan
 import ProfilePIC from './pages/magang/PICMagang/Profile/Profile';
 
 // ======================================================
-// DOSEN (PEMBIMBING & PENGUJI)
+// DOSEN MAGANG
 // ======================================================
 
 import DosenLayout from './components/Dosen/DosenLayout';
-import DashboardDosen from './pages/magang/Dosen/Dashboard/DashboardDosen';
-import SPDDosen from './pages/magang/Dosen/SPD/SPDDosen';
-import DokumenDosen from './pages/magang/Dosen/Dokumen/DokumenDosen';
-import JurnalHarianDosen from './pages/magang/Dosen/JurnalHarian/JurnalHarianDosen';
-import DetailJurnalDosen from './pages/magang/Dosen/JurnalHarian/DetailJurnalDosen';
-import LogbookDosen from './pages/magang/Dosen/Logbook/LogbookDosen';
-import DetailLogbookDosen from './pages/magang/Dosen/Logbook/DetailLogbookDosen';
-import BimbinganDosen from './pages/magang/Dosen/Bimbingan/BimbinganDosen';
-import DetailBimbinganDosen from './pages/magang/Dosen/Bimbingan/DetailBimbinganDosen';
-import LogbookBimbinganDosen from './pages/magang/Dosen/LogbookBimbingan/LogbookBimbinganDosen';
-import DetailLogbookBimbinganDosen from './pages/magang/Dosen/LogbookBimbingan/DetailLogbookBimbinganDosen';
-import PenilaianDosen from './pages/magang/Dosen/Penilaian/PenilaianDosen';
-import ProfileDosen from './pages/magang/Dosen/Profile/ProfileDosen';
+import DashboardDosenMagang from './pages/magang/Dosen/Dashboard/DashboardDosen';
+import SPDDosenMagang from './pages/magang/Dosen/SPD/SPDDosen';
+import PenilaianDosenMagang from './pages/magang/Dosen/Penilaian/PenilaianDosen';
+import DokumenDosenMagang from './pages/magang/Dosen/Dokumen/DokumenDosen';
+import JurnalHarianDosenMagang from './pages/magang/Dosen/JurnalHarian/JurnalHarianDosen';
+import DetailJurnalDosenMagang from './pages/magang/Dosen/JurnalHarian/DetailJurnalDosen';
 
-// ======================================================
-// DOSEN ASISTENSI MENGAJAR (AM)
-// ======================================================
+import DetailLogbookDosenMagang from './pages/magang/Dosen/Logbook/DetailLogbookDosen';
 
-import DosenAMLayout from './pages/AM/DosenAM/components/DosenAMLayout';
-import DashboardDosenAM from './pages/AM/DosenAM/Dashboard/DashboardDosenAM';
-import AktivitasOrientasiObservasi from './pages/AM/DosenAM/AktivitasBimbingan/AktivitasOrientasiObservasi';
-import AktivitasPengembanganImplementasi from './pages/AM/DosenAM/AktivitasBimbingan/AktivitasPengembanganImplementasi';
-import RiwayatBimbingan from './pages/AM/DosenAM/RiwayatBimbingan/RiwayatBimbingan';
-import BookingSPD from './pages/AM/DosenAM/SPD/BookingSPD';
-import RiwayatSPD from './pages/AM/DosenAM/SPD/RiwayatSPD';
-import ProfileDosenAM from './pages/AM/DosenAM/Profile/ProfileDosenAM';
-
-// ======================================================
-// GURU ASISTENSI MENGAJAR (GURU AM)
-// ======================================================
-
-import GuruAMLayout from './pages/AM/GuruAM/components/GuruAMLayout';
-import DashboardGuruAM from './pages/AM/GuruAM/Dashboard/DashboardGuruAM';
-import AktivitasBimbinganGuru from './pages/AM/GuruAM/AktivitasBimbingan/AktivitasBimbingan';
-import AktivitasOrientasiObservasiGuru from './pages/AM/GuruAM/AktivitasBimbingan/AktivitasOrientasiObservasi';
-import AktivitasPengembanganImplementasiGuru from './pages/AM/GuruAM/AktivitasBimbingan/AktivitasPengembanganImplementasi';
-import RiwayatBimbinganGuru from './pages/AM/GuruAM/RiwayatBimbingan/RiwayatBimbingan';
+import DetailBimbinganDosenMagang from './pages/magang/Dosen/Bimbingan/DetailBimbinganDosen';
+import LogbookBimbinganDosenMagang from './pages/magang/Dosen/LogbookBimbingan/LogbookBimbinganDosen';
+import DetailLogbookBimbinganDosenMagang from './pages/magang/Dosen/LogbookBimbingan/DetailLogbookBimbinganDosen';
+import ProfileDosenMagang from './pages/magang/Dosen/Profile/ProfileDosen';
 
 // ======================================================
 // DOSEN KKN
@@ -94,14 +87,39 @@ import RiwayatBimbinganGuru from './pages/AM/GuruAM/RiwayatBimbingan/RiwayatBimb
 
 import DosenKKNLayout from './pages/KKN/Dosen/components/DosenKKNLayout';
 import DashboardDosenKKN from './pages/KKN/Dosen/Dashboard/DashboardDosenKKN';
-import PenempatanKKN from './pages/KKN/Dosen/Penempatan/PenempatanKKN';
-import DaftarMahasiswaKKN from './pages/KKN/Dosen/DaftarMahasiswa/DaftarMahasiswaKKN';
-import BuktiKunjunganKKN from './pages/KKN/Dosen/BuktiKunjungan/BuktiKunjunganKKN';
-import BlogKelompokKKN from './pages/KKN/Dosen/BlogKelompok/BlogKelompokKKN';
-import SPDDosenKKN from './pages/KKN/Dosen/SPD/SPDKKN';
-import PenilaianKelompokBimbingan from './pages/KKN/Dosen/Penilaian/PenilaianKelompokBimbingan';
-import PenilaianKelompokUjian from './pages/KKN/Dosen/Penilaian/PenilaianKelompokUjian';
+import PenempatanKKNDosen from './pages/KKN/Dosen/Penempatan/PenempatanKKN';
+import DaftarMahasiswaKKNDosen from './pages/KKN/Dosen/DaftarMahasiswa/DaftarMahasiswaKKN';
+import BuktiKunjunganKKNDosen from './pages/KKN/Dosen/BuktiKunjungan/BuktiKunjunganKKN';
+import BlogKelompokKKNDosen from './pages/KKN/Dosen/BlogKelompok/BlogKelompokKKN';
+import SPDKKNDosen from './pages/KKN/Dosen/SPD/SPDKKN';
+import PenilaianKelompokBimbinganKKN from './pages/KKN/Dosen/Penilaian/PenilaianKelompokBimbingan';
+import PenilaianKelompokUjianKKN from './pages/KKN/Dosen/Penilaian/PenilaianKelompokUjian';
 import ProfileDosenKKN from './pages/KKN/Dosen/Profile/ProfileDosenKKN';
+
+// ======================================================
+// DOSEN AM
+// ======================================================
+
+import DosenAMLayout from './pages/AM/DosenAM/components/DosenAMLayout';
+import DashboardDosenAM from './pages/AM/DosenAM/Dashboard/DashboardDosenAM';
+import AktivitasOrientasiObservasiDosenAM from './pages/AM/DosenAM/AktivitasBimbingan/AktivitasOrientasiObservasi';
+import AktivitasPengembanganImplementasiDosenAM from './pages/AM/DosenAM/AktivitasBimbingan/AktivitasPengembanganImplementasi';
+import RiwayatBimbinganDosenAM from './pages/AM/DosenAM/RiwayatBimbingan/RiwayatBimbingan';
+import BookingSPDDosenAM from './pages/AM/DosenAM/SPD/BookingSPD';
+import RiwayatSPDDosenAM from './pages/AM/DosenAM/SPD/RiwayatSPD';
+import ProfileDosenAM from './pages/AM/DosenAM/Profile/ProfileDosenAM';
+import LinkVicon from './pages/AM/DosenAM/LinkVicon/LinkVicon.tsx';
+
+// ======================================================
+// GURU AM (GURU PAMONG)
+// ======================================================
+
+import GuruAMLayout from './pages/AM/GuruAM/components/GuruAMLayout';
+import DashboardGuruAM from './pages/AM/GuruAM/Dashboard/DashboardGuruAM';
+import AktivitasBimbinganGuruAM from './pages/AM/GuruAM/AktivitasBimbingan/AktivitasBimbingan';
+import AktivitasOrientasiObservasiGuruAM from './pages/AM/GuruAM/AktivitasBimbingan/AktivitasOrientasiObservasi';
+import AktivitasPengembanganImplementasiGuruAM from './pages/AM/GuruAM/AktivitasBimbingan/AktivitasPengembanganImplementasi';
+import RiwayatBimbinganGuruAM from './pages/AM/GuruAM/RiwayatBimbingan/RiwayatBimbingan';
 
 // ======================================================
 // MAHASISWA - KKN
@@ -127,6 +145,7 @@ import JurnalHarianAM from './pages/AM/mahasiswa/JurnalHarianAM/JurnalHarianAM';
 import UnduhInstrumenAM from './pages/AM/mahasiswa/UnduhInstrumenAM/UnduhInstrumenAM';
 import LinkViconAM from './pages/AM/mahasiswa/LinkViconAM/LinkViconAM';
 import RuangKolaboratifAM from './pages/AM/mahasiswa/RuangKolaboratifAM/RuangKolaboratifAM';
+import PenilaianAM from './pages/AM/mahasiswa/PenilaianAM/PenilaianAM';
 
 // ======================================================
 // HALAMAN UMUM MAHASISWA
@@ -136,25 +155,10 @@ import PendaftaranProgram from './pages/PendaftaranProgram/PendaftaranProgram';
 import Profil from './pages/Profil/Profiuser';
 
 // ======================================================
-// HALAMAN UMUM ADMIN
+// HALAMAN UMUM OPERATOR
 // ======================================================
 
 import ProfilAdmin from './pages/ProfilAdmin/ProfilAdmin';
-
-// ======================================================
-// ADMIN - MASTER DATA
-// ======================================================
-
-import AdminMasterLayout from './components/layout/adminmaster/AdminMasterLayout';
-import MasterMahasiswa from './pages/AdminMaster/Mahasiswa/MasterMahasiswa';
-import MasterDosen from './pages/AdminMaster/Dosen/MasterDosen';
-import MasterMentor from './pages/AdminMaster/Pendamping/Mentor';
-import MasterKepalaDesa from './pages/AdminMaster/Pendamping/KepalaDesa';
-import MasterGuru from './pages/AdminMaster/Pendamping/Guru';
-import MasterFakultas from './pages/AdminMaster/Akademik/Fakultas';
-import MasterJurusan from './pages/AdminMaster/Akademik/Jurusan';
-import MasterProdi from './pages/AdminMaster/Akademik/Prodi';
-import DataOperator from './pages/AdminMaster/Operator/DataOperator';
 
 // ======================================================
 // OPERATOR - MAGANG
@@ -169,7 +173,21 @@ import ManajemenMagangAdmin from './pages/magang/OperatorMagang/ManajemenMagang/
 import SetMahasiswa from './pages/magang/OperatorMagang/ManajemenMagang/SetMahasiswa';
 import PenilaianMagangAdmin from './pages/magang/OperatorMagang/PenilaianMagang/PenilaianMagang';
 
+import DataUser from './pages/magang/OperatorMagang/MasterData/DataUser';
+import DataDosen from './pages/magang/OperatorMagang/MasterData/DataDosen';
+import DataMahasiswa from './pages/magang/OperatorMagang/MasterData/DataMahasiswa';
+import DataMentor from './pages/magang/OperatorMagang/MasterData/DataMentor';
+
 import Surat from './pages/magang/OperatorMagang/Surat/Surat';
+
+import Penguji from './pages/magang/OperatorMagang/MasterDataK/DataInstrumen/Penguji';
+import Pemonitor from './pages/magang/OperatorMagang/MasterDataK/DataInstrumen/Pemonitor';
+import Mitra from './pages/magang/OperatorMagang/MasterDataK/DataInstrumen/Mitra';
+import Pembimbing from './pages/magang/OperatorMagang/MasterDataK/DataInstrumen/Pembimbing';
+
+import DataFakultas from './pages/magang/OperatorMagang/MasterDataK/DataFakultas';
+import DataJurusan from './pages/magang/OperatorMagang/MasterDataK/DataJurusan';
+import DataProdi from './pages/magang/OperatorMagang/MasterDataK/DataProdi';
 
 import JurnalHarian from './pages/magang/OperatorMagang/JurnalHarian/JurnalHarian';
 import DetailJurnal from './pages/magang/OperatorMagang/JurnalHarian/DetailJurnal';
@@ -188,6 +206,7 @@ import Periode from './pages/KKN/OperatorKKN/Periode/Periode';
 import TambahPeriode from './pages/KKN/OperatorKKN/Periode/TambahPeriode';
 import DetailPeriode from './pages/KKN/OperatorKKN/Periode/DetailPeriode';
 import PengumumanKKN from './pages/KKN/OperatorKKN/Pengumuman/Pengumuman';
+import SPDKKNOperator from './pages/KKN/OperatorKKN/SPD/SPDKKN';
 
 import LayoutDesa from './pages/KKN/OperatorKKN/Periode/DetailDesa/LayoutDesa';
 import DetailDesa from './pages/KKN/OperatorKKN/Periode/DetailDesa/DetailDesa';
@@ -201,18 +220,19 @@ import Nilai from './pages/KKN/OperatorKKN/Periode/DetailDesa/Nilai';
 import type { DesaRouteContext } from './pages/KKN/OperatorKKN/Periode/DetailDesa/DesaContext';
 
 import RunningText from './pages/KKN/OperatorKKN/RunningText/RunningText';
+import Dosen from './pages/KKN/OperatorKKN/Dosen/Dosen';
+import Mahasiswa from './pages/KKN/OperatorKKN/Mahasiswa/Mahasiswa';
+import Pengguna from './pages/KKN/OperatorKKN/Pengguna/Pengguna';
 import Kabupaten from './pages/KKN/OperatorKKN/Lokasi/Kabupaten';
 import Kecamatan from './pages/KKN/OperatorKKN/Lokasi/Kecamatan';
 import DesaKelurahan from './pages/KKN/OperatorKKN/Lokasi/DesaKelurahan';
-import SPDKKN from './pages/KKN/OperatorKKN/SPD/SPDKKN';
 
 // ======================================================
-// ADMIN - ASISTENSI MENGAJAR
+// OPERATOR - ASISTENSI MENGAJAR
 // ======================================================
 
 import DashboardAM from './pages/AM/OperatorAM/DashboardAM/Dashboard';
-
-import Sekolah from './pages/AM/OperatorAM/DataSekolah/Sekolah';
+import SekolahAM from './pages/AM/OperatorAM/DataSekolah/Sekolah';
 import JenisAM from './pages/AM/OperatorAM/MasterAM/JenisAM';
 import FlagAM from './pages/AM/OperatorAM/MasterAM/FlagAM';
 import PrasyaratAM from './pages/AM/OperatorAM/PrasyaratAM/PrasyaratAM';
@@ -303,7 +323,7 @@ function NilaiRoute() {
 }
 
 // ======================================================
-// LAYOUT ADMIN
+// LAYOUT OPERATOR PROGRAM (MAGANG / KKN / AM)
 // ======================================================
 
 type AdminLayoutProps = {
@@ -325,8 +345,11 @@ function AdminLayout({ program }: AdminLayoutProps) {
       )}
 
       <div
-        className={`fixed inset-y-0 left-0 z-30 w-[245px] shrink-0 overflow-hidden transition-transform duration-300 lg:relative lg:inset-auto lg:z-auto lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-          }`}
+        className={`fixed inset-y-0 left-0 z-30 shrink-0 overflow-hidden transition-all duration-300 lg:relative lg:inset-auto lg:z-auto lg:translate-x-0 ${
+          sidebarOpen
+            ? 'w-[245px] translate-x-0'
+            : '-translate-x-full lg:w-[76px]'
+        }`}
       >
         <SidebarAdmin isOpen={sidebarOpen} program={program} />
       </div>
@@ -335,7 +358,7 @@ function AdminLayout({ program }: AdminLayoutProps) {
         <Header onToggleSidebar={() => setSidebarOpen((prev) => !prev)} />
 
         <main className="hide-scrollbar flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8">
-          <div className="mx-auto max-w-[1500px]">
+          <div className="w-full">
             <Outlet />
           </div>
         </main>
@@ -356,18 +379,120 @@ function AdminAMLayout() {
   return <AdminLayout program="am" />;
 }
 
+function MahasiswaLayout({ children }: { children: React.ReactNode }) {
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+
+  return (
+    <div className="flex h-screen w-full overflow-hidden bg-[#F8FAFC]">
+      {sidebarOpen && (
+        <button
+          type="button"
+          aria-label="Tutup sidebar"
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 z-20 cursor-default bg-slate-900/50 lg:hidden"
+        />
+      )}
+
+      <div
+        className={`fixed inset-y-0 left-0 z-30 shrink-0 overflow-hidden transition-transform duration-300 lg:relative lg:inset-auto lg:z-auto lg:translate-x-0 ${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        }`}
+      >
+        <Sidebar isOpen={sidebarOpen} />
+      </div>
+
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <Header onToggleSidebar={() => setSidebarOpen((prev) => !prev)} />
+
+        <main className="hide-scrollbar flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8">
+          <div className="w-full">{children}</div>
+        </main>
+      </div>
+    </div>
+  );
+}
+
 // ======================================================
 // KONTROL AKSES DAN ROUTING UTAMA
 // ======================================================
 
+function getDefaultRouteForRole(
+  userRole: string | null,
+  operatorProgram: string | null,
+): string {
+  if (userRole === 'admin') return '/admin/master-data/mahasiswa';
+  if (userRole === 'operator') {
+    if (operatorProgram === 'kkn') return '/operator/kkn/dashboard';
+    if (operatorProgram === 'am') return '/operator/am/dashboard';
+    return '/operator/magang/dashboard';
+  }
+  if (userRole === 'pic_magang' || userRole === 'kejur')
+    return '/magang/pic/dashboard';
+  if (userRole === 'dosen' || userRole === 'dosen_magang')
+    return '/magang/dosen/dashboard';
+  if (userRole === 'dosen_kkn') return '/kkn/dosen/dashboard';
+  if (userRole === 'dosen_am') return '/am/dosen/dashboard';
+  if (userRole === 'guru_am') return '/am/guru/dashboard';
+  if (userRole === 'mahasiswa') return '/pendaftaran-program';
+  return '/login';
+}
+
+function isRoleConsistentWithUser(
+  userRole: string | null,
+  roles: string[] | undefined,
+  operatorProgram: string | null,
+): boolean {
+  if (!userRole || !roles || roles.length === 0) return false;
+  if (userRole === 'admin') return roles.includes('admin');
+  if (userRole === 'mahasiswa') return roles.includes('mahasiswa');
+  if (userRole === 'operator') {
+    return (
+      roles.includes('pegawai') &&
+      (operatorProgram === 'magang' ||
+        operatorProgram === 'kkn' ||
+        operatorProgram === 'am')
+    );
+  }
+  if (userRole === 'pic_magang' || userRole === 'kejur')
+    return roles.includes('pegawai');
+  if (
+    userRole === 'dosen' ||
+    userRole === 'dosen_magang' ||
+    userRole === 'dosen_kkn' ||
+    userRole === 'dosen_am'
+  ) {
+    return roles.includes('dosen');
+  }
+  if (userRole === 'guru_am') return roles.includes('pembimbing_lapangan');
+  return false;
+}
+
 function AppContent() {
   const location = useLocation();
+  tokenStorage.syncLocalToSession();
 
+  const accessToken = tokenStorage.getAccessToken();
+  const authUser = tokenStorage.getUser();
   const userRole = sessionStorage.getItem('user-role');
   const operatorProgram =
     sessionStorage.getItem('operator-program') ||
     sessionStorage.getItem('admin-program');
   const path = location.pathname.toLowerCase();
+
+  const isSessionValid =
+    Boolean(accessToken) &&
+    Boolean(authUser) &&
+    isRoleConsistentWithUser(userRole, authUser?.roles, operatorProgram);
+
+  if (!isSessionValid) {
+    if (accessToken || authUser || userRole) {
+      tokenStorage.clearAll();
+    }
+    if (path === '/' || path === '/login') {
+      return <Login />;
+    }
+    return <Navigate to="/login" replace />;
+  }
 
   const isOperatorProgramValid =
     operatorProgram === 'magang' ||
@@ -381,43 +506,16 @@ function AppContent() {
         ? '/operator/am/dashboard'
         : '/operator/magang/dashboard';
 
+  const defaultRoute = getDefaultRouteForRole(userRole, operatorProgram);
+
   // ====================================================
   // LOGIN DAN HALAMAN AWAL
   // ====================================================
 
   if (path === '/' || path === '/login') {
-    if (userRole === 'mahasiswa') {
-      return <Navigate to="/pendaftaran-program" replace />;
+    if (userRole && defaultRoute !== '/login') {
+      return <Navigate to={defaultRoute} replace />;
     }
-
-    if (userRole === 'admin') {
-      return <Navigate to="/admin/master-data/operator" replace />;
-    }
-
-    if (userRole === 'operator') {
-      return <Navigate to={operatorDashboard} replace />;
-    }
-
-    if (userRole === 'pic_magang' || userRole === 'kejur') {
-      return <Navigate to="/magang/pic/dashboard" replace />;
-    }
-
-    if (userRole === 'dosen' || userRole === 'dosen_magang') {
-      return <Navigate to="/magang/dosen/dashboard" replace />;
-    }
-
-    if (userRole === 'dosen_am') {
-      return <Navigate to="/am/dosen/dashboard" replace />;
-    }
-
-    if (userRole === 'dosen_kkn') {
-      return <Navigate to="/kkn/dosen/dashboard" replace />;
-    }
-
-    if (userRole === 'guru_am') {
-      return <Navigate to="/am/guru/dashboard" replace />;
-    }
-
     return <Login />;
   }
 
@@ -429,122 +527,79 @@ function AppContent() {
     return userRole === 'mahasiswa' ? (
       <PendaftaranProgram />
     ) : (
-      <Navigate
-        to={
-          userRole === 'admin'
-            ? '/admin/master-data/operator'
-            : userRole === 'operator'
-              ? operatorDashboard
-              : userRole === 'pic_magang' || userRole === 'kejur'
-                ? '/magang/pic/dashboard'
-                : userRole === 'dosen' || userRole === 'dosen_magang'
-                  ? '/magang/dosen/dashboard'
-                  : userRole === 'dosen_am'
-                    ? '/am/dosen/dashboard'
-                    : userRole === 'dosen_kkn'
-                      ? '/kkn/dosen/dashboard'
-                      : userRole === 'guru_am'
-                        ? '/am/guru/dashboard'
-                        : '/login'
-        }
-        replace
-      />
+      <Navigate to={defaultRoute} replace />
     );
   }
 
   // ====================================================
-  // ROUTING ADMIN (MASTER DATA)
+  // ROUTING ADMIN MASTER DATA (ROLE ADMIN TERSENDIRI)
   // ====================================================
 
-  if (path.startsWith('/admin/master-data') || path === '/admin' || path === '/admin/') {
+  if (path.startsWith('/admin/master-data') || path === '/admin') {
     if (userRole !== 'admin') {
-      return <Navigate to="/login" replace />;
+      return <Navigate to={defaultRoute} replace />;
     }
 
     return (
       <Routes>
+        <Route
+          path="/admin"
+          element={<Navigate to="/admin/master-data/mahasiswa" replace />}
+        />
         <Route path="/admin/master-data" element={<AdminMasterLayout />}>
           <Route
             index
-            element={<Navigate to="/admin/master-data/operator" replace />}
+            element={<Navigate to="/admin/master-data/mahasiswa" replace />}
           />
           <Route path="operator" element={<DataOperator />} />
           <Route path="data-operator" element={<DataOperator />} />
           <Route path="mahasiswa" element={<MasterMahasiswa />} />
           <Route path="dosen" element={<MasterDosen />} />
-          <Route path="pendamping/mentor" element={<MasterMentor />} />
-          <Route path="pendamping/kepala-desa" element={<MasterKepalaDesa />} />
-          <Route path="pendamping/guru" element={<MasterGuru />} />
-          <Route
-            path="pendamping"
-            element={<Navigate to="/admin/master-data/pendamping/mentor" replace />}
-          />
-          <Route
-            path="pembimbing"
-            element={<Navigate to="/admin/master-data/pendamping/mentor" replace />}
-          />
-          <Route path="mentor" element={<MasterMentor />} />
-          <Route path="kepala-desa" element={<MasterKepalaDesa />} />
-          <Route path="guru" element={<MasterGuru />} />
-          <Route path="akademik/fakultas" element={<MasterFakultas />} />
-          <Route path="akademik/jurusan" element={<MasterJurusan />} />
-          <Route path="akademik/prodi" element={<MasterProdi />} />
-          <Route path="fakultas" element={<MasterFakultas />} />
-          <Route path="jurusan" element={<MasterJurusan />} />
-          <Route path="prodi" element={<MasterProdi />} />
-          <Route
-            path="akademik"
-            element={<Navigate to="/admin/master-data/fakultas" replace />}
-          />
+          <Route path="pendamping/mentor" element={<MentorMaster />} />
+          <Route path="mentor" element={<MentorMaster />} />
+          <Route path="pendamping/kepala-desa" element={<KepalaDesaMaster />} />
+          <Route path="kepala-desa" element={<KepalaDesaMaster />} />
+          <Route path="pendamping/guru" element={<GuruMaster />} />
+          <Route path="guru" element={<GuruMaster />} />
+          <Route path="akademik" element={<MasterAkademik />} />
+          <Route path="fakultas" element={<FakultasMaster />} />
+          <Route path="akademik/fakultas" element={<FakultasMaster />} />
+          <Route path="jurusan" element={<JurusanMaster />} />
+          <Route path="akademik/jurusan" element={<JurusanMaster />} />
+          <Route path="prodi" element={<ProdiMaster />} />
+          <Route path="akademik/prodi" element={<ProdiMaster />} />
           <Route
             path="*"
-            element={<Navigate to="/admin/master-data/operator" replace />}
+            element={<Navigate to="/admin/master-data/mahasiswa" replace />}
           />
-        </Route>
-        <Route path="/admin" element={<AdminMasterLayout />}>
-          <Route
-            index
-            element={<Navigate to="/admin/master-data/operator" replace />}
-          />
-          <Route
-            path="master-data"
-            element={<Navigate to="/admin/master-data/operator" replace />}
-          />
-          <Route path="data-operator" element={<DataOperator />} />
-          <Route path="operator" element={<DataOperator />} />
         </Route>
         <Route
           path="*"
-          element={<Navigate to="/admin/master-data/operator" replace />}
+          element={<Navigate to="/admin/master-data/mahasiswa" replace />}
         />
       </Routes>
     );
   }
 
   // ====================================================
-  // ROUTING OPERATOR (MAGANG, KKN, AM) & ALIASES
+  // ROUTING OPERATOR (MAGANG / KKN / AM)
   // ====================================================
 
-  if (path.startsWith('/operator') || path.startsWith('/admin')) {
-    if (userRole !== 'operator' && userRole !== 'admin') {
-      return <Navigate to="/login" replace />;
-    }
-
-    // Jika Admin Master Data mencoba mengakses halaman operator, arahkan ke master data
-    if (userRole === 'admin') {
-      return <Navigate to="/admin/master-data/operator" replace />;
+  if (
+    path.startsWith('/operator') ||
+    path.startsWith('/admin/magang') ||
+    path.startsWith('/admin/kkn') ||
+    path.startsWith('/admin/am')
+  ) {
+    if (userRole !== 'operator') {
+      return <Navigate to={defaultRoute} replace />;
     }
 
     if (!isOperatorProgramValid) {
-      sessionStorage.removeItem('user-role');
-      sessionStorage.removeItem('user-email');
-      sessionStorage.removeItem('operator-program');
-      sessionStorage.removeItem('admin-program');
-
+      tokenStorage.clearAll();
       return <Navigate to="/login" replace />;
     }
 
-    // Operator hanya boleh mengakses programnya sendiri.
     if (
       operatorProgram === 'magang' &&
       !path.startsWith('/operator/magang') &&
@@ -571,301 +626,153 @@ function AppContent() {
 
     return (
       <Routes>
-        {/* ============================================== */}
         {/* OPERATOR MAGANG */}
-        {/* ============================================== */}
+        {['/operator/magang', '/admin/magang'].map((prefix) => (
+          <Route key={prefix} path={prefix} element={<AdminMagangLayout />}>
+            <Route
+              index
+              element={<Navigate to={`${prefix}/dashboard`} replace />}
+            />
+            <Route path="dashboard" element={<DashboardAdminMagang />} />
+            <Route path="profil" element={<ProfilAdmin />} />
+            <Route path="periode" element={<PeriodeMagangAdmin />} />
+            <Route path="tempat-magang" element={<TempatMagangAdmin />} />
+            <Route path="manajemen" element={<ManajemenMagangAdmin />} />
+            <Route path="set-mahasiswa" element={<SetMahasiswa />} />
+            <Route path="penilaian" element={<PenilaianMagangAdmin />} />
+            <Route path="spd" element={<SPDMagangAdmin />} />
+            <Route path="pengumuman" element={<PengumumanMagangAdmin />} />
+            <Route path="data-user" element={<DataUser />} />
+            <Route path="data-dosen" element={<DataDosen />} />
+            <Route path="data-mahasiswa" element={<DataMahasiswa />} />
+            <Route path="data-mentor" element={<DataMentor />} />
+            <Route path="data-instrumen-nilai/penguji" element={<Penguji />} />
+            <Route
+              path="data-instrumen-nilai/pemonitor"
+              element={<Pemonitor />}
+            />
+            <Route path="data-instrumen-nilai/mitra" element={<Mitra />} />
+            <Route
+              path="data-instrumen-nilai/pembimbing"
+              element={<Pembimbing />}
+            />
+            <Route path="data-fakultas" element={<DataFakultas />} />
+            <Route path="data-jurusan" element={<DataJurusan />} />
+            <Route path="data-prodi" element={<DataProdi />} />
+            <Route path="surat" element={<Surat />} />
+            <Route path="jurnal-harian" element={<JurnalHarian />} />
+            <Route path="jurnal-harian/:nim" element={<DetailJurnal />} />
+            <Route path="logbook-bimbingan" element={<LogbookBimbingan />} />
+            <Route
+              path="logbook-bimbingan/:nim"
+              element={<DetailLogbookBimbingan />}
+            />
+            <Route path="pengaturan" element={<Pengaturan />} />
+            <Route path="log-aktivitas" element={<LogAktivitas />} />
+            <Route
+              path="*"
+              element={<Navigate to={`${prefix}/dashboard`} replace />}
+            />
+          </Route>
+        ))}
 
-        {/* Path /operator/magang */}
-        <Route path="/operator/magang" element={<AdminMagangLayout />}>
-          <Route
-            index
-            element={<Navigate to="/operator/magang/dashboard" replace />}
-          />
-          <Route path="dashboard" element={<DashboardAdminMagang />} />
-          <Route path="profil" element={<ProfilAdmin />} />
-
-          <Route path="periode" element={<PeriodeMagangAdmin program="magang" />} />
-          <Route path="tempat-magang" element={<TempatMagangAdmin />} />
-          <Route path="manajemen" element={<ManajemenMagangAdmin />} />
-          <Route path="set-mahasiswa" element={<SetMahasiswa />} />
-
-          <Route path="penilaian" element={<PenilaianMagangAdmin />} />
-          <Route path="spd" element={<SPDMagangAdmin />} />
-          <Route path="pengumuman" element={<PengumumanMagangAdmin />} />
-
-          <Route path="surat" element={<Surat />} />
-
-          <Route path="jurnal-harian" element={<JurnalHarian />} />
-          <Route path="jurnal-harian/:nim" element={<DetailJurnal />} />
-
-          <Route path="logbook-bimbingan" element={<LogbookBimbingan />} />
-          <Route
-            path="logbook-bimbingan/:nim"
-            element={<DetailLogbookBimbingan />}
-          />
-
-          <Route path="pengaturan" element={<Pengaturan />} />
-          <Route path="log-aktivitas" element={<LogAktivitas />} />
-
-          <Route
-            path="*"
-            element={<Navigate to="/operator/magang/dashboard" replace />}
-          />
-        </Route>
-
-        {/* Alias legacy /admin/magang */}
-        <Route path="/admin/magang" element={<AdminMagangLayout />}>
-          <Route
-            index
-            element={<Navigate to="/operator/magang/dashboard" replace />}
-          />
-          <Route path="dashboard" element={<DashboardAdminMagang />} />
-          <Route path="profil" element={<ProfilAdmin />} />
-
-          <Route path="periode" element={<PeriodeMagangAdmin program="magang" />} />
-          <Route path="tempat-magang" element={<TempatMagangAdmin />} />
-          <Route path="manajemen" element={<ManajemenMagangAdmin />} />
-          <Route path="set-mahasiswa" element={<SetMahasiswa />} />
-
-          <Route path="penilaian" element={<PenilaianMagangAdmin />} />
-          <Route path="spd" element={<SPDMagangAdmin />} />
-          <Route path="pengumuman" element={<PengumumanMagangAdmin />} />
-
-          <Route path="surat" element={<Surat />} />
-
-          <Route path="jurnal-harian" element={<JurnalHarian />} />
-          <Route path="jurnal-harian/:nim" element={<DetailJurnal />} />
-
-          <Route path="logbook-bimbingan" element={<LogbookBimbingan />} />
-          <Route
-            path="logbook-bimbingan/:nim"
-            element={<DetailLogbookBimbingan />}
-          />
-
-          <Route path="pengaturan" element={<Pengaturan />} />
-          <Route path="log-aktivitas" element={<LogAktivitas />} />
-
-          <Route
-            path="*"
-            element={<Navigate to="/operator/magang/dashboard" replace />}
-          />
-        </Route>
-
-        {/* ============================================== */}
         {/* OPERATOR KKN */}
-        {/* ============================================== */}
-
-        {/* Path /operator/kkn */}
-        <Route path="/operator/kkn" element={<AdminKKNLayout />}>
-          <Route
-            index
-            element={<Navigate to="/operator/kkn/dashboard" replace />}
-          />
-          <Route path="profil" element={<ProfilAdmin />} />
-
-          <Route path="dashboard" element={<Dashboard />} />
-          <Route path="periode" element={<Periode />} />
-          <Route path="periode/tambah" element={<TambahPeriode />} />
-          <Route path="periode/:id" element={<DetailPeriode />} />
-          <Route path="spd" element={<SPDKKN />} />
-          <Route path="surat-perjalanan-dinas" element={<SPDKKN />} />
-
-          <Route path="pengumuman" element={<PengumumanKKN />} />
-          <Route path="running-text" element={<RunningText />} />
-
-          <Route path="lokasi-kkn/kabupaten" element={<Kabupaten />} />
-          <Route path="lokasi-kkn/kecamatan" element={<Kecamatan />} />
-          <Route path="lokasi-kkn/desa" element={<DesaKelurahan />} />
-
-          <Route path="periode/:id/desa/:desaId" element={<LayoutDesa />}>
-            <Route index element={<DetailDesa />} />
-            <Route path="pemetaan-prodi" element={<PemetaanProdiRoute />} />
-            <Route path="peserta" element={<PesertaRoute />} />
-            <Route path="blog" element={<BlogRoute />} />
+        {['/operator/kkn', '/admin/kkn'].map((prefix) => (
+          <Route key={prefix} path={prefix} element={<AdminKKNLayout />}>
             <Route
-              path="dokumen-kelompok"
-              element={<DokumenKelompokDesaRoute />}
+              index
+              element={<Navigate to={`${prefix}/dashboard`} replace />}
             />
-            <Route path="bukti-kunjungan" element={<BuktiKunjunganRoute />} />
-            <Route path="nilai" element={<NilaiRoute />} />
-          </Route>
-
-          <Route
-            path="*"
-            element={<Navigate to="/operator/kkn/dashboard" replace />}
-          />
-        </Route>
-
-        {/* Alias legacy /admin/kkn */}
-        <Route path="/admin/kkn" element={<AdminKKNLayout />}>
-          <Route
-            index
-            element={<Navigate to="/operator/kkn/dashboard" replace />}
-          />
-          <Route path="profil" element={<ProfilAdmin />} />
-
-          <Route path="dashboard" element={<Dashboard />} />
-          <Route path="periode" element={<Periode />} />
-          <Route path="periode/tambah" element={<TambahPeriode />} />
-          <Route path="periode/:id" element={<DetailPeriode />} />
-          <Route path="spd" element={<SPDKKN />} />
-          <Route path="surat-perjalanan-dinas" element={<SPDKKN />} />
-
-          <Route path="pengumuman" element={<PengumumanKKN />} />
-          <Route path="running-text" element={<RunningText />} />
-
-          <Route path="lokasi-kkn/kabupaten" element={<Kabupaten />} />
-          <Route path="lokasi-kkn/kecamatan" element={<Kecamatan />} />
-          <Route path="lokasi-kkn/desa" element={<DesaKelurahan />} />
-
-          <Route path="periode/:id/desa/:desaId" element={<LayoutDesa />}>
-            <Route index element={<DetailDesa />} />
-            <Route path="pemetaan-prodi" element={<PemetaanProdiRoute />} />
-            <Route path="peserta" element={<PesertaRoute />} />
-            <Route path="blog" element={<BlogRoute />} />
+            <Route path="profil" element={<ProfilAdmin />} />
+            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="periode" element={<Periode />} />
+            <Route path="kelompok" element={<Periode />} />
+            <Route path="periode/tambah" element={<TambahPeriode />} />
+            <Route path="periode/:id" element={<DetailPeriode />} />
+            <Route path="spd" element={<SPDKKNOperator />} />
+            <Route path="pengumuman" element={<PengumumanKKN />} />
+            <Route path="running-text" element={<RunningText />} />
+            <Route path="dosen" element={<Dosen />} />
+            <Route path="mahasiswa" element={<Mahasiswa />} />
+            <Route path="data-mahasiswa" element={<Mahasiswa />} />
+            <Route path="pengguna" element={<Pengguna />} />
+            <Route path="lokasi-kkn" element={<Kabupaten />} />
+            <Route path="lokasi-kkn/kabupaten" element={<Kabupaten />} />
+            <Route path="lokasi-kkn/kecamatan" element={<Kecamatan />} />
+            <Route path="lokasi-kkn/desa" element={<DesaKelurahan />} />
+            <Route path="periode/:id/desa/:desaId" element={<LayoutDesa />}>
+              <Route index element={<DetailDesa />} />
+              <Route path="pemetaan-prodi" element={<PemetaanProdiRoute />} />
+              <Route path="peserta" element={<PesertaRoute />} />
+              <Route path="blog" element={<BlogRoute />} />
+              <Route
+                path="dokumen-kelompok"
+                element={<DokumenKelompokDesaRoute />}
+              />
+              <Route path="bukti-kunjungan" element={<BuktiKunjunganRoute />} />
+              <Route path="nilai" element={<NilaiRoute />} />
+            </Route>
             <Route
-              path="dokumen-kelompok"
-              element={<DokumenKelompokDesaRoute />}
+              path="*"
+              element={<Navigate to={`${prefix}/dashboard`} replace />}
             />
-            <Route path="bukti-kunjungan" element={<BuktiKunjunganRoute />} />
-            <Route path="nilai" element={<NilaiRoute />} />
           </Route>
+        ))}
 
-          <Route
-            path="*"
-            element={<Navigate to="/operator/kkn/dashboard" replace />}
-          />
-        </Route>
-
-        {/* ============================================== */}
         {/* OPERATOR ASISTENSI MENGAJAR */}
-        {/* ============================================== */}
+        {['/operator/am', '/admin/am'].map((prefix) => (
+          <Route key={prefix} path={prefix} element={<AdminAMLayout />}>
+            <Route
+              index
+              element={<Navigate to={`${prefix}/dashboard`} replace />}
+            />
+            <Route path="dashboard" element={<DashboardAM />} />
+            <Route path="profil" element={<ProfilAdmin />} />
+            <Route path="sekolah" element={<SekolahAM />} />
+            <Route path="Jenis-Asistensi-Mengajar" element={<JenisAM />} />
+            <Route path="Flag-Jenis-Asistensi-Mengajar" element={<FlagAM />} />
+            <Route path="flag-jenis-asistensi-Mengajar" element={<FlagAM />} />
+            <Route
+              path="Prasyarat-Asistensi-Mengajar"
+              element={<PrasyaratAM />}
+            />
+            <Route
+              path="Jenis-Berkas-Asistensi-Mengajar"
+              element={<JenisBerkas />}
+            />
+            <Route
+              path="Surat-Perjalanan-Dinas"
+              element={<SuratPerjalanan />}
+            />
+            <Route path="periode-asistensi-mengajar" element={<PeriodeAM />} />
+            <Route
+              path="periode-asistensi-mengajar/:id"
+              element={<DetailPeriodeAM />}
+            />
+            <Route path="Pemetaan-Sekolah" element={<PemetaanSekolah />} />
+            <Route path="pemetaan-sekolah" element={<PemetaanSekolah />} />
+            <Route
+              path="pengaturan-penilaian/indikator"
+              element={<PengaturanIndikator />}
+            />
+            <Route
+              path="pengaturan-penilaian/instrumen"
+              element={<InstrumenPenilaianAM />}
+            />
+            <Route
+              path="pengumuman-asistensi-mengajar"
+              element={<PengumumanAM />}
+            />
+            <Route path="pengumuman" element={<PengumumanAM />} />
+            <Route path="log-activity" element={<LogActAM />} />
+            <Route path="log-aktivitas" element={<LogActAM />} />
+            <Route
+              path="*"
+              element={<Navigate to={`${prefix}/dashboard`} replace />}
+            />
+          </Route>
+        ))}
 
-        {/* Path /operator/am */}
-        <Route path="/operator/am" element={<AdminAMLayout />}>
-          <Route
-            index
-            element={<Navigate to="/operator/am/dashboard" replace />}
-          />
-          <Route path="dashboard" element={<DashboardAM />} />
-          <Route path="profil" element={<ProfilAdmin />} />
-
-          {/* MASTER SEKOLAH */}
-          <Route path="sekolah" element={<Sekolah />} />
-          <Route path="master-sekolah" element={<Sekolah />} />
-
-          {/* MASTER DATA */}
-          <Route path="Jenis-Asistensi-Mengajar" element={<JenisAM />} />
-          <Route path="Flag-Jenis-Asistensi-Mengajar" element={<FlagAM />} />
-          <Route
-            path="Prasyarat-Asistensi-Mengajar"
-            element={<PrasyaratAM />}
-          />
-          <Route
-            path="Jenis-Berkas-Asistensi-Mengajar"
-            element={<JenisBerkas />}
-          />
-          <Route path="Surat-Perjalanan-Dinas" element={<SuratPerjalanan />} />
-          <Route path="spd" element={<SuratPerjalanan />} />
-          <Route path="surat-perjalanan-dinas" element={<SuratPerjalanan />} />
-          <Route path="periode-asistensi-mengajar" element={<PeriodeAM />} />
-          <Route
-            path="periode-asistensi-mengajar/:id"
-            element={<DetailPeriodeAM />}
-          />
-          <Route path="Pemetaan-Sekolah" element={<PemetaanSekolah />} />
-          <Route
-            path="pengaturan-penilaian/indikator"
-            element={<PengaturanIndikator />}
-          />
-          <Route
-            path="pengaturan-penilaian/instrumen"
-            element={<InstrumenPenilaianAM />}
-          />
-
-          {/* PENGATURAN */}
-          <Route
-            path="pengumuman-asistensi-mengajar"
-            element={<PengumumanAM />}
-          />
-          <Route path="log-activity" element={<LogActAM />} />
-
-          <Route
-            path="*"
-            element={<Navigate to="/operator/am/dashboard" replace />}
-          />
-        </Route>
-
-        {/* Alias legacy /admin/am */}
-        <Route path="/admin/am" element={<AdminAMLayout />}>
-          <Route
-            index
-            element={<Navigate to="/operator/am/dashboard" replace />}
-          />
-          <Route path="dashboard" element={<DashboardAM />} />
-          <Route path="profil" element={<ProfilAdmin />} />
-
-          {/* MASTER SEKOLAH */}
-          <Route path="sekolah" element={<Sekolah />} />
-          <Route path="master-sekolah" element={<Sekolah />} />
-
-          <Route path="Jenis-Asistensi-Mengajar" element={<JenisAM />} />
-          <Route path="Flag-Jenis-Asistensi-Mengajar" element={<FlagAM />} />
-          <Route
-            path="Prasyarat-Asistensi-Mengajar"
-            element={<PrasyaratAM />}
-          />
-          <Route
-            path="Jenis-Berkas-Asistensi-Mengajar"
-            element={<JenisBerkas />}
-          />
-          <Route path="Surat-Perjalanan-Dinas" element={<SuratPerjalanan />} />
-          <Route path="spd" element={<SuratPerjalanan />} />
-          <Route path="surat-perjalanan-dinas" element={<SuratPerjalanan />} />
-          <Route path="periode-asistensi-mengajar" element={<PeriodeAM />} />
-          <Route
-            path="periode-asistensi-mengajar/:id"
-            element={<DetailPeriodeAM />}
-          />
-          <Route path="Pemetaan-Sekolah" element={<PemetaanSekolah />} />
-          <Route
-            path="pengaturan-penilaian/indikator"
-            element={<PengaturanIndikator />}
-          />
-          <Route
-            path="pengaturan-penilaian/instrumen"
-            element={<InstrumenPenilaianAM />}
-          />
-
-          <Route
-            path="pengumuman-asistensi-mengajar"
-            element={<PengumumanAM />}
-          />
-          <Route path="log-activity" element={<LogActAM />} />
-
-          <Route
-            path="*"
-            element={<Navigate to="/operator/am/dashboard" replace />}
-          />
-        </Route>
-
-        {/* REDIRECT OPERATOR */}
-        <Route
-          path="/operator"
-          element={<Navigate to={operatorDashboard} replace />}
-        />
-        <Route
-          path="/operator/dashboard"
-          element={<Navigate to={operatorDashboard} replace />}
-        />
-        <Route
-          path="/admin"
-          element={<Navigate to={operatorDashboard} replace />}
-        />
-        <Route
-          path="/admin/dashboard"
-          element={<Navigate to={operatorDashboard} replace />}
-        />
         <Route path="*" element={<Navigate to={operatorDashboard} replace />} />
       </Routes>
     );
@@ -879,31 +786,9 @@ function AppContent() {
     const isPIC = userRole === 'pic_magang' || userRole === 'kejur';
 
     if (!isPIC) {
-      if (userRole === 'admin') {
-        return <Navigate to="/admin/master-data/operator" replace />;
-      }
-      if (userRole === 'operator') {
-        return <Navigate to={operatorDashboard} replace />;
-      }
-      if (userRole === 'dosen' || userRole === 'dosen_magang') {
-        return <Navigate to="/magang/dosen/dashboard" replace />;
-      }
-      if (userRole === 'dosen_am') {
-        return <Navigate to="/am/dosen/dashboard" replace />;
-      }
-      if (userRole === 'dosen_kkn') {
-        return <Navigate to="/kkn/dosen/dashboard" replace />;
-      }
-      if (userRole === 'guru_am') {
-        return <Navigate to="/am/guru/dashboard" replace />;
-      }
-      if (userRole === 'mahasiswa') {
-        return <Navigate to="/magang/mahasiswa/dashboard" replace />;
-      }
-      return <Navigate to="/login" replace />;
+      return <Navigate to={defaultRoute} replace />;
     }
 
-    // Redirect legacy /magang/kejur paths to /magang/pic/dashboard
     if (path.startsWith('/magang/kejur')) {
       return <Navigate to="/magang/pic/dashboard" replace />;
     }
@@ -917,49 +802,25 @@ function AppContent() {
           />
           <Route path="dashboard" element={<DashboardPICMagang />} />
           <Route path="tempat" element={<TempatPIC />} />
+          <Route path="mentor" element={<Mentor />} />
           <Route path="data-mentor" element={<Mentor />} />
-          <Route path="surat-perjalanan-dinas" element={<SPDPIC />} />
+          <Route path="spd" element={<SPD />} />
+          <Route path="surat-perjalanan-dinas" element={<SPD />} />
           <Route path="manajemen" element={<ManajemenMagangPIC />} />
-          <Route path="manajemen-magang" element={<ManajemenMagangPIC />} />
           <Route path="penilaian" element={<PenilaianMagangPIC />} />
-          <Route path="penilaian-magang" element={<PenilaianMagangPIC />} />
-          <Route
-            path="manajemen-penilaian"
-            element={<PenilaianMagangPIC />}
-          />
           <Route path="dokumen" element={<DokumenPIC />} />
-          <Route path="jurnal-harian" element={<JurnalHarianPIC />} />
-          <Route
-            path="jurnal-harian/:nim"
-            element={<DetailJurnalPIC />}
-          />
-          <Route
-            path="logbook-bimbingan"
-            element={<LogbookBimbinganPIC />}
-          />
+          <Route path="jurnal" element={<JurnalHarianPIC />} />
+          <Route path="jurnal/:nim" element={<DetailJurnalPIC />} />
+          <Route path="logbook" element={<LogbookBimbinganPIC />} />
+          <Route path="logbook/:nim" element={<DetailLogbookBimbinganPIC />} />
+          <Route path="logbook-bimbingan" element={<LogbookBimbinganPIC />} />
           <Route
             path="logbook-bimbingan/:nim"
             element={<DetailLogbookBimbinganPIC />}
           />
-          <Route
-            path="logbook"
-            element={<LogbookBimbinganPIC />}
-          />
-          <Route
-            path="logbook/:nim"
-            element={<DetailLogbookBimbinganPIC />}
-          />
-          <Route
-            path="bimbingan"
-            element={<LogbookBimbinganPIC />}
-          />
-          <Route
-            path="bimbingan/:nim"
-            element={<DetailLogbookBimbinganPIC />}
-          />
+          <Route path="bimbingan" element={<LogbookBimbinganPIC />} />
           <Route path="profile" element={<ProfilePIC />} />
-          <Route path="profil" element={<ProfilePIC />} />
-
+          <Route path="log-aktivitas" element={<LogAktivitas />} />
           <Route
             path="*"
             element={<Navigate to="/magang/pic/dashboard" replace />}
@@ -974,47 +835,14 @@ function AppContent() {
   }
 
   // ====================================================
-  // ROUTING DOSEN MAGANG (PEMBIMBING & PENGUJI)
+  // ROUTING DOSEN MAGANG
   // ====================================================
 
-  if (path.startsWith('/magang/dosen') || path.startsWith('/dosen')) {
-    const isDosen = userRole === 'dosen' || userRole === 'dosen_magang';
-
-    // 1. HALAMAN LOGIN DOSEN (LOGIN E-GANESHA)
-    if (path === '/magang/dosen/login' || path === '/dosen/login') {
-      if (isDosen) {
-        return <Navigate to="/magang/dosen/dashboard" replace />;
-      }
-      return <Login />;
+  if (path.startsWith('/magang/dosen')) {
+    if (userRole !== 'dosen' && userRole !== 'dosen_magang') {
+      return <Navigate to={defaultRoute} replace />;
     }
 
-    // 2. PROTEKSI AKSES: JIKA BELUM LOGIN, ARAHKAN KE LOGIN E-GANESHA
-    if (!isDosen) {
-      if (userRole === 'admin') {
-        return <Navigate to="/admin/master-data/operator" replace />;
-      }
-      if (userRole === 'operator') {
-        return <Navigate to={operatorDashboard} replace />;
-      }
-      if (userRole === 'pic_magang' || userRole === 'kejur') {
-        return <Navigate to="/magang/pic/dashboard" replace />;
-      }
-      if (userRole === 'dosen_am') {
-        return <Navigate to="/am/dosen/dashboard" replace />;
-      }
-      if (userRole === 'dosen_kkn') {
-        return <Navigate to="/kkn/dosen/dashboard" replace />;
-      }
-      if (userRole === 'guru_am') {
-        return <Navigate to="/am/guru/dashboard" replace />;
-      }
-      if (userRole === 'mahasiswa') {
-        return <Navigate to="/magang/mahasiswa/dashboard" replace />;
-      }
-      return <Navigate to="/login" replace />;
-    }
-
-    // 3. ROUTE TERAUTENTIKASI DOSEN
     return (
       <Routes>
         <Route path="/magang/dosen" element={<DosenLayout />}>
@@ -1022,52 +850,36 @@ function AppContent() {
             index
             element={<Navigate to="/magang/dosen/dashboard" replace />}
           />
-          <Route path="dashboard" element={<DashboardDosen />} />
-          <Route path="surat-perjalanan-dinas" element={<SPDDosen />} />
-          <Route path="penilaian" element={<PenilaianDosen />} />
-          <Route path="dokumen" element={<DokumenDosen />} />
-          <Route path="jurnal-harian" element={<JurnalHarianDosen />} />
-          <Route path="jurnal-harian/:nim" element={<DetailJurnalDosen />} />
-          <Route path="logbook" element={<LogbookDosen />} />
-          <Route path="logbook/:nim" element={<DetailLogbookDosen />} />
-          <Route path="bimbingan" element={<BimbinganDosen />} />
-          <Route path="bimbingan/:nim" element={<DetailBimbinganDosen />} />
-          <Route path="logbook-bimbingan" element={<LogbookBimbinganDosen />} />
-          <Route path="logbook-bimbingan/:nim" element={<DetailLogbookBimbinganDosen />} />
-          <Route path="profile" element={<ProfileDosen />} />
-          <Route path="profil" element={<ProfileDosen />} />
+          <Route path="dashboard" element={<DashboardDosenMagang />} />
+          <Route path="surat-perjalanan-dinas" element={<SPDDosenMagang />} />
+          <Route path="penilaian" element={<PenilaianDosenMagang />} />
+          <Route path="dokumen" element={<DokumenDosenMagang />} />
+          <Route path="jurnal-harian" element={<JurnalHarianDosenMagang />} />
+          <Route
+            path="jurnal-harian/:nim"
+            element={<DetailJurnalDosenMagang />}
+          />
+          <Route path="logbook" element={<LogbookBimbinganDosenMagang />} />
+          <Route path="logbook/:nim" element={<DetailLogbookDosenMagang />} />
+          <Route path="bimbingan" element={<LogbookBimbinganDosenMagang />} />
+          <Route
+            path="bimbingan/:nim"
+            element={<DetailBimbinganDosenMagang />}
+          />
+          <Route
+            path="logbook-bimbingan"
+            element={<LogbookBimbinganDosenMagang />}
+          />
+          <Route
+            path="logbook-bimbingan/:nim"
+            element={<DetailLogbookBimbinganDosenMagang />}
+          />
+          <Route path="profile" element={<ProfileDosenMagang />} />
           <Route
             path="*"
             element={<Navigate to="/magang/dosen/dashboard" replace />}
           />
         </Route>
-
-        {/* Alias rute /dosen/* */}
-        <Route path="/dosen" element={<DosenLayout />}>
-          <Route
-            index
-            element={<Navigate to="/magang/dosen/dashboard" replace />}
-          />
-          <Route path="dashboard" element={<DashboardDosen />} />
-          <Route path="surat-perjalanan-dinas" element={<SPDDosen />} />
-          <Route path="penilaian" element={<PenilaianDosen />} />
-          <Route path="dokumen" element={<DokumenDosen />} />
-          <Route path="jurnal-harian" element={<JurnalHarianDosen />} />
-          <Route path="jurnal-harian/:nim" element={<DetailJurnalDosen />} />
-          <Route path="logbook" element={<LogbookDosen />} />
-          <Route path="logbook/:nim" element={<DetailLogbookDosen />} />
-          <Route path="bimbingan" element={<BimbinganDosen />} />
-          <Route path="bimbingan/:nim" element={<DetailBimbinganDosen />} />
-          <Route path="logbook-bimbingan" element={<LogbookBimbinganDosen />} />
-          <Route path="logbook-bimbingan/:nim" element={<DetailLogbookBimbinganDosen />} />
-          <Route path="profile" element={<ProfileDosen />} />
-          <Route path="profil" element={<ProfileDosen />} />
-          <Route
-            path="*"
-            element={<Navigate to="/magang/dosen/dashboard" replace />}
-          />
-        </Route>
-
         <Route
           path="*"
           element={<Navigate to="/magang/dosen/dashboard" replace />}
@@ -1077,33 +889,59 @@ function AppContent() {
   }
 
   // ====================================================
-  // ROUTING DOSEN ASISTENSI MENGAJAR (AM)
+  // ROUTING DOSEN KKN
+  // ====================================================
+
+  if (path.startsWith('/kkn/dosen')) {
+    if (userRole !== 'dosen_kkn') {
+      return <Navigate to={defaultRoute} replace />;
+    }
+
+    return (
+      <Routes>
+        <Route path="/kkn/dosen" element={<DosenKKNLayout />}>
+          <Route
+            index
+            element={<Navigate to="/kkn/dosen/dashboard" replace />}
+          />
+          <Route path="dashboard" element={<DashboardDosenKKN />} />
+          <Route path="penempatan" element={<PenempatanKKNDosen />} />
+          <Route
+            path="daftar-mahasiswa"
+            element={<DaftarMahasiswaKKNDosen />}
+          />
+          <Route path="bukti-kunjungan" element={<BuktiKunjunganKKNDosen />} />
+          <Route path="blog-kelompok" element={<BlogKelompokKKNDosen />} />
+          <Route path="spd" element={<SPDKKNDosen />} />
+          <Route
+            path="penilaian/bimbingan"
+            element={<PenilaianKelompokBimbinganKKN />}
+          />
+          <Route
+            path="penilaian/ujian"
+            element={<PenilaianKelompokUjianKKN />}
+          />
+          <Route path="profile" element={<ProfileDosenKKN />} />
+          <Route
+            path="*"
+            element={<Navigate to="/kkn/dosen/dashboard" replace />}
+          />
+        </Route>
+        <Route
+          path="*"
+          element={<Navigate to="/kkn/dosen/dashboard" replace />}
+        />
+      </Routes>
+    );
+  }
+
+  // ====================================================
+  // ROUTING DOSEN AM
   // ====================================================
 
   if (path.startsWith('/am/dosen')) {
     if (userRole !== 'dosen_am') {
-      if (userRole === 'admin') {
-        return <Navigate to="/admin/master-data/operator" replace />;
-      }
-      if (userRole === 'operator') {
-        return <Navigate to={operatorDashboard} replace />;
-      }
-      if (userRole === 'pic_magang' || userRole === 'kejur') {
-        return <Navigate to="/magang/pic/dashboard" replace />;
-      }
-      if (userRole === 'dosen' || userRole === 'dosen_magang') {
-        return <Navigate to="/magang/dosen/dashboard" replace />;
-      }
-      if (userRole === 'dosen_kkn') {
-        return <Navigate to="/kkn/dosen/dashboard" replace />;
-      }
-      if (userRole === 'guru_am') {
-        return <Navigate to="/am/guru/dashboard" replace />;
-      }
-      if (userRole === 'mahasiswa') {
-        return <Navigate to="/magang/mahasiswa/dashboard" replace />;
-      }
-      return <Navigate to="/login" replace />;
+      return <Navigate to={defaultRoute} replace />;
     }
 
     return (
@@ -1116,26 +954,25 @@ function AppContent() {
           <Route path="dashboard" element={<DashboardDosenAM />} />
           <Route
             path="aktivitas-orientasi-observasi"
-            element={<AktivitasOrientasiObservasi />}
+            element={<AktivitasOrientasiObservasiDosenAM />}
           />
           <Route
             path="aktivitas-pengembangan-implementasi"
-            element={<AktivitasPengembanganImplementasi />}
+            element={<AktivitasPengembanganImplementasiDosenAM />}
           />
           <Route
             path="riwayat-bimbingan"
-            element={<RiwayatBimbingan />}
+            element={<RiwayatBimbinganDosenAM />}
           />
-          <Route path="spd/booking" element={<BookingSPD />} />
-          <Route path="spd/riwayat" element={<RiwayatSPD />} />
+          <Route path="spd/booking" element={<BookingSPDDosenAM />} />
+          <Route path="spd/riwayat" element={<RiwayatSPDDosenAM />} />
           <Route path="profile" element={<ProfileDosenAM />} />
-          <Route path="profil" element={<ProfileDosenAM />} />
+          <Route path="link-vicon" element={<LinkVicon />} />
           <Route
             path="*"
             element={<Navigate to="/am/dosen/dashboard" replace />}
           />
         </Route>
-
         <Route
           path="*"
           element={<Navigate to="/am/dosen/dashboard" replace />}
@@ -1145,65 +982,40 @@ function AppContent() {
   }
 
   // ====================================================
-  // ROUTING GURU ASISTENSI MENGAJAR (GURU AM)
+  // ROUTING GURU AM (GURU PAMONG)
   // ====================================================
 
   if (path.startsWith('/am/guru')) {
     if (userRole !== 'guru_am') {
-      if (userRole === 'admin') {
-        return <Navigate to="/admin/master-data/operator" replace />;
-      }
-      if (userRole === 'operator') {
-        return <Navigate to={operatorDashboard} replace />;
-      }
-      if (userRole === 'pic_magang' || userRole === 'kejur') {
-        return <Navigate to="/magang/pic/dashboard" replace />;
-      }
-      if (userRole === 'dosen' || userRole === 'dosen_magang') {
-        return <Navigate to="/magang/dosen/dashboard" replace />;
-      }
-      if (userRole === 'dosen_am') {
-        return <Navigate to="/am/dosen/dashboard" replace />;
-      }
-      if (userRole === 'dosen_kkn') {
-        return <Navigate to="/kkn/dosen/dashboard" replace />;
-      }
-      if (userRole === 'mahasiswa') {
-        return <Navigate to="/magang/mahasiswa/dashboard" replace />;
-      }
-      return <Navigate to="/login" replace />;
+      return <Navigate to={defaultRoute} replace />;
     }
 
     return (
       <Routes>
         <Route path="/am/guru" element={<GuruAMLayout />}>
-          <Route
-            index
-            element={<Navigate to="/am/guru/dashboard" replace />}
-          />
+          <Route index element={<Navigate to="/am/guru/dashboard" replace />} />
           <Route path="dashboard" element={<DashboardGuruAM />} />
           <Route
             path="aktivitas-bimbingan"
-            element={<AktivitasBimbinganGuru />}
+            element={<AktivitasBimbinganGuruAM />}
           />
           <Route
             path="aktivitas-orientasi-observasi"
-            element={<AktivitasOrientasiObservasiGuru />}
+            element={<AktivitasOrientasiObservasiGuruAM />}
           />
           <Route
             path="aktivitas-pengembangan-implementasi"
-            element={<AktivitasPengembanganImplementasiGuru />}
+            element={<AktivitasPengembanganImplementasiGuruAM />}
           />
           <Route
             path="riwayat-bimbingan"
-            element={<RiwayatBimbinganGuru />}
+            element={<RiwayatBimbinganGuruAM />}
           />
           <Route
             path="*"
             element={<Navigate to="/am/guru/dashboard" replace />}
           />
         </Route>
-
         <Route
           path="*"
           element={<Navigate to="/am/guru/dashboard" replace />}
@@ -1213,122 +1025,11 @@ function AppContent() {
   }
 
   // ====================================================
-  // ROUTING DOSEN KKN
+  // PROTEKSI ROLE SELAIN MAHASISWA
   // ====================================================
-
-  if (path.startsWith('/kkn/dosen')) {
-    if (userRole !== 'dosen_kkn') {
-      if (userRole === 'admin') {
-        return <Navigate to="/admin/master-data/operator" replace />;
-      }
-      if (userRole === 'operator') {
-        return <Navigate to={operatorDashboard} replace />;
-      }
-      if (userRole === 'pic_magang' || userRole === 'kejur') {
-        return <Navigate to="/magang/pic/dashboard" replace />;
-      }
-      if (userRole === 'dosen' || userRole === 'dosen_magang') {
-        return <Navigate to="/magang/dosen/dashboard" replace />;
-      }
-      if (userRole === 'dosen_am') {
-        return <Navigate to="/am/dosen/dashboard" replace />;
-      }
-      if (userRole === 'guru_am') {
-        return <Navigate to="/am/guru/dashboard" replace />;
-      }
-      if (userRole === 'mahasiswa') {
-        return <Navigate to="/kkn/mahasiswa/dashboard" replace />;
-      }
-      return <Navigate to="/login" replace />;
-    }
-
-    return (
-      <Routes>
-        <Route path="/kkn/dosen" element={<DosenKKNLayout />}>
-          <Route
-            index
-            element={<Navigate to="/kkn/dosen/dashboard" replace />}
-          />
-          <Route path="dashboard" element={<DashboardDosenKKN />} />
-          <Route path="penempatan" element={<PenempatanKKN />} />
-          <Route path="daftar-mahasiswa" element={<DaftarMahasiswaKKN />} />
-          <Route path="bukti-kunjungan" element={<BuktiKunjunganKKN />} />
-          <Route path="blog-kelompok" element={<BlogKelompokKKN />} />
-          <Route path="spd" element={<SPDDosenKKN />} />
-          <Route
-            path="penilaian/bimbingan"
-            element={<PenilaianKelompokBimbingan />}
-          />
-          <Route
-            path="penilaian/ujian"
-            element={<PenilaianKelompokUjian />}
-          />
-          <Route path="profile" element={<ProfileDosenKKN />} />
-          <Route path="profil" element={<ProfileDosenKKN />} />
-          <Route
-            path="*"
-            element={<Navigate to="/kkn/dosen/dashboard" replace />}
-          />
-        </Route>
-
-        <Route
-          path="*"
-          element={<Navigate to="/kkn/dosen/dashboard" replace />}
-        />
-      </Routes>
-    );
-  }
-
-  // ====================================================
-  // PIC MAGANG, DOSEN MAGANG, DOSEN AM, DOSEN KKN & GURU AM TIDAK BOLEH MENGAKSES HALAMAN ADMIN ATAU MAHASISWA
-  // ====================================================
-
-  if (userRole === 'pic_magang' || userRole === 'kejur') {
-    return <Navigate to="/magang/pic/dashboard" replace />;
-  }
-
-  if (userRole === 'dosen' || userRole === 'dosen_magang') {
-    return <Navigate to="/magang/dosen/dashboard" replace />;
-  }
-
-  if (userRole === 'dosen_am') {
-    return <Navigate to="/am/dosen/dashboard" replace />;
-  }
-
-  if (userRole === 'dosen_kkn') {
-    return <Navigate to="/kkn/dosen/dashboard" replace />;
-  }
-
-  if (userRole === 'guru_am') {
-    return <Navigate to="/am/guru/dashboard" replace />;
-  }
-
-  // ====================================================
-  // ADMIN & OPERATOR TIDAK BOLEH MENGAKSES HALAMAN MAHASISWA
-  // ====================================================
-
-  if (
-    userRole === 'admin' &&
-    (path.startsWith('/magang/') ||
-      path.startsWith('/kkn/') ||
-      path.startsWith('/am/') ||
-      path === '/profil')
-  ) {
-    return <Navigate to="/admin/master-data/operator" replace />;
-  }
-
-  if (
-    userRole === 'operator' &&
-    (path.startsWith('/magang/') ||
-      path.startsWith('/kkn/') ||
-      path.startsWith('/am/') ||
-      path === '/profil')
-  ) {
-    return <Navigate to={operatorDashboard} replace />;
-  }
 
   if (userRole !== 'mahasiswa') {
-    return <Navigate to="/login" replace />;
+    return <Navigate to={defaultRoute} replace />;
   }
 
   // ====================================================
@@ -1336,143 +1037,87 @@ function AppContent() {
   // ====================================================
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[#F8FAFC]">
-      <Sidebar isOpen={false} />
+    <MahasiswaLayout>
+      <Routes>
+        {/* MAHASISWA MAGANG */}
+        <Route
+          path="/magang/mahasiswa"
+          element={<Navigate to="/magang/mahasiswa/dashboard" replace />}
+        />
+        <Route
+          path="/magang/mahasiswa/dashboard"
+          element={<DashboardMagangMahasiswa />}
+        />
+        <Route
+          path="/magang/mahasiswa/tempat-magang"
+          element={<TempatMagangMahasiswa />}
+        />
+        <Route
+          path="/magang/mahasiswa/pendamping-magang"
+          element={<PendampingMagang />}
+        />
+        <Route
+          path="/magang/mahasiswa/dokumen-magang"
+          element={<DokumenMagang />}
+        />
+        <Route path="/magang/mahasiswa/jurnal" element={<JurnalMagang />} />
 
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <Header onToggleSidebar={() => { }} />
+        {/* MAHASISWA KKN */}
+        <Route
+          path="/kkn/mahasiswa"
+          element={<Navigate to="/kkn/mahasiswa/dashboard" replace />}
+        />
+        <Route
+          path="/kkn/mahasiswa/dashboard"
+          element={<DashboardKKNMahasiswa />}
+        />
+        <Route path="/kkn/mahasiswa/tempat-kkn" element={<TempatKKN />} />
+        <Route
+          path="/kkn/mahasiswa/pendamping-kkn"
+          element={<PendampingKKN />}
+        />
+        <Route path="/kkn/mahasiswa/dokumen-kkn" element={<DokumenKKN />} />
+        <Route path="/kkn/mahasiswa/jurnal" element={<JurnalKKN />} />
+        <Route path="/kkn/mahasiswa/blog" element={<BlogKKN />} />
+        <Route path="/kkn/mahasiswa/penilaian" element={<PenilaianKKN />} />
 
-        <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8">
-          <div className="mx-auto max-w-[1500px]">
-            <Routes>
-              {/* ========================================== */}
-              {/* MAHASISWA MAGANG */}
-              {/* ========================================== */}
+        {/* MAHASISWA ASISTENSI MENGAJAR */}
+        <Route
+          path="/am/mahasiswa"
+          element={<Navigate to="/am/mahasiswa/dashboard" replace />}
+        />
+        <Route
+          path="/am/mahasiswa/dashboard"
+          element={<DashboardAMMahasiswa />}
+        />
+        <Route path="/am/mahasiswa/tempat" element={<TempatAM />} />
+        <Route path="/am/mahasiswa/pendamping" element={<PendampingAM />} />
+        <Route path="/am/mahasiswa/dokumen" element={<DokumenAM />} />
+        <Route
+          path="/am/mahasiswa/unduh-instrumen"
+          element={<UnduhInstrumenAM />}
+        />
+        <Route path="/am/mahasiswa/jurnal" element={<JurnalHarianAM />} />
+        <Route path="/am/mahasiswa/link-vicon" element={<LinkViconAM />} />
+        <Route
+          path="/am/mahasiswa/ruang-kolaboratif"
+          element={<RuangKolaboratifAM />}
+        />
+        <Route path="/am/mahasiswa/penilaian" element={<PenilaianAM />} />
 
-              <Route
-                path="/magang/mahasiswa"
-                element={<Navigate to="/magang/mahasiswa/dashboard" replace />}
-              />
+        {/* HALAMAN UMUM MAHASISWA */}
+        <Route path="/profil" element={<Profil />} />
 
-              <Route
-                path="/magang/mahasiswa/dashboard"
-                element={<DashboardMagangMahasiswa />}
-              />
-
-              <Route
-                path="/magang/mahasiswa/tempat-magang"
-                element={<TempatMagangMahasiswa />}
-              />
-
-              <Route
-                path="/magang/mahasiswa/pendamping-magang"
-                element={<PendampingMagang />}
-              />
-
-              <Route
-                path="/magang/mahasiswa/dokumen-magang"
-                element={<DokumenMagang />}
-              />
-
-              <Route
-                path="/magang/mahasiswa/jurnal"
-                element={<JurnalMagang />}
-              />
-
-              {/* ========================================== */}
-              {/* MAHASISWA KKN */}
-              {/* ========================================== */}
-
-              <Route
-                path="/kkn/mahasiswa"
-                element={<Navigate to="/kkn/mahasiswa/dashboard" replace />}
-              />
-
-              <Route
-                path="/kkn/mahasiswa/dashboard"
-                element={<DashboardKKNMahasiswa />}
-              />
-
-              <Route path="/kkn/mahasiswa/tempat-kkn" element={<TempatKKN />} />
-
-              <Route
-                path="/kkn/mahasiswa/pendamping-kkn"
-                element={<PendampingKKN />}
-              />
-
-              <Route
-                path="/kkn/mahasiswa/dokumen-kkn"
-                element={<DokumenKKN />}
-              />
-
-              <Route path="/kkn/mahasiswa/jurnal" element={<JurnalKKN />} />
-
-              <Route path="/kkn/mahasiswa/blog" element={<BlogKKN />} />
-
-              <Route
-                path="/kkn/mahasiswa/penilaian"
-                element={<PenilaianKKN />}
-              />
-
-              {/* ========================================== */}
-              {/* MAHASISWA ASISTENSI MENGAJAR */}
-              {/* ========================================== */}
-
-              <Route
-                path="/am/mahasiswa"
-                element={<Navigate to="/am/mahasiswa/dashboard" replace />}
-              />
-
-              <Route
-                path="/am/mahasiswa/dashboard"
-                element={<DashboardAMMahasiswa />}
-              />
-
-              <Route path="/am/mahasiswa/tempat" element={<TempatAM />} />
-
-              <Route
-                path="/am/mahasiswa/pendamping"
-                element={<PendampingAM />}
-              />
-
-              <Route path="/am/mahasiswa/dokumen" element={<DokumenAM />} />
-
-              <Route
-                path="/am/mahasiswa/unduh-instrumen"
-                element={<UnduhInstrumenAM />}
-              />
-
-              <Route path="/am/mahasiswa/jurnal" element={<JurnalHarianAM />} />
-
-              <Route
-                path="/am/mahasiswa/link-vicon"
-                element={<LinkViconAM />}
-              />
-
-              <Route
-                path="/am/mahasiswa/ruang-kolaboratif"
-                element={<RuangKolaboratifAM />}
-              />
-
-              {/* ========================================== */}
-              {/* HALAMAN UMUM MAHASISWA */}
-              {/* ========================================== */}
-
-              <Route path="/profil" element={<Profil />} />
-
-              <Route
-                path="*"
-                element={
-                  <div className="py-10 text-center text-sm text-slate-500">
-                    Halaman tidak ditemukan.
-                  </div>
-                }
-              />
-            </Routes>
-          </div>
-        </main>
-      </div>
-    </div>
+        <Route
+          path="*"
+          element={
+            <div className="py-10 text-center text-sm text-slate-500">
+              Halaman tidak ditemukan.
+            </div>
+          }
+        />
+      </Routes>
+    </MahasiswaLayout>
   );
 }
 

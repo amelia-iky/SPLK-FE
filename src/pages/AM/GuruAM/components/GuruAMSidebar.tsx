@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard,
+  Home,
   ClipboardList,
   ChevronDown,
   ChevronRight,
@@ -61,8 +61,8 @@ export default function GuruAMSidebar({ isOpen = true }: GuruAMSidebarProps) {
 
   return (
     <aside
-      className={`relative flex h-screen flex-col border-r border-[#B8CCFF]/40 bg-[#093060] text-white transition-all duration-300 ease-in-out ${
-        isOpen ? 'w-[245px] min-w-[245px]' : 'w-[78px] min-w-[78px]'
+      className={`sticky top-0 flex h-screen min-h-0 shrink-0 flex-col overflow-hidden bg-[#093060] text-white transition-[width] duration-300 ${
+        isOpen ? 'w-[260px]' : 'w-[76px]'
       }`}
     >
       {/* HEADER LOGO UNDIKSHA */}
@@ -147,20 +147,13 @@ export default function GuruAMSidebar({ isOpen = true }: GuruAMSidebarProps) {
                 : 'font-normal text-white hover:bg-white/10'
             }`}
           >
-            <LayoutDashboard className="h-4 w-4 shrink-0 text-white" />
+            <Home className="h-4 w-4 shrink-0 text-white" />
             {isOpen && (
               <span className="min-w-0 flex-1 py-2 leading-[1.5]">
                 Dashboard
               </span>
             )}
           </button>
-
-          {/* AKTIVITAS */}
-          {isOpen && (
-            <p className="px-1 pt-4 pb-2 text-[10px] font-semibold uppercase tracking-widest text-white/40">
-              AKTIVITAS
-            </p>
-          )}
 
           {/* 2. AKTIVITAS BIMBINGAN (MENU INDUK DENGAN 2 SUBMENU) */}
           <div>
@@ -196,60 +189,44 @@ export default function GuruAMSidebar({ isOpen = true }: GuruAMSidebarProps) {
             </button>
 
             {/* ANAK MENU AKTIVITAS BIMBINGAN */}
-            {(isAktivitasExpanded || !isOpen) && (
-              <div className="mt-1 space-y-1">
+            {isOpen && isAktivitasExpanded && (
+              <div className="mt-1 space-y-1 pl-2">
                 {/* 2.1 AKTIVITAS ORIENTASI DAN OBSERVASI */}
                 <button
                   type="button"
-                  title={
-                    !isOpen ? 'Aktivitas Orientasi dan Observasi' : undefined
-                  }
+                  title="Aktivitas Orientasi dan Observasi"
                   onClick={() =>
                     navigate('/am/guru/aktivitas-orientasi-observasi')
                   }
-                  className={`group flex min-h-[40px] w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-left text-xs transition-colors ${
-                    !isOpen ? 'justify-center' : ''
-                  } ${
+                  className={`group flex min-h-[38px] w-full cursor-pointer items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-[11px] leading-[1.35] transition-colors ${
                     isOrientasiActive
                       ? 'bg-[#7297C6] font-medium text-white shadow-sm'
                       : 'font-normal text-white/90 hover:bg-white/10 hover:text-white'
                   }`}
-                  style={isOpen ? { paddingLeft: '28px' } : undefined}
                 >
-                  <Eye className="h-3.5 w-3.5 shrink-0 text-white/80" />
-                  {isOpen && (
-                    <span className="min-w-0 flex-1 truncate">
-                      Aktivitas Orientasi dan Observasi
-                    </span>
-                  )}
+                  <Eye className="mt-0.5 h-3.5 w-3.5 shrink-0 text-white/80" />
+                  <span className="min-w-0 flex-1 whitespace-normal break-words">
+                    Aktivitas Orientasi dan Observasi
+                  </span>
                 </button>
 
                 {/* 2.2 AKTIVITAS PENGEMBANGAN DAN IMPLEMENTASI */}
                 <button
                   type="button"
-                  title={
-                    !isOpen
-                      ? 'Aktivitas Pengembangan dan Implementasi'
-                      : undefined
-                  }
+                  title="Aktivitas Pengembangan dan Implementasi"
                   onClick={() =>
                     navigate('/am/guru/aktivitas-pengembangan-implementasi')
                   }
-                  className={`group flex min-h-[40px] w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-left text-xs transition-colors ${
-                    !isOpen ? 'justify-center' : ''
-                  } ${
+                  className={`group flex min-h-[38px] w-full cursor-pointer items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-[11px] leading-[1.35] transition-colors ${
                     isImplementasiActive
                       ? 'bg-[#7297C6] font-medium text-white shadow-sm'
                       : 'font-normal text-white/90 hover:bg-white/10 hover:text-white'
                   }`}
-                  style={isOpen ? { paddingLeft: '28px' } : undefined}
                 >
-                  <Briefcase className="h-3.5 w-3.5 shrink-0 text-white/80" />
-                  {isOpen && (
-                    <span className="min-w-0 flex-1 truncate">
-                      Aktivitas Pengembangan dan Implementasi
-                    </span>
-                  )}
+                  <Briefcase className="mt-0.5 h-3.5 w-3.5 shrink-0 text-white/80" />
+                  <span className="min-w-0 flex-1 whitespace-normal break-words">
+                    Aktivitas Pengembangan dan Implementasi
+                  </span>
                 </button>
               </div>
             )}

@@ -1,24 +1,11 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import {
-  GraduationCap,
-  UserRound,
-  Plus,
-  CheckCircle2,
-  X,
-  Pencil,
-  Mail,
-  Phone,
-  BriefcaseBusiness,
-  Info,
-  Send,
-  Clock3,
-  BadgeCheck,
-  CircleAlert,
-} from 'lucide-react';
+import { GraduationCap, UserRound, Plus, CheckCircle2, X, Pencil, Mail, Phone, BriefcaseBusiness, Info, Send, Clock3, BadgeCheck, CircleAlert, Check } from 'lucide-react';
+import { ApiError, pendaftaranService, tempatService } from '../../../../services';
 
 interface Mentor {
   id: number;
+  tempatId?: number;
   name: string;
   position: string;
   company: string;
@@ -36,34 +23,6 @@ type MentorForm = {
   notes: string;
 };
 
-const initialMentors: Mentor[] = [
-  {
-    id: 1,
-    name: 'I Made Aditya Pratama',
-    position: 'Software Engineer',
-    company: 'PT. Teknologi Nusantara',
-    email: 'aditya@perusahaan.com',
-    phone: '081234567890',
-    notes: 'Mentor pembimbing teknis divisi rekayasa perangkat lunak.',
-  },
-  {
-    id: 2,
-    name: 'Ni Luh Putu Sari',
-    position: 'Project Manager',
-    company: 'PT. Teknologi Nusantara',
-    email: 'sari@perusahaan.com',
-    phone: '081298765432',
-  },
-  {
-    id: 3,
-    name: 'I Gede Putra Mahendra',
-    position: 'Web Developer',
-    company: 'PT. Teknologi Nusantara',
-    email: 'putra@perusahaan.com',
-    phone: '081234567891',
-  },
-];
-
 const emptyForm: MentorForm = {
   name: '',
   position: '',
@@ -74,7 +33,10 @@ const emptyForm: MentorForm = {
 };
 
 export default function PendampingMagang() {
-  const [mentors, setMentors] = useState<Mentor[]>(initialMentors);
+  const [mentors, setMentors] = useState<Mentor[]>([]);
+  const [pendaftaranId, setPendaftaranId] = useState<number | null>(null);
+  const [tempatId, setTempatId] = useState<number | null>(null);
+  const [tempatNama, setTempatNama] = useState('-');
   const [selectedMentor, setSelectedMentor] = useState<Mentor | null>(null);
   const [fixedMentor, setFixedMentor] = useState<Mentor | null>(null);
 
@@ -87,6 +49,74 @@ export default function PendampingMagang() {
   const [verificationMessage, setVerificationMessage] = useState('');
   const [countdown, setCountdown] = useState(45);
   const [showSuccess, setShowSuccess] = useState('');
+
+  const loadMentors = useCallback(async () => {
+    try {
+      const [daftarRes, allMentorsRes] = await Promise.all([
+        pendaftaranService.list({
+          jenis_program: 'magang',
+          limit: 10,
+        }),
+        tempatService.listAllMentorsMagang().catch(() => null),
+      ]);
+
+      const mappedAll: Mentor[] = (allMentorsRes?.data ?? []).map((m) => ({
+        id: m.id,
+        tempatId: m.id_tempat_program,
+        name: m.nama,
+        position: m.jabatan || 'Mentor Lapangan',
+        company: m.nama_tempat || '-',
+        email: m.email || '-',
+        phone: m.kontak || '-',
+      }));
+      setMentors(mappedAll);
+
+      const isReadOnlyMode =
+        localStorage.getItem('program-readonly') === 'true' ||
+        sessionStorage.getItem('program-readonly') === 'true';
+      const first = isReadOnlyMode
+        ? (daftarRes.data.find((d) => d.status === 'selesai') ?? daftarRes.data[0])
+        : (daftarRes.data.find((d) => d.status !== 'selesai') ?? null);
+      if (!first) {
+        setPendaftaranId(null);
+        setFixedMentor(null);
+        return;
+      }
+      setPendaftaranId(first.id);
+      const detail = await pendaftaranService.getById(first.id);
+      if (detail.tempat_program) {
+        setTempatId(detail.tempat_program.id);
+        setTempatNama(detail.tempat_program.nama);
+      } else {
+        setTempatId(null);
+        setTempatNama('-');
+      }
+      if (detail.pembimbing_lapangan) {
+        const matched = mappedAll.find(
+          (m) => m.id === detail.pembimbing_lapangan?.id,
+        );
+        setFixedMentor(
+          matched || {
+            id: detail.pembimbing_lapangan.id,
+            tempatId: detail.tempat_program?.id,
+            name: detail.pembimbing_lapangan.nama,
+            position: detail.pembimbing_lapangan.jabatan || 'Mentor Lapangan',
+            company: detail.tempat_program?.nama || '-',
+            email: '-',
+            phone: detail.pembimbing_lapangan.kontak || '-',
+          },
+        );
+      } else {
+        setFixedMentor(null);
+      }
+    } catch {
+      setMentors([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadMentors();
+  }, [loadMentors]);
 
   const inputClass =
     'h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF] transition focus:border-[#3569F6]';
@@ -131,22 +161,31 @@ export default function PendampingMagang() {
     resetForm();
   }
 
-  function handleAddMentor(event: FormEvent<HTMLFormElement>) {
+  async function handleAddMentor(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
-    if (!emailVerified) {
-      setVerificationMessage('Verifikasi email mentor terlebih dahulu.');
+    if (!formData.name.trim()) {
+      setVerificationMessage('Nama mentor wajib diisi.');
       return;
     }
 
-    const newMentor: Mentor = {
-      id: Date.now(),
-      ...formData,
-    };
-
-    setMentors((previous) => [newMentor, ...previous]);
-    setShowSuccess('Mentor lapangan berhasil ditambahkan.');
-    closeModal();
+    try {
+      await tempatService.createPembimbingLapangan(tempatId ?? 0, {
+        nama: formData.name.trim(),
+        email: formData.email.trim(),
+        jabatan: formData.position.trim() || undefined,
+        kontak: formData.phone.trim() || undefined,
+        jenis: 'mentor',
+      });
+      await loadMentors();
+      setShowSuccess('Mentor lapangan berhasil ditambahkan ke daftar pilihan.');
+      closeModal();
+    } catch (err) {
+      setVerificationMessage(
+        err instanceof ApiError
+          ? err.message
+          : `Gagal menambahkan mentor untuk ${tempatNama}.`,
+      );
+    }
   }
 
   function handleEditMentor(event: FormEvent<HTMLFormElement>) {
@@ -169,13 +208,23 @@ export default function PendampingMagang() {
     closeModal();
   }
 
-  function handleSelectMentor() {
-    if (!selectedMentor) return;
+  async function handleSelectMentor() {
+    if (!selectedMentor || !pendaftaranId) return;
 
-    setFixedMentor(selectedMentor);
-    setSelectedMentor(null);
-    setModal(null);
-    setShowSuccess('Mentor berhasil dipilih.');
+    try {
+      await pendaftaranService.setPenempatanMagang(pendaftaranId, {
+        id_tempat_program: tempatId ?? selectedMentor.tempatId ?? 0,
+        id_pembimbing_lapangan: selectedMentor.id,
+      });
+      await loadMentors();
+      setSelectedMentor(null);
+      setModal(null);
+      setShowSuccess('Mentor berhasil dipilih.');
+    } catch (err) {
+      setShowSuccess(
+        err instanceof ApiError ? err.message : 'Gagal memilih mentor.',
+      );
+    }
   }
 
   function sendVerificationCode() {
@@ -213,7 +262,7 @@ export default function PendampingMagang() {
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* JUDUL HALAMAN */}
         <div className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -322,7 +371,7 @@ export default function PendampingMagang() {
             <button
               type="button"
               onClick={openAddModal}
-              className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-3.5 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
+              className="items-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-[140px] justify-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
             >
               <Plus size={14} />
               Tambah Mentor
@@ -774,9 +823,9 @@ export default function PendampingMagang() {
                   </button>
                   <button
                     type="submit"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
+                    className="inline-flex h-9 items-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4] justify-center gap-1.5"
                   >
-                    <CheckCircle2 size={13} />
+                    <Check size={14} />
                     Simpan Mentor
                   </button>
                 </div>
@@ -986,9 +1035,9 @@ export default function PendampingMagang() {
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
+                  className="inline-flex h-9 items-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4] justify-center gap-1.5"
                 >
-                  <CheckCircle2 size={13} />
+                  <Check size={14} />
                   Simpan Perubahan
                 </button>
               </div>

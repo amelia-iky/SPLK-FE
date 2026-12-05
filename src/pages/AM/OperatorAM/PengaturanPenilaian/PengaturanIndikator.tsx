@@ -1,15 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import {
-  Search,
-  Plus,
-  Pencil,
-  Trash2,
-  X,
-  Save,
-  ClipboardList,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-react';
+import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
+import { Search, Plus, Pencil, Trash2, X, ClipboardList, ChevronLeft, ChevronRight, Check } from 'lucide-react';
 
 type Indikator = {
   id: number;
@@ -180,7 +171,7 @@ export default function PengaturanIndikator() {
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* JUDUL HALAMAN */}
         <div className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -223,7 +214,7 @@ export default function PengaturanIndikator() {
               <button
                 type="button"
                 onClick={bukaModalTambah}
-                className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-3.5 text-[10px] font-semibold text-white transition hover:bg-[#2856D9]"
+                className="items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2856D9] inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
               >
                 <Plus size={14} />
                 Tambah Data
@@ -379,6 +370,10 @@ export default function PengaturanIndikator() {
             <div className="w-full max-w-[520px] overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
               {/* HEADER MODAL */}
               <div className="flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    {mode === 'tambah' ? <Plus size={17} /> : <Pencil size={17} />}
+                  </div>
                 <div>
                   <h2 className="text-[14px] font-bold text-[#172943]">
                     {mode === 'tambah' ? 'Tambah Indikator' : 'Edit Indikator'}
@@ -388,6 +383,7 @@ export default function PengaturanIndikator() {
                       ? 'Tambahkan indikator baru untuk penilaian.'
                       : 'Perbarui informasi indikator penilaian.'}
                   </p>
+                </div>
                 </div>
 
                 <button
@@ -438,7 +434,7 @@ export default function PengaturanIndikator() {
                     type="submit"
                     className={`${tombolModal} bg-[#3569F6] text-white hover:bg-[#2856D9]`}
                   >
-                    <Save size={13} />
+                    <Check size={14} />
                     {mode === 'tambah' ? 'Simpan Data' : 'Simpan Perubahan'}
                   </button>
                 </div>
@@ -448,45 +444,14 @@ export default function PengaturanIndikator() {
         )}
 
         {/* MODAL KONFIRMASI HAPUS */}
-        {hapusTarget && (
-          <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/45 p-3 sm:p-5">
-            <div className="w-full max-w-[360px] rounded-xl border border-[#DCE5F1] bg-white p-5 shadow-2xl">
-              <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF1F1] text-[#E05252]">
-                <Trash2 size={18} />
-              </div>
-
-              <h2 className="text-center text-[14px] font-bold text-[#172943]">
-                Hapus Indikator?
-              </h2>
-
-              <p className="mt-2 text-center text-[11px] leading-relaxed text-[#71819B]">
-                Apakah kamu yakin ingin menghapus indikator{' '}
-                <span className="font-semibold text-[#52627A]">
-                  {hapusTarget.nama}
-                </span>
-                ?
-              </p>
-
-              <div className="mt-5 flex justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setHapusTarget(null)}
-                  className={`${tombolModal} border border-[#DCE4F0] text-[#64748B] hover:bg-[#F7F9FC]`}
-                >
-                  Batal
-                </button>
-
-                <button
-                  type="button"
-                  onClick={hapusIndikator}
-                  className={`${tombolModal} bg-[#E05252] text-white hover:bg-[#C94040]`}
-                >
-                  Ya, Hapus
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        <DeleteConfirmModal
+          isOpen={Boolean(hapusTarget)}
+          title="Konfirmasi Hapus"
+          description="Apakah Anda yakin ingin menghapus data ini?"
+          confirmLabel="Ya, Hapus"
+          onClose={() => setHapusTarget(null)}
+          onConfirm={hapusIndikator}
+        />
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Search,
@@ -11,6 +11,7 @@ import {
   ArrowLeft,
   X,
 } from 'lucide-react';
+import { ApiError, pendaftaranService } from '../../../../services';
 
 type Student = {
   id: number;
@@ -21,45 +22,6 @@ type Student = {
   tempat: string;
   status: 'Sudah sinkron' | 'Belum sinkron';
 };
-
-const sampleStudents: Student[] = [
-  {
-    id: 1,
-    nama: 'Mahasiswa Dummy',
-    prodi: 'S1 Sistem Informasi',
-    nim: '9900027985',
-    hp: '081241020201',
-    tempat: 'Perusahaan Dummy',
-    status: 'Sudah sinkron',
-  },
-  {
-    id: 2,
-    nama: 'Mahasiswa Dummy',
-    prodi: 'S1 Sistem Informasi',
-    nim: '9900027985',
-    hp: '081241020201',
-    tempat: 'Perusahaan Dummy',
-    status: 'Sudah sinkron',
-  },
-  {
-    id: 3,
-    nama: 'Mahasiswa Dummy',
-    prodi: 'S1 Sistem Informasi',
-    nim: '9900027985',
-    hp: '081241020201',
-    tempat: 'Perusahaan Dummy',
-    status: 'Sudah sinkron',
-  },
-  {
-    id: 4,
-    nama: 'Mahasiswa Dummy',
-    prodi: 'S1 Sistem Informasi',
-    nim: '9900027985',
-    hp: '081241020201',
-    tempat: 'Perusahaan Dummy',
-    status: 'Sudah sinkron',
-  },
-];
 
 export default function SetMahasiswa() {
   const navigate = useNavigate();
@@ -88,8 +50,42 @@ export default function SetMahasiswa() {
           tempat: student.tempat || 'Belum ditentukan',
           status: 'Sudah sinkron',
         }))
-      : sampleStudents,
+      : [],
   );
+
+  const loadFromServer = useCallback(async () => {
+    if (incomingStudents?.length) return;
+    try {
+      const res = await pendaftaranService.list({ jenis_program: 'magang', limit: 100 });
+      const details = await Promise.all(
+        res.data.map((item) => pendaftaranService.getById(item.id).catch(() => null)),
+      );
+      setStudents(
+        res.data.map((item, idx) => {
+          const d = details[idx];
+          return {
+            id: item.id,
+            nama: d?.mahasiswa.nama || item.nama_mahasiswa,
+            prodi: d?.mahasiswa.prodi || '-',
+            nim: d?.mahasiswa.nim || item.nim_mahasiswa,
+            hp: '-',
+            tempat: d?.tempat_program?.nama || 'Belum ditentukan',
+            status: d?.kesiapan.siap ? 'Sudah sinkron' : 'Belum sinkron',
+          };
+        }),
+      );
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat data mahasiswa magang dari server.',
+      );
+    }
+  }, [incomingStudents]);
+
+  useEffect(() => {
+    void loadFromServer();
+  }, [loadFromServer]);
   const [search, setSearch] = useState('');
   const [notice, setNotice] = useState('');
   const [page, setPage] = useState(1);
@@ -133,7 +129,7 @@ export default function SetMahasiswa() {
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 font-sans text-[#24334D] sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         <header className="mb-8">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
             Set Mahasiswa
@@ -218,7 +214,7 @@ export default function SetMahasiswa() {
               <button
                 type="button"
                 onClick={syncKrs}
-                className="inline-flex h-9 items-center justify-center gap-1.5 self-start rounded-md bg-[#3569F6] px-3 text-[10px] font-semibold text-white transition hover:bg-blue-700 sm:self-auto"
+                className="inline-flex h-9 items-center justify-center gap-1.5 self-start rounded-md bg-[#3569F6] px-3 text-[10px] font-semibold text-white transition hover:bg-[#2857E4] sm:self-auto"
               >
                 <RefreshCw size={12} /> Sinkronkan KRS
               </button>
@@ -391,7 +387,7 @@ export default function SetMahasiswa() {
         <button
           type="button"
           onClick={() => navigate('/admin/magang/manajemen')}
-          className="mt-6 inline-flex h-8 items-center gap-1.5 rounded-md bg-[#3569F6] px-3 text-[10px] font-semibold text-white hover:bg-blue-700"
+          className="mt-6 inline-flex h-8 items-center gap-1.5 rounded-md bg-[#3569F6] px-3 text-[10px] font-semibold text-white hover:bg-[#2857E4]"
         >
           <ArrowLeft size={12} /> Kembali ke Manajemen Magang
         </button>

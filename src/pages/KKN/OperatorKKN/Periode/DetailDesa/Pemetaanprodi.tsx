@@ -1,13 +1,15 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import {
-  PencilLine,
   Trash2,
   Users,
   Plus,
   X,
   MapPin,
   Check,
+  Pencil,
+  Eye,
 } from 'lucide-react';
+import DeleteConfirmModal from '../../../../../components/common/DeleteConfirmModal';
 
 type PlotingProdi = {
   id: number;
@@ -95,6 +97,9 @@ export default function Pemetaanprodi({
   const [plotingDilihat, setPlotingDilihat] = useState<PlotingProdi | null>(
     null,
   );
+  const [pendingDeleteAction, setPendingDeleteAction] = useState<
+    (() => void | Promise<void>) | null
+  >(null);
 
   const kuotaTotal = 17;
   const jumlahTerplot = plotingProdi.reduce(
@@ -176,7 +181,10 @@ export default function Pemetaanprodi({
   };
 
   const hapusPloting = (item: PlotingProdi) => {
-    if (!window.confirm(`Hapus ploting ${item.prodi}?`)) return;
+    setPendingDeleteAction(() => () => executeHapusPloting(item));
+  };
+
+  const executeHapusPloting = (item: PlotingProdi) => {
     setPlotingProdi((old) => old.filter((row) => row.id !== item.id));
     setNotice(`Ploting ${item.prodi} berhasil dihapus.`);
   };
@@ -240,12 +248,21 @@ export default function Pemetaanprodi({
                     <div className="flex items-center justify-center gap-2">
                       <button
                         type="button"
+                        onClick={() => setPlotingDilihat(item)}
+                        title="Lihat detail ploting"
+                        aria-label="Lihat detail ploting"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#BFD0FF] bg-[#F3F7FF] text-[#2563EB] transition hover:bg-[#EFF5FF]"
+                      >
+                        <Eye size={16} />
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => bukaFormPloting(item)}
                         title="Edit ploting"
                         aria-label="Edit ploting"
                         className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#BFD0FF] bg-white text-[#2563EB] transition hover:bg-[#EFF5FF]"
                       >
-                        <PencilLine size={18} />
+                        <Pencil size={18} />
                       </button>
                       <button
                         type="button"
@@ -282,16 +299,25 @@ export default function Pemetaanprodi({
             className="w-full max-w-2xl rounded-xl bg-white shadow-2xl"
           >
             <div className="flex items-start justify-between border-b border-[#C7D9F5] px-5 py-4">
-              <div>
-                <h2 className="text-base font-bold text-[#172943]">
-                  {editPlotingId === null
-                    ? 'Masukkan Ploting Desa'
-                    : 'Ubah Ploting Desa'}
-                </h2>
-                <p className="mt-1 text-xs text-[#71819B]">
-                  Tambahkan pemetaan program studi dan jumlah mahasiswa yang
-                  akan ditempatkan di Desa {namaDesa}.
-                </p>
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                  {editPlotingId === null ? (
+                    <Plus size={17} />
+                  ) : (
+                    <Pencil size={17} />
+                  )}
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-[#172943]">
+                    {editPlotingId === null
+                      ? 'Masukkan Ploting Desa'
+                      : 'Ubah Ploting Desa'}
+                  </h2>
+                  <p className="mt-1 text-xs text-[#71819B]">
+                    Tambahkan pemetaan program studi dan jumlah mahasiswa yang
+                    akan ditempatkan di Desa {namaDesa}.
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
@@ -383,9 +409,9 @@ export default function Pemetaanprodi({
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-md bg-[#2860E8] px-5 py-3 text-sm font-semibold text-white hover:bg-[#194DBD]"
+                className="inline-flex items-center rounded-md bg-[#2860E8] px-5 py-3 text-sm font-semibold text-white hover:bg-[#194DBD] justify-center gap-1.5"
               >
-                <Check size={16} /> Simpan Ploting
+                <Check size={14} /> Simpan Ploting
               </button>
             </div>
           </form>
@@ -396,13 +422,18 @@ export default function Pemetaanprodi({
         <div className="fixed inset-0 z-[140] flex items-center justify-center bg-[#14233B]/45 p-4">
           <div className="w-full max-w-lg overflow-hidden rounded-xl bg-white shadow-2xl">
             <div className="flex items-start justify-between border-b border-[#C7D9F5] px-5 py-4">
-              <div>
-                <h3 className="text-base font-bold text-[#172943]">
-                  Detail Ploting Prodi
-                </h3>
-                <p className="mt-1 text-xs text-[#71819B]">
-                  Informasi penempatan program studi di Desa {namaDesa}.
-                </p>
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                  <Eye size={17} />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-[#172943]">
+                    Detail Ploting Prodi
+                  </h3>
+                  <p className="mt-1 text-xs text-[#71819B]">
+                    Informasi penempatan program studi di Desa {namaDesa}.
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
@@ -466,6 +497,20 @@ export default function Pemetaanprodi({
           {notice}
         </div>
       )}
+
+      <DeleteConfirmModal
+        isOpen={pendingDeleteAction !== null}
+        title="Konfirmasi Hapus"
+        description="Apakah Anda yakin ingin menghapus data ini?"
+        confirmLabel="Hapus"
+        cancelLabel="Batal"
+        onClose={() => setPendingDeleteAction(null)}
+        onConfirm={() => {
+          const action = pendingDeleteAction;
+          setPendingDeleteAction(null);
+          if (action) void action();
+        }}
+      />
     </div>
   );
 }

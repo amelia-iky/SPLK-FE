@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Search,
@@ -6,11 +6,14 @@ import {
   ClipboardList,
   ChevronUp,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Info,
   Check,
   X,
 } from 'lucide-react';
-import { mahasiswaJurnal } from './DataJurnal';
+import type { MahasiswaJurnal } from './DataJurnal';
+import { ApiError, pendaftaranService } from '../../../../services';
 
 type SortKey = 'nama' | 'nim' | 'prodi' | 'tempatMagang';
 
@@ -21,15 +24,59 @@ export default function JurnalHarian() {
     location.pathname.startsWith('/magang/dosen') || location.pathname.startsWith('/dosen')
       ? '/magang/dosen'
       : '/magang/pic';
+  const [rows, setRows] = useState<MahasiswaJurnal[]>([]);
   const [search, setSearch] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('nama');
   const [sortAsc, setSortAsc] = useState(true);
   const [notice, setNotice] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 10;
+
+  const fetchList = useCallback(async (notifyOnDone = false) => {
+    try {
+      const res = await pendaftaranService.list({ jenis_program: 'magang', limit: 100 });
+      const details = await Promise.all(
+        res.data.map(async (item) => {
+          try {
+            return await pendaftaranService.getById(item.id);
+          } catch {
+            return null;
+          }
+        }),
+      );
+      setRows(
+        res.data.map((item, idx) => {
+          const det = details[idx];
+          return {
+            id: item.id,
+            nama: det?.mahasiswa.nama || item.nama_mahasiswa,
+            angkatan: det?.mahasiswa.angkatan ? String(det.mahasiswa.angkatan) : '-',
+            nim: det?.mahasiswa.nim || item.nim_mahasiswa,
+            prodi: det?.mahasiswa.prodi || '-',
+            tempatMagang: det?.tempat_program?.nama || '-',
+          };
+        }),
+      );
+      if (notifyOnDone) {
+        setNotice('Data jurnal harian berhasil dimuat ulang dari server.');
+      }
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat daftar mahasiswa magang dari server.',
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchList(false);
+  }, [fetchList]);
 
   const filteredData = useMemo(() => {
     const keyword = search.trim().toLowerCase();
 
-    return mahasiswaJurnal
+    return rows
       .filter((item) =>
         `${item.nama} ${item.nim} ${item.prodi} ${item.tempatMagang} ${item.angkatan}`
           .toLowerCase()
@@ -39,7 +86,7 @@ export default function JurnalHarian() {
         const result = a[sortKey].localeCompare(b[sortKey]);
         return sortAsc ? result : -result;
       });
-  }, [search, sortKey, sortAsc]);
+  }, [rows, search, sortKey, sortAsc]);
 
   useEffect(() => {
     if (!notice) return;
@@ -64,7 +111,7 @@ export default function JurnalHarian() {
     setSearch('');
     setSortKey('nama');
     setSortAsc(true);
-    setNotice('Data jurnal harian berhasil dimuat ulang.');
+    void fetchList(true);
   }
 
   function SortIcon({ column }: { column: SortKey }) {
@@ -78,9 +125,18 @@ export default function JurnalHarian() {
     );
   }
 
+  const totalPages = Math.max(1, Math.ceil(filteredData.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedData = filteredData.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE,
+  );
+
   return (
-    <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+    <div className="px-4 py-6 sm:px-8 sm:py-8">
+      <div className="w-full">
+        <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
+          <div className="w-full">
         {/* Header Sesuai Jurnal Harian Magang Admin */}
         <header className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -174,13 +230,13 @@ export default function JurnalHarian() {
               </thead>
 
               <tbody>
-                {filteredData.map((item, index) => (
+                {paginatedData.map((item, index) => (
                   <tr
                     key={item.id}
                     className="border-b border-[#EDF1F7] last:border-b-0 transition hover:bg-[#F8FAFF]"
                   >
                     <td className="px-4 py-4 text-[11px] text-[#61718A]">
-                      {index + 1}
+                      {(safePage - 1) * PAGE_SIZE + index + 1}
                     </td>
 
                     <td className="px-4 py-4">
@@ -210,7 +266,7 @@ export default function JurnalHarian() {
                         onClick={() =>
                           navigate(`${basePath}/jurnal-harian/${item.nim}`)
                         }
-                        className="inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#3569F6] px-3 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+                        className="inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#3569F6] px-3 text-[11px] font-semibold text-white transition hover:bg-[#2857E4]"
                       >
                         <ClipboardList size={14} />
                         Detail Jurnal
@@ -233,11 +289,57 @@ export default function JurnalHarian() {
             </table>
           </div>
 
-          <div className="border-t border-[#EDF1F7] px-4 py-3">
-            <p className="text-[10px] text-[#8A99B0]">
-              Menampilkan {filteredData.length} dari {mahasiswaJurnal.length}{' '}
+          <div className="flex flex-col gap-3 border-t border-[#E8EEF7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[10px] text-[#8291A8]">
+              Menampilkan{' '}
+              <span className="font-semibold text-[#52627A]">
+                {filteredData.length > 0 ? (safePage - 1) * PAGE_SIZE + 1 : 0}
+                {'–'}
+                {Math.min(safePage * PAGE_SIZE, filteredData.length)}
+              </span>{' '}
+              dari{' '}
+              <span className="font-semibold text-[#52627A]">
+                {filteredData.length}
+              </span>{' '}
               mahasiswa
             </p>
+
+            <div className="flex items-center justify-end gap-1.5">
+              <button
+                type="button"
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={safePage === 1}
+                aria-label="Halaman sebelumnya"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft size={14} />
+              </button>
+
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((pg) => (
+                <button
+                  key={pg}
+                  type="button"
+                  onClick={() => setCurrentPage(pg)}
+                  className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${
+                    safePage === pg
+                      ? 'bg-[#3569F6] text-white'
+                      : 'border border-[#DCE5F1] text-[#71819B] hover:bg-[#F4F7FC]'
+                  }`}
+                >
+                  {pg}
+                </button>
+              ))}
+
+              <button
+                type="button"
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                disabled={safePage === totalPages}
+                aria-label="Halaman berikutnya"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronRight size={14} />
+              </button>
+            </div>
           </div>
         </section>
       </div>
@@ -272,6 +374,8 @@ export default function JurnalHarian() {
           </button>
         </div>
       )}
+        </div>
+      </div>
     </div>
   );
 }

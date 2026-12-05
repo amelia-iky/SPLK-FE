@@ -1,4 +1,8 @@
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Check, User, CircleCheck } from 'lucide-react';
+import { pendaftaranService } from '../../services';
+import type { JenisProgram } from '../../types/api';
 
 interface Step {
   id: number;
@@ -7,13 +11,54 @@ interface Step {
 }
 
 export default function ProgramStepper() {
-  const steps: Step[] = [
-    { id: 1, label: 'Registrasi', status: 'completed' },
-    { id: 2, label: 'Validasi', status: 'completed' },
-    { id: 3, label: 'Penempatan', status: 'completed' },
-    { id: 4, label: 'Pelaksanaan', status: 'active' },
-    { id: 5, label: 'Selesai', status: 'pending' },
-  ];
+  const location = useLocation();
+  const jenisProgram: JenisProgram = location.pathname.startsWith('/kkn')
+    ? 'kkn'
+    : location.pathname.startsWith('/am')
+      ? 'asistensi_mengajar'
+      : 'magang';
+
+  const [activeStage, setActiveStage] = useState<number>(1);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const res = await pendaftaranService.list({
+          jenis_program: jenisProgram,
+          limit: 5,
+        });
+        const first = res.data[0];
+        if (!first || !active) return;
+        const det = await pendaftaranService.getById(first.id);
+        if (!active) return;
+        const st = det.status.toLowerCase();
+        if (st.includes('selesai')) setActiveStage(5);
+        else if (det.tempat_program) setActiveStage(4);
+        else if (st.includes('terima') || st.includes('setuju') || st.includes('valid'))
+          setActiveStage(3);
+        else setActiveStage(2);
+      } catch {
+        // Biarkan default stage 1 jika belum terdaftar atau gagal memuat
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [jenisProgram]);
+
+  const labels = ['Registrasi', 'Validasi', 'Penempatan', 'Pelaksanaan', 'Selesai'];
+  const steps: Step[] = labels.map((label, idx) => {
+    const id = idx + 1;
+    return {
+      id,
+      label,
+      status: id < activeStage ? 'completed' : id === activeStage ? 'active' : 'pending',
+    };
+  });
+
+  const progressWidth =
+    activeStage <= 1 ? '0%' : `${Math.min(100, ((activeStage - 1) / 4) * 100)}%`;
 
   return (
     <div className="w-full rounded-xl border border-blue-300 bg-white p-6 shadow-sm">
@@ -24,8 +69,8 @@ export default function ProgramStepper() {
         </div>
 
         {/* Dynamic colored progress track lines */}
-        <div className="absolute left-6 top-4 w-[70%] -translate-y-1/2">
-          <div className="h-[2px] w-full bg-[#10B981]" />
+        <div className="absolute left-6 right-6 top-4 -translate-y-1/2">
+          <div className="h-[2px] bg-[#10B981]" style={{ width: progressWidth }} />
         </div>
 
         {/* Step Items */}

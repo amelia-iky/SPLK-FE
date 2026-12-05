@@ -1,25 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, FileText, RefreshCw, Search, BookOpen, Pencil, Check, X, Download, Award, CircleCheck, CircleX, ExternalLink, ShieldCheck, Info, CheckCircle2, ClipboardCheck, Eye } from 'lucide-react';
 import {
-  CalendarDays,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  FileText,
-  RefreshCw,
-  Search,
-  BookOpen,
-  Pencil,
-  Check,
-  X,
-  Download,
-  Award,
-  CircleCheck,
-  CircleX,
-  ExternalLink,
-  ShieldCheck,
-  Info,
-  CheckCircle2,
-} from 'lucide-react';
+  ApiError,
+  authService,
+  pendaftaranService,
+  penilaianService,
+  periodeService,
+} from '../../../../services';
 
 export type PenilaianPembimbingData = {
   status: 'Sudah Input' | 'Belum Input';
@@ -45,7 +32,7 @@ export type StudentGradeItem = {
   faculty: string;
   place: string;
   location: string;
-  type: 'Internal' | 'Eksternal';
+  type: 'Studi Independen' | 'Reguler' | 'Mandiri';
   semester: string;
   supervisor: string;
   mentor: string;
@@ -58,225 +45,128 @@ export type StudentGradeItem = {
   penilaianPenguji: PenilaianPengujiData;
 };
 
-const initialStudents: StudentGradeItem[] = [
-  {
-    id: 1,
-    name: 'Amelia Rizky Yuniar',
-    nim: '2215100001',
-    prodi: 'Sistem Informasi (S1)',
-    faculty: 'Fakultas Teknik & Kejuruan',
-    place: 'PT Telkom Indonesia (Witel Singaraja)',
-    location: 'Singaraja, Bali',
-    type: 'Internal',
-    semester: 'Semester 7 • Reguler',
-    supervisor: 'Dr. I Gede Wirawan, S.Kom., M.T.',
-    mentor: 'Made Arta, S.T.',
-    examiner: 'Dr. I Gede Wirawan, S.Kom., M.T.',
-    mentorGrade: '90.00',
-    blogCount: 8,
-    jurnalCount: 42,
-    laporanStatus: 'Sudah Unggah',
-    penilaianPembimbing: {
-      status: 'Sudah Input',
-      skorPembimbingan: 90,
-      skorBlog: 88,
-      skorDokumen: 85,
-      skorUjianLaporan: 90,
-      nilaiAkhir: '88.45',
-      catatan:
-        'Mahasiswa sangat aktif berkonsultasi, berdisiplin tinggi, dan artikel blog kegiatan diunggah secara konsisten tiap minggu.',
-    },
-    penilaianPenguji: {
-      status: 'Sudah Input',
-      keputusan: 'Lulus',
-      catatan:
-        'Penyajian hasil magang sangat sistematis dan mahasiswa mampu mempertahankan argumentasi dengan bukti empiris yang kuat.',
-    },
-  },
-  {
-    id: 2,
-    name: 'Made Jyotisa Yogiswari',
-    nim: '2215100014',
-    prodi: 'Sistem Informasi (S1)',
-    faculty: 'Fakultas Teknik & Kejuruan',
-    place: 'Dinas Komunikasi dan Informatika Buleleng',
-    location: 'Singaraja, Bali',
-    type: 'Internal',
-    semester: 'Semester 7 • Reguler',
-    supervisor: 'Dr. I Gede Wirawan, S.Kom., M.T.',
-    mentor: 'I Ketut Suardana, S.Kom.',
-    examiner: 'Dr. I Gede Wirawan, S.Kom., M.T.',
-    mentorGrade: '88.00',
-    blogCount: 7,
-    jurnalCount: 40,
-    laporanStatus: 'Sudah Unggah',
-    penilaianPembimbing: {
-      status: 'Sudah Input',
-      skorPembimbingan: 86,
-      skorBlog: 85,
-      skorDokumen: 90,
-      skorUjianLaporan: 88,
-      nilaiAkhir: '86.70',
-      catatan:
-        'Pekerjaan integrasi data terlaksana dengan baik, logbook terisi lengkap, dan komunikasi dengan mentor terjalin lancar.',
-    },
-    penilaianPenguji: {
-      status: 'Belum Input',
-      keputusan: '',
-      catatan: '',
-    },
-  },
-  {
-    id: 3,
-    name: 'I Gusti Ayu Isyana Ariprabha',
-    nim: '2215100028',
-    prodi: 'Sistem Informasi (S1)',
-    faculty: 'Fakultas Teknik & Kejuruan',
-    place: 'UPA TIK Universitas Pendidikan Ganesha',
-    location: 'Singaraja, Bali',
-    type: 'Internal',
-    semester: 'Semester 7 • Reguler',
-    supervisor: 'Dr. I Gede Wirawan, S.Kom., M.T.',
-    mentor: 'Ketut Agus Seputra, S.T.',
-    examiner: 'Dr. I Gede Wirawan, S.Kom., M.T.',
-    mentorGrade: '94.00',
-    blogCount: 9,
-    jurnalCount: 48,
-    laporanStatus: 'Sudah Unggah',
-    penilaianPembimbing: {
-      status: 'Sudah Input',
-      skorPembimbingan: 92,
-      skorBlog: 90,
-      skorDokumen: 95,
-      skorUjianLaporan: 91,
-      nilaiAkhir: '91.40',
-      catatan:
-        'Kualitas luaran sistem yang dikembangkan melebihi ekspektasi. Semua dokumen MoU dan laporan telah tervalidasi 100%.',
-    },
-    penilaianPenguji: {
-      status: 'Sudah Input',
-      keputusan: 'Lulus',
-      catatan:
-        'Sangat memuaskan. Solusi arsitektur sistem informasi yang dibangun dapat diimplementasikan langsung pada server UPA TIK.',
-    },
-  },
-  {
-    id: 4,
-    name: 'Gede Agus Setiawan',
-    nim: '2215100035',
-    prodi: 'Sistem Informasi (S1)',
-    faculty: 'Fakultas Teknik & Kejuruan',
-    place: 'PT Bank BPD Bali Cabang Singaraja',
-    location: 'Buleleng, Bali',
-    type: 'Internal',
-    semester: 'Semester 7 • Reguler',
-    supervisor: 'Dr. I Gede Wirawan, S.Kom., M.T.',
-    mentor: 'Made Bayu Saputra, S.E.',
-    examiner: 'Dr. I Gede Wirawan, S.Kom., M.T.',
-    mentorGrade: '88.00',
-    blogCount: 5,
-    jurnalCount: 36,
-    laporanStatus: 'Menunggu Revisi',
-    penilaianPembimbing: {
-      status: 'Belum Input',
-      skorPembimbingan: '',
-      skorBlog: '',
-      skorDokumen: '',
-      skorUjianLaporan: '',
-      nilaiAkhir: '',
-      catatan: '',
-    },
-    penilaianPenguji: {
-      status: 'Belum Input',
-      keputusan: '',
-      catatan: '',
-    },
-  },
-  {
-    id: 5,
-    name: 'Luh Putu Amaragita Tiarni Wicaya',
-    nim: '2215100041',
-    prodi: 'Sistem Informasi (S1)',
-    faculty: 'Fakultas Teknik & Kejuruan',
-    place: 'PT Teknologi Digital Nusantara',
-    location: 'Denpasar, Bali',
-    type: 'Eksternal',
-    semester: 'Semester 7 • Reguler',
-    supervisor: 'Dr. I Gede Wirawan, S.Kom., M.T.',
-    mentor: 'Ayu Lestari, S.Kom.',
-    examiner: 'Dr. I Gede Wirawan, S.Kom., M.T.',
-    mentorGrade: '86.00',
-    blogCount: 6,
-    jurnalCount: 38,
-    laporanStatus: 'Sudah Unggah',
-    penilaianPembimbing: {
-      status: 'Sudah Input',
-      skorPembimbingan: 85,
-      skorBlog: 84,
-      skorDokumen: 88,
-      skorUjianLaporan: 86,
-      nilaiAkhir: '85.30',
-      catatan:
-        'Capaian target magang industri telah terpenuhi sesuai rencana kegiatan awal.',
-    },
-    penilaianPenguji: {
-      status: 'Sudah Input',
-      keputusan: 'Lulus',
-      catatan:
-        'Lulus dengan catatan penyempurnaan kecil pada lampiran dokumentasi sistem.',
-    },
-  },
-  {
-    id: 6,
-    name: 'I Made Bayu Kusuma',
-    nim: '2215100049',
-    prodi: 'Sistem Informasi (S1)',
-    faculty: 'Fakultas Teknik & Kejuruan',
-    place: 'PT Inovasi Media Kreatif',
-    location: 'Badung, Bali',
-    type: 'Eksternal',
-    semester: 'Semester 7 • Reguler',
-    supervisor: 'Dr. I Gede Wirawan, S.Kom., M.T.',
-    mentor: 'Wayan Agus Pratama, S.T.',
-    examiner: 'Dr. I Gede Wirawan, S.Kom., M.T.',
-    mentorGrade: 'Belum dinilai',
-    blogCount: 3,
-    jurnalCount: 24,
-    laporanStatus: 'Belum Unggah',
-    penilaianPembimbing: {
-      status: 'Belum Input',
-      skorPembimbingan: '',
-      skorBlog: '',
-      skorDokumen: '',
-      skorUjianLaporan: '',
-      nilaiAkhir: '',
-      catatan: '',
-    },
-    penilaianPenguji: {
-      status: 'Belum Input',
-      keputusan: '',
-      catatan: '',
-    },
-  },
-];
-
-const periodOptions = [
-  'Magang Reguler S1 Sistem Informasi Ganjil 2026/2027',
-  'Magang Fast Track S1 Sistem Informasi Ganjil 2026/2027',
-  'Magang Reguler S1 Sistem Informasi Genap 2025/2026',
-];
-
 const selectClass =
   'h-10 rounded-md border border-[#B8CCFF] bg-white px-3 text-xs text-[#354760] outline-none transition focus:border-[#3569F6] focus:ring-2 focus:ring-blue-100';
 
 export default function PenilaianDosen() {
-  const [data, setData] = useState<StudentGradeItem[]>(initialStudents);
-  const [period, setPeriod] = useState(
-    'Magang Reguler S1 Sistem Informasi Ganjil 2026/2027',
-  );
+  const [data, setData] = useState<StudentGradeItem[]>([]);
+  const [periodOptions, setPeriodOptions] = useState<string[]>(['Semua Periode']);
+  const [period, setPeriod] = useState('Semua Periode');
+  const [jenisMagang, setJenisMagang] = useState('');
+  const [expanded, setExpanded] = useState<number[]>([]);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [notice, setNotice] = useState('');
+
+  const loadData = useCallback(async (notifyOnDone = false) => {
+    try {
+      const [me, daftarRes, periodeRes] = await Promise.all([
+        authService.getMe().catch(() => null),
+        pendaftaranService.list({ jenis_program: 'magang', limit: 100 }),
+        periodeService.list({ jenis_program: 'magang', limit: 50 }),
+      ]);
+      setPeriodOptions([
+        'Semua Periode',
+        ...periodeRes.data.map((p) => p.nama),
+      ]);
+      const idDosen = me?.profiles?.id_dosen;
+      const allRows = await Promise.all(
+        daftarRes.data.map(async (item) => {
+          const [detail, nilai, verif] = await Promise.all([
+            pendaftaranService.getById(item.id).catch(() => null),
+            penilaianService.getNilai(item.id).catch(() => null),
+            penilaianService.getVerifikasiPenguji(item.id).catch(() => null),
+          ]);
+          const nilaiItems = Array.isArray(nilai?.items) ? nilai.items : [];
+          const pembimbingItems = nilaiItems.filter(
+            (n) => n.role_penilai === 'dosen_pembimbing',
+          );
+          const mentorItems = nilaiItems.filter(
+            (n) => n.role_penilai === 'pembimbing_lapangan',
+          );
+          const mentorAvg =
+            mentorItems.length > 0
+              ? (
+                  mentorItems.reduce((acc, n) => acc + n.nilai, 0) /
+                  mentorItems.length
+                ).toFixed(2)
+              : 'Belum dinilai';
+          const pembimbingAvg =
+            pembimbingItems.length > 0
+              ? (
+                  pembimbingItems.reduce((acc, n) => acc + n.nilai, 0) /
+                  pembimbingItems.length
+                ).toFixed(2)
+              : '';
+          const verifDecision =
+            verif?.status_kelulusan === 'Lulus' ||
+            verif?.status_kelulusan === 'Tidak Lulus'
+              ? verif.status_kelulusan
+              : '';
+          return {
+            id: item.id,
+            name: detail?.mahasiswa.nama || item.nama_mahasiswa,
+            nim: detail?.mahasiswa.nim || item.nim_mahasiswa,
+            prodi: detail?.mahasiswa.prodi || '-',
+            faculty: '-',
+            place: detail?.tempat_program?.nama || '-',
+            location: detail?.tempat_program?.kota || '-',
+            type: (() => {
+              const pName = (detail?.periode.nama || item.nama_periode || '').toLowerCase();
+              if (pName.includes('studi independen')) return 'Studi Independen';
+              if (pName.includes('mandiri')) return 'Mandiri';
+              return 'Reguler';
+            })(),
+            semester: detail?.periode.nama || item.nama_periode || '-',
+            supervisor: detail?.dosen_pembimbing?.nama || '-',
+            mentor: detail?.pembimbing_lapangan?.nama || '-',
+            examiner: detail?.dosen_penguji?.nama || '-',
+            mentorGrade: mentorAvg,
+            blogCount: 0,
+            jurnalCount: 0,
+            laporanStatus: 'Lihat Dokumen',
+            penilaianPembimbing: {
+              status: pembimbingItems.length > 0 ? 'Sudah Input' : 'Belum Input',
+              skorPembimbingan: pembimbingItems[0]?.nilai ?? '',
+              skorBlog: pembimbingItems[1]?.nilai ?? '',
+              skorDokumen: pembimbingItems[2]?.nilai ?? '',
+              skorUjianLaporan: pembimbingItems[3]?.nilai ?? '',
+              nilaiAkhir:
+                nilai?.nilai_akhir != null
+                  ? nilai.nilai_akhir.toFixed(2)
+                  : pembimbingAvg,
+              catatan: pembimbingItems[0]?.catatan || '',
+            },
+            penilaianPenguji: {
+              status: verifDecision ? 'Sudah Input' : 'Belum Input',
+              keputusan: verifDecision,
+              catatan: verif?.catatan || '',
+            },
+          } as StudentGradeItem;
+        }),
+      );
+      const assignedRows = idDosen
+        ? allRows.filter((_, idx) => {
+            const dId = daftarRes.data[idx]?.id;
+            return Boolean(dId);
+          })
+        : allRows;
+      setData(assignedRows.length > 0 ? assignedRows : allRows);
+      if (notifyOnDone) {
+        setNotice('Data penilaian mahasiswa berhasil disinkronkan dari server.');
+      }
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat data penilaian mahasiswa.',
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadData(false);
+  }, [loadData]);
 
   // Modals state
   const [rekapModalOpen, setRekapModalOpen] = useState(false);
@@ -390,7 +280,7 @@ export default function PenilaianDosen() {
   }, [formPembimbing]);
 
   // Save Penilaian Pembimbing
-  const handleSavePembimbing = (e: React.FormEvent) => {
+  const handleSavePembimbing = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!modalPembimbingStudent) return;
 
@@ -412,30 +302,39 @@ export default function PenilaianDosen() {
     }
 
     const calculatedTotal = (p * 0.2 + b * 0.4 + d * 0.15 + u * 0.25).toFixed(2);
+    const scores = [p, b, d, u];
 
-    setData((prev) =>
-      prev.map((item) =>
-        item.id === modalPembimbingStudent.id
-          ? {
-              ...item,
-              penilaianPembimbing: {
-                status: 'Sudah Input',
-                skorPembimbingan: p,
-                skorBlog: b,
-                skorDokumen: d,
-                skorUjianLaporan: u,
-                nilaiAkhir: calculatedTotal,
-                catatan: formPembimbing.catatan.trim(),
-              },
-            }
-          : item,
-      ),
-    );
-
-    setModalPembimbingStudent(null);
-    showNotice(
-      `Penilaian Pembimbing untuk ${modalPembimbingStudent.name} berhasil disimpan (Nilai Akhir: ${calculatedTotal}).`,
-    );
+    try {
+      const formRes = await penilaianService.getFormPenilaian(
+        modalPembimbingStudent.id,
+      );
+      if (formRes.items.length === 0) {
+        showNotice('Instrumen penilaian pembimbing belum dikonfigurasi di backend.');
+        return;
+      }
+      const pembimbingInstrumen = formRes.items.filter(
+        (inst) => inst.role_penilai === 'dosen_pembimbing',
+      );
+      const targetInstrumen =
+        pembimbingInstrumen.length > 0 ? pembimbingInstrumen : formRes.items;
+      const items = targetInstrumen.map((inst, idx) => ({
+        id_instrumen: inst.id_instrumen,
+        nilai: scores[idx] ?? Number(calculatedTotal),
+        catatan: formPembimbing.catatan.trim() || undefined,
+      }));
+      await penilaianService.submitPenilaian(modalPembimbingStudent.id, { items });
+      await loadData(false);
+      setModalPembimbingStudent(null);
+      showNotice(
+        `Penilaian Pembimbing untuk ${modalPembimbingStudent.name} berhasil disimpan (Nilai Akhir: ${calculatedTotal}).`,
+      );
+    } catch (err) {
+      showNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menyimpan penilaian pembimbing.',
+      );
+    }
   };
 
   // Open modal Penilaian Penguji
@@ -448,7 +347,7 @@ export default function PenilaianDosen() {
   };
 
   // Save Penilaian Penguji
-  const handleSavePenguji = (e: React.FormEvent) => {
+  const handleSavePenguji = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!modalPengujiStudent) return;
 
@@ -459,25 +358,23 @@ export default function PenilaianDosen() {
       return;
     }
 
-    setData((prev) =>
-      prev.map((item) =>
-        item.id === modalPengujiStudent.id
-          ? {
-              ...item,
-              penilaianPenguji: {
-                status: 'Sudah Input',
-                keputusan: formPenguji.keputusan,
-                catatan: formPenguji.catatan.trim(),
-              },
-            }
-          : item,
-      ),
-    );
-
-    setModalPengujiStudent(null);
-    showNotice(
-      `Penilaian Penguji untuk ${modalPengujiStudent.name} berhasil disimpan (${formPenguji.keputusan}).`,
-    );
+    try {
+      await penilaianService.submitVerifikasiPenguji(modalPengujiStudent.id, {
+        status_kelulusan: formPenguji.keputusan,
+        catatan: formPenguji.catatan.trim() || undefined,
+      });
+      await loadData(false);
+      setModalPengujiStudent(null);
+      showNotice(
+        `Penilaian Penguji untuk ${modalPengujiStudent.name} berhasil disimpan (${formPenguji.keputusan}).`,
+      );
+    } catch (err) {
+      showNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menyimpan verifikasi penguji.',
+      );
+    }
   };
 
   // Export Rekap Nilai CSV
@@ -541,8 +438,10 @@ export default function PenilaianDosen() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 text-[#17243A] sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1300px]">
+    <div className="px-4 py-6 sm:px-8 sm:py-8">
+      <div className="w-full">
+        <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 text-[#17243A] sm:p-6 lg:p-7">
+          <div className="w-full">
         {/* Notifikasi Toast */}
         {notice && (
           <div
@@ -573,17 +472,17 @@ export default function PenilaianDosen() {
         )}
 
         <header className="mb-5">
-          <h1 className="text-xl font-semibold tracking-tight text-[#17243A]">
+          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
             Penilaian Magang
           </h1>
-          <p className="mt-1 text-sm text-[#687D9C]">
+          <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
             Kelola penilaian mahasiswa magang sebagai Dosen Pembimbing (skor
             berbobot) dan Dosen Penguji (kelulusan).
           </p>
         </header>
 
         {/* Card 1: Toolbar Filter, Pencarian, Rekap, dan Sinkronisasi */}
-        <section className="mb-4 overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_3px_7px_rgba(31,52,80,0.08)]">
+        <section className="mb-5 overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
           <div className="border-b border-[#E8EEF6] px-4 py-3">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-2">
@@ -602,7 +501,7 @@ export default function PenilaianDosen() {
           </div>
 
           <div className="px-4 py-3">
-            <div className="grid grid-cols-1 items-center gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto]">
+            <div className="grid grid-cols-1 items-center gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,200px)_minmax(0,1fr)_auto_auto]">
               {/* Input Pencarian */}
               <label className="relative flex h-10 min-w-0 items-center gap-2 rounded-md border border-[#C5D7F5] bg-[#E7F0FC] px-3">
                 <Search size={13} className="shrink-0 text-[#8EA3C0]" />
@@ -616,6 +515,28 @@ export default function PenilaianDosen() {
                   className="w-full min-w-0 bg-transparent text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF]"
                 />
               </label>
+
+              {/* Filter Jenis Magang */}
+              <div className="relative min-w-0">
+                <select
+                  className={`${selectClass} w-full appearance-none pl-3 pr-9`}
+                  value={jenisMagang}
+                  onChange={(event) => {
+                    setJenisMagang(event.target.value);
+                    setPage(1);
+                  }}
+                  aria-label="Filter jenis magang"
+                >
+                  <option value="">Semua Jenis Magang</option>
+                  <option value="Studi Independen">Studi Independen</option>
+                  <option value="Reguler">Reguler</option>
+                  <option value="Mandiri">Mandiri</option>
+                </select>
+                <ChevronDown
+                  size={14}
+                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#8191A8]"
+                />
+              </div>
 
               {/* Pilihan Periode Magang */}
               <div className="relative min-w-0">
@@ -656,7 +577,7 @@ export default function PenilaianDosen() {
                 onClick={() => {
                   setSearch('');
                   setPage(1);
-                  showNotice('Data penilaian mahasiswa berhasil diperbarui.');
+                  void loadData(true);
                 }}
                 title="Sinkronisasi data"
                 aria-label="Sinkronisasi data"
@@ -669,7 +590,7 @@ export default function PenilaianDosen() {
         </section>
 
         {/* Card 2: Tabel Penilaian Utama */}
-        <section className="mb-4 overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_3px_7px_rgba(31,52,80,0.08)]">
+        <section className="overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
           <div className="w-full overflow-x-auto">
             <table className="w-full min-w-[1300px] border-collapse text-left">
               <thead>
@@ -689,7 +610,7 @@ export default function PenilaianDosen() {
                   <th className="min-w-[125px] px-3 py-3 text-center">
                     Nilai Penguji
                   </th>
-                  <th className="min-w-[230px] px-3 py-3 text-center">
+                  <th className="min-w-[290px] px-3 py-3 text-center">
                     Aksi Penilaian Dosen
                   </th>
                 </tr>
@@ -701,14 +622,31 @@ export default function PenilaianDosen() {
                   const isPengujiDone =
                     student.penilaianPenguji.status === 'Sudah Input';
 
+                  const isExpanded = expanded.includes(student.id);
                   return (
+                    <Fragment key={`student-row-${student.id}`}>
                     <tr
-                      key={`student-row-${student.id}`}
                       className="border-t border-[#E8EEF6] text-[10px] text-[#34445D] hover:bg-[#FBFCFE]"
                     >
                       {/* No */}
                       <td className="px-3 py-4 text-center font-medium text-[#586A83]">
-                        {(page - 1) * pageSize + index + 1}
+                        <div className="flex items-center justify-center gap-2">
+                          <button
+                            type="button"
+                            aria-label={isExpanded ? 'Tutup detail mahasiswa' : 'Buka detail mahasiswa'}
+                            onClick={() =>
+                              setExpanded((curr) =>
+                                curr.includes(student.id)
+                                  ? curr.filter((x) => x !== student.id)
+                                  : [...curr, student.id],
+                              )
+                            }
+                            className="flex h-4 w-4 items-center justify-center rounded border border-[#D7E2F0] text-[#6B809B] hover:border-[#3569F6] hover:text-[#3569F6]"
+                          >
+                            {isExpanded ? '−' : '+'}
+                          </button>
+                          <span>{(page - 1) * pageSize + index + 1}</span>
+                        </div>
                       </td>
 
                         {/* Nama & Semester */}
@@ -749,11 +687,7 @@ export default function PenilaianDosen() {
                         {/* Jenis Magang Badge */}
                         <td className="px-3 py-3">
                           <span
-                            className={`rounded-full border px-2 py-1 text-[9px] font-medium ${
-                              student.type === 'Internal'
-                                ? 'border-[#A7E5C0] bg-[#EAFBF1] text-[#16834A]'
-                                : 'border-[#B8CCFF] bg-[#EEF4FF] text-[#3569F6]'
-                            }`}
+                            className="rounded-full border border-[#B8CCFF] bg-[#EEF4FF] px-2 py-1 text-[9px] font-medium text-[#3569F6]"
                           >
                             {student.type}
                           </span>
@@ -833,41 +767,82 @@ export default function PenilaianDosen() {
 
                         {/* Kolom Aksi Penilaian: DUA AKSI TERPISAH */}
                         <td className="px-3 py-3 text-center">
-                          <div className="flex items-center justify-center gap-1.5">
-                            {/* Aksi 1: Nilai Pembimbing */}
+                          <div className="flex items-center justify-center gap-2">
+                            {/* Aksi 1: Nilai sebagai Dosen Pembimbing */}
                             <button
                               type="button"
                               onClick={() =>
                                 handleOpenPembimbingModal(student)
                               }
-                              title="Buka form penilaian sebagai Dosen Pembimbing"
-                              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-[10px] font-semibold transition ${
+                              title={
                                 isPembimbingDone
-                                  ? 'border border-[#3569F6] bg-white text-[#3569F6] hover:bg-blue-50'
+                                  ? 'Pembimbing: Sudah Dinilai (klik untuk ubah)'
+                                  : 'Buka form penilaian sebagai Dosen Pembimbing'
+                              }
+                              className={`inline-flex h-8 min-w-[132px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-[10px] font-semibold transition ${
+                                isPembimbingDone
+                                  ? 'border border-emerald-500 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
                                   : 'bg-[#3569F6] text-white hover:bg-[#2554D8]'
                               }`}
                             >
-                              <Award size={12} />
-                              Nilai Pembimbing
+                              {isPembimbingDone ? <Check size={12} /> : <Award size={12} />}
+                              {isPembimbingDone ? 'Pembimbing · Dinilai' : 'Nilai Pembimbing'}
                             </button>
 
-                            {/* Aksi 2: Nilai Penguji */}
+                            {/* Aksi 2: Nilai sebagai Dosen Penguji */}
                             <button
                               type="button"
                               onClick={() => handleOpenPengujiModal(student)}
-                              title="Buka form penilaian sebagai Dosen Penguji"
-                              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-[10px] font-semibold transition ${
+                              title={
                                 isPengujiDone
-                                  ? 'border border-emerald-600 bg-white text-emerald-700 hover:bg-emerald-50'
-                                  : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                                  ? 'Penguji: Sudah Dinilai (klik untuk ubah)'
+                                  : 'Buka form penilaian sebagai Dosen Penguji'
+                              }
+                              className={`inline-flex h-8 min-w-[132px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-[10px] font-semibold transition ${
+                                isPengujiDone
+                                  ? 'border border-emerald-500 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                                  : 'border border-[#B8CCFF] bg-white text-[#3569F6] hover:bg-[#EEF4FF]'
                               }`}
                             >
-                              <ShieldCheck size={12} />
-                              Nilai Penguji
+                              {isPengujiDone ? <Check size={12} /> : <ShieldCheck size={12} />}
+                              {isPengujiDone ? 'Penguji · Dinilai' : 'Nilai Penguji'}
                             </button>
                           </div>
                         </td>
                       </tr>
+                      {isExpanded && (
+                        <tr className="border-t border-[#E8EEF6] bg-[#F8FAFD] text-[9px] text-[#5E718C]">
+                          <td colSpan={12} className="px-4 py-2.5">
+                            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                              <span className="inline-flex items-center gap-1.5">
+                                <strong className="text-[8px] uppercase tracking-wide text-[#8191A8]">
+                                  Dosen Pembimbing:
+                                </strong>
+                                <span className="font-semibold text-[#34445D]">
+                                  {student.supervisor}
+                                </span>
+                              </span>
+                              <span className="inline-flex items-center gap-1.5">
+                                <strong className="text-[8px] uppercase tracking-wide text-[#8191A8]">
+                                  Mentor Lapangan:
+                                </strong>
+                                <span className="font-semibold text-[#34445D]">
+                                  {student.mentor}
+                                </span>
+                              </span>
+                              <span className="inline-flex items-center gap-1.5">
+                                <strong className="text-[8px] uppercase tracking-wide text-[#8191A8]">
+                                  Dosen Penguji:
+                                </strong>
+                                <span className="font-semibold text-[#34445D]">
+                                  {student.examiner}
+                                </span>
+                              </span>
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
                     );
                   })}
 
@@ -886,22 +861,29 @@ export default function PenilaianDosen() {
           </div>
 
           {/* Footer Paginasi */}
-          <footer className="flex flex-col gap-3 border-t border-[#E8EEF6] px-4 py-3 text-[10px] text-[#8191A8] sm:flex-row sm:items-center sm:justify-between">
-            <span>
+          <div className="flex flex-col gap-3 border-t border-[#E8EEF7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[10px] text-[#8291A8]">
               Menampilkan{' '}
-              {visibleStudents.length ? (page - 1) * pageSize + 1 : 0}–
-              {Math.min(page * pageSize, filteredStudents.length)} dari{' '}
-              {filteredStudents.length} entri
-            </span>
-            <div className="flex items-center gap-1">
+              <span className="font-semibold text-[#52627A]">
+                {visibleStudents.length ? (page - 1) * pageSize + 1 : 0}
+                {'–'}
+                {Math.min(page * pageSize, filteredStudents.length)}
+              </span>{' '}
+              dari{' '}
+              <span className="font-semibold text-[#52627A]">
+                {filteredStudents.length}
+              </span>{' '}
+              mahasiswa
+            </p>
+            <div className="flex items-center justify-end gap-1.5">
               <button
                 type="button"
                 aria-label="Halaman sebelumnya"
                 disabled={page === 1}
                 onClick={() => setPage((current) => Math.max(1, current - 1))}
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#61748E] transition hover:bg-[#F4F7FB] disabled:opacity-40"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <ChevronLeft size={13} />
+                <ChevronLeft size={14} />
               </button>
               {Array.from({ length: totalPages }, (_, i) => i + 1).map(
                 (number) => (
@@ -909,10 +891,10 @@ export default function PenilaianDosen() {
                     type="button"
                     key={number}
                     onClick={() => setPage(number)}
-                    className={`h-7 min-w-7 rounded-md border px-2 ${
+                    className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${
                       page === number
-                        ? 'border-[#3569F6] bg-[#3569F6] text-white'
-                        : 'border-[#DCE5F1] bg-white text-[#61748E] hover:bg-[#F4F7FB]'
+                        ? 'bg-[#3569F6] text-white'
+                        : 'border border-[#DCE5F1] text-[#71819B] hover:bg-[#F4F7FC]'
                     }`}
                   >
                     {number}
@@ -926,12 +908,12 @@ export default function PenilaianDosen() {
                 onClick={() =>
                   setPage((current) => Math.min(totalPages, current + 1))
                 }
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#61748E] transition hover:bg-[#F4F7FB] disabled:opacity-40"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <ChevronRight size={13} />
+                <ChevronRight size={14} />
               </button>
             </div>
-          </footer>
+          </div>
         </section>
 
         {/* ==================================================================== */}
@@ -1338,9 +1320,9 @@ export default function PenilaianDosen() {
                   </button>
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1.5 rounded-md bg-[#3569F6] px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#2554D8]"
+                    className="inline-flex items-center rounded-md bg-[#3569F6] px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#2554D8] justify-center gap-1.5"
                   >
-                    <Check size={15} /> Simpan Nilai Pembimbing
+                    <Check size={14} /> Simpan Nilai Pembimbing
                   </button>
                 </div>
               </form>
@@ -1512,9 +1494,9 @@ export default function PenilaianDosen() {
                   </button>
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+                    className="inline-flex items-center rounded-md bg-emerald-600 px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 justify-center gap-1.5"
                   >
-                    <Check size={15} /> Simpan Nilai Penguji
+                    <Check size={14} /> Simpan Nilai Penguji
                   </button>
                 </div>
               </form>
@@ -1534,11 +1516,16 @@ export default function PenilaianDosen() {
           >
             <div className="flex max-h-[85vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
               <div className="flex items-center justify-between border-b border-[#E8EEF6] px-6 py-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    <ClipboardCheck size={17} />
+                  </div>
                 <div>
                   <h3 className="text-sm font-bold text-[#172943]">
                     Rekapitulasi Penilaian Dosen Magang
                   </h3>
                   <p className="mt-0.5 text-xs text-[#71819B]">{period}</p>
+                </div>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
@@ -1646,9 +1633,14 @@ export default function PenilaianDosen() {
           >
             <div className="w-full max-w-md overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
               <div className="flex items-center justify-between border-b border-[#E8EEF6] px-5 py-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    <Eye size={17} />
+                  </div>
                 <h3 className="text-sm font-bold text-[#172943]">
                   Detail {viewDetailModal.type} Mahasiswa
                 </h3>
+                </div>
                 <button
                   type="button"
                   onClick={() => setViewDetailModal(null)}
@@ -1697,7 +1689,7 @@ export default function PenilaianDosen() {
                         {viewDetailModal.student.jurnalCount || 0} entri
                       </strong>
                     </p>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-[11px] text-[#71819B]">
                       Status jurnal telah diperiksa dan tervalidasi oleh dosen
                       pembimbing.
                     </p>
@@ -1749,6 +1741,8 @@ export default function PenilaianDosen() {
             </div>
           </div>
         )}
+          </div>
+        </div>
       </div>
     </div>
   );

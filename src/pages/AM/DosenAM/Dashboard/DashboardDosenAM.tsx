@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   GraduationCap,
@@ -15,8 +15,16 @@ import {
   BookOpen,
   Award,
   MessageSquare,
+  ArrowRight,
+  History,
+  UserRound,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import {
+  authService,
+  jurnalService,
+  pendaftaranService,
+} from '../../../../services';
 
 export interface DosenAMProfileData {
   fullName: string;
@@ -119,22 +127,79 @@ const defaultActivitiesAM: DosenAMActivityItem[] = [
 export const DashboardDosenAM: React.FC = () => {
   const navigate = useNavigate();
 
-  // 1. Profil Dosen State (membaca dari localStorage/sessionStorage agar tersinkronisasi)
-  const [dosen] = useState<DosenAMProfileData>(() => {
+  const getInitialDosenAMProfile = (): DosenAMProfileData => {
     try {
       const savedLocal = localStorage.getItem('dosen_am_profile');
-      if (savedLocal) return { ...defaultDosenProfileAM, ...JSON.parse(savedLocal) };
-    } catch (e) {
-      console.error('Gagal membaca data profil dosen AM dari localStorage:', e);
+      if (savedLocal) {
+        return { ...defaultDosenProfileAM, ...JSON.parse(savedLocal) };
+      }
+    } catch {
+      // abaikan error localStorage
     }
     try {
-      const savedSession = sessionStorage.getItem('dosen-profile');
-      if (savedSession) return { ...defaultDosenProfileAM, ...JSON.parse(savedSession) };
-    } catch (e) {
-      console.error('Gagal membaca data profil dosen AM dari sessionStorage:', e);
+      const savedSession =
+        sessionStorage.getItem('dosen-am-profile') ||
+        sessionStorage.getItem('dosen-profile');
+      if (savedSession) {
+        return { ...defaultDosenProfileAM, ...JSON.parse(savedSession) };
+      }
+    } catch {
+      // abaikan error sessionStorage
     }
     return defaultDosenProfileAM;
-  });
+  };
+
+  const [dosen, setDosen] = useState<DosenAMProfileData>(getInitialDosenAMProfile);
+  const [activities, setActivities] = useState<DosenAMActivityItem[]>(defaultActivitiesAM);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const [me, daftarRes] = await Promise.all([
+          authService.getMe().catch(() => null),
+          pendaftaranService
+            .list({ jenis_program: 'asistensi_mengajar', limit: 20 })
+            .catch(() => null),
+        ]);
+        if (me) {
+          setDosen((prev) => ({
+            ...prev,
+            fullName: prev.fullName && prev.fullName !== '-' ? prev.fullName : me.username,
+            email: prev.email && prev.email !== '-' ? prev.email : me.email,
+          }));
+        }
+        if (daftarRes) {
+          const collected: DosenAMActivityItem[] = [];
+          await Promise.all(
+            daftarRes.data.slice(0, 5).map(async (item) => {
+              const jurnals = await jurnalService
+                .list(item.id, { limit: 3 })
+                .catch(() => null);
+              jurnals?.data.forEach((j) => {
+                collected.push({
+                  id: j.id,
+                  category: 'Jurnal Harian',
+                  icon: BookOpen,
+                  iconColor: '#3569F6',
+                  description: j.judul,
+                  detailText: j.isi,
+                  actorName: item.nama_mahasiswa,
+                  actorNim: item.nim_mahasiswa,
+                  prodi: 'Asistensi Mengajar',
+                  time: j.tanggal.slice(0, 10),
+                });
+              });
+            }),
+          );
+          if (collected.length > 0) {
+            setActivities(collected.slice(0, 5));
+          }
+        }
+      } catch {
+        // tetap tampilkan kosong
+      }
+    })();
+  }, []);
 
   // Info fields untuk kartu biodata dosen
   const infoFields = [
@@ -149,7 +214,7 @@ export const DashboardDosenAM: React.FC = () => {
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px] space-y-5">
+      <div className="w-full space-y-5">
         {/* ================================================================= */}
         {/* HEADER DASHBOARD                                                 */}
         {/* ================================================================= */}
@@ -172,7 +237,7 @@ export const DashboardDosenAM: React.FC = () => {
             </div>
 
             <div>
-              <h2 className="text-sm font-bold text-slate-800">
+              <h2 className="text-sm font-bold text-[#172943]">
                 Biodata Dosen Pembimbing AM
               </h2>
               <p className="text-xs text-slate-400">
@@ -181,9 +246,9 @@ export const DashboardDosenAM: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-stretch">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
             {/* Foto Profil Dosen */}
-            <div className="flex h-48 w-full shrink-0 items-center justify-center overflow-hidden rounded-lg border border-blue-300 bg-[#E2E8F0] sm:h-auto sm:w-40 md:w-44">
+            <div className="mx-auto flex aspect-square h-40 w-40 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-blue-300 bg-[#E2E8F0] sm:mx-0 md:h-44 md:w-44">
               {dosen.photo ? (
                 <img
                   src={dosen.photo}
@@ -228,7 +293,7 @@ export const DashboardDosenAM: React.FC = () => {
               <Sparkles className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-800">
+              <h3 className="text-sm font-bold text-[#172943]">
                 Akses Cepat Modul Pembimbingan AM
               </h3>
               <p className="text-xs text-slate-400">
@@ -252,7 +317,7 @@ export const DashboardDosenAM: React.FC = () => {
               className="group flex cursor-pointer items-center justify-between rounded-xl border border-blue-300 bg-white p-4 transition hover:border-blue-500 hover:bg-blue-50/40 hover:shadow-sm"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-[#3569F6] group-hover:text-white">
                   <Compass size={17} />
                 </div>
                 <div>
@@ -281,7 +346,7 @@ export const DashboardDosenAM: React.FC = () => {
               className="group flex cursor-pointer items-center justify-between rounded-xl border border-blue-300 bg-white p-4 transition hover:border-blue-500 hover:bg-blue-50/40 hover:shadow-sm"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-[#3569F6] group-hover:text-white">
                   <FileCheck size={17} />
                 </div>
                 <div>
@@ -310,7 +375,7 @@ export const DashboardDosenAM: React.FC = () => {
               className="group flex cursor-pointer items-center justify-between rounded-xl border border-blue-300 bg-white p-4 transition hover:border-blue-500 hover:bg-blue-50/40 hover:shadow-sm"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-[#3569F6] group-hover:text-white">
                   <Award size={17} />
                 </div>
                 <div>
@@ -339,7 +404,7 @@ export const DashboardDosenAM: React.FC = () => {
               className="group flex cursor-pointer items-center justify-between rounded-xl border border-blue-300 bg-white p-4 transition hover:border-blue-500 hover:bg-blue-50/40 hover:shadow-sm"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-[#3569F6] group-hover:text-white">
                   <Sparkles size={17} />
                 </div>
                 <div>
@@ -359,80 +424,81 @@ export const DashboardDosenAM: React.FC = () => {
         {/* ================================================================= */}
         {/* 3. AKTIVITAS TERBARU MAHASISWA AM (TANPA FILTER KATEGORI)         */}
         {/* ================================================================= */}
-        <section className="rounded-xl border border-blue-300 bg-white p-6 shadow-sm">
-          <div className="mb-5 flex items-start gap-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-              <Clock3 className="h-4 w-4" />
-            </div>
+        <section className="overflow-hidden rounded-xl border border-[#B8CCFF] bg-white">
+          <div className="flex items-center justify-between gap-3 border-b border-[#E1E9F5] px-5 py-4">
             <div>
-              <h3 className="text-sm font-bold text-slate-800">
-                Aktivitas Terbaru Mahasiswa Asistensi Mengajar
-              </h3>
-              <p className="text-xs text-slate-400">
+              <h2 className="text-sm font-bold text-[#172943]">
+                Aktivitas Terbaru
+              </h2>
+              <p className="mt-1 text-[11px] text-[#71819B]">
                 Riwayat pembaruan jurnal observasi, program kerja, diskusi asistensi mengajar, dan progres evaluasi.
               </p>
             </div>
+
+            <button
+              type="button"
+              onClick={() => navigate('/am/dosen/aktivitas-orientasi-observasi')}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-[11px] font-semibold text-[#3569F6] transition hover:bg-[#EEF4FF]"
+            >
+              Lihat semua
+              <ArrowRight size={14} />
+            </button>
           </div>
 
-          <div className="divide-y divide-blue-100">
-            {defaultActivitiesAM.map((item) => {
-              const Icon = item.icon;
+          {activities.length > 0 ? (
+            <div className="divide-y divide-[#EDF1F7]">
+              {activities.map((item) => {
+                const Icon = item.icon;
 
-              return (
-                <div
-                  key={item.id}
-                  className="flex flex-col gap-3 p-4 transition hover:bg-[#FCFDFF] sm:flex-row sm:items-center sm:justify-between sm:p-5"
-                >
-                  <div className="flex items-start gap-3.5">
-                    <span
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
-                      style={{
-                        backgroundColor: `${item.iconColor}15`,
-                        color: item.iconColor,
-                      }}
-                    >
+                return (
+                  <div
+                    key={item.id}
+                    className="flex items-start gap-3 px-5 py-4 transition hover:bg-[#FAFBFE]"
+                  >
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF4FF] text-[#3569F6]">
                       <Icon size={18} />
                     </span>
 
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-xs font-semibold text-[#172943]">
-                          {item.description}
-                        </p>
-                        <span
-                          className="rounded-full px-2 py-0.5 text-[10px] font-bold"
-                          style={{
-                            backgroundColor: `${item.iconColor}15`,
-                            color: item.iconColor,
-                          }}
-                        >
-                          {item.category}
-                        </span>
-                      </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words text-xs font-semibold text-[#273750]">
+                        {item.description}
+                      </p>
 
-                      <p className="mt-1 text-[11px] text-[#71819B]">
+                      <p className="mt-1 break-words text-[11px] leading-5 text-[#71819B]">
                         {item.detailText}
                       </p>
 
-                      <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-[#71819B]">
-                        <span className="inline-flex items-center gap-1 font-medium text-[#3569F6]">
-                          <User size={12} />
+                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span className="inline-flex items-center gap-1 text-[10px] text-[#91A4BF]">
+                          <UserRound size={12} />
                           {item.actorName} ({item.actorNim})
                         </span>
-                        <span className="text-[#D1D5DB]">•</span>
-                        <span>{item.prodi}</span>
+
+                        <span className="inline-flex items-center gap-1 text-[10px] text-[#91A4BF]">
+                          <Clock3 size={12} />
+                          {item.time}
+                        </span>
                       </div>
                     </div>
                   </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="flex min-h-[220px] flex-col items-center justify-center px-5 py-10 text-center">
+              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F3F6FC] text-[#91A4BF]">
+                <History size={26} />
+              </span>
 
-                  <div className="flex shrink-0 items-center gap-1.5 self-start text-[11px] text-[#71819B] sm:self-center">
-                    <Clock3 size={13} className="text-[#91A4BF]" />
-                    <span>{item.time}</span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+              <p className="mt-4 text-sm font-semibold text-[#34445E]">
+                Belum ada aktivitas
+              </p>
+
+              <p className="mt-1 max-w-sm text-xs leading-5 text-[#91A4BF]">
+                Aktivitas mahasiswa bimbingan Asistensi Mengajar akan ditampilkan di sini setelah tercatat dalam sistem.
+              </p>
+            </div>
+          )}
         </section>
       </div>
     </div>

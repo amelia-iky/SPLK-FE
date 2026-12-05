@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -11,7 +11,8 @@ import {
   Check,
   X,
 } from 'lucide-react';
-import { mahasiswaJurnal } from './DataJurnal';
+import type { MahasiswaJurnal } from './DataJurnal';
+import { ApiError, jurnalService, pendaftaranService } from '../../../../services';
 
 type Jurnal = {
   id: number;
@@ -19,63 +20,6 @@ type Jurnal = {
   nama: string;
   isi: string;
 };
-
-const initialJurnal: Jurnal[] = [
-  {
-    id: 1,
-    tanggal: '2026-07-21',
-    nama: 'Studi Literatur Model Prediksi Dropout Mahasiswa',
-    isi: 'Hari ini saya mengumpulkan dan mempelajari beberapa paper ilmiah yang membahas prediksi dropout mahasiswa menggunakan machine learning. Paper tersebut digunakan sebagai referensi untuk mengidentifikasi algoritma yang sesuai, memahami metode yang digunakan pada penelitian sebelumnya, serta menjadi dasar dalam menentukan pendekatan yang akan digunakan pada pengembangan model prediksi selama kegiatan magang.',
-  },
-  {
-    id: 2,
-    tanggal: '2026-07-20',
-    nama: 'Koordinasi Awal dan Penentuan Topik Magang',
-    isi: 'Melakukan koordinasi awal bersama Bapak Resika selaku Ketua UPA TIK terkait pelaksanaan kegiatan magang. Pada pertemuan tersebut ditentukan topik yang akan dikerjakan, yaitu prediksi persentase mahasiswa Drop Out (DO). Arahan yang diberikan meliputi studi literatur untuk mengidentifikasi metode atau model prediksi yang digunakan pada penelitian terdahulu, menganalisis indikator yang memengaruhi terjadinya Drop Out, serta mengidentifikasi kebutuhan data yang diperlukan sebagai dasar pembangunan model prediksi.',
-  },
-  {
-    id: 3,
-    tanggal: '2026-07-22',
-    nama: 'Melanjutkan Studi Literatur',
-    isi: 'Melanjutkan studi literatur dengan mencari dan mempelajari beberapa paper terkait prediksi dropout mahasiswa menggunakan machine learning. Fokus pembelajaran hari ini adalah memahami algoritma yang sering digunakan, metode evaluasi, serta pendekatan yang dapat diterapkan pada pengembangan model prediksi.',
-  },
-  {
-    id: 4,
-    tanggal: '2026-07-23',
-    nama: 'Penyusunan Literature Matrix',
-    isi: 'Menyusun literature matrix berdasarkan paper yang telah dikumpulkan untuk mempermudah proses studi literatur.',
-  },
-  {
-    id: 5,
-    tanggal: '2026-07-24',
-    nama: 'Penyempurnaan Literature Matrix',
-    isi: 'Melanjutkan penyempurnaan literature matrix dengan melengkapi informasi mengenai performa model pada setiap penelitian. Kegiatan ini bertujuan untuk mempermudah proses perbandingan algoritma yang digunakan serta membantu menentukan model yang paling sesuai untuk dikembangkan pada proyek prediksi dropout mahasiswa.',
-  },
-  {
-    id: 6,
-    tanggal: '2026-07-27',
-    nama: 'Ikut melaksanakan rapat mingguan UPA TIK',
-    isi: 'Ikut bergabung dan mengikuti serangkaian rapat mingguan UPA TIK yang dihadiri staf dan ketua tiap divisi di lingkungan UPA TIK. Diberikan arahan untuk melihat progres rancangan model prediksi mahasiswa Drop Out.',
-  },
-  {
-    id: 7,
-    tanggal: '2026-07-28',
-    nama: 'Analisa data mahasiswa DO untuk kebutuhan prediksi',
-    isi: 'Melihat dan menganalisa data apa saja yang diperlukan untuk model melakukan prediksi DO.',
-  },
-  {
-    id: 8,
-    tanggal: '2026-07-29',
-    nama: 'Arahan dari Pak Resika untuk Menghubungi Pak Aditya dan Pak Sande',
-    isi: 'Melaksanakan pertemuan dengan Pak Resika dan diberikan arahan untuk melihat model lain yang sekiranya ringan dan bisa diimplementasi di EIS. Diberikan arahan untuk menghubungi Pak Aditya untuk bertanya berkaitan dengan model prediksi DO dan Pak Sande untuk mendapatkan data yang dibutuhkan untuk memprediksi.',
-  },
-  {
-    id: 9,
-    tanggal: '2026-07-30',
-    nama: 'Meninjau Sistem Prediksi DO yang sudah ada',
-    isi: 'Melihat isi dan fitur dari sistem DO yang sudah ada di EIS lama di ruang programmer bersama Kak Aditya.',
-  },
-];
 
 function formatTanggal(tanggal: string) {
   const [tahun, bulan, hari] = tanggal.split('-');
@@ -86,16 +30,74 @@ export default function DetailJurnal() {
   const navigate = useNavigate();
   const { nim } = useParams<{ nim: string }>();
 
+  const [mahasiswa, setMahasiswa] = useState<MahasiswaJurnal | null>(null);
+  const [jurnalList, setJurnalList] = useState<Jurnal[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [sortAsc, setSortAsc] = useState(true);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const mahasiswa = mahasiswaJurnal.find((item) => item.nim === nim);
+  const loadDetail = useCallback(async (notifyOnDone = false) => {
+    if (!nim) {
+      setIsLoading(false);
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const listRes = await pendaftaranService.list({
+        jenis_program: 'magang',
+        q: nim,
+        limit: 10,
+      });
+      const matched =
+        listRes.data.find((d) => d.nim_mahasiswa === nim) || listRes.data[0];
+      if (!matched) {
+        setMahasiswa(null);
+        setJurnalList([]);
+        return;
+      }
+      const [detail, jurnalRes] = await Promise.all([
+        pendaftaranService.getById(matched.id),
+        jurnalService.list(matched.id, { limit: 100 }),
+      ]);
+      setMahasiswa({
+        id: detail.id,
+        nama: detail.mahasiswa.nama,
+        angkatan: String(detail.mahasiswa.angkatan),
+        nim: detail.mahasiswa.nim,
+        prodi: detail.mahasiswa.prodi,
+        tempatMagang: detail.tempat_program?.nama || '-',
+      });
+      setJurnalList(
+        jurnalRes.data.map((j) => ({
+          id: j.id,
+          tanggal: j.tanggal,
+          nama: j.judul,
+          isi: j.isi,
+        })),
+      );
+      if (notifyOnDone) {
+        setNotice('Data jurnal harian berhasil dimuat ulang dari server.');
+      }
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat detail jurnal dari server.',
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, [nim]);
+
+  useEffect(() => {
+    void loadDetail(false);
+  }, [loadDetail]);
 
   const filteredJurnal = useMemo(() => {
     const keyword = search.trim().toLowerCase();
 
-    return initialJurnal
+    return jurnalList
       .filter((item) =>
         `${item.tanggal} ${formatTanggal(item.tanggal)} ${item.nama} ${item.isi}`
           .toLowerCase()
@@ -106,7 +108,7 @@ export default function DetailJurnal() {
           ? a.tanggal.localeCompare(b.tanggal)
           : b.tanggal.localeCompare(a.tanggal),
       );
-  }, [search, sortAsc]);
+  }, [jurnalList, search, sortAsc]);
 
   useEffect(() => {
     if (!notice) return;
@@ -121,7 +123,17 @@ export default function DetailJurnal() {
   function handleReset() {
     setSearch('');
     setSortAsc(true);
-    setNotice('Data jurnal harian berhasil dimuat ulang.');
+    void loadDetail(true);
+  }
+
+  if (isLoading) {
+    return (
+      <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-6">
+        <div className="rounded-xl border border-[#B8CCFF] bg-white p-8 text-center text-[12px] text-[#71819B]">
+          Memuat detail jurnal mahasiswa...
+        </div>
+      </div>
+    );
   }
 
   if (!mahasiswa) {
@@ -145,7 +157,7 @@ export default function DetailJurnal() {
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -306,7 +318,7 @@ export default function DetailJurnal() {
 
           <div className="border-t border-[#EDF1F7] px-4 py-3">
             <p className="text-[10px] text-[#8A99B0]">
-              Menampilkan {filteredJurnal.length} dari {initialJurnal.length}{' '}
+              Menampilkan {filteredJurnal.length} dari {jurnalList.length}{' '}
               jurnal
             </p>
           </div>

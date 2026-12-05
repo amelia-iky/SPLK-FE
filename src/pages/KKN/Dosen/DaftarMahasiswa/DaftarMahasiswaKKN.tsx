@@ -1,28 +1,138 @@
-import { useMemo, useState } from 'react';
-import {
-  Search,
-  Download,
-  FileText,
-  BookOpen,
-  CheckCircle2,
-  Clock3,
-  ChevronLeft,
-  ChevronRight,
-  X,
-  User,
-  Phone,
-  Calendar,
-} from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Search, Download, FileText, BookOpen, CheckCircle2, Clock3, ChevronLeft, ChevronRight, X, User, Phone, Calendar, Info } from 'lucide-react';
 
+import { type MahasiswaKKNItem } from '../components/dosenKKNData';
 import {
-  INITIAL_MAHASISWA_KKN,
-  type MahasiswaKKNItem,
-} from '../components/dosenKKNData';
+  authService,
+  dokumenService,
+  jurnalService,
+  kknService,
+  pendaftaranService,
+  penilaianService,
+} from '../../../../services';
 
 const PAGE_SIZE = 6;
 
 export default function DaftarMahasiswaKKN() {
-  const [mahasiswaList] = useState<MahasiswaKKNItem[]>(INITIAL_MAHASISWA_KKN);
+  const [mahasiswaList, setMahasiswaList] = useState<MahasiswaKKNItem[]>([]);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const [me, klpRes, res] = await Promise.all([
+          authService.getMe().catch(() => null),
+          kknService.admin.listKelompok({ limit: 50 }).catch(() => null),
+          pendaftaranService.list({
+            jenis_program: 'kkn',
+            limit: 100,
+          }),
+        ]);
+
+        const idDosen = me?.profiles?.id_dosen;
+        const kelompokList = klpRes?.data ?? [];
+        const matchedKelompok =
+          (idDosen
+            ? kelompokList.find(
+                (k) =>
+                  k.id_dosen === idDosen &&
+                  Array.isArray(k.anggota) &&
+                  k.anggota.length > 0,
+              )
+            : undefined) ??
+          kelompokList.find(
+            (k) => Array.isArray(k.anggota) && k.anggota.length > 0,
+          );
+
+        const anggotaFromKelompok = matchedKelompok?.anggota ?? [];
+        const pendaftaranIds = new Set(res.data.map((p) => p.id));
+
+        const baseEntries = [
+          ...anggotaFromKelompok.map((a) => ({
+            id: a.id_pendaftaran,
+            nim: a.nim,
+            nama: a.nama,
+            prodi: a.prodi || '-',
+            fakultas: a.fakultas || '-',
+            noHp: a.no_hp || '-',
+            statusKeanggotaan: a.is_ketua ? ('Ketua Kelompok' as const) : ('Anggota' as const),
+          })),
+          ...res.data
+            .filter(
+              (p) =>
+                !anggotaFromKelompok.some((a) => a.id_pendaftaran === p.id),
+            )
+            .map((p) => ({
+              id: p.id,
+              nim: p.nim_mahasiswa,
+              nama: p.nama_mahasiswa,
+              prodi: '-',
+              fakultas: '-',
+              noHp: '-',
+              statusKeanggotaan: 'Anggota' as const,
+            })),
+        ];
+
+        const rows = await Promise.all(
+          baseEntries.map(async (entry) => {
+            const hasReg = pendaftaranIds.has(entry.id);
+            const [detail, docs, jurnals, nilai] = hasReg
+              ? await Promise.all([
+                  pendaftaranService.getById(entry.id).catch(() => null),
+                  dokumenService.listForPendaftaran(entry.id).catch(() => null),
+                  jurnalService.list(entry.id, { limit: 50 }).catch(() => null),
+                  penilaianService.getNilai(entry.id).catch(() => null),
+                ])
+              : [null, null, null, null];
+            const docLaporan = docs?.data.find((d) =>
+              d.jenis_dokumen.toLowerCase().includes('laporan'),
+            );
+            const nilaiItems = Array.isArray(nilai?.items) ? nilai.items : [];
+            const pembimbingNilai = nilaiItems.filter(
+              (n) => n.role_penilai === 'dosen_pembimbing',
+            );
+            const ujianNilai = nilaiItems.filter(
+              (n) => n.role_penilai === 'dosen_penguji',
+            );
+            return {
+              id: entry.id,
+              nim: detail?.mahasiswa.nim || entry.nim,
+              nama: detail?.mahasiswa.nama || entry.nama,
+              prodi: detail?.mahasiswa.prodi || entry.prodi,
+              fakultas: entry.fakultas,
+              noHp: entry.noHp,
+              statusKeanggotaan: entry.statusKeanggotaan,
+              statusLaporanIndividu: docLaporan
+                ? 'Sudah Diunggah'
+                : 'Belum Diunggah',
+              fileLaporanUrl: docLaporan?.nama_file,
+              jumlahJurnal: jurnals?.data.length || 0,
+              jurnalTerakhir:
+                jurnals?.data[0]?.tanggal?.slice(0, 10) || '-',
+              daftarJurnal:
+                jurnals?.data.map((j) => ({
+                  id: j.id,
+                  tanggal: j.tanggal.slice(0, 10),
+                  judul: j.judul,
+                  deskripsi: j.isi,
+                })) || [],
+              aspek1Format: pembimbingNilai[0]?.nilai,
+              aspek2Isi: pembimbingNilai[1]?.nilai,
+              aspek3Kerapian: pembimbingNilai[2]?.nilai,
+              aspek4Bahasa: pembimbingNilai[3]?.nilai,
+              nilaiUjian:
+                ujianNilai.length > 0
+                  ? ujianNilai.reduce((a, b) => a + b.nilai, 0) /
+                    ujianNilai.length
+                  : undefined,
+            } as MahasiswaKKNItem;
+          }),
+        );
+        setMahasiswaList(rows);
+      } catch {
+        setMahasiswaList([]);
+      }
+    })();
+  }, []);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [statusKeanggotaanFilter, setStatusKeanggotaanFilter] = useState('all');
@@ -86,7 +196,7 @@ export default function DaftarMahasiswaKKN() {
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* JUDUL HALAMAN */}
         <div className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -146,7 +256,7 @@ export default function DaftarMahasiswaKKN() {
                     'Mengunduh Berkas Laporan Akhir Kelompok 01 Desa Bakas (Format PDF)...',
                   )
                 }
-                className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+                className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4]"
               >
                 <Download size={14} />
                 Unduh Laporan Kelompok
@@ -401,9 +511,14 @@ export default function DaftarMahasiswaKKN() {
             {/* HEADER MODAL */}
             <div className="sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-4 py-3.5 sm:px-5">
               <div>
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    <Info size={17} />
+                  </div>
                 <h2 className="text-[13px] font-bold text-[#172943]">
                   Laporan Individu Mahasiswa
                 </h2>
+                </div>
 
                 <p className="mt-1 text-[10px] text-[#8291A8]">
                   {previewLaporan.nama} ({previewLaporan.nim})
@@ -478,7 +593,7 @@ export default function DaftarMahasiswaKKN() {
                       `Mengunduh laporan mahasiswa: ${previewLaporan.nama}...`,
                     )
                   }
-                  className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#3569F6] px-3 text-[10px] font-semibold text-white hover:bg-blue-700"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#3569F6] px-3 text-[10px] font-semibold text-white hover:bg-[#2857E4]"
                 >
                   <Download size={13} />
                   Unduh PDF
@@ -507,9 +622,14 @@ export default function DaftarMahasiswaKKN() {
             {/* HEADER MODAL */}
             <div className="sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-4 py-3.5 sm:px-5">
               <div>
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    <Info size={17} />
+                  </div>
                 <h2 className="text-[13px] font-bold text-[#172943]">
                   Rekapitulasi Jurnal Harian
                 </h2>
+                </div>
 
                 <p className="mt-1 text-[10px] text-[#8291A8]">
                   {previewJurnal.nama} ({previewJurnal.nim})

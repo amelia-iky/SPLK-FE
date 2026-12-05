@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Search, Info, Building2, Layers, BookOpen, ShieldAlert } from 'lucide-react';
+import { ApiError, akademikService } from '../../../services';
 
 type FakultasItem = {
   id: number;
@@ -24,47 +25,73 @@ type ProdiItem = {
   fakultas: string;
 };
 
-const fakultasData: FakultasItem[] = [
-  { id: 1, kodeFakultas: '01', namaFakultas: 'Fakultas Ilmu Pendidikan', singkatan: 'FIP' },
-  { id: 2, kodeFakultas: '02', namaFakultas: 'Fakultas Bahasa dan Seni', singkatan: 'FBS' },
-  { id: 3, kodeFakultas: '03', namaFakultas: 'Fakultas Matematika dan Ilmu Pengetahuan Alam', singkatan: 'FMIPA' },
-  { id: 4, kodeFakultas: '04', namaFakultas: 'Fakultas Hukum dan Ilmu Sosial', singkatan: 'FHIS' },
-  { id: 5, kodeFakultas: '05', namaFakultas: 'Fakultas Teknik dan Kejuruan', singkatan: 'FTK' },
-  { id: 6, kodeFakultas: '06', namaFakultas: 'Fakultas Olahraga dan Kesehatan', singkatan: 'FOK' },
-  { id: 7, kodeFakultas: '07', namaFakultas: 'Pascasarjana', singkatan: 'Pasca' },
-  { id: 8, kodeFakultas: '08', namaFakultas: 'Fakultas Ekonomi', singkatan: 'FE' },
-  { id: 9, kodeFakultas: '09', namaFakultas: 'Fakultas Kedokteran', singkatan: 'FK' },
-];
-
-const jurusanData: JurusanItem[] = [
-  { id: 1, kodeJurusan: 'J051', namaJurusan: 'Teknik Informatika', fakultas: 'Fakultas Teknik dan Kejuruan' },
-  { id: 2, kodeJurusan: 'J052', namaJurusan: 'Teknik Elektro', fakultas: 'Fakultas Teknik dan Kejuruan' },
-  { id: 3, kodeJurusan: 'J053', namaJurusan: 'Manajemen Informatika', fakultas: 'Fakultas Teknik dan Kejuruan' },
-  { id: 4, kodeJurusan: 'J031', namaJurusan: 'Matematika', fakultas: 'Fakultas Matematika dan Ilmu Pengetahuan Alam' },
-  { id: 5, kodeJurusan: 'J032', namaJurusan: 'Fisika dan Pengajaran IPA', fakultas: 'Fakultas Matematika dan Ilmu Pengetahuan Alam' },
-  { id: 6, kodeJurusan: 'J021', namaJurusan: 'Bahasa Asing', fakultas: 'Fakultas Bahasa dan Seni' },
-  { id: 7, kodeJurusan: 'J022', namaJurusan: 'Seni dan Desain', fakultas: 'Fakultas Bahasa dan Seni' },
-  { id: 8, kodeJurusan: 'J011', namaJurusan: 'Ilmu Pendidikan, Psikologi & Bimbingan', fakultas: 'Fakultas Ilmu Pendidikan' },
-  { id: 9, kodeJurusan: 'J081', namaJurusan: 'Manajemen', fakultas: 'Fakultas Ekonomi' },
-  { id: 10, kodeJurusan: 'J082', namaJurusan: 'Akuntansi', fakultas: 'Fakultas Ekonomi' },
-];
-
-const prodiData: ProdiItem[] = [
-  { id: 1, kodeProdi: '51151', namaProdi: 'Pendidikan Teknik Informatika', jenjang: 'S1', jurusan: 'Teknik Informatika', fakultas: 'Fakultas Teknik dan Kejuruan' },
-  { id: 2, kodeProdi: '51152', namaProdi: 'Sistem Informasi', jenjang: 'S1', jurusan: 'Teknik Informatika', fakultas: 'Fakultas Teknik dan Kejuruan' },
-  { id: 3, kodeProdi: '51153', namaProdi: 'Ilmu Komputer', jenjang: 'S1', jurusan: 'Teknik Informatika', fakultas: 'Fakultas Teknik dan Kejuruan' },
-  { id: 4, kodeProdi: '51154', namaProdi: 'Pendidikan Teknik Elektro', jenjang: 'S1', jurusan: 'Teknik Elektro', fakultas: 'Fakultas Teknik dan Kejuruan' },
-  { id: 5, kodeProdi: '31151', namaProdi: 'Manajemen Informatika', jenjang: 'D3', jurusan: 'Manajemen Informatika', fakultas: 'Fakultas Teknik dan Kejuruan' },
-  { id: 6, kodeProdi: '51021', namaProdi: 'Pendidikan Bahasa Inggris', jenjang: 'S1', jurusan: 'Bahasa Asing', fakultas: 'Fakultas Bahasa dan Seni' },
-  { id: 7, kodeProdi: '51031', namaProdi: 'Pendidikan Matematika', jenjang: 'S1', jurusan: 'Matematika', fakultas: 'Fakultas Matematika dan Ilmu Pengetahuan Alam' },
-  { id: 8, kodeProdi: '51032', namaProdi: 'Pendidikan Fisika', jenjang: 'S1', jurusan: 'Fisika dan Pengajaran IPA', fakultas: 'Fakultas Matematika dan Ilmu Pengetahuan Alam' },
-  { id: 9, kodeProdi: '51011', namaProdi: 'Pendidikan Guru Sekolah Dasar (PGSD)', jenjang: 'S1', jurusan: 'Ilmu Pendidikan, Psikologi & Bimbingan', fakultas: 'Fakultas Ilmu Pendidikan' },
-  { id: 10, kodeProdi: '51081', namaProdi: 'Manajemen', jenjang: 'S1', jurusan: 'Manajemen', fakultas: 'Fakultas Ekonomi' },
-];
-
 export default function MasterAkademik() {
+  const [fakultasData, setFakultasData] = useState<FakultasItem[]>([]);
+  const [jurusanData, setJurusanData] = useState<JurusanItem[]>([]);
+  const [prodiData, setProdiData] = useState<ProdiItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'fakultas' | 'jurusan' | 'prodi'>('fakultas');
   const [search, setSearch] = useState('');
+
+  const loadAkademik = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const [fakRes, jurRes, prodiRes] = await Promise.all([
+        akademikService.listFakultas(),
+        akademikService.listJurusan(),
+        akademikService.listProgramStudi(),
+      ]);
+
+      const fakMap = new Map(fakRes.data.map((f) => [f.id, f.nama]));
+      const jurMap = new Map(jurRes.data.map((j) => [j.id, j]));
+
+      setFakultasData(
+        fakRes.data.map((f) => ({
+          id: f.id,
+          kodeFakultas: f.kode || String(f.id).padStart(2, '0'),
+          namaFakultas: f.nama,
+          singkatan: f.kode || '-',
+        })),
+      );
+
+      setJurusanData(
+        jurRes.data.map((j) => ({
+          id: j.id,
+          kodeJurusan: j.kode_jurusan || String(j.id).padStart(3, '0'),
+          namaJurusan: j.nama,
+          fakultas: j.nama_fakultas || fakMap.get(j.id_fakultas) || '-',
+        })),
+      );
+
+      setProdiData(
+        prodiRes.data.map((p) => {
+          const jur = jurMap.get(p.id_jurusan);
+          return {
+            id: p.id,
+            kodeProdi: p.kode || String(p.id).padStart(4, '0'),
+            namaProdi: p.nama,
+            jenjang: '-',
+            jurusan: p.nama_jurusan || jur?.nama || '-',
+            fakultas: jur ? fakMap.get(jur.id_fakultas) || '-' : '-',
+          };
+        }),
+      );
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat data master akademik dari server.',
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadAkademik();
+  }, [loadAkademik]);
 
   const filteredFakultas = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -75,7 +102,7 @@ export default function MasterAkademik() {
         f.namaFakultas.toLowerCase().includes(q) ||
         f.singkatan.toLowerCase().includes(q)
     );
-  }, [search]);
+  }, [fakultasData, search]);
 
   const filteredJurusan = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -86,7 +113,7 @@ export default function MasterAkademik() {
         j.namaJurusan.toLowerCase().includes(q) ||
         j.fakultas.toLowerCase().includes(q)
     );
-  }, [search]);
+  }, [jurusanData, search]);
 
   const filteredProdi = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -98,17 +125,17 @@ export default function MasterAkademik() {
         p.jurusan.toLowerCase().includes(q) ||
         p.fakultas.toLowerCase().includes(q)
     );
-  }, [search]);
+  }, [prodiData, search]);
 
   return (
     <div className="space-y-6">
       {/* HEADER */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#093060]">
+          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943] tracking-tight text-[#093060]">
             Data Fakultas, Jurusan & Program Studi
           </h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-[#71819B]">
             Data referensi struktur akademik Universitas Pendidikan Ganesha.
           </p>
         </div>
@@ -132,8 +159,19 @@ export default function MasterAkademik() {
         </div>
       </div>
 
+      {error && (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
+          {error}
+        </div>
+      )}
+      {isLoading && (
+        <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-xs text-slate-500">
+          Memuat data akademik dari server...
+        </div>
+      )}
+
       {/* TABS & SEARCH */}
-      <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 rounded-[10px] border border-[#B8CCFF] bg-white p-4 shadow-[0_2px_5px_rgba(31,52,80,0.06)] sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -197,7 +235,7 @@ export default function MasterAkademik() {
       </div>
 
       {/* TABEL SESUAI TAB AKTIF */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
         {activeTab === 'fakultas' && (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-600">

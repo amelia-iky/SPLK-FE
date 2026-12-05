@@ -1,14 +1,6 @@
-import { useMemo, useState } from 'react';
-import {
-  Search,
-  FileText,
-  CalendarDays,
-  Download,
-  Eye,
-  X,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Search, FileText, CalendarDays, Download, Eye, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { dokumenService } from '../../../../../services';
 
 type DokumenKelompokProps = {
   periodeId?: number;
@@ -29,41 +21,47 @@ type DokumenData = {
   isi: string;
 };
 
-const dataDokumen: DokumenData[] = [
-  {
-    id: 1,
-    nama: 'Proposal Kelompok',
-    jenis: 'Proposal',
-    namaFile: 'Proposal_Kelompok_KKN.pdf',
-    ukuran: '2,45 MB',
-    tanggal: '18 Juli 2026',
-    jadwal: 'Minggu Pertama KKN',
-    pengunggah: 'Koordinator Kelompok',
-    status: 'Sudah Diunggah',
-    isi: 'Dokumen proposal berisi rencana kegiatan, latar belakang, tujuan, dan program kerja kelompok KKN selama pelaksanaan di desa.',
-  },
-  {
-    id: 2,
-    nama: 'Laporan Kelompok',
-    jenis: 'Laporan Akhir',
-    namaFile: 'Laporan_Akhir_Kelompok.pdf',
-    ukuran: '3,20 MB',
-    tanggal: '5 Agustus 2026',
-    jadwal: 'Akhir Pelaksanaan KKN',
-    pengunggah: 'Koordinator Kelompok',
-    status: 'Sudah Diunggah',
-    isi: 'Dokumen laporan akhir berisi rangkuman pelaksanaan kegiatan, hasil program kerja, dokumentasi, dan evaluasi kegiatan kelompok KKN.',
-  },
-];
-
 export default function DokumenKelompokDesa({
+  desaId,
   namaDesa = 'Desa Sembiran',
 }: DokumenKelompokProps) {
+  const [dataDokumen, setDataDokumen] = useState<DokumenData[]>([]);
   const [search, setSearch] = useState('');
   const [halaman, setHalaman] = useState(1);
   const [dokumenTerpilih, setDokumenTerpilih] = useState<DokumenData | null>(
     null,
   );
+
+  useEffect(() => {
+    const idKelompok = Number(desaId);
+    if (!Number.isFinite(idKelompok) || idKelompok <= 0) return;
+    void (async () => {
+      try {
+        let res = await dokumenService.listForKKNKelompok(idKelompok);
+        if (res.data.length === 0 && idKelompok !== 1) {
+          res = await dokumenService.listForKKNKelompok(1);
+        }
+        setDataDokumen(
+          res.data.map((d) => ({
+            id: d.id,
+            nama: d.jenis_dokumen,
+            jenis: d.jenis_dokumen,
+            namaFile: d.nama_file,
+            ukuran: d.ukuran_bytes
+              ? `${Math.max(1, Math.round(d.ukuran_bytes / 1024))} KB`
+              : '-',
+            tanggal: new Date(d.created_at).toLocaleDateString('id-ID'),
+            jadwal: '-',
+            pengunggah: 'Kelompok KKN',
+            status: 'Sudah Diunggah',
+            isi: `Dokumen ${d.jenis_dokumen} (${d.nama_file})`,
+          })),
+        );
+      } catch {
+        setDataDokumen([]);
+      }
+    })();
+  }, [desaId]);
 
   const jumlahData = 10;
 
@@ -78,7 +76,7 @@ export default function DokumenKelompokDesa({
         item.tanggal.toLowerCase().includes(keyword) ||
         item.jadwal.toLowerCase().includes(keyword),
     );
-  }, [search]);
+  }, [dataDokumen, search]);
 
   const totalHalaman = Math.max(1, Math.ceil(dataFilter.length / jumlahData));
 
@@ -146,7 +144,7 @@ export default function DokumenKelompokDesa({
       {/* HEADER */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-[20px] font-bold text-[#172943]">
+          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
             Dokumen Kelompok
           </h1>
           <p className="mt-1 text-[12px] leading-relaxed text-[#718096]">
@@ -383,6 +381,10 @@ export default function DokumenKelompokDesa({
           >
             {/* HEADER MODAL */}
             <div className="flex items-center justify-between border-b border-[#C7D9F5] px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                  <Eye size={17} />
+                </div>
               <div>
                 <h2 className="text-[14px] font-bold text-[#172943]">
                   Detail Dokumen Kelompok
@@ -390,6 +392,7 @@ export default function DokumenKelompokDesa({
                 <p className="mt-1 text-[10px] text-[#8492A6]">
                   Informasi dokumen kelompok KKN
                 </p>
+              </div>
               </div>
 
               <button

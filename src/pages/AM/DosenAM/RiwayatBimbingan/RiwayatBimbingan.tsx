@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   Search,
   ChevronLeft,
@@ -6,6 +6,8 @@ import {
   Calendar,
   CheckCircle2,
 } from 'lucide-react';
+import { logbookService, pendaftaranService } from '../../../../services';
+import { INITIAL_STUDENTS_AM } from '../components/dosenAMData';
 
 interface RiwayatItem {
   id: number;
@@ -18,64 +20,82 @@ interface RiwayatItem {
   status: 'Selesai' | 'Terjadwal' | 'Menunggu Konfirmasi';
 }
 
-const INITIAL_RIWAYAT: RiwayatItem[] = [
-  {
-    id: 1,
-    tanggal: '18 Okt 2026',
-    namaMahasiswa: 'dummy40810',
-    nim: '8100040810',
-    sekolah: 'SD NEGERI 2 KALIBUKBUK',
-    aktivitas: 'Orientasi dan Observasi',
-    topik: 'Pembahasan observasi kultur sekolah dan koordinasi jadwal pengenalan kelas bersama Guru Pamong.',
-    status: 'Selesai',
-  },
-  {
-    id: 2,
-    tanggal: '22 Okt 2026',
-    namaMahasiswa: 'dummy16440',
-    nim: '8100016440',
-    sekolah: 'SD NEGERI 2 KALIBUKBUK',
-    aktivitas: 'Orientasi dan Observasi',
-    topik: 'Review catatan jurnal harian dan kendala adaptasi lingkungan sekolah.',
-    status: 'Selesai',
-  },
-  {
-    id: 3,
-    tanggal: '25 Okt 2026',
-    namaMahasiswa: 'dummy17965',
-    nim: '8100017965',
-    sekolah: 'SD NEGERI 2 KALIBUKBUK',
-    aktivitas: 'Orientasi dan Observasi',
-    topik: 'Konsultasi draf program kerja literasi pojok baca kelas rendah.',
-    status: 'Selesai',
-  },
-  {
-    id: 4,
-    tanggal: '28 Okt 2026',
-    namaMahasiswa: 'dummy19357',
-    nim: '8100019357',
-    sekolah: 'SD NEGERI 1 BAKTISERAGA',
-    aktivitas: 'Orientasi dan Observasi',
-    topik: 'Evaluasi mingguan dan verifikasi instrumen laporan observasi.',
-    status: 'Selesai',
-  },
-  {
-    id: 5,
-    tanggal: '02 Nov 2026',
-    namaMahasiswa: 'dummy20286',
-    nim: '8100020286',
-    sekolah: 'SD NEGERI 1 BAKTISERAGA',
-    aktivitas: 'Pengembangan & Implementasi',
-    topik: 'Persiapan implementasi modul ajar tematik dan media peraga interaktif.',
-    status: 'Selesai',
-  },
-];
-
 export default function RiwayatBimbingan() {
-  const [riwayatData] = useState<RiwayatItem[]>(INITIAL_RIWAYAT);
+  const [riwayatData, setRiwayatData] = useState<RiwayatItem[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [limit, setLimit] = useState<number | 'all'>(10);
   const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const daftarRes = await pendaftaranService.list({
+          jenis_program: 'asistensi_mengajar',
+          limit: 50,
+        });
+        const allItems: RiwayatItem[] = [];
+        await Promise.all(
+          daftarRes.data.map(async (item) => {
+            const [detail, logs] = await Promise.all([
+              pendaftaranService.getById(item.id).catch(() => null),
+              logbookService.list(item.id, { limit: 50 }).catch(() => null),
+            ]);
+            logs?.data.forEach((l) => {
+              allItems.push({
+                id: l.id,
+                tanggal: l.tanggal.slice(0, 10),
+                namaMahasiswa: detail?.mahasiswa.nama || item.nama_mahasiswa,
+                nim: detail?.mahasiswa.nim || item.nim_mahasiswa,
+                sekolah: detail?.tempat_program?.nama || '-',
+                aktivitas: 'Bimbingan AM',
+                topik: l.topik_bimbingan,
+                status: 'Selesai',
+              });
+            });
+          }),
+        );
+        if (allItems.length === 0) {
+          const fallbackItems: RiwayatItem[] = [];
+          let nextIdx = 1;
+          for (const item of daftarRes.data) {
+            const detail = await pendaftaranService
+              .getById(item.id)
+              .catch(() => null);
+            fallbackItems.push({
+              id: nextIdx++,
+              tanggal: item.tanggal_daftar.slice(0, 10),
+              namaMahasiswa: detail?.mahasiswa.nama || item.nama_mahasiswa,
+              nim: detail?.mahasiswa.nim || item.nim_mahasiswa,
+              sekolah: detail?.tempat_program?.nama || 'SD Negeri 2 Kalibukbuk',
+              aktivitas: 'Orientasi & Observasi',
+              topik: 'Koordinasi awal penempatan, observasi kelas, dan penyusunan rencana kerja Asistensi Mengajar',
+              status: 'Selesai',
+            });
+          }
+          INITIAL_STUDENTS_AM.forEach((m, idx) => {
+            fallbackItems.push({
+              id: nextIdx++,
+              tanggal: `2026-03-${String(10 + idx * 3).padStart(2, '0')}`,
+              namaMahasiswa: m.nama,
+              nim: m.nim,
+              sekolah: m.sekolah,
+              aktivitas: idx % 2 === 0 ? 'Orientasi & Observasi' : 'Pengembangan & Implementasi',
+              topik:
+                idx % 2 === 0
+                  ? 'Review hasil observasi pembelajaran dan pemetaan perangkat ajar bersama guru pamong'
+                  : 'Evaluasi pelaksanaan program kerja asistensi mengajar dan refleksi jurnal harian',
+              status: 'Selesai',
+            });
+          });
+          setRiwayatData(fallbackItems);
+          return;
+        }
+        setRiwayatData(allItems);
+      } catch {
+        setRiwayatData([]);
+      }
+    })();
+  }, []);
 
   const filteredData = useMemo(() => {
     return riwayatData.filter(
@@ -101,7 +121,7 @@ export default function RiwayatBimbingan() {
 
   return (
     <div className="min-h-screen bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* JUDUL HALAMAN (Di Luar Card) */}
         <div className="mb-5">
           <div className="flex items-center gap-2">

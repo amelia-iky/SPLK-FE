@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Search,
@@ -10,40 +10,88 @@ import {
   Check,
   X,
 } from 'lucide-react';
-import {
-  mahasiswaBimbingan,
-  logBimbingan,
+import type {
+  LogBimbingan,
+  MahasiswaBimbingan,
 } from '../../OperatorMagang/LogbookBimbingan/dataLogbookBimbingan';
+import { ApiError, logbookService, pendaftaranService } from '../../../../services';
 
 function formatTanggal(tanggal: string) {
   const [tahun, bulan, hari] = tanggal.split('-');
   return `${hari}-${bulan}-${tahun}`;
 }
 
-interface DetailLogbookBimbinganDosenProps {
-  defaultType?: 'logbook' | 'bimbingan';
-}
-
-export default function DetailLogbookBimbinganDosen({
-  defaultType,
-}: DetailLogbookBimbinganDosenProps) {
+export default function DetailLogbookBimbinganDosen() {
   const navigate = useNavigate();
-  const location = useLocation();
   const { nim } = useParams<{ nim: string }>();
 
-  const getInitialTab = (): 'logbook' | 'bimbingan' => {
-    if (defaultType) return defaultType;
-    if (location.pathname.includes('/bimbingan/')) return 'bimbingan';
-    return 'logbook';
-  };
-
-  const [activeTab, setActiveTab] = useState<'logbook' | 'bimbingan'>(getInitialTab);
+  const [mahasiswa, setMahasiswa] = useState<MahasiswaBimbingan | null>(null);
+  const [data, setData] = useState<LogBimbingan[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [sortAsc, setSortAsc] = useState(true);
   const [notification, setNotification] = useState<string | null>(null);
 
-  const mahasiswa = mahasiswaBimbingan.find((item) => item.nim === nim);
-  const data = nim ? (logBimbingan[nim] ?? []) : [];
+  const loadDetail = useCallback(
+    async (notifyOnDone = false) => {
+      if (!nim) {
+        setIsLoading(false);
+        return;
+      }
+      setIsLoading(true);
+      try {
+        const listRes = await pendaftaranService.list({
+          jenis_program: 'magang',
+          q: nim,
+          limit: 10,
+        });
+        const matched =
+          listRes.data.find((d) => d.nim_mahasiswa === nim) || listRes.data[0];
+        if (!matched) {
+          setMahasiswa(null);
+          setData([]);
+          return;
+        }
+        const [detail, lbRes] = await Promise.all([
+          pendaftaranService.getById(matched.id),
+          logbookService.list(matched.id, { limit: 100 }),
+        ]);
+        setMahasiswa({
+          nama: detail.mahasiswa.nama,
+          nim: detail.mahasiswa.nim,
+          pembimbing: detail.dosen_pembimbing?.nama || '-',
+          tempatMagang: detail.tempat_program?.nama || '-',
+          jurusan: detail.mahasiswa.prodi,
+        });
+        setData(
+          lbRes.data.map((l) => ({
+            id: l.id,
+            tanggal: l.tanggal,
+            judul: l.topik_bimbingan,
+            isi: l.catatan || '-',
+          })),
+        );
+        if (notifyOnDone) {
+          setNotification(
+            'Data logbook bimbingan berhasil dimuat ulang dari server.',
+          );
+        }
+      } catch (err) {
+        setNotification(
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal memuat logbook bimbingan dari server.',
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [nim],
+  );
+
+  useEffect(() => {
+    void loadDetail(false);
+  }, [loadDetail]);
 
   const filteredData = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -64,11 +112,7 @@ export default function DetailLogbookBimbinganDosen({
   function syncData() {
     setSearch('');
     setSortAsc(true);
-    setNotification(
-      activeTab === 'logbook'
-        ? 'Data logbook kegiatan berhasil dimuat ulang.'
-        : 'Data log bimbingan berhasil dimuat ulang.',
-    );
+    void loadDetail(true);
   }
 
   useEffect(() => {
@@ -81,19 +125,31 @@ export default function DetailLogbookBimbinganDosen({
     return () => window.clearTimeout(timer);
   }, [notification]);
 
+  if (isLoading) {
+    return (
+      <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-6">
+        <div className="w-full rounded-xl border border-[#B8CCFF] bg-white p-8 text-center">
+          <p className="text-[14px] font-semibold text-[#172943]">
+            Memuat data logbook bimbingan...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   if (!mahasiswa) {
     return (
-      <div className="min-h-full bg-[#F4F7FC] p-6">
-        <div className="rounded-xl border border-[#B8CCFF] bg-white p-8 text-center">
-          <p className="text-[13px] font-semibold text-[#172943]">
+      <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-6">
+        <div className="w-full rounded-xl border border-[#B8CCFF] bg-white p-8 text-center">
+          <p className="text-[14px] font-semibold text-[#172943]">
             Data mahasiswa tidak ditemukan.
           </p>
           <button
             type="button"
-            onClick={() => navigate('/magang/dosen/logbook')}
+            onClick={() => navigate('/magang/dosen/logbook-bimbingan')}
             className="mt-4 rounded-md bg-[#3569F6] px-4 py-2 text-[12px] font-semibold text-white hover:bg-[#2454D8]"
           >
-            Kembali
+            Kembali ke Logbook Bimbingan
           </button>
         </div>
       </div>
@@ -101,32 +157,24 @@ export default function DetailLogbookBimbinganDosen({
   }
 
   return (
-    <div className="min-h-full bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1400px]">
+    <div className="px-4 py-6 sm:px-8 sm:py-8">
+      <div className="w-full">
+        <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
+          <div className="w-full">
         {/* Header Navigasi Kembali */}
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="text-[22px] font-bold text-[#172943]">
-              {activeTab === 'logbook'
-                ? 'Detail Logbook Mahasiswa'
-                : 'Detail Bimbingan Mahasiswa'}
+            <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
+              Detail Logbook Bimbingan
             </h1>
-            <p className="mt-2 text-[12px] text-[#71819B]">
-              {activeTab === 'logbook'
-                ? 'Riwayat logbook kegiatan harian mahasiswa selama pelaksanaan magang.'
-                : 'Riwayat bimbingan dan konsultasi mahasiswa selama pelaksanaan magang.'}
+            <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
+              Riwayat logbook bimbingan mahasiswa selama pelaksanaan magang.
             </p>
           </div>
 
           <button
             type="button"
-            onClick={() =>
-              navigate(
-                activeTab === 'logbook'
-                  ? '/magang/dosen/logbook'
-                  : '/magang/dosen/bimbingan',
-              )
-            }
+            onClick={() => navigate('/magang/dosen/logbook-bimbingan')}
             className="inline-flex h-9 items-center gap-2 rounded-md border border-[#B8CCFF] bg-white px-3 text-[11px] font-semibold text-[#52627A] transition hover:bg-[#EEF4FF]"
           >
             <ArrowLeft size={15} />
@@ -134,37 +182,8 @@ export default function DetailLogbookBimbinganDosen({
           </button>
         </div>
 
-        {/* Tab Detail: Logbook vs Bimbingan */}
-        <div className="mb-5 flex border-b border-[#D9E5F7]">
-          <button
-            type="button"
-            onClick={() => setActiveTab('logbook')}
-            className={`flex items-center gap-2 border-b-2 px-6 py-3 text-[13px] font-bold transition-all ${
-              activeTab === 'logbook'
-                ? 'border-[#3569F6] bg-blue-50/50 text-[#3569F6]'
-                : 'border-transparent text-[#71819B] hover:text-[#172943]'
-            }`}
-          >
-            <ClipboardList size={16} />
-            Logbook Kegiatan
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('bimbingan')}
-            className={`flex items-center gap-2 border-b-2 px-6 py-3 text-[13px] font-bold transition-all ${
-              activeTab === 'bimbingan'
-                ? 'border-[#3569F6] bg-blue-50/50 text-[#3569F6]'
-                : 'border-transparent text-[#71819B] hover:text-[#172943]'
-            }`}
-          >
-            <FileText size={16} />
-            Catatan Bimbingan
-          </button>
-        </div>
-
         {/* Section 1: Informasi Mahasiswa */}
-        <section className="mb-5 rounded-[10px] border border-[#B8CCFF] bg-white p-4">
+        <section className="mb-5 rounded-[10px] border border-[#B8CCFF] bg-white p-4 shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
           <div className="mb-4 flex items-center gap-2">
             <UserRound size={17} className="text-[#3569F6]" />
             <h2 className="text-[13px] font-bold text-[#172943]">
@@ -192,73 +211,65 @@ export default function DetailLogbookBimbinganDosen({
           </div>
         </section>
 
-        {/* Section 2: Filter Pencarian Log */}
-        <section className="mb-5 rounded-[10px] border border-[#B8CCFF] bg-white p-4">
+        {/* Section 2: Filter Pencarian Logbook Bimbingan */}
+        <section className="mb-5 rounded-[10px] border border-[#B8CCFF] bg-white p-4 shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
           <div className="mb-4 flex items-center gap-2">
-            {activeTab === 'logbook' ? (
-              <ClipboardList size={17} className="text-[#3569F6]" />
-            ) : (
-              <FileText size={17} className="text-[#3569F6]" />
-            )}
+            <ClipboardList size={17} className="text-[#3569F6]" />
             <h2 className="text-[13px] font-bold text-[#172943]">
-              {activeTab === 'logbook'
-                ? 'Daftar Logbook Kegiatan'
-                : 'Daftar Log Bimbingan'}
+              Daftar Logbook Bimbingan
             </h2>
           </div>
 
-          <div className="flex w-full items-center gap-6">
-            <div className="flex h-10 w-full max-w-[520px] items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3">
-              <Search size={16} className="shrink-0 text-[#8EA3C0]" />
+          <div className="flex w-full items-center justify-between gap-3">
+            <div className="flex h-9 w-full max-w-[520px] items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3">
+              <Search size={15} className="shrink-0 text-[#8EA3C0]" />
               <input
                 type="text"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Cari tanggal, judul, isi, atau file..."
-                className="w-full min-w-0 bg-transparent text-[12px] text-[#34445E] outline-none placeholder:text-[#91A4BF]"
+                placeholder="Cari tanggal, topik, catatan, atau file..."
+                className="w-full min-w-0 bg-transparent text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF]"
               />
             </div>
 
-            <div className="ml-auto flex shrink-0 items-center justify-end">
-              <button
-                type="button"
-                onClick={syncData}
-                title="Sinkronisasi data"
-                aria-label="Sinkronisasi data"
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-[#B8CCFF] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF]"
-              >
-                <RefreshCw size={19} />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={syncData}
+              title="Sinkronisasi data"
+              aria-label="Sinkronisasi data"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#8295B0] transition hover:bg-blue-50 hover:text-[#3569F6]"
+            >
+              <RefreshCw size={14} />
+            </button>
           </div>
         </section>
 
-        {/* Section 3: Tabel Log Entries */}
-        <section className="overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white">
+        {/* Section 3: Tabel Logbook Bimbingan */}
+        <section className="overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1000px] border-collapse text-left">
+            <table className="w-full min-w-[950px] border-collapse text-left">
               <thead>
-                <tr className="border-b border-[#D9E5F7] bg-[#EEF4FF]">
-                  <th className="w-[65px] px-4 py-4 text-[11px] font-bold text-[#52627A]">
+                <tr className="border-y border-[#DCE7F8] bg-[#F7F9FC]">
+                  <th className="w-[65px] px-4 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]">
                     No
                   </th>
-                  <th className="w-[150px] px-4 py-4">
+                  <th className="w-[150px] px-4 py-3">
                     <button
                       type="button"
                       onClick={() => setSortAsc((current) => !current)}
-                      className="text-[11px] font-bold text-[#52627A] transition hover:text-[#3569F6]"
+                      className="text-[9px] font-bold uppercase tracking-wide text-[#52627A] transition hover:text-[#3569F6]"
                     >
                       Tanggal {sortAsc ? '↑' : '↓'}
                     </button>
                   </th>
-                  <th className="w-[250px] px-4 py-4 text-[11px] font-bold text-[#52627A]">
-                    {activeTab === 'logbook' ? 'Judul Kegiatan' : 'Judul Bimbingan'}
+                  <th className="w-[250px] px-4 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]">
+                    Topik Bimbingan
                   </th>
-                  <th className="px-4 py-4 text-[11px] font-bold text-[#52627A]">
-                    {activeTab === 'logbook' ? 'Deskripsi Kegiatan' : 'Isi Bimbingan'}
+                  <th className="px-4 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]">
+                    Catatan Bimbingan
                   </th>
-                  <th className="w-[190px] px-4 py-4 text-[11px] font-bold text-[#52627A]">
-                    {activeTab === 'logbook' ? 'File Dokumentasi' : 'File Bimbingan'}
+                  <th className="w-[190px] px-4 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]">
+                    File Dokumentasi
                   </th>
                 </tr>
               </thead>
@@ -267,28 +278,28 @@ export default function DetailLogbookBimbinganDosen({
                 {filteredData.map((item, index) => (
                   <tr
                     key={item.id}
-                    className="border-b border-[#EDF1F7] transition last:border-0 hover:bg-[#F8FAFF]"
+                    className="border-b border-[#EDF1F7] last:border-b-0 transition hover:bg-[#FCFDFF]"
                   >
-                    <td className="px-4 py-5 text-[11px] text-[#52627A]">
+                    <td className="px-4 py-4 text-[10px] text-[#465670]">
                       {index + 1}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-5 text-[11px] text-[#273750]">
+                    <td className="whitespace-nowrap px-4 py-4 text-[10px] text-[#465670]">
                       {formatTanggal(item.tanggal)}
                     </td>
-                    <td className="px-4 py-5 text-[11px] font-medium text-[#273750]">
+                    <td className="px-4 py-4 text-[10px] font-semibold text-[#273750]">
                       {item.judul}
                     </td>
-                    <td className="px-4 py-5 text-[11px] leading-relaxed text-[#273750]">
+                    <td className="px-4 py-4 text-[10px] leading-relaxed text-[#465670]">
                       {item.isi}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-5">
+                    <td className="whitespace-nowrap px-4 py-4">
                       {item.file ? (
-                        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#3569F6]">
-                          <FileText size={14} />
+                        <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-[#3569F6]">
+                          <FileText size={13} />
                           {item.file}
                         </span>
                       ) : (
-                        <span className="text-[11px] text-[#8A99B0]">-</span>
+                        <span className="text-[10px] text-[#8A99B0]">-</span>
                       )}
                     </td>
                   </tr>
@@ -298,11 +309,9 @@ export default function DetailLogbookBimbinganDosen({
                   <tr>
                     <td
                       colSpan={5}
-                      className="px-4 py-10 text-center text-[12px] text-[#8A99B0]"
+                      className="px-4 py-12 text-center text-[11px] text-[#91A0B5]"
                     >
-                      Belum ada data{' '}
-                      {activeTab === 'logbook' ? 'logbook kegiatan' : 'bimbingan'}{' '}
-                      yang dicatat.
+                      Belum ada data logbook bimbingan yang dicatat.
                     </td>
                   </tr>
                 )}
@@ -342,6 +351,8 @@ export default function DetailLogbookBimbinganDosen({
           </button>
         </div>
       )}
+        </div>
+      </div>
     </div>
   );
 }

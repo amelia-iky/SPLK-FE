@@ -1,15 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import {
-  Search,
-  Plus,
-  Pencil,
-  Trash2,
-  X,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Check,
-} from 'lucide-react';
+import { Search, Plus, Pencil, Trash2, X, ChevronDown, ChevronLeft, ChevronRight, Check } from 'lucide-react';
+import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
 
 type KecamatanData = {
   id: number;
@@ -46,6 +37,7 @@ const inputClass =
 
 export default function Kecamatan() {
   const [data, setData] = useState<KecamatanData[]>(initialData);
+  const [pendingDeleteAction, setPendingDeleteAction] = useState<(() => void | Promise<void>) | null>(null);
   const [search, setSearch] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -155,11 +147,11 @@ export default function Kecamatan() {
   }
 
   function deleteData(id: number) {
-    const confirmed = window.confirm(
-      'Apakah kamu yakin ingin menghapus data kecamatan ini?',
-    );
+    setPendingDeleteAction(() => () => executeDeleteData(id));
+    return;
+  }
 
-    if (!confirmed) return;
+  function executeDeleteData(id: number) {
 
     const updatedData = data.filter((item) => item.id !== id);
     setData(updatedData);
@@ -190,7 +182,7 @@ export default function Kecamatan() {
       {/* HEADER HALAMAN */}
       <div className="mb-6">
         <div className="flex items-center gap-2">
-          <h1 className="text-[23px] font-bold leading-tight text-[#17365D]">
+          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943] leading-tight text-[#17365D]">
             Data Kecamatan
           </h1>
         </div>
@@ -247,7 +239,7 @@ export default function Kecamatan() {
           <button
             type="button"
             onClick={openAddModal}
-            className="flex h-10 shrink-0 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-5 text-[12px] font-semibold text-white transition hover:bg-[#2456DC]"
+            className="shrink-0 items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2456DC] inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
           >
             <Plus size={15} />
             Tambah Data
@@ -394,9 +386,14 @@ export default function Kecamatan() {
             {/* HEADER MODAL */}
             <div className="flex items-start justify-between border-b border-[#E8EEF6] px-[22px] py-[18px]">
               <div>
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    {modalMode === 'add' ? <Plus size={17} /> : <Pencil size={17} />}
+                  </div>
                 <h2 className="text-[15px] font-bold text-[#183B67]">
                   {modalMode === 'add' ? 'Tambah Kecamatan' : 'Edit Kecamatan'}
                 </h2>
+                </div>
 
                 <p className="mt-1 text-[11px] text-[#8294B1]">
                   {modalMode === 'add'
@@ -493,7 +490,7 @@ export default function Kecamatan() {
 
                   <button
                     type="submit"
-                    className="flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2456DC]"
+                    className="flex h-9 items-center justify-center rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2456DC] gap-1.5"
                   >
                     <Check size={14} strokeWidth={2.5} />
 
@@ -505,6 +502,20 @@ export default function Kecamatan() {
           </div>
         </div>
       )}
+
+      <DeleteConfirmModal
+        isOpen={pendingDeleteAction !== null}
+        title="Konfirmasi Hapus"
+        description="Apakah Anda yakin ingin menghapus data ini?"
+        confirmLabel="Hapus"
+        cancelLabel="Batal"
+        onClose={() => setPendingDeleteAction(null)}
+        onConfirm={() => {
+          const action = pendingDeleteAction;
+          setPendingDeleteAction(null);
+          if (action) void action();
+        }}
+      />
     </div>
   );
 }

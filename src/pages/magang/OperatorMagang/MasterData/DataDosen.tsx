@@ -1,17 +1,6 @@
-import { useMemo, useState, type FormEvent } from 'react';
-import {
-  Search,
-  RefreshCw,
-  Plus,
-  Pencil,
-  Trash2,
-  X,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Mail,
-  Info,
-} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Search, RefreshCw, Plus, Pencil, Trash2, X, Check, ChevronLeft, ChevronRight, Mail, Info } from 'lucide-react';
+import { ApiError, akademikService, userService } from '../../../../services';
 
 type StatusPegawai = 'PNS' | 'PPPK' | 'Dosen Tetap Non-PNS';
 
@@ -30,121 +19,6 @@ type DosenItem = {
   jabatanFungsional: string;
 };
 
-const initialData: DosenItem[] = [
-  {
-    id: 1,
-    nama: 'Dr. I Gede Wirawan, S.Kom., M.T.',
-    email: 'wirawan@undiksha.ac.id',
-    nip: '198205142008121002',
-    nidn: '0814058201',
-    prodi: 'S1 Sistem Informasi',
-    statusPegawai: 'PNS',
-    noIndukUndiksha: 'UND-D5N-6812',
-    noHp: '081238491029',
-    golongan: 'IV/a',
-    pangkat: 'Pembina',
-    jabatanFungsional: 'Lektor Kepala',
-  },
-  {
-    id: 2,
-    nama: 'Prof. Dr. I Wayan Santyasa, M.Si.',
-    email: 'wayan.santyasa@undiksha.ac.id',
-    nip: '195801101985031003',
-    nidn: '0010105801',
-    prodi: 'S1 Pendidikan Fisika',
-    statusPegawai: 'PNS',
-    noIndukUndiksha: 'UND-D5N-6101',
-    noHp: '081139401294',
-    golongan: 'IV/d',
-    pangkat: 'Pembina Utama Madya',
-    jabatanFungsional: 'Guru Besar',
-  },
-  {
-    id: 3,
-    nama: 'Dr. Ketut Sutama, S.T., M.Kom.',
-    email: 'ketut.sutama@undiksha.ac.id',
-    nip: '197609212005011001',
-    nidn: '0021097602',
-    prodi: 'S1 Pendidikan Teknik Informatika',
-    statusPegawai: 'PNS',
-    noIndukUndiksha: 'UND-D5N-0419',
-    noHp: '081999201948',
-    golongan: 'IV/a',
-    pangkat: 'Pembina',
-    jabatanFungsional: 'Lektor Kepala',
-  },
-  {
-    id: 4,
-    nama: 'Dr. I Gede Retraya, S.T., M.T.',
-    email: 'retraya@undiksha.ac.id',
-    nip: '197404122001121001',
-    nidn: '0012047402',
-    prodi: 'S1 Pendidikan Teknik Elektro',
-    statusPegawai: 'PNS',
-    noIndukUndiksha: 'UND-D5N-0955',
-    noHp: '081338719203',
-    golongan: 'IV/b',
-    pangkat: 'Pembina Tk. I',
-    jabatanFungsional: 'Lektor Kepala',
-  },
-  {
-    id: 5,
-    nama: 'Ni Made Sri Mertarsari, M.Pd.',
-    email: 'sri.mertarsari@undiksha.ac.id',
-    nip: '198002212022032021',
-    nidn: '0012028202',
-    prodi: 'S1 Sistem Informasi',
-    statusPegawai: 'PPPK',
-    noIndukUndiksha: 'UND-D5N-1290',
-    noHp: '081747820194',
-    golongan: 'X',
-    pangkat: 'Penata',
-    jabatanFungsional: 'Asisten Ahli',
-  },
-  {
-    id: 6,
-    nama: 'I Made Ardi Pradnyana, S.T., M.T.',
-    email: 'ardi.pradnyana@undiksha.ac.id',
-    nip: '198511242016121002',
-    nidn: '0824118501',
-    prodi: 'S1 Pendidikan Teknik Informatika',
-    statusPegawai: 'PNS',
-    noIndukUndiksha: 'UND-D5N-0731',
-    noHp: '081936281940',
-    golongan: 'III/c',
-    pangkat: 'Penata',
-    jabatanFungsional: 'Lektor',
-  },
-  {
-    id: 7,
-    nama: 'Luh Putu Eka Damayanthi, S.Pd., M.Pd.',
-    email: 'eka.damayanthi@undiksha.ac.id',
-    nip: '199104862019032814',
-    nidn: '0888490103',
-    prodi: 'S1 Teknologi Pendidikan',
-    statusPegawai: 'Dosen Tetap Non-PNS',
-    noIndukUndiksha: 'UND-D5N-1482',
-    noHp: '087860912837',
-    golongan: 'III/b',
-    pangkat: 'Penata Muda Tk. I',
-    jabatanFungsional: 'Asisten Ahli',
-  },
-  {
-    id: 8,
-    nama: 'Luh Putu Eka Damayanthi, S.Pd., M.Pd.',
-    email: 'eka.damayanthi@undiksha.ac.id',
-    nip: '199104862019032814',
-    nidn: '0888490103',
-    prodi: 'S1 Teknologi Pendidikan',
-    statusPegawai: 'Dosen Tetap Non-PNS',
-    noIndukUndiksha: 'UND-D5N-1482',
-    noHp: '087860912837',
-    golongan: 'III/b',
-    pangkat: 'Penata Muda Tk. I',
-    jabatanFungsional: 'Asisten Ahli',
-  },
-];
-
 const emptyForm = {
   nama: '',
   email: '',
@@ -160,7 +34,8 @@ const emptyForm = {
 };
 
 export default function DataDosen() {
-  const [data, setData] = useState<DosenItem[]>(initialData);
+  const [data, setData] = useState<DosenItem[]>([]);
+  const [prodiList, setProdiList] = useState<Array<{ id: number; nama: string }>>([]);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [pageSize] = useState(10);
@@ -171,6 +46,50 @@ export default function DataDosen() {
     title: string;
     message: string;
   } | null>(null);
+
+  const loadData = useCallback(async (notifyOnDone = false) => {
+    try {
+      const [dosenRes, prodiRes] = await Promise.all([
+        userService.admin.listDosen({ limit: 100 }),
+        akademikService.listProgramStudi(),
+      ]);
+      setProdiList(prodiRes.data.map((p) => ({ id: p.id, nama: p.nama })));
+      setData(
+        dosenRes.data.map((d) => ({
+          id: d.id,
+          nama: d.nama_lengkap || d.nama,
+          email: d.email,
+          nip: d.nip,
+          nidn: '-',
+          prodi: d.nama_prodi || '-',
+          statusPegawai: 'PNS',
+          noIndukUndiksha: '-',
+          noHp: '-',
+          golongan: '-',
+          pangkat: '-',
+          jabatanFungsional: '-',
+        })),
+      );
+      if (notifyOnDone) {
+        setNotice({
+          title: 'Sinkronisasi Berhasil',
+          message: 'Daftar dosen berhasil disinkronkan dari server.',
+        });
+      }
+    } catch (err) {
+      setNotice({
+        title: 'Gagal memuat data',
+        message:
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal memuat data dosen dari server.',
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadData(false);
+  }, [loadData]);
 
   const filteredData = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -212,52 +131,67 @@ export default function DataDosen() {
     setFormOpen(true);
   }
 
-  function saveData(event: FormEvent<HTMLFormElement>) {
+  async function saveData(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (editingId !== null) {
-      setData((current) =>
-        current.map((item) =>
-          item.id === editingId ? { ...item, ...form } : item,
-        ),
-      );
+    const matchedProdi = prodiList.find(
+      (p) => p.nama.toLowerCase() === form.prodi.trim().toLowerCase(),
+    );
+    const idProdi = matchedProdi?.id || prodiList[0]?.id || 1;
+    try {
+      if (editingId !== null) {
+        await userService.admin.updateDosen(editingId, {
+          nip: form.nip.trim(),
+          nama: form.nama.trim(),
+          id_prodi: idProdi,
+        });
+        setNotice({
+          title: 'Data dosen berhasil diperbarui',
+          message: 'Perubahan data dosen berhasil disimpan.',
+        });
+      } else {
+        await userService.admin.createDosen({
+          username: form.nip.trim() || form.email.trim(),
+          email: form.email.trim(),
+          password: form.nip.trim() || 'password123',
+          nip: form.nip.trim(),
+          nama: form.nama.trim(),
+          id_prodi: idProdi,
+        });
+        setPage(1);
+        setNotice({
+          title: 'Data dosen berhasil ditambahkan',
+          message: 'Data dosen baru berhasil disimpan.',
+        });
+      }
+      await loadData(false);
+      setFormOpen(false);
+    } catch (err) {
       setNotice({
-        title: 'Data dosen berhasil diperbarui',
-        message: 'Perubahan data dosen berhasil disimpan.',
-      });
-    } else {
-      setData((current) => [{ id: Date.now(), ...form }, ...current]);
-      setPage(1);
-      setNotice({
-        title: 'Data dosen berhasil ditambahkan',
-        message: 'Data dosen baru berhasil disimpan.',
+        title: 'Gagal menyimpan data',
+        message:
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal menyimpan data dosen.',
       });
     }
-    setFormOpen(false);
   }
 
   function deleteData(item: DosenItem) {
-    if (!window.confirm(`Yakin ingin menghapus data dosen "${item.nama}"?`))
-      return;
-    setData((current) => current.filter((row) => row.id !== item.id));
-    setPage(1);
     setNotice({
-      title: 'Data dosen berhasil dihapus',
-      message: 'Data telah dihapus dari daftar.',
+      title: 'Hapus belum didukung',
+      message: `Penghapusan dosen "${item.nama}" belum tersedia pada endpoint backend.`,
     });
   }
 
   function syncData() {
     setSearch('');
     setPage(1);
-    setNotice({
-      title: 'Sinkronisasi Berhasil',
-      message: 'Daftar dosen berhasil diperbarui. Data masih berupa dummy.',
-    });
+    void loadData(true);
   }
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         <header className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -295,7 +229,7 @@ export default function DataDosen() {
               <button
                 type="button"
                 onClick={openAdd}
-                className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-3 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+                className="items-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-[140px] justify-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
               >
                 <Plus size={14} />
                 Tambah Data
@@ -514,6 +448,10 @@ export default function DataDosen() {
         >
           <div className="max-h-[94vh] w-full max-w-[760px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
             <div className="sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                  {editingId !== null ? <Pencil size={17} /> : <Plus size={17} />}
+                </div>
               <div>
                 <h2 className="text-[14px] font-bold text-[#172943]">
                   {editingId !== null ? 'Edit Data Dosen' : 'Tambah Data Dosen'}
@@ -521,6 +459,7 @@ export default function DataDosen() {
                 <p className="mt-1 text-[10px] text-[#8291A8]">
                   Lengkapi informasi data dosen.
                 </p>
+              </div>
               </div>
               <button
                 type="button"
@@ -741,9 +680,9 @@ export default function DataDosen() {
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex h-[36px] items-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+                  className="inline-flex h-[36px] items-center rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4] justify-center gap-1.5"
                 >
-                  <Check size={13} strokeWidth={2.5} />
+                  <Check size={14} strokeWidth={2.5} />
                   Simpan Data
                 </button>
               </div>

@@ -1,10 +1,94 @@
 import { UserRound } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
-import { picMagangMenuItems, type MenuItem } from './picMagangMenuItems';
 
 interface PICMagangSidebarProps {
   isOpen?: boolean;
+  onClose?: () => void;
 }
+
+interface MenuItem {
+  id: string;
+  label: string;
+  path: string;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+// Import ikon menu
+import {
+  Home,
+  MapPin,
+  Users,
+  FileText,
+  ClipboardList,
+  Star,
+  FolderOpen,
+  BookOpen,
+  History,
+} from 'lucide-react';
+
+// Data menu PIC Magang
+const menuItems: MenuItem[] = [
+  {
+    id: 'dashboard',
+    label: 'Dashboard',
+    path: '/magang/pic/dashboard',
+    icon: Home,
+  },
+  {
+    id: 'tempat',
+    label: 'Tempat',
+    path: '/magang/pic/tempat',
+    icon: MapPin,
+  },
+  {
+    id: 'mentor',
+    label: 'Data Mentor',
+    path: '/magang/pic/mentor',
+    icon: Users,
+  },
+  {
+    id: 'spd',
+    label: 'Surat Perjalanan Dinas',
+    path: '/magang/pic/surat-perjalanan-dinas',
+    icon: FileText,
+  },
+  {
+    id: 'manajemen',
+    label: 'Manajemen',
+    path: '/magang/pic/manajemen',
+    icon: ClipboardList,
+  },
+  {
+    id: 'penilaian',
+    label: 'Penilaian',
+    path: '/magang/pic/penilaian',
+    icon: Star,
+  },
+  {
+    id: 'dokumen',
+    label: 'Dokumen',
+    path: '/magang/pic/dokumen',
+    icon: FolderOpen,
+  },
+  {
+    id: 'jurnal',
+    label: 'Jurnal Harian',
+    path: '/magang/pic/jurnal',
+    icon: BookOpen,
+  },
+  {
+    id: 'logbook-bimbingan',
+    label: 'Logbook Bimbingan',
+    path: '/magang/pic/logbook-bimbingan',
+    icon: ClipboardList,
+  },
+  {
+    id: 'log-aktivitas',
+    label: 'Log Aktivitas',
+    path: '/magang/pic/log-aktivitas',
+    icon: History,
+  },
+];
 
 export default function PICMagangSidebar({
   isOpen = true,
@@ -32,6 +116,7 @@ export default function PICMagangSidebar({
             onError={(e) => {
               e.currentTarget.style.display = 'none';
               const parent = e.currentTarget.parentElement;
+
               if (parent) {
                 parent.classList.add(
                   'rounded-full',
@@ -94,7 +179,7 @@ export default function PICMagangSidebar({
 
       {/* Menu Title */}
       {isOpen && (
-        <div className="px-4 pt-5 pb-2">
+        <div className="px-4 pb-2 pt-5">
           <p className="text-[11px] font-normal tracking-wide text-white/70">
             Menu PIC Magang
           </p>
@@ -103,15 +188,21 @@ export default function PICMagangSidebar({
 
       {/* Navigation Links */}
       <nav className="flex-1 space-y-1.5 overflow-y-auto px-3 pb-4 pt-2">
-        {picMagangMenuItems.map((item: MenuItem) => {
+        {menuItems.map((item: MenuItem) => {
           const Icon = item.icon;
+
           const isActive =
             currentPath === item.path ||
-            currentPath.startsWith(item.path + '/') ||
+            (item.path !== '/magang/pic' &&
+              currentPath.startsWith(item.path + '/')) ||
             (item.id === 'dashboard' &&
               (currentPath === '/magang/pic' ||
                 currentPath === '/magang/pic/' ||
-                currentPath === '/magang/pic/dashboard'));
+                currentPath === '/magang/pic/dashboard')) ||
+            (item.id === 'logbook-bimbingan' &&
+              (currentPath.includes('/logbook-bimbingan') ||
+                currentPath.includes('/logbook') ||
+                currentPath.includes('/bimbingan')));
 
           return (
             <Link

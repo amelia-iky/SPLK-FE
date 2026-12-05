@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useMemo,
   useState,
@@ -8,13 +9,15 @@ import {
 import {
   Search,
   UserRoundPlus,
-  PencilLine,
+  Pencil,
   Trash2,
   X,
   Check,
   MapPin,
   Paperclip,
 } from 'lucide-react';
+import { ApiError, kknService, pendaftaranService } from '../../../../services';
+import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
 
 type DesaOption = { id: string | number; nama: string };
 
@@ -28,6 +31,7 @@ type MahasiswaOption = {
 
 type Peserta = MahasiswaOption & {
   id: number;
+  kelompokId?: number;
   waktuAwal: string;
   waktuAkhir: string;
   desaId: string;
@@ -45,43 +49,7 @@ type Props = {
   pendaftaranAkhir?: string;
 };
 
-const MAHASISWA: MahasiswaOption[] = [
-  {
-    nim: '2301010001',
-    nama: 'Mahasiswa Dummy 28940',
-    prodi: 'Ilmu Hukum (S1)',
-    jurusan: 'Hukum dan Kewarganegaraan',
-    fakultas: 'Fakultas Hukum dan Ilmu Sosial',
-  },
-  {
-    nim: '2301010002',
-    nama: 'Mahasiswa Dummy 28941',
-    prodi: 'Kebidanan (S1)',
-    jurusan: 'Jurusan Kebidanan',
-    fakultas: 'Fakultas Kedokteran',
-  },
-  {
-    nim: '2301010003',
-    nama: 'Mahasiswa Dummy 28942',
-    prodi: 'Sistem Informasi (S1)',
-    jurusan: 'Teknik Informatika',
-    fakultas: 'Fakultas Teknik dan Kejuruan',
-  },
-  {
-    nim: '2301010004',
-    nama: 'Mahasiswa Dummy 28943',
-    prodi: 'Ilmu Hukum (S1)',
-    jurusan: 'Hukum dan Kewarganegaraan',
-    fakultas: 'Fakultas Hukum dan Ilmu Sosial',
-  },
-  {
-    nim: '2301010005',
-    nama: 'Mahasiswa Dummy 28944',
-    prodi: 'Kebidanan (S1)',
-    jurusan: 'Jurusan Kebidanan',
-    fakultas: 'Fakultas Kedokteran',
-  },
-];
+const MAHASISWA: MahasiswaOption[] = [];
 
 const tanggalHariIni = () => new Date().toISOString().slice(0, 10);
 
@@ -105,53 +73,85 @@ export default function DaftarPeserta({
   pendaftaranAwal,
   pendaftaranAkhir,
 }: Props) {
-  const storageKey = `kkn-daftar-peserta-${periodeId}`;
+  const [peserta, setPeserta] = useState<Peserta[]>([]);
+  const [pendingDeleteAction, setPendingDeleteAction] = useState<
+    (() => void | Promise<void>) | null
+  >(null);
 
-  const [peserta, setPeserta] = useState<Peserta[]>(() => {
+  const loadPeserta = useCallback(async () => {
     try {
-      const saved = localStorage.getItem(storageKey);
+      const [daftarRes, kelompokRes] = await Promise.allSettled([
+        pendaftaranService.list({
+          jenis_program: 'kkn',
+          id_periode: periodeId || undefined,
+          limit: 100,
+        }),
+        kknService.admin.listKelompok({
+          id_periode: periodeId || undefined,
+          limit: 100,
+        }),
+      ]);
 
-      if (saved) {
-        const dataTersimpan = JSON.parse(saved) as Peserta[];
+      const listData =
+        daftarRes.status === 'fulfilled' ? daftarRes.value.data : [];
+      const kelompokList =
+        kelompokRes.status === 'fulfilled'
+          ? (kelompokRes.value.data as Array<{
+              id: number;
+              id_tempat_program?: number;
+              nama_tempat?: string;
+              nama_kelompok?: string;
+            }>)
+          : [];
+      const kelompokByTempat = new Map(
+        kelompokList.map((k) => [k.id_tempat_program, k]),
+      );
 
-        if (Array.isArray(dataTersimpan) && dataTersimpan.length > 0) {
-          return dataTersimpan;
-        }
-      }
+      const details = await Promise.all(
+        listData.map((item) =>
+          pendaftaranService.getById(item.id).catch(() => null),
+        ),
+      );
 
-      const demoSeedKey = `${storageKey}-demo-seeded`;
-
-      if (localStorage.getItem(demoSeedKey) === 'true') {
-        return [];
-      }
-
-      const desaPertama = daftarDesa[0];
-
-      const dataContoh: Peserta[] = MAHASISWA.map((mahasiswa, index) => ({
-        ...mahasiswa,
-        id: index + 1,
-        waktuAwal: pendaftaranAwal || '2026-08-03',
-        waktuAkhir: pendaftaranAkhir || '2026-08-14',
-        desaId: String(desaPertama?.id ?? ''),
-        desa: desaPertama?.nama ?? '-',
-        keanggotaan:
-          index === 0
-            ? 'Koordinator Desa'
-            : index === 1
-              ? 'Ketua Kelompok'
-              : 'Anggota',
-        telepon: `08123456789${index}`,
-        ukuranBaju: ['M', 'L', 'M', 'XL', 'L'][index],
-        foto: '',
-      }));
-
-      localStorage.setItem(demoSeedKey, 'true');
-
-      return dataContoh;
-    } catch {
-      return [];
+      setPeserta(
+        listData.map((item, idx) => {
+          const det = details[idx];
+          const tempatId = det?.tempat_program?.id;
+          const klp =
+            det?.kelompok_kkn ||
+            (tempatId ? kelompokByTempat.get(tempatId) : undefined);
+          return {
+            id: item.id,
+            kelompokId: klp?.id,
+            nim: det?.mahasiswa.nim || item.nim_mahasiswa,
+            nama: det?.mahasiswa.nama || item.nama_mahasiswa,
+            prodi: det?.mahasiswa.prodi || '-',
+            jurusan: '-',
+            fakultas: '-',
+            waktuAwal:
+              pendaftaranAwal || item.tanggal_daftar?.slice(0, 10) || '-',
+            waktuAkhir: pendaftaranAkhir || '-',
+            desaId: String(tempatId || klp?.id || ''),
+            desa: det?.tempat_program?.nama || '-',
+            keanggotaan: 'Anggota',
+            telepon: '-',
+            ukuranBaju: '-',
+            foto: '',
+          };
+        }),
+      );
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat daftar peserta KKN dari server.',
+      );
     }
-  });
+  }, [periodeId, pendaftaranAwal, pendaftaranAkhir]);
+
+  useEffect(() => {
+    void loadPeserta();
+  }, [loadPeserta]);
 
   const [cari, setCari] = useState('');
   const [modalTambah, setModalTambah] = useState(false);
@@ -171,10 +171,6 @@ export default function DaftarPeserta({
 
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-
-  useEffect(() => {
-    localStorage.setItem(storageKey, JSON.stringify(peserta));
-  }, [peserta, storageKey]);
 
   useEffect(() => {
     if (!notice) return;
@@ -255,7 +251,7 @@ export default function DaftarPeserta({
     reader.readAsDataURL(file);
   };
 
-  const simpanTambah = (event: FormEvent<HTMLFormElement>) => {
+  const simpanTambah = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const desa = daftarDesa.find((item) => String(item.id) === desaId);
@@ -265,35 +261,38 @@ export default function DaftarPeserta({
       return;
     }
 
-    if (peserta.some((item) => item.nim === nim.trim())) {
-      setError('NIM ini sudah terdaftar pada periode ini.');
+    const existing = peserta.find((item) => item.nim === nim.trim());
+    if (!existing) {
+      setError(
+        'Mahasiswa belum terdaftar pada periode KKN ini. Mahasiswa harus mendaftar terlebih dahulu melalui menu Pendaftaran Program.',
+      );
       return;
     }
 
-    const row: Peserta = {
-      nama: nama.trim(),
-      nim: nim.trim(),
-      prodi: prodi.trim() || '-',
-      jurusan: jurusan.trim() || '-',
-      fakultas: fakultas.trim() || '-',
-      id: Date.now(),
-      waktuAwal: pendaftaranAwal || tanggalHariIni(),
-      waktuAkhir: pendaftaranAkhir || tanggalHariIni(),
-      desaId,
-      desa: desa.nama,
-      keanggotaan,
-      telepon,
-      ukuranBaju,
-      foto,
-    };
-
-    setPeserta((old) => [row, ...old]);
-    setModalTambah(false);
-    resetForm();
-    setNotice('Peserta berhasil ditambahkan.');
+    try {
+      const targetKelompokId = Number(desa.id);
+      if (targetKelompokId) {
+        await kknService.admin.addAnggota(targetKelompokId, {
+          id_peserta_program: existing.id,
+          is_ketua:
+            keanggotaan === 'Ketua Kelompok' ||
+            keanggotaan === 'Koordinator Desa',
+        });
+      }
+      await loadPeserta();
+      setModalTambah(false);
+      resetForm();
+      setNotice('Penempatan peserta ke desa berhasil disimpan.');
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menambahkan peserta ke kelompok desa.',
+      );
+    }
   };
 
-  const simpanEdit = (event: FormEvent<HTMLFormElement>) => {
+  const simpanEdit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (!pesertaEdit) return;
@@ -305,28 +304,51 @@ export default function DaftarPeserta({
       return;
     }
 
-    setPeserta((old) =>
-      old.map((item) =>
-        item.id === pesertaEdit.id
-          ? { ...item, desaId, desa: desa.nama, keanggotaan }
-          : item,
-      ),
-    );
-
-    setPesertaEdit(null);
-    setNotice('Penempatan mahasiswa berhasil diperbarui.');
+    try {
+      const targetKelompokId = Number(desa.id);
+      if (targetKelompokId) {
+        await kknService.admin.addAnggota(targetKelompokId, {
+          id_peserta_program: pesertaEdit.id,
+          is_ketua:
+            keanggotaan === 'Ketua Kelompok' ||
+            keanggotaan === 'Koordinator Desa',
+        });
+      }
+      await loadPeserta();
+      setPesertaEdit(null);
+      setNotice('Penempatan mahasiswa berhasil diperbarui.');
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memperbarui penempatan peserta.',
+      );
+    }
   };
 
   const hapusPeserta = (item: Peserta) => {
-    if (
-      !window.confirm(`Hapus ${item.nama} dari daftar peserta periode ini?`)
-    ) {
+    setPendingDeleteAction(() => () => executeHapusPeserta(item));
+  };
+
+  const executeHapusPeserta = async (item: Peserta) => {
+    if (!item.kelompokId) {
+      setNotice(
+        'Penghapusan pendaftaran peserta periode belum didukung oleh endpoint backend.',
+      );
       return;
     }
 
-    setPeserta((old) => old.filter((row) => row.id !== item.id));
-
-    setNotice('Peserta berhasil dihapus.');
+    try {
+      await kknService.admin.removeAnggota(item.kelompokId, item.id);
+      await loadPeserta();
+      setNotice('Peserta berhasil dikeluarkan dari kelompok KKN.');
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menghapus peserta dari kelompok KKN.',
+      );
+    }
   };
 
   const fieldClass =
@@ -431,7 +453,7 @@ export default function DaftarPeserta({
                         onClick={() => bukaEdit(item)}
                         className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#B8CCFF] text-[#245BD6] hover:bg-[#EEF4FF]"
                       >
-                        <PencilLine size={14} />
+                        <Pencil size={14} />
                       </button>
 
                       <button
@@ -554,7 +576,7 @@ export default function DaftarPeserta({
 
               <button
                 type="submit"
-                className="inline-flex h-9 items-center gap-2 rounded-md bg-[#2860E8] px-4 text-[11px] font-semibold text-white transition hover:bg-[#194DBD]"
+                className="inline-flex h-9 items-center rounded-md bg-[#2860E8] px-4 text-[11px] font-semibold text-white transition hover:bg-[#194DBD] justify-center gap-1.5"
               >
                 <Check size={14} />
                 Simpan Perubahan
@@ -776,7 +798,7 @@ export default function DaftarPeserta({
 
               <button
                 type="submit"
-                className="inline-flex h-9 items-center gap-2 rounded-md bg-[#2860E8] px-4 text-[11px] font-semibold text-white transition hover:bg-[#194DBD]"
+                className="inline-flex h-9 items-center rounded-md bg-[#2860E8] px-4 text-[11px] font-semibold text-white transition hover:bg-[#194DBD] justify-center gap-1.5"
               >
                 <Check size={14} />
                 Simpan Peserta
@@ -794,6 +816,20 @@ export default function DaftarPeserta({
           {notice}
         </div>
       )}
+
+      <DeleteConfirmModal
+        isOpen={pendingDeleteAction !== null}
+        title="Konfirmasi Hapus"
+        description="Apakah Anda yakin ingin menghapus data ini?"
+        confirmLabel="Hapus"
+        cancelLabel="Batal"
+        onClose={() => setPendingDeleteAction(null)}
+        onConfirm={() => {
+          const action = pendingDeleteAction;
+          setPendingDeleteAction(null);
+          if (action) void action();
+        }}
+      />
     </div>
   );
 }

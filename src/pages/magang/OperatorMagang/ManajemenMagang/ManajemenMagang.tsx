@@ -1,17 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Search, RefreshCw, Download, SlidersHorizontal, Users, Check, Eye, ChevronLeft, ChevronRight, X, Pencil, Settings } from 'lucide-react';
 import {
-  Search,
-  RefreshCw,
-  Download,
-  SlidersHorizontal,
-  Users,
-  Check,
-  Eye,
-  ChevronLeft,
-  ChevronRight,
-  X,
-} from 'lucide-react';
+  ApiError,
+  akademikService,
+  pendaftaranService,
+  periodeService,
+  tempatService,
+  userService,
+} from '../../../../services';
 
 type MahasiswaMagang = {
   id: number;
@@ -24,7 +21,7 @@ type MahasiswaMagang = {
   penguji: string;
   status: 'Lengkap' | 'Belum Lengkap';
   statusTempat:
-    | 'Menunggu Validasi'
+    | 'Menunggu Persetujuan'
     | 'Disetujui'
     | 'Ditolak'
     | 'Belum Diajukan';
@@ -33,118 +30,53 @@ type MahasiswaMagang = {
   statusPenguji: 'Telah Ditetapkan' | 'Belum Ditentukan' | 'Menunggu Validasi';
 };
 
-const initialData: MahasiswaMagang[] = [
-  {
-    id: 1,
-    nama: 'Amelia Rizky Yuniar',
-    prodi: 'Sistem Informasi',
-    nim: '2251500001',
-    tempat: 'PT Teknologi Nusantara',
-    dosen: 'Belum ditentukan',
-    mentor: 'Putu Sri Wahyuni, S.Kom.',
-    penguji: 'Belum ditentukan',
-    statusTempat: 'Menunggu Validasi',
-    statusDosen: 'Belum Ditentukan',
-    statusMentor: 'Ditetapkan',
-    statusPenguji: 'Belum Ditentukan',
-    status: 'Belum Lengkap',
-  },
-  {
-    id: 2,
-    nama: 'Gede Arya Pratama',
-    prodi: 'Sistem Informasi',
-    nim: '2251500002',
-    tempat: 'PT Digital Bali Solusindo',
-    dosen: 'Belum ditentukan',
-    mentor: 'Belum dipilih',
-    penguji: 'Belum ditentukan',
-    statusTempat: 'Menunggu Validasi',
-    statusDosen: 'Belum Ditentukan',
-    statusMentor: 'Belum Ditetapkan',
-    statusPenguji: 'Belum Ditentukan',
-    status: 'Belum Lengkap',
-  },
-  {
-    id: 3,
-    nama: 'Ni Luh Putu Devita',
-    prodi: 'Sistem Informasi',
-    nim: '2251500014',
-    tempat: 'PT Telkom Indonesia (Witel Singaraja)',
-    dosen: 'Belum ditentukan',
-    mentor: 'Made Arta, S.T.',
-    penguji: 'Belum ditentukan',
-    statusTempat: 'Menunggu Validasi',
-    statusDosen: 'Belum Ditentukan',
-    statusMentor: 'Ditetapkan',
-    statusPenguji: 'Belum Ditentukan',
-    status: 'Belum Lengkap',
-  },
-  {
-    id: 4,
-    nama: 'Kadek Aditya Wijaya',
-    prodi: 'Sistem Informasi',
-    nim: '2251500028',
-    tempat: 'Kantor Dinas Kominfo dan Statistik Buleleng',
-    dosen: 'Belum ditentukan',
-    mentor: 'Belum dipilih',
-    penguji: 'Belum ditentukan',
-    statusTempat: 'Menunggu Validasi',
-    statusDosen: 'Belum Ditentukan',
-    statusMentor: 'Belum Ditetapkan',
-    statusPenguji: 'Belum Ditentukan',
-    status: 'Belum Lengkap',
-  },
-  {
-    id: 5,
-    nama: 'Komang Ayu Triana Dewi',
-    prodi: 'Sistem Informasi',
-    nim: '2251500035',
-    tempat: 'CV Bali Digital Kreatif',
-    dosen: 'Belum ditentukan',
-    mentor: 'Komang Ratih, S.Kom.',
-    penguji: 'Belum ditentukan',
-    statusTempat: 'Menunggu Validasi',
-    statusDosen: 'Belum Ditentukan',
-    statusMentor: 'Ditetapkan',
-    statusPenguji: 'Belum Ditentukan',
-    status: 'Belum Lengkap',
-  },
-  {
-    id: 6,
-    nama: 'I Made Bayu Kusuma',
-    prodi: 'Sistem Informasi',
-    nim: '2251500049',
-    tempat: 'Bank BPD Bali Cabang Singaraja',
-    dosen: 'Belum ditentukan',
-    mentor: 'Belum dipilih',
-    penguji: 'Belum ditentukan',
-    statusTempat: 'Menunggu Validasi',
-    statusDosen: 'Belum Ditentukan',
-    statusMentor: 'Belum Ditetapkan',
-    statusPenguji: 'Belum Ditentukan',
-    status: 'Belum Lengkap',
-  },
-];
-
-const periodeOptions = [
-  'Magang Fast Track S1 Sistem Informasi Ganjil 2026/2027',
-  'Magang Reguler Ganjil 2026/2027',
-  'Magang Reguler Genap 2025/2026',
-];
-
-const prodiOptions = [
-  'Sistem Informasi (S1)',
-  'Ilmu Komputer (S1)',
-  'Teknik Rekayasa Perangkat Lunak (D4)',
-  'Pendidikan Teknik Informatika (S1)',
-];
-
 const inputClass =
   'h-9 rounded-md border border-[#B8CCFF] bg-white px-3 text-[11px] text-[#354760] outline-none transition focus:border-[#3569F6] focus:ring-2 focus:ring-blue-100';
 
+const PENETAPAN_STORAGE_KEY = 'splk-operator-magang-penetapan-status';
+
+type PenetapanMap = {
+  tempat: Record<number, 'Disetujui' | 'Ditolak'>;
+  dosen: Record<number, boolean>;
+  penguji: Record<number, boolean>;
+};
+
+function readPenetapanMap(): PenetapanMap {
+  try {
+    const raw = localStorage.getItem(PENETAPAN_STORAGE_KEY);
+    if (!raw) return { tempat: {}, dosen: {}, penguji: {} };
+    const parsed = JSON.parse(raw) as Partial<PenetapanMap>;
+    return {
+      tempat: parsed.tempat && typeof parsed.tempat === 'object' ? parsed.tempat : {},
+      dosen: parsed.dosen && typeof parsed.dosen === 'object' ? parsed.dosen : {},
+      penguji: parsed.penguji && typeof parsed.penguji === 'object' ? parsed.penguji : {},
+    };
+  } catch {
+    return { tempat: {}, dosen: {}, penguji: {} };
+  }
+}
+
+function savePenetapanStatus(ids: number[], type: 'dosen' | 'penguji') {
+  const current = readPenetapanMap();
+  for (const id of ids) {
+    current[type][id] = true;
+  }
+  localStorage.setItem(PENETAPAN_STORAGE_KEY, JSON.stringify(current));
+}
+
+function saveTempatDecision(id: number, decision: 'Disetujui' | 'Ditolak') {
+  const current = readPenetapanMap();
+  current.tempat[id] = decision;
+  localStorage.setItem(PENETAPAN_STORAGE_KEY, JSON.stringify(current));
+}
+
 export default function ManajemenMagang() {
   const navigate = useNavigate();
-  const [data, setData] = useState<MahasiswaMagang[]>(initialData);
+  const [data, setData] = useState<MahasiswaMagang[]>([]);
+  const [periodeOptions, setPeriodeOptions] = useState<string[]>([]);
+  const [prodiOptions, setProdiOptions] = useState<string[]>([]);
+  const [dosenOptions, setDosenOptions] = useState<Array<{ id: number; nama: string }>>([]);
+  const [tempatOptions, setTempatOptions] = useState<Array<{ id: number; nama: string }>>([]);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [search, setSearch] = useState('');
   const [periode, setPeriode] = useState('');
@@ -159,6 +91,100 @@ export default function ManajemenMagang() {
     return () => window.clearTimeout(timeoutId);
   }, [notice]);
   const [syncCount, setSyncCount] = useState(0);
+
+  const fetchManajemen = useCallback(async (notifyOnDone = false) => {
+    try {
+      const [daftarRes, periodeRes, prodiRes, dosenRes, tempatRes] = await Promise.all([
+        pendaftaranService.list({ jenis_program: 'magang', limit: 100 }),
+        periodeService.list({ jenis_program: 'magang', limit: 50 }),
+        akademikService.listProgramStudi(),
+        userService.admin.listDosen({ limit: 100 }).catch(() => null),
+        tempatService.list({ jenis_program: 'magang', limit: 100 }).catch(() => null),
+      ]);
+
+      setPeriodeOptions(periodeRes.data.map((p) => p.nama));
+      setProdiOptions(prodiRes.data.map((p) => p.nama));
+      if (dosenRes) {
+        setDosenOptions(
+          dosenRes.data
+            .map((d) => ({
+              id: d.id,
+              nama: String(
+                (d as { nama?: string; nama_lengkap?: string }).nama ||
+                  d.nama_lengkap ||
+                  '',
+              ).trim(),
+            }))
+            .filter((d) => d.nama.length > 0),
+        );
+      }
+      if (tempatRes) {
+        setTempatOptions(
+          tempatRes.data.map((t) => ({
+            id: t.id,
+            nama: t.nama,
+          })),
+        );
+      }
+
+      const details = await Promise.all(
+        daftarRes.data.map((item) =>
+          pendaftaranService.getById(item.id).catch(() => null),
+        ),
+      );
+
+      const savedPenetapan = readPenetapanMap();
+      setData(
+        daftarRes.data.map((item, idx) => {
+          const d = details[idx];
+          const submittedTempat = d?.tempat_program?.nama || '';
+          const savedTempat = savedPenetapan.tempat[item.id];
+          const statusTempat: MahasiswaMagang['statusTempat'] =
+            savedTempat === 'Disetujui' || savedTempat === 'Ditolak'
+              ? savedTempat
+              : submittedTempat
+                ? 'Menunggu Persetujuan'
+                : 'Belum Diajukan';
+          const isDosenDitetapkan = Boolean(savedPenetapan.dosen[item.id]);
+          const hasMentor = Boolean(d?.pembimbing_lapangan?.nama);
+          const isPengujiDitetapkan = Boolean(savedPenetapan.penguji[item.id]);
+          return {
+            id: item.id,
+            nama: d?.mahasiswa.nama || item.nama_mahasiswa,
+            prodi: d?.mahasiswa.prodi || '-',
+            nim: d?.mahasiswa.nim || item.nim_mahasiswa,
+            tempat: submittedTempat || 'Belum diajukan',
+            dosen: isDosenDitetapkan ? (d?.dosen_pembimbing?.nama || 'Belum ditentukan') : 'Belum ditentukan',
+            mentor: d?.pembimbing_lapangan?.nama || 'Belum dipilih',
+            penguji: isPengujiDitetapkan ? (d?.dosen_penguji?.nama || 'Belum ditentukan') : 'Belum ditentukan',
+            statusTempat,
+            statusDosen: isDosenDitetapkan ? 'Telah Ditetapkan' : 'Belum Ditentukan',
+            statusMentor: hasMentor ? 'Ditetapkan' : 'Belum Ditetapkan',
+            statusPenguji: isPengujiDitetapkan ? 'Telah Ditetapkan' : 'Belum Ditentukan',
+            status:
+              statusTempat === 'Disetujui' && isDosenDitetapkan && isPengujiDitetapkan
+                ? 'Lengkap'
+                : 'Belum Lengkap',
+          };
+        }),
+      );
+
+      if (notifyOnDone) {
+        setSyncCount((count) => count + 1);
+        setNotice('Data manajemen magang berhasil disinkronkan dari server.');
+      }
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat data manajemen magang dari server.',
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchManajemen(false);
+  }, [fetchManajemen]);
   const [showAttributes, setShowAttributes] = useState(false);
   const [actionTarget, setActionTarget] = useState<MahasiswaMagang | null>(
     null,
@@ -169,8 +195,54 @@ export default function ManajemenMagang() {
   const [formTempat, setFormTempat] = useState('');
   const [formAlamat, setFormAlamat] = useState('');
   const [formDosen, setFormDosen] = useState('');
+  const [selectedDosenId, setSelectedDosenId] = useState<number | null>(null);
   const [formBulkDosen, setFormBulkDosen] = useState('');
+  const [selectedBulkDosenId, setSelectedBulkDosenId] = useState<number | null>(null);
   const [formBulkPenguji, setFormBulkPenguji] = useState('');
+  const [selectedBulkPengujiId, setSelectedBulkPengujiId] = useState<number | null>(null);
+  const [modalError, setModalError] = useState('');
+
+  const handleSetujuiTempat = async (item: MahasiswaMagang, customName?: string) => {
+    const targetName = (customName ?? item.tempat).trim();
+    if (!targetName || targetName === 'Belum diajukan') {
+      setNotice('Mahasiswa belum mengajukan tempat magang.');
+      return;
+    }
+    let tempat = tempatOptions.find(
+      (t) => t.nama.toLowerCase() === targetName.toLowerCase(),
+    );
+    if (!tempat) {
+      const created = await tempatService.admin.create({
+        nama: targetName,
+        jenis_program: 'magang',
+        alamat: formAlamat.trim() || '-',
+      });
+      tempat = { id: created.id, nama: created.nama };
+    }
+    await pendaftaranService.admin.setPenempatan(item.id, {
+      id_tempat_program: tempat.id,
+      id_pembimbing_lapangan: 0,
+    });
+    saveTempatDecision(item.id, 'Disetujui');
+    setData((current) =>
+      current.map((row) =>
+        row.id === item.id
+          ? { ...row, tempat: tempat.nama, statusTempat: 'Disetujui' }
+          : row,
+      ),
+    );
+    setNotice(`Pengajuan tempat magang ${item.nama} disetujui.`);
+  };
+
+  const handleTolakTempat = (item: MahasiswaMagang) => {
+    saveTempatDecision(item.id, 'Ditolak');
+    setData((current) =>
+      current.map((row) =>
+        row.id === item.id ? { ...row, statusTempat: 'Ditolak' } : row,
+      ),
+    );
+    setNotice(`Pengajuan tempat magang ${item.nama} ditolak.`);
+  };
 
   const filteredData = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -214,16 +286,7 @@ export default function ManajemenMagang() {
   };
 
   const handleSync = () => {
-    if (selectedIds.length === 0) {
-      setNotice(
-        'Pilih minimal satu mahasiswa terlebih dahulu sebelum sinkronisasi.',
-      );
-      return;
-    }
-    setSyncCount((count) => count + 1);
-    setNotice(
-      `Sinkronisasi ${selectedIds.length} mahasiswa berhasil dijalankan (simulasi). Data masih menggunakan data lokal dan belum dikirim ke backend.`,
-    );
+    void fetchManajemen(true);
   };
 
   const handleExport = () => {
@@ -275,7 +338,7 @@ export default function ManajemenMagang() {
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 font-sans text-[#24334D] sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* Judul halaman: konsisten dengan halaman admin lainnya */}
         <header className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -436,7 +499,9 @@ export default function ManajemenMagang() {
                       return;
                     }
                     setFormBulkDosen('');
+                    setSelectedBulkDosenId(null);
                     setFormBulkPenguji('');
+                    setSelectedBulkPengujiId(null);
                     setShowAttributes(true);
                   }}
                   className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#3569F6] px-3 text-[10px] font-semibold text-white transition hover:bg-[#2457DF]"
@@ -542,24 +607,63 @@ export default function ManajemenMagang() {
                           {item.tempat}
                         </p>
                         <span
-                          className={`mt-1 inline-flex rounded-full px-2 py-1 text-[9px] font-medium ${item.statusTempat === 'Disetujui' ? 'bg-emerald-50 text-emerald-700' : item.statusTempat === 'Ditolak' ? 'bg-red-50 text-red-600' : 'bg-amber-50 text-amber-700'}`}
+                          className={`mt-1 inline-flex rounded-full px-2 py-1 text-[9px] font-medium ${
+                            item.statusTempat === 'Disetujui'
+                              ? 'bg-emerald-50 text-emerald-700'
+                              : item.statusTempat === 'Ditolak'
+                                ? 'bg-red-50 text-red-600'
+                                : 'bg-amber-50 text-amber-700'
+                          }`}
                         >
                           {item.statusTempat}
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setActionTarget(item);
-                            setActionType('tempat');
-                            setFormTempat(item.tempat);
-                            setFormAlamat('');
-                          }}
-                          className="mt-2 block w-fit rounded-md border border-[#B8CCFF] bg-white px-2 py-1.5 text-[9px] font-semibold text-[#3569F6] transition hover:bg-[#EEF4FF]"
-                        >
-                          {item.statusTempat === 'Menunggu Validasi'
-                            ? 'Periksa Pengajuan'
-                            : 'Kelola Tempat'}
-                        </button>
+                        {item.statusTempat === 'Menunggu Persetujuan' && (
+                          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                void handleSetujuiTempat(item).catch((err) =>
+                                  setNotice(
+                                    err instanceof ApiError
+                                      ? err.message
+                                      : 'Gagal menyetujui pengajuan tempat.',
+                                  ),
+                                );
+                              }}
+                              className="rounded-md bg-[#3569F6] px-2.5 py-1.5 text-[9px] font-semibold text-white transition hover:bg-[#2857E4]"
+                            >
+                              Setujui
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleTolakTempat(item)}
+                              className="rounded-md border border-red-200 bg-white px-2.5 py-1.5 text-[9px] font-semibold text-red-600 transition hover:bg-red-50"
+                            >
+                              Tolak
+                            </button>
+                          </div>
+                        )}
+                        {(item.statusTempat === 'Disetujui' || item.statusTempat === 'Ditolak') && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setModalError('');
+                              setActionTarget(item);
+                              setActionType('tempat');
+                              setFormTempat(
+                                item.tempat === 'Belum diajukan' ? '' : item.tempat,
+                              );
+                              setFormAlamat('');
+                            }}
+                            className={`mt-2 block w-fit rounded-md border px-2 py-1.5 text-[9px] font-semibold transition ${
+                              item.statusTempat === 'Disetujui'
+                                ? 'border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                                : 'border-red-200 bg-white text-red-600 hover:bg-red-50'
+                            }`}
+                          >
+                            Ubah
+                          </button>
+                        )}
                       </td>
                       <td className="max-w-[190px] px-3 py-3.5">
                         <p className="text-[10px] leading-4 text-[#465670]">
@@ -573,17 +677,37 @@ export default function ManajemenMagang() {
                         <button
                           type="button"
                           onClick={() => {
+                            if (item.statusTempat !== 'Disetujui') {
+                              setNotice(
+                                'Setujui pengajuan tempat magang terlebih dahulu sebelum menetapkan dosen pembimbing.',
+                              );
+                              return;
+                            }
+                            setModalError('');
                             setActionTarget(item);
                             setActionType('dosen');
-                            setFormDosen(
+                            const initialDosen =
                               item.dosen === 'Belum ditentukan'
                                 ? ''
-                                : item.dosen,
+                                : item.dosen;
+                            setFormDosen(initialDosen);
+                            setSelectedDosenId(
+                              dosenOptions.find(
+                                (d) =>
+                                  d.nama.toLowerCase() ===
+                                  initialDosen.toLowerCase(),
+                              )?.id ?? null,
                             );
                           }}
-                          className="mt-2 block w-fit rounded-md border border-[#B8CCFF] bg-white px-2 py-1.5 text-[9px] font-semibold text-[#3569F6] transition hover:bg-[#EEF4FF]"
+                          className={`mt-2 block w-fit rounded-md border px-2 py-1.5 text-[9px] font-semibold transition ${
+                            item.statusDosen === 'Telah Ditetapkan'
+                              ? 'border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                              : 'border-[#B8CCFF] bg-white text-[#3569F6] hover:bg-[#EEF4FF]'
+                          }`}
                         >
-                          Tetapkan Pembimbing
+                          {item.statusDosen === 'Telah Ditetapkan'
+                            ? 'Ubah'
+                            : 'Tetapkan'}
                         </button>
                       </td>
                       <td className="max-w-[170px] px-3 py-3.5">
@@ -598,19 +722,37 @@ export default function ManajemenMagang() {
                         <button
                           type="button"
                           onClick={() => {
+                            if (item.statusTempat !== 'Disetujui') {
+                              setNotice(
+                                'Setujui pengajuan tempat magang terlebih dahulu sebelum menetapkan dosen penguji.',
+                              );
+                              return;
+                            }
+                            setModalError('');
                             setActionTarget(item);
                             setActionType('penguji');
-                            setFormDosen(
+                            const initialPenguji =
                               item.penguji === 'Belum ditentukan'
                                 ? ''
-                                : item.penguji,
+                                : item.penguji;
+                            setFormDosen(initialPenguji);
+                            setSelectedDosenId(
+                              dosenOptions.find(
+                                (d) =>
+                                  d.nama.toLowerCase() ===
+                                  initialPenguji.toLowerCase(),
+                              )?.id ?? null,
                             );
                           }}
-                          className="mt-2 block w-fit rounded-md border border-[#B8CCFF] bg-white px-2 py-1.5 text-[9px] font-semibold text-[#3569F6] transition hover:bg-[#EEF4FF]"
+                          className={`mt-2 block w-fit rounded-md border px-2 py-1.5 text-[9px] font-semibold transition ${
+                            item.statusPenguji === 'Telah Ditetapkan'
+                              ? 'border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                              : 'border-[#B8CCFF] bg-white text-[#3569F6] hover:bg-[#EEF4FF]'
+                          }`}
                         >
                           {item.statusPenguji === 'Telah Ditetapkan'
-                            ? 'Ubah Penguji'
-                            : 'Tetapkan Penguji'}
+                            ? 'Ubah'
+                            : 'Tetapkan'}
                         </button>
                       </td>
                       <td className="max-w-[190px] px-3 py-3.5">
@@ -719,8 +861,12 @@ export default function ManajemenMagang() {
         {/* Modal aksi admin */}
         {actionTarget && actionType && (
           <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#14233A]/45 p-4">
-            <div className="w-full max-w-lg overflow-hidden rounded-xl bg-white shadow-2xl">
+            <div className="w-full max-w-lg overflow-visible rounded-xl bg-white shadow-2xl">
               <div className="flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    <Pencil size={17} />
+                  </div>
                 <div>
                   <h2 className="text-[15px] font-bold text-[#172943]">
                     {actionType === 'tempat'
@@ -734,6 +880,7 @@ export default function ManajemenMagang() {
                   <p className="mt-1 text-[11px] text-[#71819B]">
                     {actionTarget.nama} · {actionTarget.nim}
                   </p>
+                </div>
                 </div>
                 <button
                   type="button"
@@ -787,25 +934,20 @@ export default function ManajemenMagang() {
                       <label className="text-[11px] font-semibold text-[#52627A]">
                         Pilih dosen
                       </label>
-                      <input
-                        list="daftar-dosen-magang"
+                      <DosenAutocomplete
                         value={formDosen}
-                        onChange={(e) => setFormDosen(e.target.value)}
+                        selectedId={selectedDosenId}
+                        options={dosenOptions}
+                        placeholder="Ketik minimal 1 huruf untuk mencari nama dosen..."
                         className={`${inputClass} mt-1.5 w-full`}
-                        placeholder="Pilih dari daftar atau ketik nama dosen"
-                        autoComplete="off"
+                        onChange={(val, id) => {
+                          setFormDosen(val);
+                          setSelectedDosenId(id);
+                        }}
                       />
-                      <datalist id="daftar-dosen-magang">
-                        <option value="Dr. Made Aditya, M.T." />
-                        <option value="Dr. Ketut Agustini, S.Si., M.Si." />
-                        <option value="Prof. Dr. I Made Candiasa" />
-                        <option value="Dr. Nyoman Sugihartini" />
-                        <option value="I Gede Partha Sindu, M.Pd." />
-                      </datalist>
                     </div>
                     <p className="text-[10px] text-[#71819B]">
-                      Daftar dosen ini masih contoh lokal dan nantinya perlu
-                      diambil dari data backend.
+                      Pilih dosen dari data master dosen backend.
                     </p>
                   </>
                 )}
@@ -836,6 +978,11 @@ export default function ManajemenMagang() {
                   </div>
                 )}
               </div>
+              {modalError && (
+                <div className="mx-5 mb-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-[11px] text-red-700">
+                  {modalError}
+                </div>
+              )}
               <div className="flex flex-wrap justify-end gap-2 border-t border-[#E8EEF7] px-5 py-3">
                 <button
                   type="button"
@@ -849,29 +996,11 @@ export default function ManajemenMagang() {
                 </button>
                 {actionType === 'tempat' && (
                   <>
-                    {actionTarget.statusTempat !== 'Disetujui' && (
+                    {actionTarget.statusTempat !== 'Ditolak' && (
                       <button
                         type="button"
                         onClick={() => {
-                          if (!formTempat.trim()) {
-                            setNotice('Nama tempat magang harus diisi.');
-                            return;
-                          }
-                          setData((current) =>
-                            current.map((row) =>
-                              row.id === actionTarget.id
-                                ? {
-                                    ...row,
-                                    tempat: formTempat.trim(),
-                                    statusTempat: 'Ditolak',
-                                    status: 'Belum Lengkap',
-                                  }
-                                : row,
-                            ),
-                          );
-                          setNotice(
-                            `Pengajuan tempat magang ${actionTarget.nama} ditolak (simulasi).${formAlamat ? ` Catatan: ${formAlamat}` : ''}`,
-                          );
+                          handleTolakTempat(actionTarget);
                           setActionTarget(null);
                           setActionType(null);
                         }}
@@ -882,86 +1011,106 @@ export default function ManajemenMagang() {
                     )}
                     <button
                       type="button"
-                      onClick={() => {
+                      onClick={async () => {
                         if (!formTempat.trim()) {
-                          setNotice('Nama tempat magang harus diisi.');
+                          setModalError('Nama tempat magang harus diisi.');
                           return;
                         }
-                        setData((current) =>
-                          current.map((row) =>
-                            row.id === actionTarget.id
-                              ? {
-                                  ...row,
-                                  tempat: formTempat.trim(),
-                                  statusTempat: 'Disetujui',
-                                  status:
-                                    row.statusDosen === 'Telah Ditetapkan' &&
-                                    row.statusMentor === 'Ditetapkan' &&
-                                    row.statusPenguji === 'Telah Ditetapkan'
-                                      ? 'Lengkap'
-                                      : 'Belum Lengkap',
-                                }
-                              : row,
-                          ),
-                        );
-                        setNotice(
-                          `Tempat magang ${actionTarget.nama} disetujui (simulasi).`,
-                        );
-                        setActionTarget(null);
-                        setActionType(null);
+                        setModalError('');
+                        try {
+                          await handleSetujuiTempat(actionTarget, formTempat);
+                          await fetchManajemen(false);
+                          setActionTarget(null);
+                          setActionType(null);
+                        } catch (err) {
+                          const msg =
+                            err instanceof ApiError
+                              ? err.message
+                              : 'Gagal menyetujui tempat magang.';
+                          setModalError(msg);
+                          setNotice(msg);
+                        }
                       }}
-                      className="h-9 rounded-md bg-[#3569F6] px-3 text-[11px] font-semibold text-white hover:bg-blue-700"
+                      className="h-9 rounded-md bg-[#3569F6] px-3 text-[11px] font-semibold text-white hover:bg-[#2857E4]"
                     >
-                      {actionTarget.statusTempat === 'Disetujui'
-                        ? 'Simpan Perubahan'
-                        : 'Setujui Pengajuan'}
+                      Setujui
                     </button>
                   </>
                 )}
                 {(actionType === 'dosen' || actionType === 'penguji') && (
                   <button
                     type="button"
-                    onClick={() => {
-                      if (!formDosen) {
-                        setNotice('Pilih dosen terlebih dahulu.');
+                    onClick={async () => {
+                      const trimmed = formDosen.trim();
+                      if (!trimmed) {
+                        setModalError('Pilih dosen terlebih dahulu.');
                         return;
                       }
-                      setData((current) =>
-                        current.map((row) =>
-                          row.id === actionTarget.id
-                            ? actionType === 'dosen'
-                              ? {
-                                  ...row,
-                                  dosen: formDosen.trim(),
-                                  statusDosen: 'Telah Ditetapkan',
-                                  status:
-                                    row.statusTempat === 'Disetujui' &&
-                                    row.statusMentor === 'Ditetapkan' &&
-                                    row.statusPenguji === 'Telah Ditetapkan'
-                                      ? 'Lengkap'
-                                      : 'Belum Lengkap',
-                                }
-                              : {
-                                  ...row,
-                                  penguji: formDosen.trim(),
-                                  statusPenguji: 'Telah Ditetapkan',
-                                  status:
-                                    row.statusTempat === 'Disetujui' &&
-                                    row.statusDosen === 'Telah Ditetapkan' &&
-                                    row.statusMentor === 'Ditetapkan'
-                                      ? 'Lengkap'
-                                      : 'Belum Lengkap',
-                                }
-                            : row,
-                        ),
-                      );
-                      setNotice(
-                        `${actionType === 'dosen' ? 'Dosen pembimbing' : 'Dosen penguji'} untuk ${actionTarget.nama} berhasil ditetapkan (simulasi).`,
-                      );
-                      setActionTarget(null);
-                      setActionType(null);
+                      const lower = trimmed.toLowerCase();
+                      const matched =
+                        (selectedDosenId !== null
+                          ? dosenOptions.find(
+                              (d) =>
+                                d.id === selectedDosenId &&
+                                d.nama.toLowerCase() === lower,
+                            )
+                          : undefined) ??
+                        dosenOptions.find(
+                          (d) => d.nama.toLowerCase() === lower,
+                        );
+                      if (!matched) {
+                        setModalError(
+                          'Pilih nama dosen dari daftar autocomplete yang tersedia.',
+                        );
+                        return;
+                      }
+                      setModalError('');
+                      try {
+                        if (actionType === 'dosen') {
+                          await pendaftaranService.setDosenPembimbing(
+                            actionTarget.id,
+                            matched.id,
+                          );
+                        } else {
+                          await pendaftaranService.admin.setDosenPenguji(
+                            actionTarget.id,
+                            matched.id,
+                          );
+                        }
+                        savePenetapanStatus([actionTarget.id], actionType);
+                        setData((current) =>
+                          current.map((row) =>
+                            row.id === actionTarget.id
+                              ? actionType === 'dosen'
+                                ? {
+                                    ...row,
+                                    dosen: matched.nama,
+                                    statusDosen: 'Telah Ditetapkan',
+                                  }
+                                : {
+                                    ...row,
+                                    penguji: matched.nama,
+                                    statusPenguji: 'Telah Ditetapkan',
+                                  }
+                              : row,
+                          ),
+                        );
+                        await fetchManajemen(false);
+                        setNotice(
+                          `${actionType === 'dosen' ? 'Dosen pembimbing' : 'Dosen penguji'} untuk ${actionTarget.nama} berhasil ditetapkan.`,
+                        );
+                        setActionTarget(null);
+                        setActionType(null);
+                      } catch (err) {
+                        const msg =
+                          err instanceof ApiError
+                            ? err.message
+                            : 'Gagal menetapkan dosen.';
+                        setModalError(msg);
+                        setNotice(msg);
+                      }
                     }}
-                    className="h-9 rounded-md bg-[#3569F6] px-3 text-[11px] font-semibold text-white hover:bg-blue-700"
+                    className="h-9 rounded-md bg-[#3569F6] px-3 text-[11px] font-semibold text-white hover:bg-[#2857E4]"
                   >
                     Simpan Penetapan
                   </button>
@@ -974,8 +1123,12 @@ export default function ManajemenMagang() {
         {/* Modal set atribut untuk penetapan massal mahasiswa terpilih */}
         {showAttributes && (
           <div className="fixed inset-0 z-[70] flex items-center justify-center bg-[#14233A]/45 p-4">
-            <div className="w-full max-w-3xl overflow-hidden rounded-xl bg-white shadow-2xl">
+            <div className="w-full max-w-3xl overflow-visible rounded-xl bg-white shadow-2xl">
               <div className="flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    <Settings size={17} />
+                  </div>
                 <div>
                   <h2 className="text-[15px] font-bold text-[#172943]">
                     Set Atribut Mahasiswa
@@ -984,6 +1137,7 @@ export default function ManajemenMagang() {
                     Tetapkan dosen pembimbing dan dosen penguji untuk{' '}
                     {selectedIds.length} mahasiswa yang dipilih.
                   </p>
+                </div>
                 </div>
                 <button
                   type="button"
@@ -1007,44 +1161,36 @@ export default function ManajemenMagang() {
                   >
                     Pembimbing
                   </label>
-                  <input
+                  <DosenAutocomplete
                     id="bulk-pembimbing"
-                    list="daftar-dosen-pembimbing-magang"
                     value={formBulkDosen}
-                    onChange={(event) => setFormBulkDosen(event.target.value)}
+                    selectedId={selectedBulkDosenId}
+                    options={dosenOptions}
+                    placeholder="Ketik nama dosen pembimbing..."
                     className={`${inputClass} w-full`}
-                    placeholder="--Pilih Pembimbing Magang atau ketik manual--"
-                    autoComplete="off"
+                    onChange={(val, id) => {
+                      setFormBulkDosen(val);
+                      setSelectedBulkDosenId(id);
+                    }}
                   />
-                  <datalist id="daftar-dosen-pembimbing-magang">
-                    <option value="Dr. Made Aditya, M.T." />
-                    <option value="Dr. Ketut Agustini, S.Si., M.Si." />
-                    <option value="Prof. Dr. I Made Candiasa" />
-                    <option value="Dr. Nyoman Sugihartini" />
-                    <option value="I Gede Partha Sindu, M.Pd." />
-                  </datalist>
                   <label
                     htmlFor="bulk-penguji"
                     className="text-[11px] font-medium text-[#354760]"
                   >
                     Penguji Magang
                   </label>
-                  <input
+                  <DosenAutocomplete
                     id="bulk-penguji"
-                    list="daftar-dosen-penguji-magang"
                     value={formBulkPenguji}
-                    onChange={(event) => setFormBulkPenguji(event.target.value)}
+                    selectedId={selectedBulkPengujiId}
+                    options={dosenOptions}
+                    placeholder="Ketik nama dosen penguji..."
                     className={`${inputClass} w-full`}
-                    placeholder="--Pilih Penguji Magang atau ketik manual--"
-                    autoComplete="off"
+                    onChange={(val, id) => {
+                      setFormBulkPenguji(val);
+                      setSelectedBulkPengujiId(id);
+                    }}
                   />
-                  <datalist id="daftar-dosen-penguji-magang">
-                    <option value="Dr. Made Aditya, M.T." />
-                    <option value="Dr. Ketut Agustini, S.Si., M.Si." />
-                    <option value="Prof. Dr. I Made Candiasa" />
-                    <option value="Dr. Nyoman Sugihartini" />
-                    <option value="I Gede Partha Sindu, M.Pd." />
-                  </datalist>
                 </div>
               </div>
               <div className="flex flex-wrap justify-end gap-2 border-t border-[#E8EEF7] px-5 py-3">
@@ -1057,7 +1203,7 @@ export default function ManajemenMagang() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={async () => {
                     if (selectedIds.length === 0) {
                       setShowAttributes(false);
                       setNotice(
@@ -1071,29 +1217,67 @@ export default function ManajemenMagang() {
                       );
                       return;
                     }
-                    setData((current) =>
-                      current.map((row) => {
-                        if (!selectedIds.includes(row.id)) return row;
-                        const updated = {
-                          ...row,
-                          dosen: formBulkDosen.trim(),
-                          penguji: formBulkPenguji.trim(),
-                          statusDosen: 'Telah Ditetapkan' as const,
-                          statusPenguji: 'Telah Ditetapkan' as const,
-                        };
-                        return {
-                          ...updated,
-                          status:
-                            updated.statusTempat === 'Disetujui'
-                              ? ('Lengkap' as const)
-                              : ('Belum Lengkap' as const),
-                        };
-                      }),
-                    );
-                    setShowAttributes(false);
-                    setNotice(
-                      `Dosen pembimbing dan dosen penguji berhasil diterapkan ke ${selectedIds.length} mahasiswa terpilih (simulasi lokal).`,
-                    );
+                    const pembimbing =
+                      (selectedBulkDosenId !== null
+                        ? dosenOptions.find(
+                            (d) =>
+                              d.id === selectedBulkDosenId &&
+                              d.nama.toLowerCase() ===
+                                formBulkDosen.trim().toLowerCase(),
+                          )
+                        : undefined) ??
+                      dosenOptions.find(
+                        (d) =>
+                          d.nama.toLowerCase() ===
+                          formBulkDosen.trim().toLowerCase(),
+                      );
+                    const penguji =
+                      (selectedBulkPengujiId !== null
+                        ? dosenOptions.find(
+                            (d) =>
+                              d.id === selectedBulkPengujiId &&
+                              d.nama.toLowerCase() ===
+                                formBulkPenguji.trim().toLowerCase(),
+                          )
+                        : undefined) ??
+                      dosenOptions.find(
+                        (d) =>
+                          d.nama.toLowerCase() ===
+                          formBulkPenguji.trim().toLowerCase(),
+                      );
+                    if (!pembimbing || !penguji) {
+                      setNotice(
+                        'Pilih nama pembimbing dan penguji yang valid dari daftar dosen backend.',
+                      );
+                      return;
+                    }
+                    try {
+                      await Promise.all(
+                        selectedIds.flatMap((id) => [
+                          pendaftaranService.setDosenPembimbing(
+                            id,
+                            pembimbing.id,
+                          ),
+                          pendaftaranService.admin.setDosenPenguji(
+                            id,
+                            penguji.id,
+                          ),
+                        ]),
+                      );
+                      savePenetapanStatus(selectedIds, 'dosen');
+                      savePenetapanStatus(selectedIds, 'penguji');
+                      await fetchManajemen(false);
+                      setShowAttributes(false);
+                      setNotice(
+                        `Dosen pembimbing dan dosen penguji berhasil diterapkan ke ${selectedIds.length} mahasiswa terpilih.`,
+                      );
+                    } catch (err) {
+                      setNotice(
+                        err instanceof ApiError
+                          ? err.message
+                          : 'Gagal menerapkan penetapan massal.',
+                      );
+                    }
                   }}
                   className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white hover:bg-[#2457DF]"
                 >
@@ -1104,6 +1288,144 @@ export default function ManajemenMagang() {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+type DosenOption = { id: number; nama: string };
+
+type DosenAutocompleteProps = {
+  id?: string;
+  value: string;
+  selectedId: number | null;
+  options: DosenOption[];
+  placeholder?: string;
+  className?: string;
+  onChange: (value: string, selectedId: number | null) => void;
+};
+
+function DosenAutocomplete({
+  id,
+  value,
+  selectedId,
+  options,
+  placeholder,
+  className,
+  onChange,
+}: DosenAutocompleteProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const filtered = useMemo(() => {
+    const query = value.trim().toLowerCase();
+    if (!query) return [];
+    return options.filter((d) => (d.nama || '').toLowerCase().includes(query));
+  }, [options, value]);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const selectOption = (option: DosenOption) => {
+    onChange(option.nama, option.id);
+    setOpen(false);
+    setActiveIndex(0);
+  };
+
+  return (
+    <div ref={containerRef} className="relative w-full">
+      <input
+        id={id}
+        type="text"
+        value={value}
+        onFocus={() => {
+          if (value.trim().length >= 1) {
+            setOpen(true);
+            setActiveIndex(0);
+          }
+        }}
+        onChange={(event) => {
+          const nextValue = event.target.value;
+          const exact = options.find(
+            (d) => (d.nama || '').toLowerCase() === nextValue.trim().toLowerCase(),
+          );
+          onChange(nextValue, exact ? exact.id : null);
+          setOpen(nextValue.trim().length >= 1);
+          setActiveIndex(0);
+        }}
+        onKeyDown={(event) => {
+          if (!open || filtered.length === 0) {
+            if (event.key === 'Escape') setOpen(false);
+            return;
+          }
+          if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            setActiveIndex((prev) => (prev + 1) % filtered.length);
+          } else if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            setActiveIndex((prev) => (prev - 1 + filtered.length) % filtered.length);
+          } else if (event.key === 'Enter') {
+            event.preventDefault();
+            const chosen = filtered[activeIndex];
+            if (chosen) selectOption(chosen);
+          } else if (event.key === 'Escape') {
+            setOpen(false);
+          }
+        }}
+        placeholder={placeholder}
+        autoComplete="off"
+        role="combobox"
+        aria-expanded={open && value.trim().length >= 1}
+        aria-autocomplete="list"
+        className={`relative z-10 ${className ?? ''}`}
+      />
+
+      {open && value.trim().length >= 1 && (
+        <div
+          role="listbox"
+          className="absolute left-0 right-0 top-full z-[90] mt-1 max-h-48 overflow-y-auto rounded-md border border-[#B8CCFF] bg-white py-1 shadow-lg"
+        >
+          {filtered.length > 0 ? (
+            filtered.map((option, idx) => (
+              <button
+                key={option.id}
+                type="button"
+                role="option"
+                aria-selected={idx === activeIndex}
+                onMouseDown={(event) => {
+                  event.preventDefault();
+                  selectOption(option);
+                }}
+                onMouseEnter={() => setActiveIndex(idx)}
+                className={`flex w-full items-center justify-between px-3 py-2 text-left text-[11px] transition ${
+                  idx === activeIndex
+                    ? 'bg-[#EEF4FF] font-semibold text-[#3569F6]'
+                    : 'text-[#354760] hover:bg-[#F4F7FC]'
+                }`}
+              >
+                <span>{option.nama}</span>
+                {selectedId === option.id && (
+                  <Check size={12} className="shrink-0 text-[#3569F6]" />
+                )}
+              </button>
+            ))
+          ) : (
+            <div className="px-3 py-2.5 text-[11px] text-[#8291A8]">
+              Dosen tidak ditemukan
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

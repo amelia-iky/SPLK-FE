@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   AlertCircle,
   Search,
@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Lock,
 } from 'lucide-react';
+import { pendaftaranService, spdService } from '../../../../services';
 
 interface BookingRow {
   id: number;
@@ -23,48 +24,87 @@ export default function BookingSPD() {
   const [limit, setLimit] = useState<number | 'all'>(10);
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Daftar Dosen Kelompok 34
-  const dosenKelompok = [
-    {
-      id: 'dummy151',
-      nama: 'dummy151 (Dr. I Gede Wirawan, S.Kom., M.T.)',
-      status: 'Belum Booking',
-    },
-    {
-      id: 'dummy409',
-      nama: 'dummy409 (Dr. Putu Ayu Mas, M.Pd.)',
-      status: 'Belum Booking',
-    },
-    {
-      id: 'dummy674',
-      nama: 'dummy674 (Made Sujana, S.Pd., M.Ed.)',
-      status: 'Belum Booking',
-    },
-  ];
-
-  // Daftar Sekolah Kelompok 34
-  const sekolahKelompok = [
-    {
-      id: 'sek-1',
-      nama: 'SD NEGERI 2 KALIBUKBUK',
-      status: 'Belum Dipilih',
-    },
-    {
-      id: 'sek-2',
-      nama: 'SD NEGERI 1 BAKTISERAGA',
-      status: 'Belum Dipilih',
-    },
-  ];
+  const [dosenKelompok, setDosenKelompok] = useState<
+    Array<{ id: string; nama: string; status: string }>
+  >([]);
+  const [sekolahKelompok, setSekolahKelompok] = useState<
+    Array<{ id: string; nama: string; status: string }>
+  >([]);
 
   // Table bookings
-  const [bookingList] = useState<BookingRow[]>([]);
+  const [bookingList, setBookingList] = useState<BookingRow[]>([]);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const [spdRes, daftarRes] = await Promise.all([
+          spdService.list({ limit: 100 }),
+          pendaftaranService.list({ jenis_program: 'asistensi_mengajar', limit: 50 }),
+        ]);
+        const amSpd = spdRes.data.filter(
+          (s) => s.jenis_program === 'asistensi_mengajar',
+        );
+        const targetSpd = amSpd.length > 0 ? amSpd : spdRes.data;
+        setBookingList(
+          targetSpd.map((s) => ({
+            id: s.id,
+            kelompok: s.nama_mahasiswa
+              ? `${s.nama_mahasiswa} (${s.nim_mahasiswa})`
+              : '-',
+            sekolah: s.tujuan || '-',
+            namaDosen: s.nama_dosen || '-',
+            tanggal: s.tanggal_berangkat ? s.tanggal_berangkat.slice(0, 10) : '-',
+            status: s.file_url ? 'Disetujui' : 'Menunggu Penerbitan',
+          })),
+        );
+        const details = await Promise.all(
+          daftarRes.data.slice(0, 10).map((d) =>
+            pendaftaranService.getById(d.id).catch(() => null),
+          ),
+        );
+        const dosenMap = new Map<string, string>();
+        const sekolahMap = new Map<string, string>();
+        details.forEach((d) => {
+          if (d?.dosen_pembimbing) {
+            dosenMap.set(
+              String(d.dosen_pembimbing.id),
+              d.dosen_pembimbing.nama,
+            );
+          }
+          if (d?.tempat_program) {
+            sekolahMap.set(
+              String(d.tempat_program.id),
+              d.tempat_program.nama,
+            );
+          }
+        });
+        setDosenKelompok(
+          Array.from(dosenMap.entries()).map(([id, nama]) => ({
+            id,
+            nama,
+            status: 'Terdaftar',
+          })),
+        );
+        setSekolahKelompok(
+          Array.from(sekolahMap.entries()).map(([id, nama]) => ({
+            id,
+            nama,
+            status: 'Terdaftar',
+          })),
+        );
+      } catch {
+        setBookingList([]);
+      }
+    })();
+  }, []);
 
   const filteredBookings = useMemo(() => {
+    const q = searchTerm.toLowerCase();
     return bookingList.filter(
       (b) =>
-        b.kelompok.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        b.sekolah.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        b.namaDosen.toLowerCase().includes(searchTerm.toLowerCase())
+        (b.kelompok ?? '').toLowerCase().includes(q) ||
+        (b.sekolah ?? '').toLowerCase().includes(q) ||
+        (b.namaDosen ?? '').toLowerCase().includes(q)
     );
   }, [bookingList, searchTerm]);
 
@@ -75,7 +115,7 @@ export default function BookingSPD() {
 
   return (
     <div className="min-h-screen bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* JUDUL HALAMAN (Di Luar Card) */}
         <div className="mb-5">
           <div className="flex items-center gap-2">
@@ -115,7 +155,7 @@ export default function BookingSPD() {
                 </h2>
               </div>
               <span className="rounded-full bg-[#E7F0FC] px-2 py-0.5 text-[9px] font-semibold text-[#3569F6]">
-                3 Dosen
+                {dosenKelompok.length} Dosen
               </span>
             </div>
 
@@ -149,7 +189,7 @@ export default function BookingSPD() {
                 </h2>
               </div>
               <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-semibold text-emerald-700">
-                2 Sekolah
+                {sekolahKelompok.length} Sekolah
               </span>
             </div>
 
@@ -204,7 +244,7 @@ export default function BookingSPD() {
               <button
                 type="button"
                 disabled
-                className="flex h-9 items-center justify-center gap-2 rounded-md border border-[#B8CCFF] bg-slate-100 px-4 text-[11px] font-semibold text-slate-400 cursor-not-allowed"
+                className="flex items-center justify-center rounded-md border border-[#B8CCFF] bg-slate-100 text-slate-400 cursor-not-allowed inline-flex h-8 gap-1.5 whitespace-nowrap px-3 text-[11px] font-semibold"
                 title="Periode booking telah ditutup"
               >
                 <Lock size={14} />

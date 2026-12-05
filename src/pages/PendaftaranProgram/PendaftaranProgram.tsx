@@ -1,38 +1,126 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ClipboardList, X } from 'lucide-react';
 
 import ProgramTable from '../../components/pendaftaran/ProgramTable';
 import type { Program } from '../../components/pendaftaran/ProgramTable';
 import ProgramRegistrationModal from '../../components/pendaftaran/ProgramRegistrationModal';
+import ProfileDropdown from '../../components/layout/profildropdown';
+import { useProfile } from '../../context/useprofile';
+import {
+  ApiError,
+  pendaftaranService,
+  periodeService,
+  tokenStorage,
+} from '../../services';
+import type { JenisProgram, Periode } from '../../types/api';
+
+const PROGRAM_LABELS: Record<JenisProgram, string> = {
+  magang: 'Magang',
+  kkn: 'KKN',
+  asistensi_mengajar: 'Asistensi Mengajar',
+};
 
 export default function PendaftaranProgram() {
   const navigate = useNavigate();
+  const { profile } = useProfile();
 
-  const [programs, setPrograms] = useState<Program[]>([
-    {
-      id: 1,
-      nama: 'Magang',
-      periode: '2026/2027',
-      status: 'Belum Terdaftar',
-    },
-    {
-      id: 2,
-      nama: 'KKN',
-      periode: '2026/2027',
-      status: 'Belum Terdaftar',
-    },
-    {
-      id: 3,
-      nama: 'Asistensi Mengajar',
-      periode: '2026/2027',
-      status: 'Belum Terdaftar',
-    },
-  ]);
-
+  const [programs, setPrograms] = useState<Program[]>([]);
+  const [modalPrograms, setModalPrograms] = useState<Program[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [activePeriods, setActivePeriods] = useState<Record<string, Periode>>({});
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedProgram, setSelectedProgram] = useState('');
   const [message, setMessage] = useState('');
+
+  const loadPrograms = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const [periodeRes, pendaftaranRes] = await Promise.all([
+        periodeService.list({ status: 'aktif' }),
+        pendaftaranService.list(),
+      ]);
+
+      const periodMap: Record<string, Periode> = {};
+      periodeRes.data.forEach((p) => {
+        const label = PROGRAM_LABELS[p.jenis_program];
+        if (label) periodMap[label] = p;
+      });
+      setActivePeriods(periodMap);
+
+      const order: JenisProgram[] = ['magang', 'kkn', 'asistensi_mengajar'];
+
+      const isActiveStatus = (s: string) =>
+        s === 'diajukan' || s === 'disetujui' || s === 'berjalan';
+
+      // Tabel hanya menampilkan program yang memiliki riwayat atau sudah didaftarkan mahasiswa
+      const mappedTable: Program[] = order
+        .filter((jenis) =>
+          pendaftaranRes.data.some(
+            (item) => item.jenis_program === jenis && item.status !== 'ditolak',
+          ),
+        )
+        .map((jenis, idx) => {
+          const label = PROGRAM_LABELS[jenis];
+          const periode = periodMap[label];
+          const activeDaftar = pendaftaranRes.data.find(
+            (item) =>
+              item.jenis_program === jenis && isActiveStatus(item.status),
+          );
+
+          const status: Program['status'] = activeDaftar
+            ? 'Sedang Berlangsung'
+            : 'Riwayat';
+
+          return {
+            id: periode?.id ?? activeDaftar?.id ?? idx + 1,
+            nama: label,
+            periode:
+              periode?.tahun_semester ||
+              activeDaftar?.nama_periode ||
+              '2025/2026 Genap',
+            status,
+          };
+        });
+
+      // Pilihan di Modal Daftar Program mencakup semua program periode aktif yang belum Sedang Berlangsung
+      const mappedModal: Program[] = order
+        .filter((jenis) => {
+          const label = PROGRAM_LABELS[jenis];
+          return Boolean(periodMap[label]);
+        })
+        .map((jenis, idx) => {
+          const label = PROGRAM_LABELS[jenis];
+          const periode = periodMap[label];
+          const activeDaftar = pendaftaranRes.data.find(
+            (item) =>
+              item.jenis_program === jenis && isActiveStatus(item.status),
+          );
+          return {
+            id: periode?.id ?? idx + 1,
+            nama: label,
+            periode: periode?.tahun_semester || '2025/2026 Genap',
+            status: activeDaftar ? 'Sedang Berlangsung' : 'Riwayat',
+          };
+        });
+
+      setPrograms(mappedTable);
+      setModalPrograms(mappedModal);
+    } catch (err) {
+      setMessage(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat daftar program dari server.',
+      );
+      setPrograms([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadPrograms();
+  }, [loadPrograms]);
 
   const activeProgram = programs.find(
     (program) => program.status === 'Sedang Berlangsung',
@@ -47,13 +135,47 @@ export default function PendaftaranProgram() {
     }
 
     if (nama === 'Magang') {
+      localStorage.setItem('active-program', 'magang');
+      sessionStorage.setItem('active-program', 'magang');
+      localStorage.removeItem('program-readonly');
+      sessionStorage.removeItem('program-readonly');
       navigate('/magang/mahasiswa/dashboard');
     } else if (nama === 'KKN') {
+      localStorage.setItem('active-program', 'kkn');
+      sessionStorage.setItem('active-program', 'kkn');
+      localStorage.removeItem('program-readonly');
+      sessionStorage.removeItem('program-readonly');
       navigate('/kkn/mahasiswa/dashboard');
     } else if (nama === 'Asistensi Mengajar') {
+      localStorage.setItem('active-program', 'am');
+      sessionStorage.setItem('active-program', 'am');
+      localStorage.removeItem('program-readonly');
+      sessionStorage.removeItem('program-readonly');
       navigate('/am/mahasiswa/dashboard');
     } else {
       setMessage(`Dashboard program ${nama} belum dihubungkan.`);
+    }
+  }
+
+  function lihatProgram(nama: string) {
+    if (nama === 'Magang') {
+      localStorage.setItem('active-program', 'magang');
+      sessionStorage.setItem('active-program', 'magang');
+      localStorage.setItem('program-readonly', 'true');
+      sessionStorage.setItem('program-readonly', 'true');
+      navigate('/magang/mahasiswa/dashboard');
+    } else if (nama === 'KKN') {
+      localStorage.setItem('active-program', 'kkn');
+      sessionStorage.setItem('active-program', 'kkn');
+      localStorage.setItem('program-readonly', 'true');
+      sessionStorage.setItem('program-readonly', 'true');
+      navigate('/kkn/mahasiswa/dashboard');
+    } else if (nama === 'Asistensi Mengajar') {
+      localStorage.setItem('active-program', 'am');
+      sessionStorage.setItem('active-program', 'am');
+      localStorage.setItem('program-readonly', 'true');
+      sessionStorage.setItem('program-readonly', 'true');
+      navigate('/am/mahasiswa/dashboard');
     }
   }
 
@@ -75,7 +197,7 @@ export default function PendaftaranProgram() {
     setSelectedProgram('');
   }
 
-  function daftarProgram() {
+  async function daftarProgram() {
     if (activeProgram) {
       setMessage(
         `Pendaftaran ditolak. Kamu masih mengikuti program ${activeProgram.nama}.`,
@@ -89,34 +211,41 @@ export default function PendaftaranProgram() {
       return;
     }
 
-    const programDipilih = programs.find(
+    const programDipilih = modalPrograms.find(
       (program) => program.nama === selectedProgram,
     );
 
-    if (!programDipilih || programDipilih.status !== 'Belum Terdaftar') {
+    if (!programDipilih || programDipilih.status === 'Sedang Berlangsung') {
       setMessage('Program yang dipilih tidak tersedia untuk didaftarkan.');
       return;
     }
 
-    setPrograms((current) => {
-      // Validasi ulang agar hanya satu program yang aktif.
-      if (current.some((program) => program.status === 'Sedang Berlangsung')) {
-        return current;
-      }
+    const targetPeriode = activePeriods[selectedProgram];
+    if (!targetPeriode) {
+      setMessage(`Periode aktif untuk program ${selectedProgram} belum tersedia di server.`);
+      tutupModal();
+      return;
+    }
 
-      return current.map((program) =>
-        program.nama === selectedProgram
-          ? { ...program, status: 'Sedang Berlangsung' }
-          : program,
+    try {
+      await pendaftaranService.create(targetPeriode.id);
+      await loadPrograms();
+      setMessage(
+        `Pendaftaran ${selectedProgram} berhasil disimpan. Klik Masuk untuk membuka dashboard.`,
       );
-    });
-
-    setMessage(
-      `Pendaftaran ${selectedProgram} berhasil disimpan. Klik Masuk untuk membuka dashboard.`,
-    );
+    } catch (err) {
+      setMessage(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menyimpan pendaftaran ke server.',
+      );
+    }
 
     tutupModal();
   }
+
+  const displayName =
+    profile.fullName || tokenStorage.getUser()?.username || 'Mahasiswa';
 
   return (
     <div className="min-h-screen bg-[#EEF1FA] font-sans text-[#111827]">
@@ -133,9 +262,7 @@ export default function PendaftaranProgram() {
           </span>
         </div>
 
-        <button type="button" className="text-xs font-medium text-slate-600">
-          AMELIA RIZKY YUNIAR <span className="ml-2">⌄</span>
-        </button>
+        <ProfileDropdown name={displayName.toUpperCase()} />
       </header>
 
       <main className="flex min-h-[calc(100vh-104px)] items-center justify-center px-4 py-10 sm:px-8">
@@ -161,14 +288,14 @@ export default function PendaftaranProgram() {
                   ? `Kamu sedang mengikuti program ${activeProgram.nama}.`
                   : 'Daftar program'
               }
-              className="inline-flex items-center gap-2 rounded-lg bg-[#2453E6] px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:text-sm"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#2453E6] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#2857E4] disabled:cursor-not-allowed disabled:bg-slate-300 sm:text-sm"
             >
               <ClipboardList size={16} />
               {activeProgram ? 'Program Sudah Terdaftar' : 'Daftar Program'}
             </button>
 
             {activeProgram && (
-              <p className="mt-2 text-xs text-slate-500">
+              <p className="mt-2 text-xs text-[#71819B]">
                 Kamu sedang mengikuti {activeProgram.nama}. Program lain tidak
                 dapat didaftarkan selama program ini berlangsung.
               </p>
@@ -192,11 +319,18 @@ export default function PendaftaranProgram() {
             </div>
           )}
 
-          <ProgramTable
-            programs={programs}
-            onSelect={bukaModal}
-            onEnter={masukProgram}
-          />
+          {isLoading ? (
+            <div className="py-8 text-center text-xs text-slate-500">
+              Memuat daftar program...
+            </div>
+          ) : (
+            <ProgramTable
+              programs={programs}
+              onSelect={bukaModal}
+              onEnter={masukProgram}
+              onView={lihatProgram}
+            />
+          )}
         </section>
       </main>
 
@@ -219,7 +353,7 @@ export default function PendaftaranProgram() {
 
       <ProgramRegistrationModal
         open={modalOpen}
-        programs={programs}
+        programs={modalPrograms}
         selectedProgram={selectedProgram}
         onSelectedChange={setSelectedProgram}
         onClose={tutupModal}

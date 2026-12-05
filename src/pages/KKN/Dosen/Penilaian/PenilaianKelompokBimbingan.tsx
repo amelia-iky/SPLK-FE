@@ -1,7 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   FileText,
-  Save,
   CheckCircle2,
   X,
   ChevronLeft,
@@ -9,8 +8,16 @@ import {
   Info,
   Download,
   Users,
+  Check,
 } from 'lucide-react';
-import { INITIAL_MAHASISWA_KKN } from '../components/dosenKKNData';
+import {
+  ApiError,
+  authService,
+  dokumenService,
+  kknService,
+  pendaftaranService,
+  penilaianService,
+} from '../../../../services';
 
 interface AssessmentAspect {
   name: string;
@@ -36,75 +43,126 @@ interface StudentScoreItem {
   scores: number[];
 }
 
-const DEFAULT_BIMBINGAN_STUDENTS: StudentScoreItem[] = [
-  ...INITIAL_MAHASISWA_KKN.map((m) => ({
-    id: m.id,
-    nim: m.nim,
-    nama: m.nama,
-    prodi: m.prodi,
-    fakultas: m.fakultas,
-    statusLaporanIndividu: m.statusLaporanIndividu,
-    fileLaporanUrl: m.fileLaporanUrl,
-    scores: [
-      m.aspek1Format ?? 85,
-      m.aspek2Isi ?? 88,
-      m.aspek3Kerapian ?? 85,
-      m.aspek4Bahasa ?? 85,
-    ],
-  })),
-  {
-    id: 11,
-    nim: '2215101011',
-    nama: 'Kadek Devi Maharani',
-    prodi: 'Sistem Informasi (S1)',
-    fakultas: 'Fakultas Teknik dan Kejuruan',
-    statusLaporanIndividu: 'Sudah Diunggah',
-    scores: [85, 85, 90, 85],
-  },
-  {
-    id: 12,
-    nim: '2214101012',
-    nama: 'Nyoman Tri Antara',
-    prodi: 'Ilmu Hukum (S1)',
-    fakultas: 'Fakultas Hukum dan Ilmu Sosial',
-    statusLaporanIndividu: 'Sudah Diunggah',
-    scores: [80, 85, 85, 80],
-  },
-];
-
 export default function PenilaianKelompokBimbingan() {
   const minScore = 20;
   const maxScore = 100;
   const pageSize = 10; // Tampilkan maksimal 10 mahasiswa per halaman
 
-  // Inisialisasi data mahasiswa dan nilai dari sessionStorage jika ada
-  const [students, setStudents] = useState<StudentScoreItem[]>(() => {
-    try {
-      const cached = sessionStorage.getItem('dosen-kkn-bimbingan-scores');
-      if (cached) {
-        return JSON.parse(cached);
-      }
-    } catch {
-      // Abaikan jika parsing gagal
-    }
-    return DEFAULT_BIMBINGAN_STUDENTS;
-  });
+  const [students, setStudents] = useState<StudentScoreItem[]>([]);
+  const [savedScoresSnapshot, setSavedScoresSnapshot] = useState<string>('[]');
 
-  // Snapshot nilai yang sudah disimpan
-  const [savedScoresSnapshot, setSavedScoresSnapshot] = useState<string>(() =>
-    JSON.stringify(
-      students.map((s) => ({
-        id: s.id,
-        scores: s.scores,
-      }))
-    )
-  );
+  const loadData = useCallback(async () => {
+    try {
+      const [me, klpRes, res] = await Promise.all([
+        authService.getMe().catch(() => null),
+        kknService.admin.listKelompok({ limit: 50 }).catch(() => null),
+        pendaftaranService.list({
+          jenis_program: 'kkn',
+          limit: 100,
+        }),
+      ]);
+
+      const idDosen = me?.profiles?.id_dosen;
+      const kelompokList = klpRes?.data ?? [];
+      const matchedKelompok =
+        (idDosen
+          ? kelompokList.find(
+              (k) =>
+                k.id_dosen === idDosen &&
+                Array.isArray(k.anggota) &&
+                k.anggota.length > 0,
+            )
+          : undefined) ??
+        kelompokList.find(
+          (k) => Array.isArray(k.anggota) && k.anggota.length > 0,
+        );
+
+      const anggotaFromKelompok = matchedKelompok?.anggota ?? [];
+      const pendaftaranIds = new Set(res.data.map((p) => p.id));
+
+      const baseEntries = [
+        ...anggotaFromKelompok.map((a) => ({
+          id: a.id_pendaftaran ?? 0,
+          nim: a.nim,
+          nama: a.nama,
+          prodi: a.prodi || '-',
+          fakultas: a.fakultas || '-',
+        })),
+        ...res.data
+          .filter(
+            (p) => !anggotaFromKelompok.some((a) => a.id_pendaftaran === p.id),
+          )
+          .map((p) => ({
+            id: p.id,
+            nim: p.nim_mahasiswa,
+            nama: p.nama_mahasiswa,
+            prodi: '-',
+            fakultas: '-',
+          })),
+      ];
+
+      const rows = await Promise.all(
+        baseEntries.map(async (entry) => {
+          const hasReg = pendaftaranIds.has(entry.id);
+          const [detail, docs, nilai] = hasReg
+            ? await Promise.all([
+                pendaftaranService.getById(entry.id).catch(() => null),
+                dokumenService.listForPendaftaran(entry.id).catch(() => null),
+                penilaianService.getNilai(entry.id).catch(() => null),
+              ])
+            : [null, null, null];
+          const docLaporan = docs?.data.find((d) =>
+            d.jenis_dokumen.toLowerCase().includes('laporan'),
+          );
+          const nilaiItems = Array.isArray(nilai?.items) ? nilai.items : [];
+          const pembimbingNilai = nilaiItems.filter(
+            (n) => n.role_penilai === 'dosen_pembimbing',
+          );
+          return {
+            id: entry.id,
+            nim: detail?.mahasiswa.nim || entry.nim,
+            nama: detail?.mahasiswa.nama || entry.nama,
+            prodi: detail?.mahasiswa.prodi || entry.prodi,
+            fakultas: entry.fakultas,
+            statusLaporanIndividu: docLaporan
+              ? 'Sudah Diunggah'
+              : 'Belum Diunggah',
+            fileLaporanUrl: docLaporan?.nama_file,
+            scores: [
+              pembimbingNilai[0]?.nilai ?? 0,
+              pembimbingNilai[1]?.nilai ?? 0,
+              pembimbingNilai[2]?.nilai ?? 0,
+              pembimbingNilai[3]?.nilai ?? 0,
+            ],
+          } as StudentScoreItem;
+        }),
+      );
+      setStudents(rows);
+      setSavedScoresSnapshot(
+        JSON.stringify(rows.map((s) => ({ id: s.id, scores: s.scores }))),
+      );
+    } catch {
+      setStudents([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) return loadData();
+    });
+    return () => {
+      active = false;
+    };
+  }, [loadData]);
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
 
   // Modal Preview Laporan
-  const [previewLaporan, setPreviewLaporan] = useState<StudentScoreItem | null>(null);
+  const [previewLaporan, setPreviewLaporan] = useState<StudentScoreItem | null>(
+    null,
+  );
 
   // Modal Notifikasi Sukses / Perhatian
   const [notification, setNotification] = useState<string | null>(null);
@@ -114,12 +172,16 @@ export default function PenilaianKelompokBimbingan() {
     students.map((s) => ({
       id: s.id,
       scores: s.scores,
-    }))
+    })),
   );
   const hasUnsavedChanges = currentSnapshot !== savedScoresSnapshot;
 
   // Update nilai aspek pada baris mahasiswa secara langsung (tetap tersimpan saat pindah halaman)
-  const handleUpdateScore = (studentId: number, aspectIndex: number, value: string) => {
+  const handleUpdateScore = (
+    studentId: number,
+    aspectIndex: number,
+    value: string,
+  ) => {
     if (value !== '' && !/^\d{1,3}$/.test(value)) return;
     if (value !== '' && Number(value) > maxScore) return;
 
@@ -127,45 +189,58 @@ export default function PenilaianKelompokBimbingan() {
       prev.map((s) => {
         if (s.id !== studentId) return s;
         const newScores = [...s.scores];
-        newScores[aspectIndex] = value === '' ? ('' as unknown as number) : Number(value);
+        newScores[aspectIndex] =
+          value === '' ? ('' as unknown as number) : Number(value);
         return { ...s, scores: newScores };
-      })
+      }),
     );
   };
 
-  // Simpan nilai mahasiswa (tidak mereset ke nol dan disimpan ke sessionStorage)
-  const handleSaveScores = () => {
+  // Simpan nilai mahasiswa ke backend
+  const handleSaveScores = async () => {
     const hasInvalid = students.some((s) =>
       s.scores.some(
         (sc) =>
           sc === ('' as unknown as number) ||
           !Number.isFinite(sc) ||
           sc < minScore ||
-          sc > maxScore
-      )
+          sc > maxScore,
+      ),
     );
 
     if (hasInvalid) {
-      setNotification(`Periksa kembali nilai. Masukkan angka antara ${minScore}–${maxScore} pada setiap kolom aspek penilaian.`);
+      setNotification(
+        `Periksa kembali nilai. Masukkan angka antara ${minScore}–${maxScore} pada setiap kolom aspek penilaian.`,
+      );
       return;
     }
 
     try {
-      sessionStorage.setItem('dosen-kkn-bimbingan-scores', JSON.stringify(students));
-    } catch {
-      // Abaikan jika storage penuh
+      for (const s of students) {
+        const formRes = await penilaianService
+          .getFormPenilaian(s.id)
+          .catch(() => null);
+        if (!formRes || formRes.items.length === 0) continue;
+        const avg =
+          s.scores.reduce((acc, v) => acc + v, 0) / (s.scores.length || 1);
+        await penilaianService.submitPenilaian(s.id, {
+          items: formRes.items.map((inst, idx) => ({
+            id_instrumen: inst.id_instrumen,
+            nilai: s.scores[idx] ?? Math.round(avg),
+          })),
+        });
+      }
+      await loadData();
+      setNotification(
+        'Penilaian kelompok bimbingan berhasil disimpan ke server.',
+      );
+    } catch (err) {
+      setNotification(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menyimpan penilaian kelompok bimbingan.',
+      );
     }
-
-    setSavedScoresSnapshot(
-      JSON.stringify(
-        students.map((s) => ({
-          id: s.id,
-          scores: s.scores,
-        }))
-      )
-    );
-
-    setNotification('Penilaian kelompok bimbingan berhasil disimpan.');
   };
 
   // Hitung pagination: maksimal 10 mahasiswa per halaman
@@ -178,14 +253,15 @@ export default function PenilaianKelompokBimbingan() {
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px] space-y-5">
+      <div className="w-full space-y-5">
         {/* 1. JUDUL HALAMAN */}
         <div>
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
             Penilaian Kelompok Bimbingan KKN
           </h1>
           <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
-            Evaluasi penilaian laporan akhir individu mahasiswa kelompok KKN bimbingan dosen di Desa Bakas.
+            Evaluasi penilaian laporan akhir individu mahasiswa kelompok KKN
+            bimbingan dosen di Desa Bakas.
           </p>
         </div>
 
@@ -202,7 +278,9 @@ export default function PenilaianKelompokBimbingan() {
               </h2>
 
               <p className="mt-1 text-[11px] leading-5 text-[#71819B]">
-                Masukkan nilai pada setiap aspek penilaian langsung pada baris mahasiswa. Nilai harus berada dalam rentang {minScore}–{maxScore} untuk masing-masing aspek.
+                Masukkan nilai pada setiap aspek penilaian langsung pada baris
+                mahasiswa. Nilai harus berada dalam rentang {minScore}–
+                {maxScore} untuk masing-masing aspek.
               </p>
 
               <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -279,7 +357,9 @@ export default function PenilaianKelompokBimbingan() {
                       key={aspect.name}
                       className="w-24 px-2 py-3 text-center text-[9px] font-bold text-[#52627A]"
                     >
-                      <span className="block">{aspect.name.toUpperCase()} ({aspect.weight}%)</span>
+                      <span className="block">
+                        {aspect.name.toUpperCase()} ({aspect.weight}%)
+                      </span>
                       <span className="mt-0.5 block text-[8px] font-normal text-[#71819B]">
                         {aspect.description.toUpperCase()}
                       </span>
@@ -336,15 +416,21 @@ export default function PenilaianKelompokBimbingan() {
 
                         {/* 5. LAPORAN INDIVIDU (LANGSUNG TAMPILKAN TAUTAN/ICON BERKAS LAPORAN) */}
                         <td className="px-3.5 py-3.5 text-center">
-                          {student.statusLaporanIndividu === 'Sudah Diunggah' ? (
+                          {student.statusLaporanIndividu ===
+                          'Sudah Diunggah' ? (
                             <button
                               type="button"
                               onClick={() => setPreviewLaporan(student)}
                               className="inline-flex max-w-[150px] items-center gap-1.5 rounded-md border border-[#B8CCFF] bg-[#EEF4FF] px-2.5 py-1 text-[10px] font-semibold text-[#3569F6] transition hover:bg-blue-100"
                               title={`Buka file berkas laporan ${student.nama}`}
                             >
-                              <FileText size={12} className="shrink-0 text-[#3569F6]" />
-                              <span className="truncate">Laporan_{student.nim}.pdf</span>
+                              <FileText
+                                size={12}
+                                className="shrink-0 text-[#3569F6]"
+                              />
+                              <span className="truncate">
+                                Laporan_{student.nim}.pdf
+                              </span>
                             </button>
                           ) : (
                             <span className="text-[10px] italic text-[#91A0B5]">
@@ -355,23 +441,26 @@ export default function PenilaianKelompokBimbingan() {
 
                         {/* 6 s.d 9. ASPEK 1, ASPEK 2, ASPEK 3, ASPEK 4 INPUT NILAI LANGSUNG */}
                         {BIMBINGAN_ASPECTS.map((aspect, aspectIndex) => (
-                          <td key={aspect.name} className="px-2 py-3.5 text-center">
+                          <td
+                            key={aspect.name}
+                            className="px-2 py-3.5 text-center"
+                          >
                             <input
                               type="number"
                               min={minScore}
                               max={maxScore}
                               step={1}
                               value={student.scores[aspectIndex] ?? ''}
+                              placeholder="0"
                               aria-label={`Nilai ${aspect.name} untuk ${student.nama}`}
                               onChange={(e) =>
                                 handleUpdateScore(
                                   student.id,
                                   aspectIndex,
-                                  e.target.value
+                                  e.target.value,
                                 )
                               }
                               className="h-8 w-[58px] rounded-md border border-[#B8CCFF] bg-white px-1.5 text-center text-[11px] font-semibold text-[#273750] outline-none transition focus:border-[#3569F6]"
-                              placeholder="20-100"
                             />
                           </td>
                         ))}
@@ -387,14 +476,19 @@ export default function PenilaianKelompokBimbingan() {
           <div className="flex flex-col gap-3 border-t border-[#E8EEF7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
             <p className="text-[10px] text-[#8291A8]">
               <Info size={12} className="mr-1 inline-block text-[#3569F6]" />
-              Menampilkan {students.length > 0 ? (safePage - 1) * pageSize + 1 : 0}–{Math.min(safePage * pageSize, students.length)} dari {students.length} mahasiswa bimbingan.
+              Menampilkan{' '}
+              {students.length > 0 ? (safePage - 1) * pageSize + 1 : 0}–
+              {Math.min(safePage * pageSize, students.length)} dari{' '}
+              {students.length} mahasiswa bimbingan.
             </p>
 
             <div className="flex items-center justify-between gap-4 sm:justify-end">
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => setCurrentPage((current) => Math.max(1, current - 1))}
+                  onClick={() =>
+                    setCurrentPage((current) => Math.max(1, current - 1))
+                  }
                   disabled={safePage === 1}
                   aria-label="Halaman sebelumnya"
                   className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:opacity-40"
@@ -408,7 +502,11 @@ export default function PenilaianKelompokBimbingan() {
 
                 <button
                   type="button"
-                  onClick={() => setCurrentPage((current) => Math.min(totalPages, current + 1))}
+                  onClick={() =>
+                    setCurrentPage((current) =>
+                      Math.min(totalPages, current + 1),
+                    )
+                  }
                   disabled={safePage === totalPages}
                   aria-label="Halaman berikutnya"
                   className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:opacity-40"
@@ -421,9 +519,9 @@ export default function PenilaianKelompokBimbingan() {
               <button
                 type="button"
                 onClick={handleSaveScores}
-                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white shadow-xs transition hover:bg-[#2857E4]"
+                className="inline-flex h-9 items-center justify-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white shadow-xs transition hover:bg-[#2857E4] gap-1.5"
               >
-                <Save size={13} />
+                <Check size={14} />
                 Simpan Penilaian
               </button>
             </div>
@@ -433,7 +531,8 @@ export default function PenilaianKelompokBimbingan() {
         {/* PERINGATAN PERUBAHAN BELUM DISIMPAN */}
         {hasUnsavedChanges && (
           <p className="text-[11px] font-medium text-amber-600">
-            Ada perubahan nilai yang belum disimpan. Klik tombol "Simpan Penilaian" untuk menyimpan perubahan.
+            Ada perubahan nilai yang belum disimpan. Klik tombol "Simpan
+            Penilaian" untuk menyimpan perubahan.
           </p>
         )}
 
@@ -451,13 +550,18 @@ export default function PenilaianKelompokBimbingan() {
               className="max-h-[94vh] w-full max-w-[560px] overflow-y-auto rounded-lg border border-[#DCE5F1] bg-white shadow-2xl"
             >
               <div className="sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-4 py-3.5 sm:px-5">
-                <div>
-                  <h2 className="text-[13px] font-bold text-[#172943]">
-                    Berkas Laporan Akhir Individu
-                  </h2>
-                  <p className="mt-1 text-[10px] text-[#8291A8]">
-                    {previewLaporan.nama} ({previewLaporan.nim})
-                  </p>
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    <Info size={17} />
+                  </div>
+                  <div>
+                    <h2 className="text-[13px] font-bold text-[#172943]">
+                      Berkas Laporan Akhir Individu
+                    </h2>
+                    <p className="mt-1 text-[10px] text-[#8291A8]">
+                      {previewLaporan.nama} ({previewLaporan.nim})
+                    </p>
+                  </div>
                 </div>
 
                 <button
@@ -474,34 +578,48 @@ export default function PenilaianKelompokBimbingan() {
                 <div className="rounded-md border border-[#E8EEF7] bg-[#F8FAFD] p-3.5 space-y-1.5 text-[10px] text-[#71819B]">
                   <div className="flex justify-between">
                     <span>Nama Mahasiswa:</span>
-                    <span className="font-bold text-[#172943]">{previewLaporan.nama}</span>
+                    <span className="font-bold text-[#172943]">
+                      {previewLaporan.nama}
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span>NIM:</span>
-                    <span className="font-bold text-[#3569F6]">{previewLaporan.nim}</span>
+                    <span className="font-bold text-[#3569F6]">
+                      {previewLaporan.nim}
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Program Studi:</span>
-                    <span className="font-semibold text-[#172943]">{previewLaporan.prodi}</span>
+                    <span className="font-semibold text-[#172943]">
+                      {previewLaporan.prodi}
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Status Kelengkapan:</span>
-                    <span className="font-semibold text-emerald-600">Telah Diunggah (PDF)</span>
+                    <span className="font-semibold text-emerald-600">
+                      Telah Diunggah (PDF)
+                    </span>
                   </div>
                 </div>
 
                 <div className="rounded-xl border border-dashed border-[#B8CCFF] bg-[#F8FAFD] p-6 text-center">
                   <FileText size={32} className="mx-auto text-[#3569F6]" />
-                  <p className="mt-2 text-[11px] font-bold text-[#172943]">Laporan_Akhir_KKN_{previewLaporan.nim}.pdf</p>
-                  <p className="text-[10px] text-[#71819B]">Dokumen laporan akhir individu mahasiswa bimbingan KKN.</p>
+                  <p className="mt-2 text-[11px] font-bold text-[#172943]">
+                    Laporan_Akhir_KKN_{previewLaporan.nim}.pdf
+                  </p>
+                  <p className="text-[10px] text-[#71819B]">
+                    Dokumen laporan akhir individu mahasiswa bimbingan KKN.
+                  </p>
                 </div>
               </div>
 
               <div className="flex justify-between border-t border-[#E8EEF7] bg-white px-4 py-3.5 sm:px-5">
                 <button
                   type="button"
-                  onClick={() => alert(`Mengunduh file laporan ${previewLaporan.nama}...`)}
-                  className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-3.5 text-[10px] font-semibold text-white shadow-sm transition hover:bg-blue-700"
+                  onClick={() =>
+                    alert(`Mengunduh file laporan ${previewLaporan.nama}...`)
+                  }
+                  className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-3.5 text-[10px] font-semibold text-white shadow-sm transition hover:bg-[#2857E4]"
                 >
                   <Download size={13} />
                   Unduh Berkas PDF
@@ -527,10 +645,11 @@ export default function PenilaianKelompokBimbingan() {
               className="w-full max-w-sm overflow-hidden rounded-xl border border-[#DCE5F1] bg-white p-5 shadow-2xl"
             >
               <div
-                className={`mx-auto flex h-11 w-11 items-center justify-center rounded-full ${notification.includes('berhasil')
-                  ? 'bg-emerald-50 text-emerald-600'
-                  : 'bg-amber-50 text-amber-600'
-                  }`}
+                className={`mx-auto flex h-11 w-11 items-center justify-center rounded-full ${
+                  notification.includes('berhasil')
+                    ? 'bg-emerald-50 text-emerald-600'
+                    : 'bg-amber-50 text-amber-600'
+                }`}
               >
                 {notification.includes('berhasil') ? (
                   <CheckCircle2 size={24} />

@@ -156,17 +156,10 @@ export default function DosenSidebar({ isOpen = true }: DosenSidebarProps) {
             (item.id === 'dokumen' && currentPath.includes('/dokumen')) ||
             (item.id === 'jurnal-harian' &&
               currentPath.includes('/jurnal-harian')) ||
-            (item.id === 'logbook' &&
-              (currentPath === '/magang/dosen/logbook' ||
-                currentPath.startsWith('/magang/dosen/logbook/') ||
-                currentPath === '/dosen/logbook' ||
-                currentPath.startsWith('/dosen/logbook/'))) ||
-            (item.id === 'bimbingan' &&
-              (currentPath === '/magang/dosen/bimbingan' ||
-                currentPath.startsWith('/magang/dosen/bimbingan/') ||
-                currentPath === '/dosen/bimbingan' ||
-                currentPath.startsWith('/dosen/bimbingan/') ||
-                currentPath.includes('/logbook-bimbingan')));
+            (item.id === 'logbook-bimbingan' &&
+              (currentPath.includes('/logbook-bimbingan') ||
+                currentPath.includes('/logbook') ||
+                currentPath.includes('/bimbingan')));
 
           return (
             <Link

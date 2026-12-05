@@ -138,7 +138,7 @@ export default function DataSekolahAM() {
     <div className="space-y-5">
       {/* JUDUL HALAMAN */}
       <div>
-        <h1 className="text-[20px] font-bold text-[#263957]">Data Sekolah</h1>
+        <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943] text-[#263957]">Data Sekolah</h1>
         <p className="mt-1 text-[11px] text-[#8291A8]">
           Kelola data sekolah yang menjadi lokasi pelaksanaan Asistensi
           Mengajar.
@@ -161,14 +161,14 @@ export default function DataSekolahAM() {
           <div className="relative w-full lg:max-w-[400px]">
             <Search
               size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8291A8]"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8EA3C0]"
             />
             <input
               type="text"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Cari nama sekolah, kecamatan, atau kabupaten..."
-              className="h-10 w-full rounded-md border border-[#B8CCFF] bg-[#F4F7FC] pl-10 pr-3 text-[11px] text-[#263957] outline-none transition placeholder:text-[#91A0B5] focus:border-[#3569F6] focus:bg-white"
+              className="h-10 w-full rounded-md border border-[#B8CCFF] bg-[#E7F0FC] pl-10 pr-3 text-[11px] text-[#34445E] outline-none transition placeholder:text-[#91A4BF] focus:border-[#3569F6] focus:bg-white"
             />
           </div>
 

@@ -1,19 +1,12 @@
-import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
-import {
-  Search,
-  RefreshCw,
-  Upload,
-  ChevronLeft,
-  ChevronRight,
-  ArrowUpDown,
-  Check,
-  X,
-  Pencil,
-  Trash2,
-} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
+import { Search, RefreshCw, Upload, ChevronLeft, ChevronRight, ArrowUpDown, Check, X, Pencil, Trash2 } from 'lucide-react';
+import { ApiError, spdService } from '../../../../services';
+import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
 
 type SPDItem = {
   id: number;
+  idDosen?: number;
+  idPesertaProgram?: number;
   tahunSemester: string;
   tanggal: string;
   nomorSPD: string;
@@ -21,38 +14,6 @@ type SPDItem = {
   nip: string;
   uraian: string;
 };
-
-const STORAGE_KEY = 'spd-magang-data';
-
-const initialData: SPDItem[] = [
-  {
-    id: 1,
-    tahunSemester: '2026/2027 Ganjil',
-    tanggal: '2026-08-24 s.d. 2026-08-28',
-    nomorSPD: 'SPD/MAGANG/001/2026',
-    nama: 'Dr. I Gede Wirawan, S.Kom., M.T.',
-    nip: '198104152008121002',
-    uraian: 'Monitoring Pelaksanaan Magang Mahasiswa di PT Telkom Bali',
-  },
-  {
-    id: 2,
-    tahunSemester: '2026/2027 Ganjil',
-    tanggal: '2026-09-01 s.d. 2026-09-05',
-    nomorSPD: 'SPD/MAGANG/002/2026',
-    nama: 'Kadek Surya Kencana, S.Kom., M.Cs.',
-    nip: '198506202010121004',
-    uraian: 'Kunjungan Lapangan dan Koordinasi Mitra Magang Industri',
-  },
-  {
-    id: 3,
-    tahunSemester: '2025/2026 Genap',
-    tanggal: '2026-03-10 s.d. 2026-03-14',
-    nomorSPD: 'SPD/MAGANG/003/2026',
-    nama: 'Ni Luh Putu Ning Septiani, M.T.',
-    nip: '198802112014042001',
-    uraian: 'Evaluasi Tengah Periode Magang Mandiri Mahasiswa',
-  },
-];
 
 const tahunSemesterOptions = [
   '2026/2027 Ganjil',
@@ -64,18 +25,8 @@ const inputClass =
   'mt-1.5 h-10 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[11px] font-normal text-[#354760] outline-none transition focus:border-blue-400';
 
 export default function SPDMagang() {
-  const [data, setData] = useState<SPDItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch (e) {
-      console.error(e);
-    }
-    return initialData;
-  });
+  const [data, setData] = useState<SPDItem[]>([]);
+  const [pendingDeleteAction, setPendingDeleteAction] = useState<(() => void | Promise<void>) | null>(null);
 
   const [tahunSemester, setTahunSemester] = useState('Semua Semester');
   const [search, setSearch] = useState('');
@@ -102,13 +53,47 @@ export default function SPDMagang() {
     uraian: '',
   });
 
-  useEffect(() => {
+  const fetchSPD = useCallback(async (notifyOnDone = false) => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    } catch (e) {
-      console.error(e);
+      const res = await spdService.list({ limit: 100 });
+      setData(
+        res.data
+          .filter((s) => s.jenis_program === 'magang')
+          .map((s) => ({
+            id: s.id,
+            idDosen: s.id_dosen,
+            idPesertaProgram: s.id_peserta_program,
+            tahunSemester: s.tanggal_berangkat.slice(0, 4),
+            tanggal:
+              s.tanggal_kembali && s.tanggal_kembali !== s.tanggal_berangkat
+                ? `${s.tanggal_berangkat} s.d. ${s.tanggal_kembali}`
+                : s.tanggal_berangkat,
+            nomorSPD: `SPD/${s.id}/${s.tanggal_berangkat.slice(0, 4)}`,
+            nama: s.nama_dosen,
+            nip: s.nip_dosen,
+            uraian: s.tujuan,
+          })),
+      );
+      if (notifyOnDone) {
+        setNotice({
+          title: 'Sinkronisasi berhasil',
+          message: 'Data SPD Magang berhasil disinkronkan dari server.',
+        });
+      }
+    } catch (err) {
+      setNotice({
+        title: 'Gagal memuat SPD',
+        message:
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal memuat data SPD dari server.',
+      });
     }
-  }, [data]);
+  }, []);
+
+  useEffect(() => {
+    void fetchSPD(false);
+  }, [fetchSPD]);
 
   useEffect(() => {
     if (!notice) return;
@@ -151,10 +136,7 @@ export default function SPDMagang() {
   function syncData() {
     setSearch('');
     setPage(1);
-    setNotice({
-      title: 'Sinkronisasi berhasil',
-      message: 'Data SPD Magang berhasil disinkronkan.',
-    });
+    void fetchSPD(true);
   }
 
   function importData(event: ChangeEvent<HTMLInputElement>) {
@@ -262,7 +244,7 @@ export default function SPDMagang() {
     });
   }
 
-  function simpanEdit(e: FormEvent<HTMLFormElement>) {
+  async function simpanEdit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!editingItem) return;
 
@@ -271,35 +253,51 @@ export default function SPDMagang() {
       return;
     }
 
-    const tanggalStr =
-      formEdit.tanggalSelesai && formEdit.tanggalSelesai !== formEdit.tanggalMulai
-        ? `${formEdit.tanggalMulai} s.d. ${formEdit.tanggalSelesai}`
-        : formEdit.tanggalMulai;
-
-    const updated: SPDItem = {
-      ...editingItem,
-      tahunSemester: formEdit.tahunSemester,
-      tanggal: tanggalStr,
-      nomorSPD: formEdit.nomorSPD.trim(),
-      nama: formEdit.nama.trim(),
-      nip: formEdit.nip.trim(),
-      uraian: formEdit.uraian.trim(),
-    };
-
-    setData((prev) => prev.map((item) => (item.id === editingItem.id ? updated : item)));
-    setEditingItem(null);
-    setNotice({
-      title: 'Perubahan berhasil disimpan',
-      message: 'Data SPD berhasil diperbarui.',
-    });
+    try {
+      await spdService.update(editingItem.id, {
+        id_dosen: editingItem.idDosen || 1,
+        id_peserta_program: editingItem.idPesertaProgram || 1,
+        tujuan: formEdit.uraian.trim(),
+        tanggal_berangkat: formEdit.tanggalMulai,
+        tanggal_kembali: formEdit.tanggalSelesai || formEdit.tanggalMulai,
+      });
+      await fetchSPD(false);
+      setEditingItem(null);
+      setNotice({
+        title: 'Perubahan berhasil disimpan',
+        message: 'Data SPD berhasil diperbarui di server.',
+      });
+    } catch (err) {
+      setNotice({
+        title: 'Gagal menyimpan SPD',
+        message:
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal memperbarui data SPD di server.',
+      });
+    }
   }
 
-  function hapusData(item: SPDItem) {
-    if (window.confirm(`Yakin ingin menghapus data SPD untuk ${item.nama}?`)) {
-      setData((prev) => prev.filter((d) => d.id !== item.id));
+  async function hapusData(item: SPDItem) {
+    setPendingDeleteAction(() => () => executeHapusData(item));
+    return;
+  }
+
+  async function executeHapusData(item: SPDItem) {
+    try {
+      await spdService.delete(item.id);
+      await fetchSPD(false);
       setNotice({
         title: 'Data berhasil dihapus',
-        message: 'Data SPD telah dihapus dari tabel.',
+        message: 'Data SPD telah dihapus dari server.',
+      });
+    } catch (err) {
+      setNotice({
+        title: 'Gagal menghapus SPD',
+        message:
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal menghapus data SPD dari server.',
       });
     }
   }
@@ -342,7 +340,7 @@ export default function SPDMagang() {
         </div>
       )}
 
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         <div className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
             Surat Perjalanan Dinas Magang
@@ -363,7 +361,7 @@ export default function SPDMagang() {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <label className="inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-md bg-[#3569F6] px-3 text-[11px] font-semibold text-white transition hover:bg-blue-700">
+              <label className="inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-md bg-[#3569F6] px-3 text-[11px] font-semibold text-white transition hover:bg-[#2857E4]">
                 <Upload size={14} />
                 Impor Data SPD
                 <input
@@ -720,14 +718,29 @@ export default function SPDMagang() {
               </button>
               <button
                 type="submit"
-                className="h-9 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white hover:bg-blue-700"
+                className="inline-flex h-9 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white hover:bg-[#2857E4] items-center justify-center gap-1.5"
               >
+                <Check size={14} />
                 Simpan Perubahan
               </button>
             </div>
           </form>
         </div>
       )}
+
+      <DeleteConfirmModal
+        isOpen={pendingDeleteAction !== null}
+        title="Konfirmasi Hapus"
+        description="Apakah Anda yakin ingin menghapus data ini?"
+        confirmLabel="Hapus"
+        cancelLabel="Batal"
+        onClose={() => setPendingDeleteAction(null)}
+        onConfirm={() => {
+          const action = pendingDeleteAction;
+          setPendingDeleteAction(null);
+          if (action) void action();
+        }}
+      />
     </div>
   );
 }

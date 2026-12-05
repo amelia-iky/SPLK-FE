@@ -1,5 +1,5 @@
+import { useEffect, useState, type ElementType } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { ElementType } from 'react';
 import {
   Users,
   School,
@@ -12,8 +12,14 @@ import {
   History,
   Clock3,
   ArrowRight,
-  LayoutDashboard,
 } from 'lucide-react';
+import {
+  dashboardService,
+  pengumumanService,
+  penilaianService,
+  periodeService,
+  tempatService,
+} from '../../../../services';
 
 type StatCardProps = {
   title: string;
@@ -39,18 +45,6 @@ type PengumumanAM = {
   tanggal: string;
 };
 
-// DATA DUMMY PENGGUNA
-const dataPengguna = [
-  { id: 1, nama: 'Administrator', role: 'Admin' },
-  { id: 2, nama: 'Admin AM', role: 'Admin' },
-  { id: 3, nama: 'Amelia Rizky', role: 'Mahasiswa' },
-  { id: 4, nama: 'Gede Arya', role: 'Mahasiswa' },
-  { id: 5, nama: 'Ni Luh Putu', role: 'Dosen' },
-  { id: 6, nama: 'I Made Arya', role: 'Dosen' },
-  { id: 7, nama: 'I Made Sujana', role: 'Guru' },
-  { id: 8, nama: 'I Ketut Suardika', role: 'Guru' },
-];
-
 // DATA DUMMY SEKOLAH
 const dataSekolah = [
   { id: 1, nama: 'SMA Negeri 1 Singaraja', status: 'Aktif' },
@@ -58,94 +52,6 @@ const dataSekolah = [
   { id: 3, nama: 'SMK Negeri 1 Sukasada', status: 'Aktif' },
   { id: 4, nama: 'SMP Negeri 1 Banjar', status: 'Nonaktif' },
   { id: 5, nama: 'SMA Negeri 1 Seririt', status: 'Aktif' },
-];
-
-// DATA DUMMY PERIODE
-const dataPeriode = [
-  {
-    id: 1,
-    nama: 'Asistensi Mengajar Semester Ganjil 2026/2027',
-    status: 'Aktif',
-  },
-  {
-    id: 2,
-    nama: 'Asistensi Mengajar Semester Genap 2025/2026',
-    status: 'Selesai',
-  },
-  {
-    id: 3,
-    nama: 'Asistensi Mengajar Semester Ganjil 2025/2026',
-    status: 'Selesai',
-  },
-];
-
-// DATA DUMMY INSTRUMEN
-const dataInstrumen = [
-  { id: 1, nama: 'Instrumen Penilaian Dosen Pembimbing' },
-  { id: 2, nama: 'Instrumen Penilaian Guru Pamong' },
-  { id: 3, nama: 'Instrumen Penilaian Pelaksanaan AM' },
-];
-
-// DATA DUMMY PENGUMUMAN
-const dataPengumuman: PengumumanAM[] = [
-  {
-    id: 1,
-    judul: 'Informasi Pelaksanaan Asistensi Mengajar',
-    status: 'Publikasi',
-    tanggal: '2026-11-10',
-  },
-  {
-    id: 2,
-    judul: 'Pengumpulan Laporan Kegiatan Asistensi Mengajar',
-    status: 'Publikasi',
-    tanggal: '2026-11-09',
-  },
-  {
-    id: 3,
-    judul: 'Jadwal Pembekalan Peserta Asistensi Mengajar',
-    status: 'Draft',
-    tanggal: '2026-11-08',
-  },
-];
-
-// DATA DUMMY AKTIVITAS
-const aktivitasAM: AktivitasAM[] = [
-  {
-    id: 1,
-    judul: 'Pembaruan data sekolah',
-    deskripsi: 'Data SMA Negeri 1 Singaraja berhasil diperbarui.',
-    pengguna: 'Admin AM',
-    waktu: '2026-11-11T09:30:00',
-  },
-  {
-    id: 2,
-    judul: 'Penambahan pengumuman',
-    deskripsi:
-      'Pengumuman informasi pelaksanaan Asistensi Mengajar ditambahkan.',
-    pengguna: 'Admin AM',
-    waktu: '2026-11-10T14:20:00',
-  },
-  {
-    id: 3,
-    judul: 'Pembaruan periode AM',
-    deskripsi: 'Informasi periode Asistensi Mengajar berhasil diperbarui.',
-    pengguna: 'Admin AM',
-    waktu: '2026-11-10T10:15:00',
-  },
-  {
-    id: 4,
-    judul: 'Penambahan instrumen penilaian',
-    deskripsi: 'Instrumen penilaian baru berhasil ditambahkan.',
-    pengguna: 'Admin AM',
-    waktu: '2026-11-09T13:00:00',
-  },
-  {
-    id: 5,
-    judul: 'Pembaruan data pengguna',
-    deskripsi: 'Data pengguna berhasil diperbarui.',
-    pengguna: 'Admin AM',
-    waktu: '2026-11-08T08:45:00',
-  },
 ];
 
 // KOMPONEN KARTU STATISTIK
@@ -235,57 +141,111 @@ function formatShortDate(value: string) {
 export default function Dashboard() {
   const navigate = useNavigate();
 
-  // STATISTIK PENGGUNA
-  const totalPengguna = dataPengguna.length;
-  const totalAdmin = dataPengguna.filter(
-    (item) => item.role === 'Admin',
-  ).length;
-  const totalMahasiswa = dataPengguna.filter(
-    (item) => item.role === 'Mahasiswa',
-  ).length;
-  const totalDosen = dataPengguna.filter(
-    (item) => item.role === 'Dosen',
-  ).length;
-  const totalGuru = dataPengguna.filter((item) => item.role === 'Guru').length;
+  const [totalPengguna, setTotalPengguna] = useState(0);
+  const [totalAdmin, setTotalAdmin] = useState(0);
+  const [totalMahasiswa, setTotalMahasiswa] = useState(0);
+  const [totalDosen, setTotalDosen] = useState(0);
+  const [totalGuru, setTotalGuru] = useState(0);
+  const [totalSekolah, setTotalSekolah] = useState(0);
+  const [sekolahAktif, setSekolahAktif] = useState(0);
+  const [totalPeriode, setTotalPeriode] = useState(0);
+  const [periodeAktif, setPeriodeAktif] = useState(0);
+  const [totalInstrumen, setTotalInstrumen] = useState(0);
+  const [totalPublikasi, setTotalPublikasi] = useState(0);
+  const [recentActivities] = useState<AktivitasAM[]>([]);
+  const [recentAnnouncements, setRecentAnnouncements] = useState<
+    PengumumanAM[]
+  >([]);
 
-  // STATISTIK SEKOLAH
-  const totalSekolah = dataSekolah.length;
-  const sekolahAktif = dataSekolah.filter(
-    (item) => item.status === 'Aktif',
-  ).length;
+  useEffect(() => {
+    void (async () => {
+      try {
+        const [stats, tempatRes, periodeRes, pengumumanRes, instrumenRes] =
+          await Promise.all([
+            dashboardService.getStats().catch(() => null),
+            tempatService
+              .list({ jenis_program: 'asistensi_mengajar', limit: 100 })
+              .catch(() => null),
+            periodeService
+              .list({ jenis_program: 'asistensi_mengajar', limit: 50 })
+              .catch(() => null),
+            pengumumanService.list({ limit: 20 }).catch(() => null),
+            penilaianService.admin
+              .listInstrumen('asistensi_mengajar')
+              .catch(() => null),
+          ]);
 
-  // STATISTIK PERIODE
-  const totalPeriode = dataPeriode.length;
-  const periodeAktif = dataPeriode.filter(
-    (item) => item.status === 'Aktif',
-  ).length;
+        if (stats) {
+          const u = stats.ringkasan_pengguna;
+          setTotalAdmin(u.total_admin + u.total_pegawai);
+          setTotalMahasiswa(stats.ringkasan_program.total_asistensi_mengajar);
+          setTotalDosen(u.total_dosen);
+          setTotalGuru(u.total_pembimbing_lapangan);
+          setTotalPengguna(
+            u.total_admin +
+              u.total_pegawai +
+              u.total_mahasiswa +
+              u.total_dosen +
+              u.total_pembimbing_lapangan,
+          );
+          setTotalSekolah(stats.ringkasan_tempat.total_sekolah_am);
+        }
+        if (tempatRes) {
+          setTotalSekolah(tempatRes.data.length);
+          setSekolahAktif(
+            tempatRes.data.filter((t) => t.is_aktif !== false).length,
+          );
+        }
+        if (periodeRes) {
+          setTotalPeriode(periodeRes.data.length);
+          setPeriodeAktif(
+            periodeRes.data.filter((p) => p.status === 'aktif').length,
+          );
+        }
+        if (instrumenRes) {
+          setTotalInstrumen(instrumenRes.data.length);
+        }
+        if (pengumumanRes) {
+          const items = pengumumanRes.data.map((p) => {
+            const raw = p as unknown as Record<string, unknown>;
+            const published =
+              typeof raw.is_published === 'boolean'
+                ? raw.is_published
+                : raw.status === 'aktif' || raw.status === 'publikasi';
+            const tanggal =
+              typeof raw.created_at === 'string'
+                ? raw.created_at
+                : typeof raw.tanggal === 'string'
+                  ? raw.tanggal
+                  : '';
 
-  // STATISTIK INSTRUMEN
-  const totalInstrumen = dataInstrumen.length;
+            return {
+              id: p.id,
+              judul: p.judul,
+              status: (published ? 'Publikasi' : 'Draft') as
+                | 'Publikasi'
+                | 'Draft',
+              tanggal,
+            };
+          });
 
-  // STATISTIK PENGUMUMAN
-  const totalPublikasi = dataPengumuman.filter(
-    (item) => item.status === 'Publikasi',
-  ).length;
-
-  const recentActivities = [...aktivitasAM]
-    .sort((a, b) => new Date(b.waktu).getTime() - new Date(a.waktu).getTime())
-    .slice(0, 5);
-
-  const recentAnnouncements = [...dataPengumuman]
-    .sort(
-      (a, b) => new Date(b.tanggal).getTime() - new Date(a.tanggal).getTime(),
-    )
-    .slice(0, 3);
+          setTotalPublikasi(
+            items.filter((item) => item.status === 'Publikasi').length,
+          );
+          setRecentAnnouncements(items.slice(0, 3));
+        }
+      } catch {
+        // tetap tampilkan 0
+      }
+    })();
+  }, []);
 
   return (
     <div className="min-h-full bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1500px] space-y-6">
+      <div className="w-full space-y-6">
         {/* HEADER */}
         <header>
           <div className="mb-2 flex items-center gap-2">
-            <LayoutDashboard size={20} className="text-[#3569F6]" />
-
             <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943] sm:text-2xl">
               Dashboard Operator Asistensi Mengajar
             </h1>

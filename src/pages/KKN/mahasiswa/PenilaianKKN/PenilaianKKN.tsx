@@ -1,13 +1,6 @@
-import { useState } from 'react';
-import {
-  Info,
-  Users,
-  Landmark,
-  Save,
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Info, Users, Landmark, CheckCircle2, ChevronLeft, ChevronRight, Check } from 'lucide-react';
+import { kknService, pendaftaranService } from '../../../../services';
 
 type AssessmentType = 'peer' | 'village';
 
@@ -45,59 +38,41 @@ const villageAspects: AssessmentAspect[] = [
   },
 ];
 
-const initialStudents: Student[] = [
-  {
-    id: 1,
-    nim: '2215101645',
-    name: 'Amelia Rizky Yuniar',
-    prodi: 'Sistem Informasi',
-    faculty: 'Fakultas Teknik dan Kejuruan',
-    scores: [0, 0, 0, 0, 0],
-  },
-  {
-    id: 2,
-    nim: '2215101012',
-    name: 'I Made Aditya Pratama',
-    prodi: 'Sistem Informasi',
-    faculty: 'Fakultas Teknik dan Kejuruan',
-    scores: [0, 0, 0, 0, 0],
-  },
-  {
-    id: 3,
-    nim: '2215101034',
-    name: 'Ni Putu Ayu Lestari',
-    prodi: 'Pendidikan Teknik Informatika',
-    faculty: 'Fakultas Teknik dan Kejuruan',
-    scores: [0, 0, 0, 0, 0],
-  },
-  {
-    id: 4,
-    nim: '2211831621',
-    name: 'Komang Bagus Wiradharma',
-    prodi: 'Pendidikan Guru Sekolah Dasar',
-    faculty: 'Fakultas Ilmu Pendidikan',
-    scores: [0, 0, 0, 0, 0],
-  },
-  ...Array.from(
-    { length: 6 },
-    (_, index): Student => ({
-      id: index + 5,
-      nim: `22141010${String(index + 5).padStart(2, '0')}`,
-      name: 'Mahasiswa Dummy',
-      prodi: 'Ilmu Hukum (S1)',
-      faculty: 'Fakultas Hukum dan Ilmu Sosial',
-      scores: [0, 0, 0, 0, 0],
-    }),
-  ),
-];
-
 export default function PenilaianKKN() {
   const [assessmentType, setAssessmentType] = useState<AssessmentType>('peer');
 
-  const [students, setStudents] = useState<Student[]>(initialStudents);
+  const [students, setStudents] = useState<Student[]>([]);
 
-  const [savedStudents, setSavedStudents] =
-    useState<Student[]>(initialStudents);
+  const [savedStudents, setSavedStudents] = useState<Student[]>([]);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const res = await pendaftaranService.list({
+          jenis_program: 'kkn',
+          limit: 10,
+        });
+        const first = res.data[0];
+        if (!first) return;
+        const detail = await pendaftaranService.getById(first.id);
+        if (!detail.kelompok_kkn?.id) return;
+        const klp = await kknService.getKelompok(detail.kelompok_kkn.id);
+        const mapped: Student[] = klp.anggota.map((a, idx) => ({
+          id: a.id_pendaftaran ?? a.id_peserta_program ?? idx + 1,
+          nim: a.nim,
+          name: a.nama,
+          prodi: a.prodi || '-',
+          faculty: a.fakultas || '-',
+          scores: [0, 0, 0, 0, 0],
+        }));
+        setStudents(mapped);
+        setSavedStudents(mapped);
+      } catch {
+        setStudents([]);
+        setSavedStudents([]);
+      }
+    })();
+  }, []);
 
   const [notification, setNotification] = useState('');
 
@@ -166,7 +141,7 @@ export default function PenilaianKKN() {
     setSavedStudents(
       students.map((student) => ({
         ...student,
-        scores: [0, 0, 0, 0, 0],
+        scores: [...student.scores],
       })),
     );
 
@@ -183,7 +158,7 @@ export default function PenilaianKKN() {
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px] space-y-5">
+      <div className="w-full space-y-5">
         {/* JUDUL HALAMAN */}
         <div>
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -434,9 +409,9 @@ export default function PenilaianKKN() {
               <button
                 type="button"
                 onClick={handleSave}
-                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
+                className="inline-flex h-9 items-center justify-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4] gap-1.5"
               >
-                <Save size={13} />
+                <Check size={14} />
                 Simpan Penilaian
               </button>
             </div>

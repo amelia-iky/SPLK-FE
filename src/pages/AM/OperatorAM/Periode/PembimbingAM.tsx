@@ -5,9 +5,10 @@ import {
   ChevronDown,
   Pencil,
   X,
-  Save,
   Users,
   CheckCircle2,
+  Check,
+  Plus,
 } from 'lucide-react';
 
 type PembimbingItem = {
@@ -93,12 +94,20 @@ const daftarPembimbing = [
   'Dr. Komang Adnyana, M.Pd.',
 ];
 
+const parsePembimbing = (value: string): string[] =>
+  value
+    .split(';')
+    .map((v) => v.trim())
+    .filter(Boolean);
+
 export default function PembimbingAM() {
   const [data, setData] = useState<PembimbingItem[]>(dataAwal);
   const [search, setSearch] = useState('');
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [dataEdit, setDataEdit] = useState<PembimbingItem | null>(null);
+  const [pembimbingTerpilih, setPembimbingTerpilih] = useState<string[]>([]);
+  const [cariPembimbing, setCariPembimbing] = useState('');
   const [pesan, setPesan] = useState('');
 
   const dataFilter = useMemo(() => {
@@ -124,21 +133,51 @@ export default function PembimbingAM() {
     );
   }, [data, search]);
 
+  const opsiPembimbingTersedia = useMemo(() => {
+    const keyword = cariPembimbing.toLowerCase().trim();
+    return daftarPembimbing.filter(
+      (nama) =>
+        !pembimbingTerpilih.includes(nama) &&
+        (!keyword || nama.toLowerCase().includes(keyword)),
+    );
+  }, [cariPembimbing, pembimbingTerpilih]);
+
   const bukaEdit = (item: PembimbingItem) => {
     setDataEdit({ ...item });
+    setPembimbingTerpilih(parsePembimbing(item.pembimbing).slice(0, 3));
+    setCariPembimbing('');
     setModalOpen(true);
     setPesan('');
+  };
+
+  const tambahPembimbing = (nama?: string) => {
+    const target = (nama ?? cariPembimbing).trim();
+    if (!target || pembimbingTerpilih.length >= 3) return;
+    if (pembimbingTerpilih.includes(target)) return;
+
+    setPembimbingTerpilih((prev) => [...prev, target]);
+    setCariPembimbing('');
+  };
+
+  const hapusPembimbing = (nama: string) => {
+    setPembimbingTerpilih((prev) => prev.filter((item) => item !== nama));
   };
 
   const simpanEdit = () => {
     if (!dataEdit) return;
 
+    const updatedItem: PembimbingItem = {
+      ...dataEdit,
+      pembimbing: pembimbingTerpilih.join('; '),
+    };
+
     setData((current) =>
-      current.map((item) => (item.id === dataEdit.id ? dataEdit : item)),
+      current.map((item) => (item.id === updatedItem.id ? updatedItem : item)),
     );
 
     setModalOpen(false);
     setDataEdit(null);
+    setPembimbingTerpilih([]);
     setPesan('Data pembimbing berhasil diperbarui.');
   };
 
@@ -203,7 +242,7 @@ export default function PembimbingAM() {
     <div className="space-y-5">
       {/* JUDUL HALAMAN */}
       <div>
-        <h1 className="text-[20px] font-bold text-[#263957]">
+        <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#263957]">
           Daftar Pembimbing
         </h1>
         <p className="mt-1 text-[11px] text-[#8291A8]">
@@ -227,14 +266,14 @@ export default function PembimbingAM() {
           <div className="relative w-full sm:max-w-[430px]">
             <Search
               size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8291A8]"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8EA3C0]"
             />
             <input
               type="text"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Cari nama, NIM, sekolah, atau pembimbing..."
-              className="h-10 w-full rounded-md border border-[#B8CCFF] bg-[#F4F7FC] pl-10 pr-3 text-[11px] text-[#263957] outline-none transition placeholder:text-[#91A0B5] focus:border-[#3569F6] focus:bg-white"
+              className="h-10 w-full rounded-md border border-[#B8CCFF] bg-[#E7F0FC] pl-10 pr-3 text-[11px] text-[#34445E] outline-none transition placeholder:text-[#91A4BF] focus:border-[#3569F6] focus:bg-white"
             />
           </div>
 
@@ -311,66 +350,86 @@ export default function PembimbingAM() {
 
             <tbody>
               {dataFilter.length > 0 ? (
-                dataFilter.map((item, index) => (
-                  <tr
-                    key={item.id}
-                    className="border-b border-[#EDF1F7] transition hover:bg-[#F9FBFF]"
-                  >
-                    <td className="px-4 py-4 text-[10px] text-[#8291A8]">
-                      {index + 1}
-                    </td>
+                dataFilter.map((item, index) => {
+                  const listPembimbing = parsePembimbing(item.pembimbing);
 
-                    <td className="px-4 py-4">
-                      <p className="whitespace-nowrap text-[10px] font-semibold text-[#263957]">
-                        {item.nama}
-                      </p>
-                      <p className="mt-1 text-[9px] text-[#8291A8]">
-                        {item.nim}
-                      </p>
-                    </td>
+                  return (
+                    <tr
+                      key={item.id}
+                      className="border-b border-[#EDF1F7] transition hover:bg-[#F9FBFF]"
+                    >
+                      <td className="px-4 py-4 text-[10px] text-[#8291A8]">
+                        {index + 1}
+                      </td>
 
-                    <td className="px-4 py-4 text-[10px] text-[#52627A]">
-                      {item.tempatKuliah}
-                    </td>
+                      <td className="px-4 py-4">
+                        <p className="whitespace-nowrap text-[10px] font-semibold text-[#263957]">
+                          {item.nama}
+                        </p>
+                        <p className="mt-1 text-[9px] text-[#8291A8]">
+                          {item.nim}
+                        </p>
+                      </td>
 
-                    <td className="px-4 py-4">
-                      <p className="text-[10px] font-medium text-[#263957]">
-                        {item.sekolah}
-                      </p>
-                      <p className="mt-1 text-[9px] text-[#8291A8]">
-                        {item.kecamatan}, {item.kabupaten}
-                      </p>
-                    </td>
+                      <td className="px-4 py-4 text-[10px] text-[#52627A]">
+                        {item.tempatKuliah}
+                      </td>
 
-                    <td className="px-4 py-4 text-[10px] text-[#52627A]">
-                      {item.pembimbing || (
-                        <span className="text-[#C08A3E]">Belum ditentukan</span>
-                      )}
-                    </td>
+                      <td className="px-4 py-4">
+                        <p className="text-[10px] font-medium text-[#263957]">
+                          {item.sekolah}
+                        </p>
+                        <p className="mt-1 text-[9px] text-[#8291A8]">
+                          {item.kecamatan}, {item.kabupaten}
+                        </p>
+                      </td>
 
-                    <td className="px-4 py-4 text-[10px] text-[#52627A]">
-                      {item.kepalaSekolah || (
-                        <span className="text-[#C08A3E]">Belum ditentukan</span>
-                      )}
-                    </td>
+                      <td className="px-4 py-4 text-[10px] text-[#52627A]">
+                        {listPembimbing.length > 0 ? (
+                          <div className="space-y-1">
+                            {listPembimbing.map((p, pIdx) => (
+                              <div key={`${item.id}-p-${pIdx}`}>
+                                {listPembimbing.length > 1
+                                  ? `${pIdx + 1}. ${p}`
+                                  : p}
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="text-[#C08A3E]">
+                            Belum ditentukan
+                          </span>
+                        )}
+                      </td>
 
-                    <td className="px-4 py-4 text-[10px] text-[#52627A]">
-                      {item.guruPamong || (
-                        <span className="text-[#C08A3E]">Belum ditentukan</span>
-                      )}
-                    </td>
+                      <td className="px-4 py-4 text-[10px] text-[#52627A]">
+                        {item.kepalaSekolah || (
+                          <span className="text-[#C08A3E]">
+                            Belum ditentukan
+                          </span>
+                        )}
+                      </td>
 
-                    <td className="px-4 py-4">
-                      <button
-                        type="button"
-                        onClick={() => bukaEdit(item)}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#B8CCFF] bg-white px-3 text-[10px] font-semibold text-[#3569F6] transition hover:bg-[#EEF4FF]"
-                      >
-                        <Pencil size={12} />
-                      </button>
-                    </td>
-                  </tr>
-                ))
+                      <td className="px-4 py-4 text-[10px] text-[#52627A]">
+                        {item.guruPamong || (
+                          <span className="text-[#C08A3E]">
+                            Belum ditentukan
+                          </span>
+                        )}
+                      </td>
+
+                      <td className="px-4 py-4">
+                        <button
+                          type="button"
+                          onClick={() => bukaEdit(item)}
+                          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#B8CCFF] bg-white px-3 text-[10px] font-semibold text-[#3569F6] transition hover:bg-[#EEF4FF]"
+                        >
+                          <Pencil size={12} />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
               ) : (
                 <tr>
                   <td
@@ -391,13 +450,18 @@ export default function PembimbingAM() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#172B4D]/40 p-4">
           <div className="max-h-[90vh] w-full max-w-[560px] overflow-y-auto rounded-xl bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4">
-              <div>
-                <h2 className="text-[14px] font-bold text-[#263957]">
-                  Edit Pemetaan Pembimbing
-                </h2>
-                <p className="mt-1 text-[10px] text-[#8291A8]">
-                  Perbarui data penugasan peserta.
-                </p>
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                  <Pencil size={17} />
+                </div>
+                <div>
+                  <h2 className="text-[14px] font-bold text-[#263957]">
+                    Edit Pemetaan Pembimbing
+                  </h2>
+                  <p className="mt-1 text-[10px] text-[#8291A8]">
+                    Perbarui data penugasan peserta.
+                  </p>
+                </div>
               </div>
 
               <button
@@ -457,26 +521,99 @@ export default function PembimbingAM() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[10px] font-semibold text-[#52627A]">
-                  Pembimbing
-                </label>
-                <select
-                  value={dataEdit.pembimbing}
-                  onChange={(event) =>
-                    setDataEdit({
-                      ...dataEdit,
-                      pembimbing: event.target.value,
-                    })
-                  }
-                  className="h-10 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[11px] text-[#263957] outline-none focus:border-[#3569F6]"
-                >
-                  <option value="">Pilih pembimbing</option>
-                  {daftarPembimbing.map((nama) => (
-                    <option key={nama} value={nama}>
-                      {nama}
-                    </option>
-                  ))}
-                </select>
+                <div className="mb-1.5 flex items-center justify-between">
+                  <label className="block text-[10px] font-semibold text-[#52627A]">
+                    Pembimbing (Maksimal 3)
+                  </label>
+                  <span className="text-[10px] font-semibold text-[#3569F6]">
+                    {pembimbingTerpilih.length}/3 dipilih
+                  </span>
+                </div>
+
+                {/* SATU FORM UNTUK CARI & TAMBAH PEMBIMBING */}
+                <div className="space-y-2 rounded-lg border border-[#DCE5F1] bg-[#F8FAFD] p-3">
+                  <div className="flex gap-2">
+                    <div className="relative flex-1">
+                      <Search
+                        size={14}
+                        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#8EA3C0]"
+                      />
+                      <input
+                        type="text"
+                        value={cariPembimbing}
+                        onChange={(event) =>
+                          setCariPembimbing(event.target.value)
+                        }
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter') {
+                            event.preventDefault();
+                            tambahPembimbing();
+                          }
+                        }}
+                        placeholder={
+                          pembimbingTerpilih.length >= 3
+                            ? 'Maksimal 3 pembimbing sudah dipilih'
+                            : 'Cari atau ketik nama pembimbing...'
+                        }
+                        disabled={pembimbingTerpilih.length >= 3}
+                        className="h-9 w-full rounded-md border border-[#DCE5F1] bg-white pl-9 pr-3 text-[11px] text-[#263957] outline-none focus:border-[#3569F6] disabled:bg-slate-100"
+                      />
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => tambahPembimbing()}
+                      disabled={
+                        !cariPembimbing.trim() || pembimbingTerpilih.length >= 3
+                      }
+                      className="inline-flex h-9 items-center gap-1 rounded-md bg-[#3569F6] px-3 text-[10px] font-semibold text-white transition hover:bg-[#2856D9] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <Plus size={13} />
+                      Tambah
+                    </button>
+                  </div>
+
+                  {cariPembimbing.trim() &&
+                    pembimbingTerpilih.length < 3 &&
+                    opsiPembimbingTersedia.length > 0 && (
+                      <div className="max-h-32 space-y-1 overflow-y-auto rounded-md border border-[#DCE5F1] bg-white p-1.5">
+                        {opsiPembimbingTersedia.map((nama) => (
+                          <button
+                            key={nama}
+                            type="button"
+                            onClick={() => tambahPembimbing(nama)}
+                            className="flex w-full items-center justify-between rounded px-2.5 py-1.5 text-left text-[11px] text-[#263957] transition hover:bg-[#EEF4FF] hover:text-[#3569F6]"
+                          >
+                            <span>{nama}</span>
+                            <Plus size={12} />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                  {pembimbingTerpilih.length > 0 && (
+                    <div className="space-y-1.5 pt-1">
+                      {pembimbingTerpilih.map((nama, idx) => (
+                        <div
+                          key={nama}
+                          className="flex items-center justify-between gap-2 rounded-md border border-[#DCE5F1] bg-white px-3 py-2 text-[11px] text-[#263957]"
+                        >
+                          <span className="truncate font-medium">
+                            {idx + 1}. {nama}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => hapusPembimbing(nama)}
+                            className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-[#8291A8] transition hover:bg-red-50 hover:text-red-500"
+                            aria-label={`Hapus ${nama}`}
+                          >
+                            <X size={13} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div>
@@ -528,9 +665,9 @@ export default function PembimbingAM() {
               <button
                 type="button"
                 onClick={simpanEdit}
-                className="inline-flex h-9 items-center gap-2 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2856D9]"
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2856D9]"
               >
-                <Save size={13} />
+                <Check size={14} />
                 Simpan Perubahan
               </button>
             </div>

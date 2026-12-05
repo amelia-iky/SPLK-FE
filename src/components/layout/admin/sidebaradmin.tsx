@@ -43,6 +43,7 @@ const menuPathsMagang: Record<string, string> = {
   'Jurnal Harian': '/operator/magang/jurnal-harian',
   'Log Book Bimbingan': '/operator/magang/logbook-bimbingan',
   Pengaturan: '/operator/magang/pengaturan',
+  'Sinkron User Perpus': '/operator/magang/data-user',
   'Log Aktivitas': '/operator/magang/log-aktivitas',
 };
 

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import {
   Search,
   Plus,
@@ -12,10 +12,12 @@ import {
   ChevronRight,
   UserCheck,
 } from 'lucide-react';
+import { INITIAL_STUDENTS_GURU_AM, type MahasiswaGuruAM } from '../components/guruAMData';
 import {
-  INITIAL_STUDENTS_GURU_AM,
-  type MahasiswaGuruAM,
-} from '../components/guruAMData';
+  jurnalService,
+  pendaftaranService,
+  penilaianService,
+} from '../../../../services';
 import ModalPenilaianGuru from '../components/ModalPenilaianGuru';
 import ModalJurnalGuru from '../components/ModalJurnalGuru';
 import ModalProkerGuru from '../components/ModalProkerGuru';
@@ -23,10 +25,83 @@ import ModalDiskusiGuru from '../components/ModalDiskusiGuru';
 import ModalKonfirmasiTagihanGuru from '../components/ModalKonfirmasiTagihanGuru';
 
 export default function AktivitasOrientasiObservasi() {
-  const [students, setStudents] = useState<MahasiswaGuruAM[]>(
-    INITIAL_STUDENTS_GURU_AM
-  );
+  const [students, setStudents] = useState<MahasiswaGuruAM[]>([]);
+  const [pendaftaranIdByNim, setPendaftaranIdByNim] = useState<Record<string, number>>({});
   const [searchTerm, setSearchTerm] = useState('');
+
+  const loadStudents = useCallback(async () => {
+    try {
+      const res = await pendaftaranService.list({
+        jenis_program: 'asistensi_mengajar',
+        limit: 100,
+      });
+      const idMap: Record<string, number> = {};
+      const rows = await Promise.all(
+        res.data.map(async (item) => {
+          const [detail, jurnals, nilai] = await Promise.all([
+            pendaftaranService.getById(item.id).catch(() => null),
+            jurnalService.list(item.id, { limit: 50 }).catch(() => null),
+            penilaianService.getNilai(item.id).catch(() => null),
+          ]);
+          const nim = detail?.mahasiswa.nim || item.nim_mahasiswa;
+          idMap[nim] = item.id;
+          const nilaiItems = Array.isArray(nilai?.items) ? nilai.items : [];
+          const dosenScores = nilaiItems.filter(
+            (n) => n.role_penilai === 'dosen_pembimbing',
+          );
+          const pamongScores = nilaiItems.filter(
+            (n) => n.role_penilai === 'pembimbing_lapangan',
+          );
+          const avgDosen =
+            dosenScores.length > 0
+              ? Number(
+                  (
+                    dosenScores.reduce((a, b) => a + b.nilai, 0) /
+                    dosenScores.length
+                  ).toFixed(1),
+                )
+              : undefined;
+          const avgPamong =
+            pamongScores.length > 0
+              ? Number(
+                  (
+                    pamongScores.reduce((a, b) => a + b.nilai, 0) /
+                    pamongScores.length
+                  ).toFixed(1),
+                )
+              : undefined;
+          return {
+            nim,
+            nama: detail?.mahasiswa.nama || item.nama_mahasiswa,
+            prodi: detail?.mahasiswa.prodi || '-',
+            sekolah: detail?.tempat_program?.nama || '-',
+            kelompok: 'Kelompok 34',
+            pembimbing: detail?.dosen_pembimbing?.nama || '-',
+            guruPamong:
+              detail?.pembimbing_lapangan?.nama || 'Dra. Ni Ketut Sekarini, M.Pd.',
+            kontak: '-',
+            statusTagihan: 'Belum Lengkap',
+            statusPenilaian: avgPamong != null ? 'Sudah Dinilai' : 'Belum Dinilai',
+            nilaiDosen: avgDosen,
+            nilaiPamong: avgPamong,
+            nilaiAkhir: nilai?.nilai_akhir ?? undefined,
+          } as MahasiswaGuruAM;
+        }),
+      );
+      setPendaftaranIdByNim(idMap);
+      const existingNims = new Set(rows.map((r) => r.nim));
+      setStudents([
+        ...rows,
+        ...INITIAL_STUDENTS_GURU_AM.filter((s) => !existingNims.has(s.nim)),
+      ]);
+    } catch {
+      setStudents(INITIAL_STUDENTS_GURU_AM);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadStudents();
+  }, [loadStudents]);
   const [limit, setLimit] = useState<number | 'all'>(10);
   const [currentPage, setCurrentPage] = useState(1);
   const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({});
@@ -67,7 +142,25 @@ export default function AktivitasOrientasiObservasi() {
     return filteredStudents.slice(start, start + (limit as number));
   }, [filteredStudents, currentPage, limit]);
 
-  const handleSaveNilai = (nim: string, nilaiPamong: number) => {
+  const handleSaveNilai = async (nim: string, nilaiPamong: number) => {
+    const pId = pendaftaranIdByNim[nim];
+    if (pId) {
+      try {
+        const formRes = await penilaianService.getFormPenilaian(pId);
+        if (formRes.items.length > 0) {
+          await penilaianService.submitPenilaian(pId, {
+            items: formRes.items.map((inst) => ({
+              id_instrumen: inst.id_instrumen,
+              nilai: nilaiPamong,
+            })),
+          });
+          await loadStudents();
+          return;
+        }
+      } catch {
+        // fallback ke update state lokal jika instrumen belum ada
+      }
+    }
     setStudents((prev) =>
       prev.map((s) =>
         s.nim === nim
@@ -92,7 +185,7 @@ export default function AktivitasOrientasiObservasi() {
 
   return (
     <div className="min-h-screen bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* JUDUL HALAMAN (Di Luar Card) */}
         <div className="mb-5">
           <div className="flex items-center gap-2">
@@ -276,7 +369,7 @@ export default function AktivitasOrientasiObservasi() {
                                   setActiveStudent(student);
                                   setIsPenilaianOpen(true);
                                 }}
-                                className="flex h-7 w-7 items-center justify-center rounded-md bg-[#3569F6] text-white transition hover:bg-blue-700 shadow-sm"
+                                className="flex h-7 w-7 items-center justify-center rounded-md bg-[#3569F6] text-white transition hover:bg-[#2857E4] shadow-sm"
                                 title="Input atau Ubah Nilai Guru Pamong"
                               >
                                 <ClipboardCheck size={14} />

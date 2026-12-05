@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { NavLink, Outlet, useNavigate, useParams } from 'react-router-dom';
 
 import {
@@ -13,58 +13,195 @@ import {
   UserCheck,
 } from 'lucide-react';
 
+import { ApiError, kknService, periodeService } from '../../../../../services';
 import { STORAGE_KEY } from '../Periode';
-import type { DesaRouteContext, PeriodeDesa } from './DesaContext';
+import type { DesaRecord, DesaRouteContext, PeriodeDesa } from './DesaContext';
 
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
+type KelompokApiShape = {
+  id: number;
+  id_periode: number;
+  nama_periode?: string;
+  id_tempat_program: number;
+  nama_tempat?: string;
+  alamat_tempat?: string;
+  id_dosen_pembimbing?: number | null;
+  nama_dosen_pembimbing?: string | null;
+  id_pembimbing_lapangan?: number | null;
+  nama_pembimbing_lapangan?: string | null;
+  nama_kelompok?: string;
+  ketua?: { nama?: string } | null;
+};
 
 export default function LayoutDesa() {
   const { id, desaId } = useParams();
   const navigate = useNavigate();
 
   const periodeId = Number(id);
+  const kelompokId = Number(desaId);
 
-  const { periode, desa } = useMemo(() => {
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [kelompok, setKelompok] = useState<KelompokApiShape | null>(null);
+  const [periodeApi, setPeriodeApi] = useState<PeriodeDesa | null>(null);
+
+  const loadDesa = useCallback(async () => {
+    if (!kelompokId || Number.isNaN(kelompokId)) {
+      setIsLoading(false);
+      return;
+    }
+    setIsLoading(true);
+    setError(null);
     try {
-      const parsed: unknown = JSON.parse(
-        localStorage.getItem(STORAGE_KEY) || '[]',
-      );
+      const [klpRes, perRes] = await Promise.allSettled([
+        kknService.getKelompok(kelompokId),
+        periodeId && !Number.isNaN(periodeId)
+          ? periodeService.getById(periodeId)
+          : Promise.reject(new Error('invalid periodeId')),
+      ]);
 
-      if (!Array.isArray(parsed)) {
-        return { periode: null, desa: null };
+      if (klpRes.status === 'fulfilled' && klpRes.value) {
+        setKelompok(klpRes.value as KelompokApiShape);
+      } else {
+        setKelompok(null);
       }
 
-      const semua = parsed.filter(isObject) as PeriodeDesa[];
-
-      const dataPeriode = semua.find(
-        (item) => String(item.id) === String(periodeId),
-      );
-
-      if (!dataPeriode) {
-        return { periode: null, desa: null };
+      if (perRes.status === 'fulfilled' && perRes.value) {
+        setPeriodeApi({
+          id: perRes.value.id,
+          nama: perRes.value.nama,
+          status: perRes.value.status,
+        });
       }
-
-      const daftarDesa = dataPeriode.detail?.daftarDesa ?? [];
-
-      const dataDesa = daftarDesa.find(
-        (item, index) => String(item.id ?? index + 1) === String(desaId),
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat detail desa/kelompok KKN dari server.',
       );
+    } finally {
+      setIsLoading(false);
+    }
+  }, [kelompokId, periodeId]);
 
+  useEffect(() => {
+    void loadDesa();
+  }, [loadDesa]);
+
+  const localLookup = useMemo(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { localPeriode: null as PeriodeDesa | null, localDesa: null as DesaRecord | null };
+      const parsed = JSON.parse(raw) as Array<{
+        id: number | string;
+        tahunAjar?: string;
+        semester?: string;
+        kabupaten?: string;
+        kecamatan?: string;
+        desa?: string;
+        status?: string;
+        detail?: { daftarDesa?: DesaRecord[] };
+      }>;
+      const foundPeriode = parsed.find((p) => String(p.id) === String(periodeId));
+      if (!foundPeriode) return { localPeriode: null, localDesa: null };
+      const rows = foundPeriode.detail?.daftarDesa ?? [];
+      const foundDesa =
+        rows.find((d, idx) => String(d.id ?? idx + 1) === String(desaId)) ?? null;
       return {
-        periode: dataPeriode,
-        desa: dataDesa ?? null,
+        localPeriode: {
+          id: foundPeriode.id,
+          nama: foundPeriode.desa || foundPeriode.tahunAjar,
+          tahunAjar: foundPeriode.tahunAjar,
+          semester: foundPeriode.semester,
+          kabupaten: foundPeriode.kabupaten,
+          kecamatan: foundPeriode.kecamatan,
+          status: foundPeriode.status,
+        } as PeriodeDesa,
+        localDesa: foundDesa,
       };
     } catch {
-      return { periode: null, desa: null };
+      return { localPeriode: null, localDesa: null };
     }
   }, [periodeId, desaId]);
 
-  if (!periode || !desa) {
+  const { periode, desa } = useMemo(() => {
+    const localD = localLookup.localDesa;
+    const localP = localLookup.localPeriode;
+
+    if (!kelompok && !localD) {
+      return { periode: null, desa: null };
+    }
+
+    const desaRecord: DesaRecord = {
+      ...(localD ?? {}),
+      id: kelompok?.id ?? localD?.id ?? desaId ?? '',
+      idTempatProgram: kelompok?.id_tempat_program ?? localD?.idTempatProgram,
+      idDosenPembimbing: kelompok?.id_dosen_pembimbing ?? localD?.idDosenPembimbing,
+      idPembimbingLapangan: kelompok?.id_pembimbing_lapangan ?? localD?.idPembimbingLapangan,
+      nama:
+        kelompok?.nama_tempat ||
+        kelompok?.nama_kelompok ||
+        localD?.nama ||
+        localD?.namaDesa ||
+        `Desa #${desaId}`,
+      namaDesa:
+        kelompok?.nama_tempat ||
+        kelompok?.nama_kelompok ||
+        localD?.namaDesa ||
+        localD?.nama ||
+        `Desa #${desaId}`,
+      kecamatan: localD?.kecamatan ?? localP?.kecamatan ?? 'Banjarangkan',
+      kabupaten: localD?.kabupaten ?? localP?.kabupaten ?? 'Kabupaten Klungkung',
+      alamat: kelompok?.alamat_tempat || localD?.alamat || '-',
+      pembimbing:
+        kelompok?.nama_dosen_pembimbing ||
+        localD?.pembimbing ||
+        localD?.dosenPembimbing ||
+        '-',
+      dosenPembimbing:
+        kelompok?.nama_dosen_pembimbing ||
+        localD?.dosenPembimbing ||
+        localD?.pembimbing ||
+        '-',
+      kepalaDesa:
+        kelompok?.nama_pembimbing_lapangan || localD?.kepalaDesa || '-',
+      koordinator:
+        kelompok?.ketua?.nama ||
+        localD?.koordinator ||
+        localD?.koordinatorDesa ||
+        '-',
+      status:
+        localD?.status ||
+        (kelompok?.id_dosen_pembimbing && kelompok?.id_pembimbing_lapangan
+          ? 'Aktif Ditugaskan'
+          : 'Menunggu Penugasan'),
+    };
+    const periodeRecord: PeriodeDesa = {
+      ...(localP ?? {}),
+      ...(periodeApi ?? {}),
+      id: periodeApi?.id ?? kelompok?.id_periode ?? localP?.id ?? periodeId,
+      nama:
+        periodeApi?.nama ||
+        kelompok?.nama_periode ||
+        localP?.nama ||
+        `Periode #${periodeId}`,
+      kecamatan: localP?.kecamatan ?? 'Banjarangkan',
+      kabupaten: localP?.kabupaten ?? 'Kabupaten Klungkung',
+    };
+    return { periode: periodeRecord, desa: desaRecord };
+  }, [kelompok, periodeApi, periodeId, desaId, localLookup]);
+
+  if (isLoading) {
     return (
       <div className="rounded-xl border border-[#C7D9F5] bg-white p-8 text-center text-sm text-slate-600">
-        Data desa tidak ditemukan.
+        Memuat data desa dari server...
+      </div>
+    );
+  }
+
+  if (error || !periode || !desa) {
+    return (
+      <div className="rounded-xl border border-[#C7D9F5] bg-white p-8 text-center text-sm text-slate-600">
+        {error || 'Data desa tidak ditemukan.'}
       </div>
     );
   }
@@ -95,10 +232,14 @@ export default function LayoutDesa() {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#C7D9F5] bg-white px-5 py-4 shadow-sm">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-lg font-bold text-[#172943]">{namaDesa}</h1>
+            <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">{namaDesa}</h1>
 
             <span className="inline-flex items-center rounded-full bg-[#EAF1FF] px-3 py-1 text-[10px] font-semibold text-[#245BD6]">
               Desa KKN
+            </span>
+
+            <span className="inline-flex items-center rounded-full bg-[#EEF4FF] border border-[#C7D9F5] px-3 py-1 text-[10px] font-semibold text-[#172943]">
+              Periode: {periode.nama || periode.tahunAjar || `Periode #${periodeId}`}
             </span>
 
             <span className="inline-flex items-center rounded-full bg-[#E5F5EF] px-3 py-1 text-[10px] font-semibold text-[#16805D]">

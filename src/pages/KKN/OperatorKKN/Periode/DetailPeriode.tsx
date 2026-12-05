@@ -25,6 +25,7 @@ import DaftarPeserta from './DaftarPeserta';
 import Pemonev from './Pemonev';
 import Blog from './Blog';
 import SuratTugas from './SuratTugas';
+import AksiPeriode from './AksiPeriode';
 
 type AgendaKegiatan = {
   id?: number;
@@ -1370,32 +1371,14 @@ export default function DetailPeriode() {
             <SuratTugas />
           </div>
         ) : (
-          <div className="flex min-h-[300px] flex-col items-center justify-center p-8 text-center sm:p-12">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#EEF4FF] text-[#3569F6]">
-              {(() => {
-                const ActiveIcon =
-                  tabs.find((tab) => tab.label === tabAktif)?.icon ??
-                  MoreHorizontal;
-                return <ActiveIcon size={21} />;
-              })()}
-            </div>
-
-            <h2 className="text-sm font-bold text-[#172943]">{tabAktif}</h2>
-
-            <p className="mx-auto mt-2 max-w-md text-xs leading-5 text-[#71819B]">
-              Bagian ini disiapkan sebagai navigasi detail periode. Data{' '}
-              {tabAktif.toLowerCase()} belum tersedia pada data periode yang
-              tersimpan.
-            </p>
-
-            <button
-              type="button"
-              onClick={() => setTabAktif('Informasi Dasar')}
-              className="mt-4 rounded-lg border border-[#B8CCFF] px-3.5 py-2 text-xs font-semibold text-[#245BD6] transition hover:bg-blue-50"
-            >
-              Kembali ke Informasi Dasar
-            </button>
-          </div>
+          <AksiPeriode
+            periode={periode}
+            detail={detail}
+            daftarDesa={daftarDesa}
+            statusParameter={statusParameter}
+            onPeriodeUpdated={(updated) => setPeriode(updated)}
+            onNotice={setNotice}
+          />
         )}
       </section>
 

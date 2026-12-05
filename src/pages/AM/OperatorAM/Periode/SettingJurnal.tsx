@@ -1,14 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import {
-  Search,
-  Plus,
-  Pencil,
-  Trash2,
-  X,
-  CalendarPlus,
-  FileText,
-  Save,
-} from 'lucide-react';
+import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
+import { Search, Plus, Pencil, Trash2, X, CalendarPlus, FileText, Check } from 'lucide-react';
 
 type StatusJurnal = 'Aktif' | 'Tidak Aktif';
 
@@ -251,7 +243,7 @@ export default function SettingJurnal() {
     <div className="space-y-5">
       {/* JUDUL HALAMAN */}
       <div>
-        <h1 className="text-[20px] font-bold text-[#263957]">Setting Jurnal</h1>
+        <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943] text-[#263957]">Setting Jurnal</h1>
         <p className="mt-1 text-[11px] text-[#8291A8]">
           Kelola pengaturan periode dan jadwal jurnal mingguan.
         </p>
@@ -272,14 +264,14 @@ export default function SettingJurnal() {
           <div className="relative w-full sm:max-w-[420px]">
             <Search
               size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8291A8]"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8EA3C0]"
             />
             <input
               type="text"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Cari nama atau status jurnal..."
-              className={`${inputClass} pl-10 pr-3`}
+              className="h-10 w-full rounded-md border border-[#B8CCFF] bg-[#E7F0FC] pl-10 pr-3 text-[11px] text-[#34445E] outline-none transition placeholder:text-[#91A4BF] focus:border-[#3569F6] focus:bg-white"
             />
           </div>
 
@@ -287,7 +279,7 @@ export default function SettingJurnal() {
             <button
               type="button"
               onClick={bukaModalTambah}
-              className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2856D9]"
+              className="shrink-0 items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2856D9] inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
             >
               <Plus size={14} />
               Tambah Data
@@ -425,6 +417,10 @@ export default function SettingJurnal() {
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#17243B]/40 p-4">
           <div className="my-auto w-full max-w-[440px] overflow-hidden rounded-xl bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-[#E3EAF5] px-5 py-3.5">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                  {mode === 'tambah' ? <Plus size={17} /> : <Pencil size={17} />}
+                </div>
               <div>
                 <h2 className="text-[14px] font-bold text-[#263957]">
                   {mode === 'tambah'
@@ -434,6 +430,7 @@ export default function SettingJurnal() {
                 <p className="mt-1 text-[10px] text-[#8291A8]">
                   Lengkapi informasi pengaturan jurnal.
                 </p>
+              </div>
               </div>
 
               <button
@@ -519,7 +516,7 @@ export default function SettingJurnal() {
                   type="submit"
                   className={`${tombolModal} bg-[#3569F6] text-white hover:bg-[#2856D9]`}
                 >
-                  <Save size={13} />
+                  <Check size={14} />
                   {mode === 'tambah' ? 'Simpan Data' : 'Simpan Perubahan'}
                 </button>
               </div>
@@ -617,45 +614,14 @@ export default function SettingJurnal() {
       )}
 
       {/* MODAL KONFIRMASI HAPUS */}
-      {hapusTarget && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#17243B]/40 p-4">
-          <div className="w-full max-w-[360px] rounded-xl bg-white p-5 shadow-xl">
-            <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF1F1] text-[#E05252]">
-              <Trash2 size={18} />
-            </div>
-
-            <h2 className="text-center text-[14px] font-bold text-[#263957]">
-              Hapus Data Jurnal?
-            </h2>
-
-            <p className="mt-2 text-center text-[11px] leading-relaxed text-[#8291A8]">
-              Apakah kamu yakin ingin menghapus{' '}
-              <span className="font-semibold text-[#52627A]">
-                {hapusTarget.nama}
-              </span>
-              ?
-            </p>
-
-            <div className="mt-5 flex justify-center gap-2">
-              <button
-                type="button"
-                onClick={() => setHapusTarget(null)}
-                className={`${tombolModal} border border-[#DCE4F0] text-[#64748B] hover:bg-[#F7F9FC]`}
-              >
-                Batal
-              </button>
-
-              <button
-                type="button"
-                onClick={hapusJurnal}
-                className={`${tombolModal} bg-[#E05252] text-white hover:bg-[#C94040]`}
-              >
-                Ya, Hapus
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <DeleteConfirmModal
+        isOpen={Boolean(hapusTarget)}
+        title="Konfirmasi Hapus"
+        description="Apakah Anda yakin ingin menghapus data ini?"
+        confirmLabel="Ya, Hapus"
+        onClose={() => setHapusTarget(null)}
+        onConfirm={hapusJurnal}
+      />
     </div>
   );
 }

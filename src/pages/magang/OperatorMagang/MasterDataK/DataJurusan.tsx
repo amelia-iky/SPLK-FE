@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Search, RefreshCw, Check, X, Info } from 'lucide-react';
+import { ApiError, akademikService } from '../../../../services';
 
 type Jurusan = {
   id: number;
@@ -8,73 +9,41 @@ type Jurusan = {
   namaFakultas: string;
 };
 
-const initialData: Jurusan[] = [
-  {
-    id: 1,
-    namaJurusan: 'Pendidikan Kimia (S3)',
-    kodeJurusan: '',
-    namaFakultas: 'Pascasarjana',
-  },
-  {
-    id: 2,
-    namaJurusan: 'Bimbingan Konseling (BK) (S1)',
-    kodeJurusan: '01501',
-    namaFakultas: 'Fakultas Ilmu Pendidikan',
-  },
-  {
-    id: 3,
-    namaJurusan: 'Teknologi Pendidikan (TP) (S1)',
-    kodeJurusan: '01502',
-    namaFakultas: 'Fakultas Ilmu Pendidikan',
-  },
-  {
-    id: 4,
-    namaJurusan: 'Pendidikan Guru Sekolah Dasar (PGSD) (S1)',
-    kodeJurusan: '01503',
-    namaFakultas: 'Fakultas Ilmu Pendidikan',
-  },
-  {
-    id: 5,
-    namaJurusan: 'Pendidikan Guru Pendidikan Anak Usia Dini (PGPAUD) (S1)',
-    kodeJurusan: '01504',
-    namaFakultas: 'Fakultas Ilmu Pendidikan',
-  },
-  {
-    id: 6,
-    namaJurusan: 'Bahasa Inggris (D3)',
-    kodeJurusan: '02301',
-    namaFakultas: 'Fakultas Bahasa dan Seni',
-  },
-  {
-    id: 7,
-    namaJurusan: 'Pendidikan Bahasa Jepang (D3)',
-    kodeJurusan: '02302',
-    namaFakultas: 'Fakultas Bahasa dan Seni',
-  },
-  {
-    id: 8,
-    namaJurusan: 'Pendidikan Bahasa Bali (D3)',
-    kodeJurusan: '02303',
-    namaFakultas: 'Fakultas Bahasa dan Seni',
-  },
-  {
-    id: 9,
-    namaJurusan: 'Desain Komunikasi Visual (D3)',
-    kodeJurusan: '02307',
-    namaFakultas: 'Fakultas Bahasa dan Seni',
-  },
-  {
-    id: 10,
-    namaJurusan: 'Bahasa Inggris Untuk Komunikasi Bisnis Dan Profesional (D4)',
-    kodeJurusan: '02401',
-    namaFakultas: 'Fakultas Bahasa dan Seni',
-  },
-];
-
 export default function DataJurusan() {
-  const [data, setData] = useState<Jurusan[]>(initialData);
+  const [data, setData] = useState<Jurusan[]>([]);
   const [search, setSearch] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
+
+  const loadJurusan = useCallback(async (notifyOnDone = false) => {
+    try {
+      const [jurRes, fakRes] = await Promise.all([
+        akademikService.listJurusan(),
+        akademikService.listFakultas(),
+      ]);
+      const fakMap = new Map(fakRes.data.map((f) => [f.id, f.nama]));
+      setData(
+        jurRes.data.map((item) => ({
+          id: item.id,
+          namaJurusan: item.nama,
+          kodeJurusan: item.kode,
+          namaFakultas: fakMap.get(item.id_fakultas) || '-',
+        })),
+      );
+      if (notifyOnDone) {
+        setNotice('Data jurusan berhasil dimuat ulang dari server.');
+      }
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat data jurusan dari server.',
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadJurusan(false);
+  }, [loadJurusan]);
 
   const filteredData = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -87,15 +56,13 @@ export default function DataJurusan() {
   }, [data, search]);
 
   function syncData() {
-    // Data sementara, belum terhubung ke API backend.
-    setData([...initialData]);
     setSearch('');
-    setNotice('Data jurusan berhasil dimuat ulang.');
+    void loadJurusan(true);
   }
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         <header className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
             Data Jurusan

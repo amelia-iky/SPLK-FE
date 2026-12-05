@@ -1,17 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import {
-  MapPinned,
-  Search,
-  Plus,
-  Pencil,
-  Trash2,
-  X,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Check,
-  RotateCcw,
-} from 'lucide-react';
+import { MapPinned, Search, Plus, Pencil, Trash2, X, ChevronDown, ChevronLeft, ChevronRight, Check, RotateCcw } from 'lucide-react';
+import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
 
 type MappingProdi = {
   id: number;
@@ -126,6 +115,7 @@ const labelClass = 'text-[10px] font-semibold text-[#354760]';
 
 export default function DesaKelurahan() {
   const [data, setData] = useState<DesaData[]>(initialData);
+  const [pendingDeleteAction, setPendingDeleteAction] = useState<(() => void | Promise<void>) | null>(null);
   const [search, setSearch] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -297,11 +287,11 @@ export default function DesaKelurahan() {
   }
 
   function deleteData(id: number) {
-    const confirmed = window.confirm(
-      'Apakah kamu yakin ingin menghapus data desa/kelurahan ini?',
-    );
+    setPendingDeleteAction(() => () => executeDeleteData(id));
+    return;
+  }
 
-    if (!confirmed) return;
+  function executeDeleteData(id: number) {
 
     const updatedData = data.filter((item) => item.id !== id);
     setData(updatedData);
@@ -340,7 +330,7 @@ export default function DesaKelurahan() {
       {/* HEADER HALAMAN */}
       <div className="mb-6">
         <div className="flex items-center gap-2">
-          <h1 className="text-[23px] font-bold leading-tight text-[#17365D]">
+          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943] leading-tight text-[#17365D]">
             Data Desa/Kelurahan
           </h1>
         </div>
@@ -397,7 +387,7 @@ export default function DesaKelurahan() {
             <button
               type="button"
               onClick={openAddModal}
-              className="flex h-10 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-4 text-[12px] font-semibold text-white transition hover:bg-[#2456DC]"
+              className="items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2456DC] inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
             >
               <Plus size={15} />
               Tambah Data
@@ -819,7 +809,7 @@ export default function DesaKelurahan() {
                     <button
                       type="button"
                       onClick={addMappingProdi}
-                      className="flex h-8 shrink-0 items-center gap-1 rounded-md border border-[#B8CCFF] bg-[#F4F7FF] px-2.5 text-[10px] font-semibold text-[#3569F6] transition hover:bg-[#EAF1FF]"
+                      className="flex shrink-0 items-center rounded-md border border-[#B8CCFF] bg-[#F4F7FF] text-[#3569F6] transition hover:bg-[#EAF1FF] inline-flex h-8 justify-center gap-1.5 whitespace-nowrap px-3 text-[11px] font-semibold"
                     >
                       <Plus size={12} />
                       Tambah Prodi
@@ -956,9 +946,9 @@ export default function DesaKelurahan() {
 
                   <button
                     type="submit"
-                    className="flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2456DC]"
+                    className="flex h-9 items-center justify-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2456DC] gap-1.5"
                   >
-                    <Check size={13} />
+                    <Check size={14} />
                     {modalMode === 'add' ? 'Simpan Desa' : 'Simpan Perubahan'}
                   </button>
                 </div>
@@ -1009,6 +999,20 @@ export default function DesaKelurahan() {
           </div>
         </div>
       )}
+
+      <DeleteConfirmModal
+        isOpen={pendingDeleteAction !== null}
+        title="Konfirmasi Hapus"
+        description="Apakah Anda yakin ingin menghapus data ini?"
+        confirmLabel="Hapus"
+        cancelLabel="Batal"
+        onClose={() => setPendingDeleteAction(null)}
+        onConfirm={() => {
+          const action = pendingDeleteAction;
+          setPendingDeleteAction(null);
+          if (action) void action();
+        }}
+      />
     </div>
   );
 }

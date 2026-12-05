@@ -1,20 +1,9 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useLocation } from 'react-router-dom';
-import {
-  Search,
-  RefreshCw,
-  Plus,
-  Pencil,
-  Trash2,
-  ChevronLeft,
-  ChevronRight,
-  X,
-  CalendarDays,
-  MapPin,
-  Star,
-  Check,
-  ClipboardList,
-} from 'lucide-react';
+import { Search, RefreshCw, Plus, Pencil, Trash2, ChevronLeft, ChevronRight, X, CalendarDays, MapPin, Star, Check, ClipboardList, Info } from 'lucide-react';
+import { ApiError, periodeService } from '../../../../services';
+import type { JenisProgram } from '../../../../types/api';
+import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
 
 type JenisMagang = '' | 'Reguler' | 'Mandiri' | 'Studi Independen';
 type Semester = '' | 'Ganjil' | 'Genap';
@@ -48,92 +37,6 @@ type Periode = {
   telepon: string;
   email: string;
 };
-
-const initialData: Periode[] = [
-  {
-    id: 1,
-    nama: 'Magang Reguler Ganjil 2026/2027',
-    program: 'S1 Ilmu Komputer',
-    jenis: 'Reguler',
-    tahun: '2026',
-    semester: 'Ganjil',
-    daftarMulai: '2026-07-01',
-    daftarSelesai: '2026-08-15',
-    mulai: '2026-08-24',
-    selesai: '2026-12-31',
-    tempatMulai: '2026-07-10',
-    tempatSelesai: '2026-08-20',
-    nilaiMulai: '2026-12-15',
-    nilaiSelesai: '2027-01-10',
-    aktif: true,
-    ketua: 'Dosen Dummy',
-    telepon: '081233835734',
-    email: 'amelia@gmail.com',
-  },
-  {
-    id: 2,
-    nama: 'Magang Reguler Ganjil 2026/2027',
-    program: 'S1 Ilmu Komputer',
-    jenis: 'Mandiri',
-    tahun: '2026',
-    semester: 'Ganjil',
-    daftarMulai: '2026-07-01',
-    daftarSelesai: '2026-08-15',
-    mulai: '2026-08-24',
-    selesai: '2026-12-31',
-    tempatMulai: '2026-07-10',
-    tempatSelesai: '2026-08-20',
-    nilaiMulai: '2026-12-15',
-    nilaiSelesai: '2027-01-10',
-    aktif: false,
-    ketua: 'Dosen Dummy',
-    telepon: '081233835734',
-    email: 'amelia@gmail.com',
-  },
-  {
-    id: 3,
-    nama: 'Magang Reguler Ganjil 2026/2027',
-    program: 'S1 Ilmu Komputer',
-    jenis: 'Studi Independen',
-    tahun: '2026',
-    semester: 'Ganjil',
-    daftarMulai: '2026-07-01',
-    daftarSelesai: '2026-08-15',
-    mulai: '2026-08-24',
-    selesai: '2026-12-31',
-    tempatMulai: '2026-07-10',
-    tempatSelesai: '2026-08-20',
-    nilaiMulai: '2026-12-15',
-    nilaiSelesai: '2027-01-10',
-    aktif: true,
-    ketua: 'Dosen Dummy',
-    telepon: '081233835734',
-    email: 'amelia@gmail.com',
-  },
-  ...Array.from(
-    { length: 7 },
-    (_, index): Periode => ({
-      id: index + 4,
-      nama: `Magang ${index % 2 === 0 ? 'Reguler' : 'Mandiri'} Genap 2026/2027`,
-      program: 'S1 Sistem Informasi',
-      jenis: index % 2 === 0 ? 'Reguler' : 'Mandiri',
-      tahun: '2027',
-      semester: 'Genap',
-      daftarMulai: '2027-01-05',
-      daftarSelesai: '2027-01-25',
-      mulai: '2027-02-01',
-      selesai: '2027-06-30',
-      tempatMulai: '2027-01-15',
-      tempatSelesai: '2027-01-30',
-      nilaiMulai: '2027-06-15',
-      nilaiSelesai: '2027-07-15',
-      aktif: index % 3 !== 0,
-      ketua: 'Dosen Dummy',
-      telepon: '081233835734',
-      email: 'amelia@gmail.com',
-    }),
-  ),
-];
 
 const emptyForm = {
   nama: '',
@@ -217,30 +120,59 @@ export default function PeriodeMagang({ program: propProgram }: PeriodeMagangPro
   }, [propProgram, location.pathname]);
 
   const isMagang = operatorType === 'magang';
-  const storageKey = `periode-${operatorType}-data`;
+  const jenisProgramApi: JenisProgram =
+    operatorType === 'am' ? 'asistensi_mengajar' : operatorType;
 
-  const [data, setData] = useState<Periode[]>(() => {
+  const [data, setData] = useState<Periode[]>([]);
+  const [pendingDeleteAction, setPendingDeleteAction] = useState<(() => void | Promise<void>) | null>(null);
+
+  const fetchPeriode = useCallback(async (notifyOnDone = false) => {
     try {
-      const saved = localStorage.getItem(storageKey);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
-        }
+      const res = await periodeService.list({
+        jenis_program: jenisProgramApi,
+        limit: 100,
+      });
+      setData(
+        res.data.map((p) => {
+          const semLower = (p.tahun_semester || '').toLowerCase();
+          return {
+            id: p.id,
+            nama: p.nama,
+            program: p.tahun_semester,
+            jenis: 'Reguler',
+            tahun: p.tahun_semester.slice(0, 4) || '-',
+            semester: semLower.includes('genap') ? 'Genap' : 'Ganjil',
+            daftarMulai: p.tanggal_buka_daftar || '',
+            daftarSelesai: p.tanggal_tutup_daftar || '',
+            mulai: p.tanggal_mulai,
+            selesai: p.tanggal_selesai,
+            aktif: p.status === 'aktif',
+            ketua: '-',
+            telepon: '-',
+            email: '-',
+          };
+        }),
+      );
+      if (notifyOnDone) {
+        setNotice({
+          title: 'Sinkronisasi berhasil',
+          message: 'Data periode berhasil diperbarui dari server.',
+        });
       }
-    } catch (e) {
-      console.error('Failed to parse saved periode data:', e);
+    } catch (err) {
+      setNotice({
+        title: 'Gagal memuat periode',
+        message:
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal memuat data periode dari server.',
+      });
     }
-    return initialData;
-  });
+  }, [jenisProgramApi]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(data));
-    } catch (e) {
-      console.error('Failed to save periode data:', e);
-    }
-  }, [data, storageKey]);
+    void fetchPeriode(false);
+  }, [fetchPeriode]);
 
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
@@ -317,7 +249,7 @@ export default function PeriodeMagang({ program: propProgram }: PeriodeMagangPro
     setModalOpen(true);
   }
 
-  function simpanData(event: FormEvent<HTMLFormElement>) {
+  async function simpanData(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (form.daftarMulai && form.daftarSelesai && form.daftarSelesai < form.daftarMulai) {
@@ -340,40 +272,77 @@ export default function PeriodeMagang({ program: propProgram }: PeriodeMagangPro
       return;
     }
 
-    const payload = {
-      ...form,
-      program: isMagang ? form.program : form.program || '-',
-    };
+    const tahunSemester = [form.tahun, form.semester].filter(Boolean).join(' ') || '2026/2027 Ganjil';
 
-    if (editingId !== null) {
-      setData((current) =>
-        current.map((item) =>
-          item.id === editingId ? { ...item, ...payload } : item,
-        ),
-      );
+    try {
+      if (editingId !== null) {
+        await periodeService.admin.update(editingId, {
+          nama: form.nama.trim(),
+          tahun_semester: tahunSemester,
+          tanggal_mulai: form.mulai,
+          tanggal_selesai: form.selesai,
+          tanggal_buka_daftar: form.daftarMulai || null,
+          tanggal_tutup_daftar: form.daftarSelesai || null,
+        });
+        if (form.aktif) {
+          await periodeService.admin.aktifkan(editingId);
+        }
+        setNotice({
+          title: 'Perubahan berhasil disimpan',
+          message: 'Data periode berhasil diperbarui di server.',
+        });
+      } else {
+        const created = await periodeService.admin.create({
+          nama: form.nama.trim(),
+          jenis_program: jenisProgramApi,
+          tahun_semester: tahunSemester,
+          tanggal_mulai: form.mulai,
+          tanggal_selesai: form.selesai,
+          tanggal_buka_daftar: form.daftarMulai || null,
+          tanggal_tutup_daftar: form.daftarSelesai || null,
+        });
+        if (form.aktif) {
+          await periodeService.admin.aktifkan(created.id);
+        }
+        setPage(1);
+        setNotice({
+          title: 'Periode berhasil ditambahkan',
+          message: 'Data periode baru berhasil disimpan ke server.',
+        });
+      }
+      await fetchPeriode(false);
+      setModalOpen(false);
+    } catch (err) {
       setNotice({
-        title: 'Perubahan berhasil disimpan',
-        message: 'Data periode berhasil diperbarui.',
-      });
-    } else {
-      setData((current) => [{ id: Date.now(), ...payload }, ...current]);
-      setPage(1);
-      setNotice({
-        title: 'Periode berhasil ditambahkan',
-        message: 'Data periode baru berhasil disimpan.',
+        title: 'Gagal menyimpan periode',
+        message:
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal menyimpan data periode ke server.',
       });
     }
-
-    setModalOpen(false);
   }
 
-  function hapusData(id: number) {
-    if (window.confirm('Yakin ingin menghapus data periode ini?')) {
-      setData((current) => current.filter((item) => item.id !== id));
-      setPage(1);
+  async function hapusData(id: number) {
+    setPendingDeleteAction(() => () => executeHapusData(id));
+    return;
+  }
+
+  async function executeHapusData(id: number) {
+    try {
+      await periodeService.admin.selesaikan(id);
+      await fetchPeriode(false);
       setNotice({
-        title: 'Data berhasil dihapus',
-        message: 'Periode magang telah dihapus dari daftar.',
+        title: 'Periode diselesaikan',
+        message: 'Status periode berhasil diperbarui menjadi selesai.',
+      });
+    } catch (err) {
+      setNotice({
+        title: 'Gagal memperbarui periode',
+        message:
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal menyelesaikan periode di server.',
       });
     }
   }
@@ -410,7 +379,7 @@ export default function PeriodeMagang({ program: propProgram }: PeriodeMagangPro
           </button>
         </div>
       )}
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         <div className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
             {isMagang
@@ -486,7 +455,7 @@ export default function PeriodeMagang({ program: propProgram }: PeriodeMagangPro
             <button
               type="button"
               onClick={bukaTambah}
-              className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-3 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+              className="items-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-[140px] justify-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
             >
               <Plus size={14} />
               Tambah Data
@@ -723,9 +692,14 @@ export default function PeriodeMagang({ program: propProgram }: PeriodeMagangPro
                 <span className="inline-flex rounded bg-blue-50 px-2 py-1 text-[9px] font-semibold text-[#3569F6]">
                   Detail Jadwal
                 </span>
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    <Info size={17} />
+                  </div>
                 <h2 className="mt-2 text-[14px] font-bold text-[#172943]">
                   {scheduleItem.nama} • {scheduleItem.program}
                 </h2>
+                </div>
                 <p className="mt-1 text-[10px] text-[#8291A8]">
                   Fakultas MIPA • Jenis: {scheduleItem.jenis} • Tahun{' '}
                   {scheduleItem.tahun} ({scheduleItem.semester})
@@ -847,6 +821,10 @@ export default function PeriodeMagang({ program: propProgram }: PeriodeMagangPro
         >
           <div className="max-h-[92vh] w-full max-w-[520px] overflow-y-auto rounded-xl border border-[#B8CCFF] bg-white shadow-2xl">
             <div className="flex items-start justify-between border-b border-[#E8EEF7] px-4 py-3 sm:px-5">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                  {editingId !== null ? <Pencil size={17} /> : <Plus size={17} />}
+                </div>
               <div>
                 <h2 className="text-[14px] font-bold text-[#172943]">
                   {editingId !== null
@@ -856,6 +834,7 @@ export default function PeriodeMagang({ program: propProgram }: PeriodeMagangPro
                 <p className="mt-1 text-[10px] text-[#8291A8]">
                   Perbarui informasi periode dan jadwal pelaksanaan Magang.
                 </p>
+              </div>
               </div>
               <button
                 type="button"
@@ -1092,15 +1071,30 @@ export default function PeriodeMagang({ program: propProgram }: PeriodeMagangPro
                 </button>
                 <button
                   type="submit"
-                  className="h-9 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white hover:bg-blue-700"
+                  className="inline-flex h-9 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white hover:bg-[#2857E4] items-center justify-center gap-1.5"
                 >
-                  {editingId !== null ? '✓ Simpan Perubahan' : '✓ Simpan Data'}
+                  <Check size={14} />
+                  {editingId !== null ? 'Simpan Perubahan' : 'Simpan Data'}
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
+
+      <DeleteConfirmModal
+        isOpen={pendingDeleteAction !== null}
+        title="Konfirmasi Hapus"
+        description="Apakah Anda yakin ingin menghapus data ini?"
+        confirmLabel="Hapus"
+        cancelLabel="Batal"
+        onClose={() => setPendingDeleteAction(null)}
+        onConfirm={() => {
+          const action = pendingDeleteAction;
+          setPendingDeleteAction(null);
+          if (action) void action();
+        }}
+      />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Search,
@@ -9,6 +9,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
+import { ApiError, periodeService } from '../../../../services';
 
 export type PeriodeKKNData = {
   id: number;
@@ -25,44 +26,66 @@ export type PeriodeKKNData = {
 
 export const STORAGE_KEY = 'periode-kkn-data';
 
-const initialData: PeriodeKKNData[] = [
-  {
-    id: 1,
-    tahunAjar: '2026/2027',
-    semester: 'Ganjil',
-    putaran: 1,
-    kabupaten: 'Kabupaten Buleleng',
-    kecamatan: 'Sukasada',
-    desa: 'Sambangan',
-    status: 'Aktif',
-    disimpanPada: '2026-02-03 09:17:43',
-    detail: {},
-  },
-];
-
-function bacaData(): PeriodeKKNData[] {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (!saved) return initialData;
-
-    const parsed: unknown = JSON.parse(saved);
-    return Array.isArray(parsed) ? (parsed as PeriodeKKNData[]) : initialData;
-  } catch {
-    return initialData;
-  }
-}
-
 export default function PeriodeKKN() {
   const navigate = useNavigate();
-  const [data, setData] = useState<PeriodeKKNData[]>(bacaData);
+  const [data, setData] = useState<PeriodeKKNData[]>([]);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [notice, setNotice] = useState('');
   const pageSize = 5;
 
+  const fetchPeriode = useCallback(async (notifyOnDone = false) => {
+    try {
+      const res = await periodeService.list({ jenis_program: 'kkn', limit: 100 });
+      let existingLocal: PeriodeKKNData[] = [];
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) existingLocal = JSON.parse(raw) as PeriodeKKNData[];
+      } catch {
+        existingLocal = [];
+      }
+      const mapped = res.data.map((p) => {
+        const semLower = (p.tahun_semester || '').toLowerCase();
+        const prev = existingLocal.find((e) => e.id === p.id);
+        return {
+          id: p.id,
+          tahunAjar: p.tahun_semester || p.nama,
+          semester: semLower.includes('genap') ? 'Genap' : 'Ganjil',
+          putaran: prev?.putaran ?? 1,
+          kabupaten: prev?.kabupaten ?? 'Kabupaten Klungkung',
+          kecamatan: prev?.kecamatan ?? 'Banjarangkan',
+          desa: prev?.desa ?? p.nama,
+          status:
+            p.status === 'aktif'
+              ? 'Aktif'
+              : p.status === 'selesai'
+                ? 'Selesai'
+                : 'Draft',
+          disimpanPada: p.created_at,
+          detail: prev?.detail ?? {},
+        };
+      });
+      setData(mapped);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(mapped));
+      } catch {
+        // ignore storage quota errors
+      }
+      if (notifyOnDone) {
+        setNotice('Daftar periode berhasil dimuat ulang dari server.');
+      }
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat periode KKN dari server.',
+      );
+    }
+  }, []);
+
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  }, [data]);
+    void fetchPeriode(false);
+  }, [fetchPeriode]);
 
   const filteredData = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -92,21 +115,14 @@ export default function PeriodeKKN() {
     safePage * pageSize,
   );
 
-  function hapusData(id: number) {
-    if (!window.confirm('Yakin ingin menghapus periode KKN ini?')) {
-      return;
-    }
-
-    setData((current) => current.filter((item) => item.id !== id));
-    setNotice('Periode KKN berhasil dihapus.');
-    setPage(1);
+  function hapusData(_id: number) {
+    setNotice('Penghapusan periode tidak tersedia di server; gunakan aktivasi/penyelesaian periode.');
   }
 
   function sinkronisasi() {
-    setData(bacaData());
     setSearch('');
     setPage(1);
-    setNotice('Daftar periode berhasil dimuat ulang.');
+    void fetchPeriode(true);
   }
 
   useEffect(() => {
@@ -118,7 +134,7 @@ export default function PeriodeKKN() {
 
   return (
     <div className="min-h-full bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         <header className="mb-5">
           <h1 className="text-[22px] font-bold tracking-tight text-[#172943]">
             Periode KKN
@@ -128,8 +144,8 @@ export default function PeriodeKKN() {
           </p>
         </header>
 
-        <section className="mb-6 rounded-[10px] border border-[#B8CCFF] bg-white p-4 shadow-sm">
-          <div className="mb-4">
+        <section className="mb-5 rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
+          <div className="px-4 pb-3 pt-4 sm:px-5">
             <h2 className="text-[13px] font-bold text-[#172943]">
               Data Periode KKN
             </h2>
@@ -138,9 +154,9 @@ export default function PeriodeKKN() {
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex h-10 w-full min-w-0 max-w-[520px] flex-1 items-center gap-2 rounded-md border border-[#B8CCFF] bg-white px-3 focus-within:border-[#3569F6]">
-              <Search size={16} className="shrink-0 text-[#8EA3C0]" />
+          <div className="flex flex-col gap-3 px-4 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <div className="flex h-9 min-w-0 max-w-[520px] flex-1 items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3">
+              <Search size={15} className="shrink-0 text-[#8EA3C0]" />
               <input
                 value={search}
                 onChange={(event) => {
@@ -148,7 +164,7 @@ export default function PeriodeKKN() {
                   setPage(1);
                 }}
                 placeholder="Cari tahun ajar, putaran, atau lokasi..."
-                className="w-full bg-transparent text-[12px] text-[#34445E] outline-none placeholder:text-[#91A4BF]"
+                className="w-full bg-transparent text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF]"
               />
             </div>
 
@@ -156,7 +172,7 @@ export default function PeriodeKKN() {
               <button
                 type="button"
                 onClick={() => navigate('/admin/kkn/periode/tambah')}
-                className="inline-flex h-10 items-center gap-1.5 rounded-md bg-[#3569F6] px-3 text-[11px] font-semibold text-white hover:bg-blue-700"
+                className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-3 text-[11px] font-semibold text-white transition hover:bg-[#2857E4]"
               >
                 <Plus size={15} />
                 Tambah Data
@@ -167,9 +183,9 @@ export default function PeriodeKKN() {
                 onClick={sinkronisasi}
                 title="Muat ulang daftar"
                 aria-label="Muat ulang daftar"
-                className="flex h-10 w-10 items-center justify-center rounded-md border border-[#B8CCFF] text-[#8295B0] hover:bg-blue-50 hover:text-[#3569F6]"
+                className="flex h-9 w-9 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF]"
               >
-                <RefreshCw size={16} />
+                <RefreshCw size={15} />
               </button>
             </div>
           </div>

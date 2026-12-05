@@ -1,15 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Search, RefreshCw, FolderOpen, ChevronLeft, ChevronRight, Download, MessageSquare, CircleCheck, CircleX, Eye } from 'lucide-react';
 import {
-  Search,
-  RefreshCw,
-  FolderOpen,
-  ChevronLeft,
-  ChevronRight,
-  Download,
-  MessageSquare,
-  CircleCheck,
-  CircleX,
-} from 'lucide-react';
+  ApiError,
+  dokumenService,
+  pendaftaranService,
+  periodeService,
+} from '../../../../services';
 
 type DokumenMahasiswa = {
   id: number;
@@ -17,8 +13,15 @@ type DokumenMahasiswa = {
   nim: string;
   prodi: string;
   tempatMagang: string;
+  periode: string;
   jumlahDokumen: number;
-  dokumen: string[];
+  dokumenList: {
+    id: number;
+    jenis: string;
+    nama: string;
+    uploaded: boolean;
+    komentar: string;
+  }[];
 };
 
 const initialData: DokumenMahasiswa[] = [
@@ -158,22 +161,131 @@ const initialData: DokumenMahasiswa[] = [
   },
 ];
 
-const periods = [
-  'Semua Periode',
-  '2026/2027 Ganjil',
-  '2025/2026 Genap',
-  '2025/2026 Ganjil',
-  '2024/2025 Genap',
-];
-
 export default function SuratProposalLaporan() {
-  const [data] = useState(initialData);
+  const [data, setData] = useState<DokumenMahasiswa[]>([]);
+  const [periods, setPeriods] = useState<string[]>(['Semua Periode']);
   const [search, setSearch] = useState('');
   const [periode, setPeriode] = useState('Semua Periode');
   const [page, setPage] = useState(1);
   const [detail, setDetail] = useState<DokumenMahasiswa | null>(null);
+  const [editingComment, setEditingComment] = useState<{
+    id: number;
+    jenis: string;
+    nama: string;
+  } | null>(null);
+  const [commentDraft, setCommentDraft] = useState('');
+  const [savingComment, setSavingComment] = useState(false);
   const [notice, setNotice] = useState('');
   const pageSize = 8;
+
+  const loadData = useCallback(async (notifyOnDone = false) => {
+    try {
+      const [daftarRes, periodeRes] = await Promise.all([
+        pendaftaranService.list({ jenis_program: 'magang', limit: 100 }),
+        periodeService.list({ jenis_program: 'magang', limit: 50 }),
+      ]);
+      setPeriods(['Semua Periode', ...periodeRes.data.map((p) => p.nama)]);
+      const details = await Promise.all(
+        daftarRes.data.map((item) =>
+          Promise.all([
+            pendaftaranService.getById(item.id).catch(() => null),
+            dokumenService.listForPendaftaran(item.id).catch(() => null),
+          ]),
+        ),
+      );
+      setData(
+        daftarRes.data.map((item, idx) => {
+          const [d, docs] = details[idx];
+          const docList =
+            docs?.data.map((doc) => ({
+              id: doc.id,
+              jenis: doc.jenis_dokumen,
+              nama: doc.nama_file,
+              uploaded: true,
+              komentar: doc.komentar?.trim() || '-',
+            })) || [];
+          return {
+            id: item.id,
+            nama: d?.mahasiswa.nama || item.nama_mahasiswa,
+            nim: d?.mahasiswa.nim || item.nim_mahasiswa,
+            prodi: d?.mahasiswa.prodi || '-',
+            tempatMagang: d?.tempat_program?.nama || '-',
+            periode: d?.periode.nama || item.nama_periode || '-',
+            jumlahDokumen: docList.length,
+            dokumenList: docList,
+          };
+        }),
+      );
+      if (notifyOnDone) {
+        setNotice('Daftar dokumen mahasiswa magang berhasil disinkronisasi.');
+      }
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat data dokumen mahasiswa magang.',
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadData(false);
+  }, [loadData]);
+
+  const closeDetailModal = () => {
+    setDetail(null);
+    setEditingComment(null);
+    setCommentDraft('');
+  };
+
+  const handleSaveComment = async () => {
+    if (!detail || !editingComment || savingComment) return;
+    setSavingComment(true);
+    try {
+      const updated = await dokumenService.updateKomentar(
+        editingComment.id,
+        commentDraft,
+      );
+      const nextKomentar = updated.komentar?.trim() || '-';
+      setData((prev) =>
+        prev.map((mhs) =>
+          mhs.id === detail.id
+            ? {
+                ...mhs,
+                dokumenList: mhs.dokumenList.map((doc) =>
+                  doc.id === editingComment.id
+                    ? { ...doc, komentar: nextKomentar }
+                    : doc,
+                ),
+              }
+            : mhs,
+        ),
+      );
+      setDetail((prev) =>
+        prev
+          ? {
+              ...prev,
+              dokumenList: prev.dokumenList.map((doc) =>
+                doc.id === editingComment.id
+                  ? { ...doc, komentar: nextKomentar }
+                  : doc,
+              ),
+            }
+          : null,
+      );
+      setEditingComment(null);
+      setCommentDraft('');
+      setNotice('Komentar dokumen berhasil disimpan.');
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menyimpan komentar dokumen.',
+      );
+    } finally {
+      setSavingComment(false);
+    }
+  };
 
   const filtered = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -183,8 +295,8 @@ export default function SuratProposalLaporan() {
         [item.nama, item.nim, item.prodi, item.tempatMagang].some((value) =>
           value.toLowerCase().includes(keyword),
         );
-      // Periode is a UI filter placeholder because the sample data has no period field yet.
-      const matchesPeriod = periode === 'Semua Periode' || true;
+      const matchesPeriod =
+        periode === 'Semua Periode' || item.periode === periode;
       return matchesSearch && matchesPeriod;
     });
   }, [data, search, periode]);
@@ -200,9 +312,7 @@ export default function SuratProposalLaporan() {
     setSearch('');
     setPeriode('Semua Periode');
     setPage(1);
-    setNotice(
-      'Daftar dokumen berhasil disinkronisasi. Data saat ini masih berupa dummy.',
-    );
+    void loadData(true);
   }
 
   function exportCsv() {
@@ -239,7 +349,7 @@ export default function SuratProposalLaporan() {
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         <header className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
             Surat, Proposal Magang, dan Laporan Akhir
@@ -279,7 +389,7 @@ export default function SuratProposalLaporan() {
               <button
                 type="button"
                 onClick={exportCsv}
-                className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-3 text-[11px] font-medium text-white transition hover:bg-blue-700"
+                className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-3 text-[11px] font-medium text-white transition hover:bg-[#2857E4]"
               >
                 <Download size={14} />
                 Export CSV
@@ -376,7 +486,7 @@ export default function SuratProposalLaporan() {
                       <button
                         type="button"
                         onClick={() => setDetail(item)}
-                        className="inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#3569F6] px-3 text-[10px] font-medium text-white transition hover:bg-blue-700"
+                        className="inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#3569F6] px-3 text-[10px] font-medium text-white transition hover:bg-[#2857E4]"
                       >
                         <FolderOpen size={12} /> Detail Dokumen
                       </button>
@@ -445,11 +555,15 @@ export default function SuratProposalLaporan() {
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-3 sm:p-5"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setDetail(null);
+            if (event.target === event.currentTarget) closeDetailModal();
           }}
         >
           <div className="w-full max-w-[1100px] overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E8EEF7] px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                  <Eye size={17} />
+                </div>
               <div>
                 <h2 className="text-[15px] font-bold text-[#172943]">
                   Detail Dokumen Mahasiswa
@@ -457,6 +571,7 @@ export default function SuratProposalLaporan() {
                 <p className="mt-1 text-[11px] text-[#71819B]">
                   {detail.nama} · {detail.nim} · {detail.tempatMagang}
                 </p>
+              </div>
               </div>
             </div>
 
@@ -483,42 +598,9 @@ export default function SuratProposalLaporan() {
                     </tr>
                   </thead>
                   <tbody>
-                    {[
-                      {
-                        jenis: 'Surat Izin Magang',
-                        nama: 'Surat_Izin_Magang_PT_Telkom_Amelia.pdf',
-                        uploaded: true,
-                        komentar:
-                          'Disetujui oleh Koordinator Prodi pada 12 Feb 2025',
-                      },
-                      {
-                        jenis: 'Dokumen MoU / MoA / PKS',
-                        nama: 'PKS_Kerjasama_Undiksha_Telkom_2024.pdf',
-                        uploaded: true,
-                        komentar: 'PKS Aktif hingga Desember 2025',
-                      },
-                      {
-                        jenis: 'Proposal Kegiatan Magang',
-                        nama: 'Proposal_Magang_Software_Engineering_Amelia.pdf',
-                        uploaded: true,
-                        komentar: 'Revisi bab target luaran telah diperbaiki',
-                      },
-                      {
-                        jenis: 'Laporan Akhir Magang',
-                        nama: '',
-                        uploaded: false,
-                        komentar: 'Menunggu penyelesaian periode magang',
-                      },
-                      {
-                        jenis: 'Sertifikat Magang',
-                        nama: '',
-                        uploaded: false,
-                        komentar:
-                          'Diterbitkan instansi setelah magang berakhir',
-                      },
-                    ].map((document, index) => (
+                    {detail.dokumenList.map((document, index) => (
                       <tr
-                        key={document.jenis}
+                        key={document.id}
                         className="border-t border-[#E2E8F0] hover:bg-[#FCFDFF]"
                       >
                         <td className="px-3 py-4 text-[12px] text-[#526783] sm:px-4">
@@ -547,28 +629,41 @@ export default function SuratProposalLaporan() {
                             </span>
                           )}
                         </td>
-                        <td className="max-w-[210px] px-3 py-4 text-[12px] leading-4 text-[#52627A] sm:px-4">
-                          {document.komentar}
+                        <td className="max-w-[210px] break-words whitespace-pre-wrap px-3 py-4 text-[12px] leading-4 text-[#52627A] sm:px-4">
+                          {document.komentar?.trim() || '-'}
                         </td>
                         <td className="px-3 py-4 sm:px-4">
                           {document.uploaded ? (
                             <div className="flex items-center gap-1.5">
                               <button
                                 type="button"
-                                onClick={() =>
-                                  setNotice(`Unduhan contoh: ${document.nama}`)
-                                }
-                                className="inline-flex h-8 items-center justify-center gap-1 rounded-md bg-[#3569F6] px-2.5 text-[11px] font-medium text-white hover:bg-blue-700"
+                                onClick={() => {
+                                  void dokumenService.download(
+                                    document.id,
+                                    document.nama,
+                                  );
+                                  setNotice(
+                                    `Mengunduh file: ${document.nama}`,
+                                  );
+                                }}
+                                className="inline-flex h-8 items-center justify-center gap-1 rounded-md bg-[#3569F6] px-2.5 text-[11px] font-medium text-white hover:bg-[#2857E4]"
                               >
                                 <Download size={12} /> Download
                               </button>
                               <button
                                 type="button"
-                                onClick={() =>
-                                  setNotice(
-                                    `Komentar dokumen: ${document.komentar}`,
-                                  )
-                                }
+                                onClick={() => {
+                                  setEditingComment({
+                                    id: document.id,
+                                    jenis: document.jenis,
+                                    nama: document.nama,
+                                  });
+                                  setCommentDraft(
+                                    document.komentar && document.komentar !== '-'
+                                      ? document.komentar
+                                      : '',
+                                  );
+                                }}
                                 className="inline-flex h-8 items-center justify-center gap-1 rounded-md border border-[#3569F6] px-2.5 text-[11px] font-medium text-[#3569F6] hover:bg-blue-50"
                               >
                                 <MessageSquare size={12} /> Komentar
@@ -582,14 +677,66 @@ export default function SuratProposalLaporan() {
                         </td>
                       </tr>
                     ))}
+                    {detail.dokumenList.length === 0 && (
+                      <tr>
+                        <td
+                          colSpan={6}
+                          className="border-t border-[#E2E8F0] px-4 py-8 text-center text-[12px] text-[#8A99B0]"
+                        >
+                          Belum ada dokumen yang diunggah.
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>
+
+              {editingComment && (
+                <div className="mt-4 rounded-lg border border-[#C9DCFF] bg-[#F8FAFD] p-4">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <div>
+                      <p className="text-[12px] font-bold text-[#172943]">
+                        Komentar Dokumen — {editingComment.jenis}
+                      </p>
+                      <p className="text-[11px] text-[#71819B]">
+                        {editingComment.nama}
+                      </p>
+                    </div>
+                  </div>
+                  <textarea
+                    rows={3}
+                    value={commentDraft}
+                    onChange={(e) => setCommentDraft(e.target.value)}
+                    placeholder="Ketik komentar untuk dokumen ini..."
+                    className="w-full rounded-md border border-[#B8CCFF] bg-white px-3 py-2 text-[12px] text-[#34445E] outline-none placeholder:text-[#91A4BF] focus:border-[#3569F6]"
+                  />
+                  <div className="mt-3 flex justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingComment(null);
+                        setCommentDraft('');
+                      }}
+                      className="rounded-md border border-[#DCE5F1] bg-white px-3.5 py-1.5 text-[11px] font-medium text-[#52627A] hover:bg-slate-50"
+                    >
+                      Batal
+                    </button>
+                    <button
+                      type="button"
+                      disabled={savingComment}
+                      onClick={() => void handleSaveComment()}
+                      className="rounded-md bg-[#3569F6] px-4 py-1.5 text-[11px] font-medium text-white transition hover:bg-[#2857E4] disabled:opacity-60"
+                    >
+                      {savingComment ? 'Menyimpan...' : 'Simpan Komentar'}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
             <div className="flex justify-end border-t border-[#E8EEF7] bg-[#F8FAFD] px-5 py-3">
               <button
                 type="button"
-                onClick={() => setDetail(null)}
+                onClick={closeDetailModal}
                 className="rounded-md border border-[#DCE5F1] bg-white px-5 py-2 text-[12px] font-medium text-[#354760] transition hover:bg-slate-50"
               >
                 Tutup

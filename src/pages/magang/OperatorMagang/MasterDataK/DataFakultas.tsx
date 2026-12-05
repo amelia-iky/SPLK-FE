@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Search, RefreshCw, Check, X, Info } from 'lucide-react';
+import { ApiError, akademikService } from '../../../../services';
 
 type Fakultas = {
   id: number;
@@ -7,38 +8,36 @@ type Fakultas = {
   kodeFakultas: string;
 };
 
-const initialData: Fakultas[] = [
-  { id: 1, namaFakultas: 'Fakultas Ilmu Pendidikan', kodeFakultas: '01' },
-  { id: 2, namaFakultas: 'Fakultas Bahasa dan Seni', kodeFakultas: '02' },
-  {
-    id: 3,
-    namaFakultas: 'Fakultas Matematika dan Ilmu Pengetahuan Alam',
-    kodeFakultas: '03',
-  },
-  {
-    id: 4,
-    namaFakultas: 'Fakultas Hukum dan Ilmu Sosial',
-    kodeFakultas: '04',
-  },
-  {
-    id: 5,
-    namaFakultas: 'Fakultas Teknik dan Kejuruan',
-    kodeFakultas: '05',
-  },
-  {
-    id: 6,
-    namaFakultas: 'Fakultas Olahraga dan Kesehatan',
-    kodeFakultas: '06',
-  },
-  { id: 7, namaFakultas: 'Pascasarjana', kodeFakultas: '07' },
-  { id: 8, namaFakultas: 'Fakultas Ekonomi', kodeFakultas: '08' },
-  { id: 9, namaFakultas: 'Fakultas Kedokteran', kodeFakultas: '09' },
-];
-
 export default function DataFakultas() {
-  const [data, setData] = useState<Fakultas[]>(initialData);
+  const [data, setData] = useState<Fakultas[]>([]);
   const [search, setSearch] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
+
+  const loadFakultas = useCallback(async (notifyOnDone = false) => {
+    try {
+      const res = await akademikService.listFakultas();
+      setData(
+        res.data.map((item) => ({
+          id: item.id,
+          namaFakultas: item.nama,
+          kodeFakultas: item.kode,
+        })),
+      );
+      if (notifyOnDone) {
+        setNotice('Data fakultas berhasil dimuat ulang dari server.');
+      }
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat data fakultas dari server.',
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadFakultas(false);
+  }, [loadFakultas]);
 
   const filteredData = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -51,15 +50,13 @@ export default function DataFakultas() {
   }, [data, search]);
 
   function syncData() {
-    // Data sementara: belum terhubung ke API backend.
-    setData([...initialData]);
     setSearch('');
-    setNotice('Data fakultas berhasil dimuat ulang.');
+    void loadFakultas(true);
   }
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         <header className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
             Data Fakultas

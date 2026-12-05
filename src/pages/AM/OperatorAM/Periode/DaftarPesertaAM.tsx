@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Search,
   ChevronLeft,
@@ -12,6 +12,7 @@ import {
   ClipboardList,
   Download,
 } from 'lucide-react';
+import { pendaftaranService } from '../../../../services';
 
 type Peserta = {
   id: number;
@@ -25,128 +26,68 @@ type Peserta = {
   status: 'Diterima' | 'Tidak Diterima';
 };
 
-const initialData: Peserta[] = [
-  {
-    id: 1,
-    nim: '8100016440',
-    nama: 'dummy16440',
-    prodi: 'Pendidikan Bahasa Inggris (S1)',
-    sekolah: 'SMK Negeri 1 Singaraja',
-    pemetaan: 'PUBLISH',
-    domisili: 'Bali, Buleleng, Buleleng',
-    tempatKuliah: 'Singaraja',
-    status: 'Diterima',
-  },
-  {
-    id: 2,
-    nim: '8100017965',
-    nama: 'dummy17965',
-    prodi: 'Pendidikan Bahasa Inggris (S1)',
-    sekolah: 'SMK Negeri 1 Singaraja',
-    pemetaan: 'PUBLISH',
-    domisili: 'Bali, Buleleng, Buleleng',
-    tempatKuliah: 'Singaraja',
-    status: 'Diterima',
-  },
-  {
-    id: 3,
-    nim: '8100019357',
-    nama: 'dummy19357',
-    prodi: 'Pendidikan Guru Sekolah Dasar (PGSD) (S1)',
-    sekolah: 'SD Negeri 2 Sari Mekar',
-    pemetaan: 'PUBLISH',
-    domisili: 'Bali, Buleleng, Buleleng',
-    tempatKuliah: 'Singaraja',
-    status: 'Diterima',
-  },
-  {
-    id: 4,
-    nim: '8100020286',
-    nama: 'dummy20286',
-    prodi: 'Pendidikan Sosiologi (S1)',
-    sekolah: 'SMAN 4 Singaraja',
-    pemetaan: 'PUBLISH',
-    domisili: 'Bali, Buleleng, Buleleng',
-    tempatKuliah: 'Singaraja',
-    status: 'Diterima',
-  },
-  {
-    id: 5,
-    nim: '8100020483',
-    nama: 'dummy20483',
-    prodi: 'Pendidikan Teknik Mesin (PTM) (S1)',
-    sekolah: 'SMK Negeri 1 Gerokgak',
-    pemetaan: 'PUBLISH',
-    domisili: 'Bali, Buleleng, Gerokgak',
-    tempatKuliah: 'Singaraja',
-    status: 'Diterima',
-  },
-  {
-    id: 6,
-    nim: '8100021086',
-    nama: 'dummy21086',
-    prodi: 'Pendidikan Bahasa Inggris (S1)',
-    sekolah: 'SMK Negeri 1 Singaraja',
-    pemetaan: 'PUBLISH',
-    domisili: 'Bali, Buleleng, Buleleng',
-    tempatKuliah: 'Singaraja',
-    status: 'Diterima',
-  },
-  {
-    id: 7,
-    nim: '8100021147',
-    nama: 'dummy21147',
-    prodi: 'Pendidikan Teknik Informatika (PTI) (S1)',
-    sekolah: 'SMP Negeri 3 Sawan',
-    pemetaan: 'PUBLISH',
-    domisili: 'Bali, Buleleng, Sawan',
-    tempatKuliah: 'Singaraja',
-    status: 'Diterima',
-  },
-  {
-    id: 8,
-    nim: '8100021250',
-    nama: 'dummy21250',
-    prodi: 'Pendidikan Bahasa Inggris (S1)',
-    sekolah: 'SMK Negeri 1 Singaraja',
-    pemetaan: 'PUBLISH',
-    domisili: 'Bali, Buleleng, Buleleng',
-    tempatKuliah: 'Singaraja',
-    status: 'Diterima',
-  },
-  {
-    id: 9,
-    nim: '8100021272',
-    nama: 'dummy21272',
-    prodi: 'Pendidikan Kepelatihan Olahraga (S1)',
-    sekolah: 'SMAN 1 Singaraja',
-    pemetaan: 'PUBLISH',
-    domisili: 'Bali, Buleleng, Buleleng',
-    tempatKuliah: 'Singaraja',
-    status: 'Diterima',
-  },
-  {
-    id: 10,
-    nim: '8100021326',
-    nama: 'dummy21326',
-    prodi: 'Pendidikan Teknik Informatika (PTI) (S1)',
-    sekolah: 'SMP Negeri 3 Sawan',
-    pemetaan: 'PUBLISH',
-    domisili: 'Bali, Buleleng, Sawan',
-    tempatKuliah: 'Singaraja',
-    status: 'Diterima',
-  },
-];
+type RekapSekolahItem = {
+  sekolah: string;
+  lokasi: string;
+  totalKuota: number;
+  detailProdi: Array<{
+    prodi: string;
+    pendaftar: number;
+    kuota: number;
+  }>;
+};
 
 const tombolBiru =
   'inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#3569F6] px-3 text-[10px] font-semibold text-white transition hover:bg-[#2856D9]';
 
 export default function DaftarPesertaAM() {
-  const [peserta, setPeserta] = useState(initialData);
+  const [peserta, setPeserta] = useState<Peserta[]>([]);
   const [pencarian, setPencarian] = useState('');
   const [terpilih, setTerpilih] = useState<number[]>([]);
   const [halaman, setHalaman] = useState(1);
   const [pesan, setPesan] = useState('');
+  const [modalRekapOpen, setModalRekapOpen] = useState(false);
+  const [modalPemetaanOpen, setModalPemetaanOpen] = useState(false);
+  const [modalPublishOpen, setModalPublishOpen] = useState(false);
+  const [selectedMahasiswaId, setSelectedMahasiswaId] = useState<string>('');
+  const [cariSekolahPemetaan, setCariSekolahPemetaan] = useState('');
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const res = await pendaftaranService.list({
+          jenis_program: 'asistensi_mengajar',
+          limit: 100,
+        });
+        const details = await Promise.all(
+          res.data.map((item) =>
+            pendaftaranService.getById(item.id).catch(() => null),
+          ),
+        );
+        setPeserta(
+          res.data.map((item, idx) => {
+            const d = details[idx];
+            const tempat = d?.tempat_program as
+              | { nama?: string; kota?: string; alamat?: string }
+              | undefined;
+            return {
+              id: item.id,
+              nim: d?.mahasiswa.nim || item.nim_mahasiswa,
+              nama: d?.mahasiswa.nama || item.nama_mahasiswa,
+              prodi: d?.mahasiswa.prodi || '-',
+              sekolah: tempat?.nama || '-',
+              pemetaan: tempat?.nama ? 'PUBLISH' : 'BELUM',
+              domisili: tempat?.kota || tempat?.alamat || '-',
+              tempatKuliah: 'Singaraja',
+              status: item.status === 'ditolak' ? 'Tidak Diterima' : 'Diterima',
+            };
+          }),
+        );
+      } catch {
+        setPeserta([]);
+      }
+    })();
+  }, []);
 
   const dataPerHalaman = 10;
 
@@ -159,6 +100,108 @@ export default function DaftarPesertaAM() {
       ),
     );
   }, [peserta, pencarian]);
+
+  const rekapPendaftar = useMemo<RekapSekolahItem[]>(() => {
+    const sekolahMap = new Map<
+      string,
+      {
+        lokasi: string;
+        prodiMap: Map<string, number>;
+      }
+    >();
+
+    for (const item of peserta) {
+      const namaSekolah =
+        item.sekolah && item.sekolah !== '-' ? item.sekolah : 'Belum Dipetakan';
+      const existing = sekolahMap.get(namaSekolah) ?? {
+        lokasi: item.domisili && item.domisili !== '-' ? item.domisili : '-',
+        prodiMap: new Map<string, number>(),
+      };
+
+      const prodiName = item.prodi || '-';
+      existing.prodiMap.set(
+        prodiName,
+        (existing.prodiMap.get(prodiName) ?? 0) + 1,
+      );
+      sekolahMap.set(namaSekolah, existing);
+    }
+
+    return Array.from(sekolahMap.entries()).map(([sekolah, info]) => {
+      const detailProdi = Array.from(info.prodiMap.entries()).map(
+        ([prodi, count]) => ({
+          prodi,
+          pendaftar: count,
+          kuota: count,
+        }),
+      );
+      const totalKuota = detailProdi.reduce((sum, p) => sum + p.kuota, 0);
+
+      return {
+        sekolah,
+        lokasi: info.lokasi,
+        totalKuota,
+        detailProdi,
+      };
+    });
+  }, [peserta]);
+
+  const daftarSekolahPemetaan = useMemo(() => {
+    const keyword = cariSekolahPemetaan.trim().toLowerCase();
+    return rekapPendaftar
+      .filter((item) => item.sekolah !== 'Belum Dipetakan')
+      .filter(
+        (item) =>
+          !keyword ||
+          item.sekolah.toLowerCase().includes(keyword) ||
+          item.lokasi.toLowerCase().includes(keyword),
+      );
+  }, [rekapPendaftar, cariSekolahPemetaan]);
+
+  const handlePetakanMahasiswa = (namaSekolah: string, lokasi: string) => {
+    if (!selectedMahasiswaId) {
+      setPesan('Pilih mahasiswa terlebih dahulu sebelum memetakan ke sekolah.');
+      return;
+    }
+
+    const mhsId = Number(selectedMahasiswaId);
+    const mhs = peserta.find((p) => p.id === mhsId);
+
+    setPeserta((current) =>
+      current.map((item) =>
+        item.id === mhsId
+          ? {
+              ...item,
+              sekolah: namaSekolah,
+              domisili: lokasi !== '-' ? lokasi : item.domisili,
+              pemetaan: 'PUBLISH',
+            }
+          : item,
+      ),
+    );
+
+    setPesan(
+      `${mhs?.nama ?? 'Mahasiswa'} berhasil dipetakan ke ${namaSekolah}.`,
+    );
+    setModalPemetaanOpen(false);
+    setSelectedMahasiswaId('');
+    setCariSekolahPemetaan('');
+  };
+
+  const handleConfirmPublish = () => {
+    if (terpilih.length === 0) return;
+
+    const jumlah = terpilih.length;
+    setPeserta((current) =>
+      current.map((item) =>
+        terpilih.includes(item.id) ? { ...item, pemetaan: 'PUBLISH' } : item,
+      ),
+    );
+    setModalPublishOpen(false);
+    setTerpilih([]);
+    setPesan(
+      `Pemetaan sekolah untuk ${jumlah} pendaftar terpilih berhasil dipublish.`,
+    );
+  };
 
   const totalHalaman = Math.max(
     1,
@@ -258,10 +301,6 @@ export default function DaftarPesertaAM() {
     URL.revokeObjectURL(url);
   };
 
-  const aksiInfo = (nama: string) => {
-    setPesan(`${nama}: fitur ini belum dihubungkan dengan backend.`);
-  };
-
   return (
     <div className="space-y-5">
       {/* JUDUL HALAMAN */}
@@ -288,7 +327,7 @@ export default function DaftarPesertaAM() {
           <div className="relative w-full xl:max-w-[400px]">
             <Search
               size={17}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8291A8]"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8EA3C0]"
             />
             <input
               type="text"
@@ -298,7 +337,7 @@ export default function DaftarPesertaAM() {
                 setHalaman(1);
               }}
               placeholder="Cari NIM, nama, prodi, atau sekolah..."
-              className="h-10 w-full rounded-md border border-[#B8CCFF] bg-[#E8F0FE] pl-10 pr-3 text-[12px] text-[#354760] outline-none placeholder:text-[#8291A8] focus:border-[#3569F6] focus:bg-white"
+              className="h-10 w-full rounded-md border border-[#B8CCFF] bg-[#E7F0FC] pl-10 pr-3 text-[11px] text-[#34445E] outline-none transition placeholder:text-[#91A4BF] focus:border-[#3569F6] focus:bg-white"
             />
           </div>
 
@@ -306,7 +345,11 @@ export default function DaftarPesertaAM() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => aksiInfo('Pemetaan Sekolah')}
+              onClick={() => {
+                setSelectedMahasiswaId('');
+                setCariSekolahPemetaan('');
+                setModalPemetaanOpen(true);
+              }}
               className={tombolBiru}
             >
               <MapPin size={13} />
@@ -315,7 +358,7 @@ export default function DaftarPesertaAM() {
 
             <button
               type="button"
-              onClick={() => aksiInfo('Publish Pemetaan Sekolah')}
+              onClick={() => setModalPublishOpen(true)}
               className={tombolBiru}
             >
               <Check size={13} />
@@ -333,7 +376,7 @@ export default function DaftarPesertaAM() {
 
             <button
               type="button"
-              onClick={() => aksiInfo('Rekap Pendaftar')}
+              onClick={() => setModalRekapOpen(true)}
               className={tombolBiru}
             >
               <ClipboardList size={13} />
@@ -372,9 +415,9 @@ export default function DaftarPesertaAM() {
               type="button"
               disabled={terpilih.length === 0}
               onClick={hapusPeserta}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#F2CACA] bg-white px-3 text-[10px] font-semibold text-[#D14343] transition hover:bg-[#FFF1F1] disabled:opacity-40"
+              className="inline-flex h-7 items-center gap-1 rounded-md border border-red-200 bg-white px-2.5 text-[10px] font-semibold text-red-500 transition hover:bg-red-50 disabled:opacity-40"
             >
-              <Trash2 size={13} />
+              <Trash2 size={12} />
               Hapus
             </button>
           </div>
@@ -572,6 +615,388 @@ export default function DaftarPesertaAM() {
           </div>
         </div>
       </div>
+
+      {/* MODAL REKAP PENDAFTAR */}
+      {modalRekapOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/45 p-3 sm:p-5"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setModalRekapOpen(false);
+            }
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="rekap-pendaftar-title"
+            className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl"
+          >
+            <header className="flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                  <ClipboardList size={17} />
+                </div>
+                <div>
+                  <h2
+                    id="rekap-pendaftar-title"
+                    className="text-[15px] font-bold text-[#172943]"
+                  >
+                    Rekap Pendaftar Per Sekolah
+                  </h2>
+                  <p className="mt-0.5 text-[11px] text-[#71819B]">
+                    Ringkasan kuota dan jumlah pendaftar berdasarkan sekolah dan
+                    program studi.
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                aria-label="Tutup modal"
+                onClick={() => setModalRekapOpen(false)}
+                className="flex h-7 w-7 items-center justify-center rounded text-[#7B8AA1] hover:bg-[#F3F6FA]"
+              >
+                <X size={16} />
+              </button>
+            </header>
+
+            <div className="min-h-0 flex-1 overflow-y-auto p-5">
+              <div className="overflow-x-auto rounded-lg border border-[#DCE5F1]">
+                <table className="w-full min-w-[680px] border-collapse text-left">
+                  <thead>
+                    <tr className="border-b border-[#DCE5F1] bg-[#EEF4FF]">
+                      <th className="w-12 px-4 py-3 text-center text-[11px] font-bold text-[#52627A]">
+                        No
+                      </th>
+                      <th className="px-4 py-3 text-[11px] font-bold text-[#52627A]">
+                        Sekolah
+                      </th>
+                      <th className="w-28 px-4 py-3 text-center text-[11px] font-bold text-[#52627A]">
+                        Total Kuota
+                      </th>
+                      <th className="px-4 py-3 text-[11px] font-bold text-[#52627A]">
+                        Detail Kuota (Pendaftar/Kuota)
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rekapPendaftar.length > 0 ? (
+                      rekapPendaftar.map((item, idx) => (
+                        <tr
+                          key={item.sekolah}
+                          className="border-b border-[#EDF1F7] align-top last:border-b-0 hover:bg-[#F8FAFF]"
+                        >
+                          <td className="px-4 py-3.5 text-center text-[11px] font-semibold text-[#52627A]">
+                            {idx + 1}
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <p className="text-[11px] font-bold text-[#172943]">
+                              {item.sekolah}
+                            </p>
+                            <p className="mt-0.5 text-[10px] text-[#71819B]">
+                              ({item.lokasi})
+                            </p>
+                          </td>
+                          <td className="px-4 py-3.5 text-center text-[12px] font-bold text-[#245BD6]">
+                            {item.totalKuota}
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <ol className="space-y-1 text-[11px] text-[#354760]">
+                              {item.detailProdi.map((p, pIdx) => (
+                                <li key={`${item.sekolah}-${p.prodi}`}>
+                                  {pIdx + 1}.{' '}
+                                  <span className="font-semibold text-[#245BD6]">
+                                    ({p.pendaftar}/{p.kuota})
+                                  </span>{' '}
+                                  {p.prodi}
+                                </li>
+                              ))}
+                            </ol>
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td
+                          colSpan={4}
+                          className="px-4 py-10 text-center text-[11px] text-[#71819B]"
+                        >
+                          Belum ada data rekap pendaftar.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <footer className="flex justify-end border-t border-[#E8EEF7] bg-[#F8FAFD] px-5 py-3">
+              <button
+                type="button"
+                onClick={() => setModalRekapOpen(false)}
+                className="h-8 rounded-md border border-[#DCE5F1] bg-white px-4 text-[11px] font-semibold text-[#52627A] hover:bg-slate-50"
+              >
+                Tutup
+              </button>
+            </footer>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL PEMETAAN SEKOLAH */}
+      {modalPemetaanOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/45 p-3 sm:p-5"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setModalPemetaanOpen(false);
+            }
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pemetaan-sekolah-title"
+            className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl"
+          >
+            <header className="flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                  <MapPin size={17} />
+                </div>
+                <div>
+                  <h2
+                    id="pemetaan-sekolah-title"
+                    className="text-[15px] font-bold text-[#172943]"
+                  >
+                    Pemetaan Sekolah
+                  </h2>
+                  <p className="mt-0.5 text-[11px] text-[#71819B]">
+                    Pilih mahasiswa dan tentukan sekolah penempatan Asistensi
+                    Mengajar.
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                aria-label="Tutup modal"
+                onClick={() => setModalPemetaanOpen(false)}
+                className="flex h-7 w-7 items-center justify-center rounded text-[#7B8AA1] hover:bg-[#F3F6FA]"
+              >
+                <X size={16} />
+              </button>
+            </header>
+
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-[11px] font-semibold text-[#40516A]">
+                    Pilih Mahasiswa
+                  </label>
+                  <select
+                    value={selectedMahasiswaId}
+                    onChange={(e) => setSelectedMahasiswaId(e.target.value)}
+                    className="h-9 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[11px] text-[#354760] outline-none focus:border-[#3569F6]"
+                  >
+                    <option value="">-- pilih mahasiswa --</option>
+                    {peserta.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.nim} - {m.nama} ({m.prodi})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-[11px] font-semibold text-[#40516A]">
+                    Pencarian :
+                  </label>
+                  <div className="relative">
+                    <Search
+                      size={15}
+                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#8EA3C0]"
+                    />
+                    <input
+                      type="text"
+                      value={cariSekolahPemetaan}
+                      onChange={(e) => setCariSekolahPemetaan(e.target.value)}
+                      placeholder="Cari nama sekolah atau lokasi..."
+                      className="h-9 w-full rounded-md border border-[#DCE5F1] bg-white pl-9 pr-3 text-[11px] text-[#354760] outline-none focus:border-[#3569F6]"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto rounded-lg border border-[#DCE5F1]">
+                <table className="w-full min-w-[600px] border-collapse text-left">
+                  <thead>
+                    <tr className="border-b border-[#DCE5F1] bg-[#EEF4FF]">
+                      <th className="w-12 px-4 py-3 text-center text-[11px] font-bold text-[#52627A]">
+                        No
+                      </th>
+                      <th className="px-4 py-3 text-[11px] font-bold text-[#52627A]">
+                        Sekolah
+                      </th>
+                      <th className="w-24 px-4 py-3 text-center text-[11px] font-bold text-[#52627A]">
+                        Kuota
+                      </th>
+                      <th className="w-28 px-4 py-3 text-center text-[11px] font-bold text-[#52627A]">
+                        Mendaftar
+                      </th>
+                      <th className="w-32 px-4 py-3 text-center text-[11px] font-bold text-[#52627A]">
+                        Aksi
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {daftarSekolahPemetaan.length > 0 ? (
+                      daftarSekolahPemetaan.map((item, idx) => {
+                        const totalMendaftar = item.detailProdi.reduce(
+                          (sum, p) => sum + p.pendaftar,
+                          0,
+                        );
+                        return (
+                          <tr
+                            key={item.sekolah}
+                            className="border-b border-[#EDF1F7] last:border-b-0 hover:bg-[#F8FAFF]"
+                          >
+                            <td className="px-4 py-3 text-center text-[11px] font-semibold text-[#52627A]">
+                              {idx + 1}
+                            </td>
+                            <td className="px-4 py-3">
+                              <p className="text-[11px] font-bold text-[#172943]">
+                                {item.sekolah}
+                              </p>
+                              <p className="mt-0.5 text-[10px] text-[#71819B]">
+                                ({item.lokasi})
+                              </p>
+                            </td>
+                            <td className="px-4 py-3 text-center text-[11px] font-semibold text-[#354760]">
+                              {item.totalKuota}
+                            </td>
+                            <td className="px-4 py-3 text-center text-[11px] font-semibold text-[#245BD6]">
+                              {totalMendaftar}
+                            </td>
+                            <td className="px-4 py-3 text-center">
+                              <button
+                                type="button"
+                                disabled={!selectedMahasiswaId}
+                                onClick={() =>
+                                  handlePetakanMahasiswa(
+                                    item.sekolah,
+                                    item.lokasi,
+                                  )
+                                }
+                                className="inline-flex h-8 items-center justify-center gap-1 rounded-md bg-[#3569F6] px-3 text-[10px] font-semibold text-white transition hover:bg-[#2856D9] disabled:cursor-not-allowed disabled:opacity-40"
+                              >
+                                <Check size={12} />
+                                Petakan
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    ) : (
+                      <tr>
+                        <td
+                          colSpan={5}
+                          className="px-4 py-10 text-center text-[11px] text-[#71819B]"
+                        >
+                          Tidak ada data sekolah yang ditemukan.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <footer className="flex justify-end border-t border-[#E8EEF7] bg-[#F8FAFD] px-5 py-3">
+              <button
+                type="button"
+                onClick={() => setModalPemetaanOpen(false)}
+                className="h-8 rounded-md border border-[#DCE5F1] bg-white px-4 text-[11px] font-semibold text-[#52627A] hover:bg-slate-50"
+              >
+                Tutup
+              </button>
+            </footer>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL KONFIRMASI PUBLISH PEMETAAN SEKOLAH */}
+      {modalPublishOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/45 p-3 sm:p-5"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setModalPublishOpen(false);
+            }
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="publish-pemetaan-title"
+            className="w-full max-w-md overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl"
+          >
+            <header className="flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                  <Check size={17} />
+                </div>
+                <h2
+                  id="publish-pemetaan-title"
+                  className="text-[14px] font-bold text-[#172943]"
+                >
+                  Konfirmasi Publish Pemetaan
+                </h2>
+              </div>
+
+              <button
+                type="button"
+                aria-label="Tutup modal"
+                onClick={() => setModalPublishOpen(false)}
+                className="flex h-7 w-7 items-center justify-center rounded text-[#7B8AA1] hover:bg-[#F3F6FA]"
+              >
+                <X size={16} />
+              </button>
+            </header>
+
+            <div className="p-5">
+              <p className="text-[12px] leading-relaxed text-[#354760]">
+                Publish pemetaan sekolah bagi pendaftar yang dicentang?
+              </p>
+              <p className="mt-2 text-[11px] text-[#71819B]">
+                {terpilih.length > 0
+                  ? `${terpilih.length} pendaftar terpilih akan dipublish pemetaan sekolahnya.`
+                  : 'Belum ada pendaftar yang dicentang. Silakan centang pendaftar terlebih dahulu pada tabel.'}
+              </p>
+            </div>
+
+            <footer className="flex justify-end gap-2 border-t border-[#E8EEF7] bg-[#F8FAFD] px-5 py-3">
+              <button
+                type="button"
+                onClick={() => setModalPublishOpen(false)}
+                className="h-8 rounded-md border border-[#DCE5F1] bg-white px-4 text-[11px] font-semibold text-[#52627A] hover:bg-slate-50"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={terpilih.length === 0}
+                onClick={handleConfirmPublish}
+                className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2856D9] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Check size={13} />
+                Publish
+              </button>
+            </footer>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

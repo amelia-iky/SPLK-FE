@@ -1,57 +1,66 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { Search, RefreshCw, ClipboardList, FileText, Check, X } from 'lucide-react';
-import { mahasiswaBimbingan } from '../../OperatorMagang/LogbookBimbingan/dataLogbookBimbingan';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Search, RefreshCw, ClipboardList, Check, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import type { MahasiswaBimbingan } from '../../OperatorMagang/LogbookBimbingan/dataLogbookBimbingan';
+import { ApiError, pendaftaranService } from '../../../../services';
 
-interface LogbookBimbinganDosenProps {
-  initialTab?: 'logbook' | 'bimbingan';
-}
-
-export default function LogbookBimbinganDosen({
-  initialTab,
-}: LogbookBimbinganDosenProps) {
+export default function LogbookBimbinganDosen() {
   const navigate = useNavigate();
-  const location = useLocation();
 
-  const getInitialTab = (): 'logbook' | 'bimbingan' => {
-    if (initialTab) return initialTab;
-    if (
-      location.pathname.includes('/bimbingan') &&
-      !location.pathname.includes('/logbook-bimbingan')
-    ) {
-      return 'bimbingan';
-    }
-    return 'logbook';
-  };
-
-  const [activeTab, setActiveTab] = useState<'logbook' | 'bimbingan'>(getInitialTab);
+  const [rows, setRows] = useState<MahasiswaBimbingan[]>([]);
   const [search, setSearch] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 10;
 
-  // Perbarui tab aktif ketika rute berubah (misal klik menu sidebar)
-  useEffect(() => {
-    if (
-      location.pathname.includes('/bimbingan') &&
-      !location.pathname.includes('/logbook-bimbingan')
-    ) {
-      setActiveTab('bimbingan');
-    } else if (
-      location.pathname.includes('/logbook') &&
-      !location.pathname.includes('/logbook-bimbingan')
-    ) {
-      setActiveTab('logbook');
+  const fetchList = useCallback(async (notifyOnDone = false) => {
+    try {
+      const res = await pendaftaranService.list({
+        jenis_program: 'magang',
+        limit: 100,
+      });
+      const details = await Promise.all(
+        res.data.map((item) =>
+          pendaftaranService.getById(item.id).catch(() => null),
+        ),
+      );
+      setRows(
+        res.data.map((item, idx) => {
+          const det = details[idx];
+          return {
+            nama: det?.mahasiswa.nama || item.nama_mahasiswa,
+            nim: det?.mahasiswa.nim || item.nim_mahasiswa,
+            pembimbing: det?.dosen_pembimbing?.nama || '-',
+            tempatMagang: det?.tempat_program?.nama || '-',
+            jurusan: det?.mahasiswa.prodi || '-',
+          };
+        }),
+      );
+      if (notifyOnDone) {
+        setNotice('Data logbook bimbingan berhasil dimuat ulang dari server.');
+      }
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat daftar mahasiswa bimbingan dari server.',
+      );
     }
-  }, [location.pathname]);
+  }, []);
+
+  useEffect(() => {
+    void fetchList(false);
+  }, [fetchList]);
 
   const filteredData = useMemo(() => {
     const keyword = search.trim().toLowerCase();
 
-    return mahasiswaBimbingan.filter((item) =>
+    return rows.filter((item) =>
       `${item.nama} ${item.nim} ${item.pembimbing} ${item.tempatMagang} ${item.jurusan}`
         .toLowerCase()
         .includes(keyword),
     );
-  }, [search]);
+  }, [rows, search]);
 
   useEffect(() => {
     if (!notice) return;
@@ -65,87 +74,54 @@ export default function LogbookBimbinganDosen({
 
   function resetSearch() {
     setSearch('');
-    setNotice(
-      activeTab === 'logbook'
-        ? 'Data logbook berhasil dimuat ulang.'
-        : 'Data bimbingan berhasil dimuat ulang.',
-    );
+    void fetchList(true);
   }
 
+  const totalPages = Math.max(1, Math.ceil(filteredData.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedData = filteredData.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE,
+  );
+
   return (
-    <div className="min-h-full bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1400px]">
+    <div className="px-4 py-6 sm:px-8 sm:py-8">
+      <div className="w-full">
+        <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
+          <div className="w-full">
         {/* Header Halaman */}
         <header className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
-            Logbook & Bimbingan
+            Logbook Bimbingan
           </h1>
           <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
-            Daftar mahasiswa dan riwayat logbook kegiatan harian serta bimbingan selama pelaksanaan magang.
+            Kelola dan pantau riwayat logbook bimbingan mahasiswa selama program
+            magang.
           </p>
         </header>
 
-        {/* Tab Navigasi: Logbook & Bimbingan */}
-        <div className="mb-5 flex border-b border-[#D9E5F7]">
-          <button
-            type="button"
-            onClick={() => setActiveTab('logbook')}
-            className={`flex items-center gap-2 border-b-2 px-6 py-3 text-[13px] font-bold transition-all ${
-              activeTab === 'logbook'
-                ? 'border-[#3569F6] bg-blue-50/50 text-[#3569F6]'
-                : 'border-transparent text-[#71819B] hover:text-[#172943]'
-            }`}
-          >
-            <ClipboardList size={16} />
-            Logbook
-          </button>
+        {/* Card 1: Pencarian */}
+        <section className="mb-5 rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
+          <div className="px-4 pb-3 pt-4 sm:px-5">
+            <h2 className="text-[13px] font-bold text-[#172943]">
+              Data Logbook Bimbingan
+            </h2>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab('bimbingan')}
-            className={`flex items-center gap-2 border-b-2 px-6 py-3 text-[13px] font-bold transition-all ${
-              activeTab === 'bimbingan'
-                ? 'border-[#3569F6] bg-blue-50/50 text-[#3569F6]'
-                : 'border-transparent text-[#71819B] hover:text-[#172943]'
-            }`}
-          >
-            <FileText size={16} />
-            Bimbingan
-          </button>
-        </div>
-
-        {/* Card 1: Data Mahasiswa Header & Filter Pencarian */}
-        <section className="mb-5 rounded-[10px] border border-[#B8CCFF] bg-white p-4 shadow-[0_2px_5px_rgba(31,52,80,0.04)]">
-          <div className="mb-4">
-            <div className="flex items-center gap-2">
-              {activeTab === 'logbook' ? (
-                <ClipboardList size={17} className="text-[#3569F6]" />
-              ) : (
-                <FileText size={17} className="text-[#3569F6]" />
-              )}
-              <h2 className="text-[13px] font-bold text-[#172943]">
-                {activeTab === 'logbook'
-                  ? 'Data Logbook Mahasiswa'
-                  : 'Data Bimbingan Mahasiswa'}
-              </h2>
-            </div>
-
-            <p className="mt-1 text-[11px] leading-4 text-[#71819B]">
-              {activeTab === 'logbook'
-                ? 'Daftar mahasiswa magang beserta pembimbing dan riwayat logbook kegiatan harian selama program magang.'
-                : 'Daftar mahasiswa magang beserta pembimbing dan riwayat catatan bimbingan selama program magang.'}
+            <p className="mt-1 text-[11px] text-[#71819B]">
+              Daftar mahasiswa magang beserta pembimbing dan riwayat logbook
+              bimbingan.
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex h-10 min-w-0 w-full max-w-[520px] flex-1 items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3">
-              <Search size={16} className="shrink-0 text-[#8EA3C0]" />
+          <div className="flex flex-col gap-3 px-4 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <div className="flex h-9 min-w-0 max-w-[520px] flex-1 items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3">
+              <Search size={15} className="shrink-0 text-[#8EA3C0]" />
               <input
                 type="text"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Cari nama mahasiswa, NIM, pembimbing, atau tempat magang..."
-                className="w-full min-w-0 bg-transparent text-[12px] text-[#34445E] outline-none placeholder:text-[#91A4BF]"
+                className="w-full min-w-0 bg-transparent text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF]"
               />
             </div>
 
@@ -153,22 +129,22 @@ export default function LogbookBimbinganDosen({
               <button
                 type="button"
                 onClick={resetSearch}
-                title="Reset pencarian"
-                aria-label="Reset pencarian"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#8295B0] transition hover:bg-blue-50 hover:text-[#3569F6]"
+                title="Sinkronisasi data"
+                aria-label="Sinkronisasi data"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#8295B0] transition hover:bg-blue-50 hover:text-[#3569F6]"
               >
-                <RefreshCw size={16} />
+                <RefreshCw size={14} />
               </button>
             </div>
           </div>
         </section>
 
-        {/* Card 2: Tabel Mahasiswa */}
-        <section className="overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.04)]">
+        {/* Card 2: Tabel Logbook Bimbingan */}
+        <section className="overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1100px] border-collapse text-left">
+            <table className="w-full min-w-[950px] border-collapse text-left">
               <thead>
-                <tr className="border-b border-[#D9E5F7] bg-[#EEF4FF]">
+                <tr className="border-y border-[#DCE7F8] bg-[#F7F9FC]">
                   {[
                     'No',
                     'Nama',
@@ -180,7 +156,7 @@ export default function LogbookBimbinganDosen({
                   ].map((heading) => (
                     <th
                       key={heading}
-                      className="whitespace-nowrap px-4 py-4 text-[11px] font-bold text-[#52627A]"
+                      className="whitespace-nowrap px-4 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]"
                     >
                       {heading}
                     </th>
@@ -189,53 +165,40 @@ export default function LogbookBimbinganDosen({
               </thead>
 
               <tbody>
-                {filteredData.map((item, index) => (
+                {paginatedData.map((item, index) => (
                   <tr
                     key={item.nim}
-                    className="border-b border-[#EDF1F7] transition last:border-0 hover:bg-[#F8FAFF]"
+                    className="border-b border-[#EDF1F7] last:border-b-0 transition hover:bg-[#FCFDFF]"
                   >
-                    <td className="px-4 py-5 text-[11px] text-[#52627A]">
-                      {index + 1}
+                    <td className="px-4 py-4 text-[10px] text-[#465670]">
+                      {(safePage - 1) * PAGE_SIZE + index + 1}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-5 text-[11px] text-[#273750]">
+                    <td className="whitespace-nowrap px-4 py-4 text-[10px] font-semibold text-[#273750]">
                       {item.nama}
                     </td>
-                    <td className="px-4 py-5 text-[11px] text-[#273750]">
+                    <td className="whitespace-nowrap px-4 py-4 text-[10px] text-[#465670]">
                       {item.nim}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-5 text-[11px] text-[#273750]">
+                    <td className="whitespace-nowrap px-4 py-4 text-[10px] text-[#465670]">
                       {item.pembimbing}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-5 text-[11px] text-[#273750]">
+                    <td className="whitespace-nowrap px-4 py-4 text-[10px] text-[#465670]">
                       {item.tempatMagang}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-5 text-[11px] text-[#273750]">
+                    <td className="whitespace-nowrap px-4 py-4 text-[10px] text-[#465670]">
                       {item.jurusan}
                     </td>
-                    <td className="px-4 py-5">
-                      {activeTab === 'logbook' ? (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            navigate(`/magang/dosen/logbook/${item.nim}`)
-                          }
-                          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-[#3569F6] px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-[#2454D8]"
-                        >
-                          <ClipboardList size={14} />
-                          Detail Logbook
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            navigate(`/magang/dosen/bimbingan/${item.nim}`)
-                          }
-                          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-[#3569F6] px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-[#2454D8]"
-                        >
-                          <FileText size={14} />
-                          Detail Bimbingan
-                        </button>
-                      )}
+                    <td className="px-4 py-3.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          navigate(`/magang/dosen/logbook-bimbingan/${item.nim}`)
+                        }
+                        className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#3569F6] px-3 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
+                      >
+                        <ClipboardList size={13} />
+                        Detail Logbook Bimbingan
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -244,7 +207,7 @@ export default function LogbookBimbinganDosen({
                   <tr>
                     <td
                       colSpan={7}
-                      className="px-4 py-10 text-center text-[12px] text-[#8A99B0]"
+                      className="px-4 py-12 text-center text-[11px] text-[#91A0B5]"
                     >
                       Data mahasiswa tidak ditemukan.
                     </td>
@@ -254,11 +217,57 @@ export default function LogbookBimbinganDosen({
             </table>
           </div>
 
-          <div className="flex items-center justify-between border-t border-[#EDF1F7] px-4 py-3">
-            <p className="text-[10px] text-[#8A99B0]">
-              Menampilkan {filteredData.length} dari {mahasiswaBimbingan.length}{' '}
-              mahasiswa ({activeTab === 'logbook' ? 'Logbook' : 'Bimbingan'})
+          <div className="flex flex-col gap-3 border-t border-[#E8EEF7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[10px] text-[#8291A8]">
+              Menampilkan{' '}
+              <span className="font-semibold text-[#52627A]">
+                {filteredData.length > 0 ? (safePage - 1) * PAGE_SIZE + 1 : 0}
+                {'–'}
+                {Math.min(safePage * PAGE_SIZE, filteredData.length)}
+              </span>{' '}
+              dari{' '}
+              <span className="font-semibold text-[#52627A]">
+                {filteredData.length}
+              </span>{' '}
+              mahasiswa
             </p>
+
+            <div className="flex items-center justify-end gap-1.5">
+              <button
+                type="button"
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={safePage === 1}
+                aria-label="Halaman sebelumnya"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft size={14} />
+              </button>
+
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((pg) => (
+                <button
+                  key={pg}
+                  type="button"
+                  onClick={() => setCurrentPage(pg)}
+                  className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${
+                    safePage === pg
+                      ? 'bg-[#3569F6] text-white'
+                      : 'border border-[#DCE5F1] text-[#71819B] hover:bg-[#F4F7FC]'
+                  }`}
+                >
+                  {pg}
+                </button>
+              ))}
+
+              <button
+                type="button"
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                disabled={safePage === totalPages}
+                aria-label="Halaman berikutnya"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronRight size={14} />
+              </button>
+            </div>
           </div>
         </section>
       </div>
@@ -293,6 +302,8 @@ export default function LogbookBimbinganDosen({
           </button>
         </div>
       )}
+        </div>
+      </div>
     </div>
   );
 }

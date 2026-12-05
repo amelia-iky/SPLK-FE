@@ -1,30 +1,7 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import {
-  Search,
-  RefreshCw,
-  Plus,
-  Eye,
-  Pencil,
-  Trash2,
-  ChevronLeft,
-  ChevronRight,
-  X,
-  Paperclip,
-  Info,
-  Check,
-  FileText,
-  Bold,
-  Italic,
-  Underline,
-  AlignLeft,
-  AlignCenter,
-  AlignRight,
-  List,
-  ListOrdered,
-  Undo2,
-  Redo2,
-  Upload,
-} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Search, RefreshCw, Plus, Eye, Pencil, Trash2, ChevronLeft, ChevronRight, X, Paperclip, Info, Check, FileText, Bold, Italic, Underline, AlignLeft, AlignCenter, AlignRight, List, ListOrdered, Undo2, Redo2, Upload } from 'lucide-react';
+import { ApiError, pengumumanService, tokenStorage } from '../../../../services';
+import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
 
 type StatusPengumuman = 'Dipublikasikan' | 'Draf';
 
@@ -37,44 +14,6 @@ type PengumumanItem = {
   status: StatusPengumuman;
 };
 
-const initialData: PengumumanItem[] = [
-  {
-    id: 1,
-    judul: 'Pengumuman Dummy',
-    isi: 'Informasi pelaksanaan program Magang bagi mahasiswa.',
-    lampiran: 'panduan_magang_2026.pdf',
-    status: 'Dipublikasikan',
-  },
-  {
-    id: 2,
-    judul: 'Jadwal Pembekalan Magang',
-    isi: 'Informasi jadwal dan ketentuan pembekalan sebelum pelaksanaan Magang.',
-    lampiran: 'jadwal_pembekalan.pdf',
-    status: 'Dipublikasikan',
-  },
-  {
-    id: 3,
-    judul: 'Kelengkapan Dokumen Magang',
-    isi: 'Mahasiswa diminta melengkapi dokumen sesuai ketentuan program.',
-    lampiran: 'daftar_dokumen.pdf',
-    status: 'Dipublikasikan',
-  },
-  {
-    id: 4,
-    judul: 'Pengingat Pengumpulan Laporan',
-    isi: 'Pengingat pengumpulan laporan akhir sesuai jadwal yang ditetapkan.',
-    lampiran: '',
-    status: 'Draf',
-  },
-  {
-    id: 5,
-    judul: 'Informasi Perubahan Jadwal',
-    isi: 'Informasi perubahan jadwal kegiatan Magang.',
-    lampiran: '',
-    status: 'Draf',
-  },
-];
-
 const emptyForm = {
   judul: '',
   isi: '',
@@ -84,7 +23,10 @@ const emptyForm = {
 };
 
 export default function Pengumuman() {
-  const [data, setData] = useState<PengumumanItem[]>(initialData);
+  const [data, setData] = useState<PengumumanItem[]>([]);
+  const [pendingDeleteAction, setPendingDeleteAction] = useState<(() => void | Promise<void>) | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
@@ -97,6 +39,46 @@ export default function Pengumuman() {
     message: string;
   } | null>(null);
   const pageSize = 4;
+
+  const fetchPengumuman = useCallback(async (notifyOnDone = false) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const user = tokenStorage.getUser();
+      const isAdmin = user?.roles?.includes('admin');
+      const res = isAdmin
+        ? await pengumumanService.admin.list({ limit: 100 })
+        : await pengumumanService.list({ limit: 100 });
+
+      setData(
+        res.data.map((p) => ({
+          id: p.id,
+          judul: p.judul,
+          isi: p.isi,
+          lampiran: '',
+          status: 'Dipublikasikan',
+        })),
+      );
+      if (notifyOnDone) {
+        setNotice({
+          title: 'Sinkronisasi berhasil',
+          message: 'Daftar pengumuman berhasil diperbarui dari server.',
+        });
+      }
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat daftar pengumuman dari server.',
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchPengumuman(false);
+  }, [fetchPengumuman]);
 
   useEffect(() => {
     if (!notice) return;
@@ -143,52 +125,70 @@ export default function Pengumuman() {
     setModalOpen(true);
   }
 
-  function simpanData(event: FormEvent<HTMLFormElement>) {
+  async function simpanData(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const lampiranNama = lampiranFile ? lampiranFile.name : form.lampiran;
     const formUntukSimpan = { ...form, lampiran: lampiranNama };
-    if (editingId !== null) {
-      setData((current) =>
-        current.map((item) =>
-          item.id === editingId ? { ...item, ...formUntukSimpan } : item,
-        ),
+    try {
+      if (editingId !== null) {
+        await pengumumanService.admin.update(editingId, {
+          judul: formUntukSimpan.judul,
+          isi: formUntukSimpan.isi,
+        });
+        setNotice({
+          title: 'Perubahan berhasil disimpan',
+          message: 'Informasi pengumuman berhasil diperbarui.',
+        });
+      } else {
+        await pengumumanService.admin.create({
+          judul: formUntukSimpan.judul,
+          isi: formUntukSimpan.isi,
+        });
+        setPage(1);
+        setNotice({
+          title: 'Pengumuman berhasil ditambahkan',
+          message: 'Pengumuman baru berhasil disimpan.',
+        });
+      }
+      await fetchPengumuman(false);
+      setModalOpen(false);
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Terjadi kesalahan saat menyimpan pengumuman.',
       );
-      setNotice({
-        title: 'Perubahan berhasil disimpan',
-        message: 'Informasi pengumuman berhasil diperbarui.',
-      });
-    } else {
-      setData((current) => [
-        { id: Date.now(), ...formUntukSimpan },
-        ...current,
-      ]);
-      setPage(1);
-      setNotice({
-        title: 'Pengumuman berhasil ditambahkan',
-        message: 'Pengumuman baru berhasil disimpan.',
-      });
     }
-    setModalOpen(false);
   }
 
-  function hapusData(item: PengumumanItem) {
-    if (!window.confirm(`Yakin ingin menghapus pengumuman "${item.judul}"?`))
-      return;
-    setData((current) => current.filter((row) => row.id !== item.id));
-    setPage(1);
-    setNotice({
-      title: 'Pengumuman berhasil dihapus',
-      message: 'Data pengumuman telah dihapus dari daftar.',
-    });
+  async function hapusData(item: PengumumanItem) {
+    setPendingDeleteAction(() => () => executeHapusData(item));
+    return;
+  }
+
+  async function executeHapusData(item: PengumumanItem) {
+
+    try {
+      await pengumumanService.admin.delete(item.id);
+      await fetchPengumuman(false);
+      setPage(1);
+      setNotice({
+        title: 'Pengumuman berhasil dihapus',
+        message: 'Data pengumuman telah dihapus dari server.',
+      });
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Terjadi kesalahan saat menghapus pengumuman.',
+      );
+    }
   }
 
   function sinkronisasi() {
     setSearch('');
     setPage(1);
-    setNotice({
-      title: 'Sinkronisasi berhasil',
-      message: 'Daftar pengumuman berhasil diperbarui.',
-    });
+    void fetchPengumuman(true);
   }
 
   return (
@@ -221,7 +221,7 @@ export default function Pengumuman() {
         </div>
       )}
 
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         <header className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
             Pengumuman
@@ -274,7 +274,7 @@ export default function Pengumuman() {
               <button
                 type="button"
                 onClick={bukaTambah}
-                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-3 text-[12px] font-semibold text-white transition hover:bg-blue-700"
+                className="items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
               >
                 <Plus size={14} />
                 Tambah Pengumuman
@@ -314,7 +314,35 @@ export default function Pengumuman() {
                 </tr>
               </thead>
               <tbody>
-                {visibleData.map((item, index) => (
+                {isLoading ? (
+                  <tr>
+                    <td
+                      colSpan={5}
+                      className="px-4 py-12 text-center text-[12px] text-[#8A99B0]"
+                    >
+                      Memuat daftar pengumuman...
+                    </td>
+                  </tr>
+                ) : error ? (
+                  <tr>
+                    <td
+                      colSpan={5}
+                      className="px-4 py-12 text-center text-[12px] text-red-600"
+                    >
+                      {error}
+                    </td>
+                  </tr>
+                ) : visibleData.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={5}
+                      className="px-4 py-12 text-center text-[12px] text-[#8A99B0]"
+                    >
+                      Tidak ada pengumuman.
+                    </td>
+                  </tr>
+                ) : (
+                  visibleData.map((item, index) => (
                   <tr
                     key={item.id}
                     className="border-b border-[#EDF1F7] last:border-b-0 hover:bg-[#FCFDFF]"
@@ -385,16 +413,7 @@ export default function Pengumuman() {
                       </div>
                     </td>
                   </tr>
-                ))}
-                {visibleData.length === 0 && (
-                  <tr>
-                    <td
-                      colSpan={6}
-                      className="px-4 py-12 text-center text-[12px] text-[#8A99B0]"
-                    >
-                      Tidak ada pengumuman yang sesuai dengan pencarian.
-                    </td>
-                  </tr>
+                ))
                 )}
               </tbody>
             </table>
@@ -458,6 +477,10 @@ export default function Pengumuman() {
         >
           <div className="max-h-[90vh] w-full max-w-[560px] overflow-y-auto rounded-xl border border-[#B8CCFF] bg-white shadow-2xl">
             <div className="flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                  <Eye size={17} />
+                </div>
               <div>
                 <h2 className="text-[14px] font-bold text-[#172943]">
                   Detail Pengumuman
@@ -465,6 +488,7 @@ export default function Pengumuman() {
                 <p className="mt-1 text-[10px] text-[#8291A8]">
                   Informasi lengkap pengumuman.
                 </p>
+              </div>
               </div>
               <button
                 type="button"
@@ -547,6 +571,10 @@ export default function Pengumuman() {
         >
           <div className="max-h-[94vh] w-full max-w-[900px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
             <div className="sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                  {editingId !== null ? <Pencil size={17} /> : <Plus size={17} />}
+                </div>
               <div>
                 <h2 className="text-[14px] font-bold text-[#172943]">
                   {editingId !== null ? 'Edit Pengumuman' : 'Tambah Pengumuman'}
@@ -556,6 +584,7 @@ export default function Pengumuman() {
                     ? 'Buat dan kelola informasi pengumuman untuk pengguna Sistem Pembelajaran Luar Kampus.'
                     : 'Buat dan kelola informasi pengumuman untuk pengguna Sistem Pembelajaran Luar Kampus.'}
                 </p>
+              </div>
               </div>
               <button
                 type="button"
@@ -714,10 +743,10 @@ export default function Pengumuman() {
                 </button>
                 <button
                   type="submit"
-                  className="h-9 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white hover:bg-blue-700"
+                  className="inline-flex h-9 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white hover:bg-[#2857E4] items-center justify-center gap-1.5"
                 >
                   <span className="inline-flex items-center gap-1.5">
-                    <Check size={13} strokeWidth={2.5} />
+                    <Check size={14} strokeWidth={2.5} />
                     {editingId !== null ? 'Simpan Perubahan' : 'Simpan Data'}
                   </span>
                 </button>
@@ -726,6 +755,20 @@ export default function Pengumuman() {
           </div>
         </div>
       )}
+
+      <DeleteConfirmModal
+        isOpen={pendingDeleteAction !== null}
+        title="Konfirmasi Hapus"
+        description="Apakah Anda yakin ingin menghapus data ini?"
+        confirmLabel="Hapus"
+        cancelLabel="Batal"
+        onClose={() => setPendingDeleteAction(null)}
+        onConfirm={() => {
+          const action = pendingDeleteAction;
+          setPendingDeleteAction(null);
+          if (action) void action();
+        }}
+      />
     </div>
   );
 }

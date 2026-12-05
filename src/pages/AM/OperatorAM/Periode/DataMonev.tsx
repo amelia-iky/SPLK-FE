@@ -1,15 +1,5 @@
 import { useMemo, useState } from 'react';
-import {
-  Search,
-  X,
-  BookOpen,
-  ClipboardList,
-  FolderOpen,
-  MessageCircle,
-  FileText,
-  Download,
-  Send,
-} from 'lucide-react';
+import { Search, X, BookOpen, ClipboardList, FolderOpen, MessageCircle, FileText, Download, Send, Info } from 'lucide-react';
 
 type Peserta = {
   id: number;
@@ -218,7 +208,7 @@ export default function DataMonev() {
     <div className="space-y-5">
       {/* JUDUL HALAMAN */}
       <div>
-        <h1 className="text-[20px] font-bold text-[#263957]">Data Monev</h1>
+        <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943] text-[#263957]">Data Monev</h1>
         <p className="mt-1 text-[11px] text-[#8291A8]">
           Kelola dan pantau aktivitas mahasiswa Asistensi Mengajar.
         </p>
@@ -238,14 +228,14 @@ export default function DataMonev() {
         <div className="relative w-full max-w-[420px]">
           <Search
             size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8291A8]"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8EA3C0]"
           />
           <input
             type="text"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Cari NIM, nama, prodi, atau sekolah..."
-            className="h-10 w-full rounded-md border border-[#B8CCFF] bg-[#F4F7FC] pl-10 pr-3 text-[11px] text-[#263957] outline-none transition placeholder:text-[#91A0B5] focus:border-[#3569F6] focus:bg-white"
+            className="h-10 w-full rounded-md border border-[#B8CCFF] bg-[#E7F0FC] pl-10 pr-3 text-[11px] text-[#34445E] outline-none transition placeholder:text-[#91A4BF] focus:border-[#3569F6] focus:bg-white"
           />
         </div>
       </div>
@@ -352,6 +342,10 @@ export default function DataMonev() {
           <div className="flex max-h-[90vh] w-full max-w-[850px] flex-col overflow-hidden rounded-xl bg-white shadow-xl">
             {/* HEADER MODAL */}
             <div className="flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                  <Info size={17} />
+                </div>
               <div>
                 <h2 className="text-[14px] font-bold text-[#263957]">
                   {modalAktif === 'jurnal' && 'Jurnal Mahasiswa'}
@@ -362,6 +356,7 @@ export default function DataMonev() {
                 <p className="mt-1 text-[10px] text-[#8291A8]">
                   {pesertaAktif.nama} · {pesertaAktif.nim}
                 </p>
+              </div>
               </div>
 
               <button

@@ -1,14 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
-import {
-  Search,
-  RefreshCw,
-  Eye,
-  Trash2,
-  X,
-  Check,
-  CalendarDays,
-  Activity,
-} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Search, RefreshCw, Eye, Trash2, X, Check, CalendarDays, Activity } from 'lucide-react';
+import { ApiError, logaktivitasService } from '../../../../services';
 
 type LogAktivitasItem = {
   id: number;
@@ -30,120 +22,74 @@ type LogAktivitasItem = {
   aktivitas: string;
 };
 
-const initialData: LogAktivitasItem[] = [
-  {
-    id: 1,
-    user: 'Super Admin',
-    email: 'admin@undiksha.ac.id',
-    role: 'Super Admin',
-    tanggal: '2026-07-20',
-    waktu: '10:45:12',
-    ip: '103.23.100.15',
-    browser: 'Chrome',
-    browserVersion: '126',
-    os: 'Windows 11',
-    architecture: 'x64',
-    url: 'https://magang-dev.undiksha.ac.id/cp/dosen/update_prodi',
-    requestMethod: 'POST',
-    request:
-      'dosen : d6894399982106bc32e852bdc61a2a5be71baf7542dad7b60182134aeb3cd4c69ba19985d3dce44b40a7651fe8\nkode_jurusan : 03502',
-    controller: 'dosen',
-    method: 'update_prodi',
-    aktivitas:
-      'Memperbarui data program studi untuk dosen pembimbing magang pada sistem informasi akademik.',
-  },
-  {
-    id: 2,
-    user: 'Super Admin',
-    email: 'admin@undiksha.ac.id',
-    role: 'Super Admin',
-    tanggal: '2026-07-20',
-    waktu: '10:45:12',
-    ip: '103.23.100.15',
-    browser: 'Chrome',
-    browserVersion: '126',
-    os: 'Windows 11',
-    architecture: 'x64',
-    url: 'https://magang-dev.undiksha.ac.id/cp/admin/update_user',
-    requestMethod: 'POST',
-    request: 'user_id : 1024\nstatus : aktif',
-    controller: 'admin',
-    method: 'update_user',
-    aktivitas: 'Memperbarui informasi akun pengguna pada sistem.',
-  },
-  {
-    id: 3,
-    user: 'Super Admin',
-    email: 'admin@undiksha.ac.id',
-    role: 'Super Admin',
-    tanggal: '2026-07-20',
-    waktu: '10:45:12',
-    ip: '103.23.100.15',
-    browser: 'Chrome',
-    browserVersion: '126',
-    os: 'Windows 11',
-    architecture: 'x64',
-    url: 'https://magang-dev.undiksha.ac.id/cp/magang/update_periode',
-    requestMethod: 'PUT',
-    request: 'periode_id : 3\nstatus : aktif',
-    controller: 'magang',
-    method: 'update_periode',
-    aktivitas: 'Memperbarui informasi periode pelaksanaan magang.',
-  },
-  {
-    id: 4,
-    user: 'Admin Magang',
-    email: 'admin.magang@undiksha.ac.id',
-    role: 'Admin',
-    tanggal: '2026-07-19',
-    waktu: '09:30:15',
-    ip: '103.23.100.20',
-    browser: 'Microsoft Edge',
-    browserVersion: '127',
-    os: 'Windows 11',
-    architecture: 'x64',
-    url: 'https://magang-dev.undiksha.ac.id/cp/magang/update_tempat',
-    requestMethod: 'POST',
-    request: 'tempat_id : 12\nstatus : aktif',
-    controller: 'magang',
-    method: 'update_tempat',
-    aktivitas: 'Memperbarui data tempat magang.',
-  },
-  {
-    id: 5,
-    user: 'Admin Magang',
-    email: 'admin.magang@undiksha.ac.id',
-    role: 'Admin',
-    tanggal: '2026-07-18',
-    waktu: '14:20:08',
-    ip: '103.23.100.21',
-    browser: 'Chrome',
-    browserVersion: '126',
-    os: 'Windows 11',
-    architecture: 'x64',
-    url: 'https://magang-dev.undiksha.ac.id/cp/magang/update_pengumuman',
-    requestMethod: 'POST',
-    request: 'pengumuman_id : 8\nstatus : diterbitkan',
-    controller: 'magang',
-    method: 'update_pengumuman',
-    aktivitas: 'Memperbarui pengumuman untuk peserta program magang.',
-  },
-];
+function mapLogToRow(log: {
+  id: number;
+  id_user: number;
+  nama_user: string;
+  ip_user?: string | null;
+  agent_browser?: string | null;
+  action: string;
+  status: boolean;
+  created_at: string;
+}): LogAktivitasItem {
+  const iso = log.created_at || '';
+  const tanggal = iso.slice(0, 10) || '-';
+  const waktu = iso.includes('T') ? iso.split('T')[1]?.slice(0, 8) || '-' : '-';
+  return {
+    id: log.id,
+    user: log.nama_user || `User #${log.id_user}`,
+    email: '-',
+    role: 'User',
+    tanggal,
+    waktu,
+    ip: log.ip_user || '-',
+    browser: log.agent_browser || '-',
+    browserVersion: '-',
+    os: '-',
+    architecture: '-',
+    url: '/api/v1/log-aktivitas',
+    requestMethod: log.status ? 'SUKSES' : 'GAGAL',
+    request: `id_user : ${log.id_user}\naction : ${log.action}\nstatus : ${log.status ? 'berhasil' : 'gagal'}`,
+    controller: 'logaktivitas',
+    method: log.action,
+    aktivitas: `${log.action} (${log.status ? 'Berhasil' : 'Gagal'})`,
+  };
+}
 
 function formatTanggal(tanggal: string) {
-  if (!tanggal) return '—';
+  if (!tanggal || tanggal === '-') return '—';
 
   const [tahun, bulan, hari] = tanggal.split('-');
   return `${hari}-${bulan}-${tahun}`;
 }
 
 export default function LogAktivitas() {
-  const [data, setData] = useState<LogAktivitasItem[]>(initialData);
+  const [data, setData] = useState<LogAktivitasItem[]>([]);
   const [search, setSearch] = useState('');
   const [tanggalMulai, setTanggalMulai] = useState('');
   const [tanggalSelesai, setTanggalSelesai] = useState('');
   const [selectedLog, setSelectedLog] = useState<LogAktivitasItem | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  const loadLogs = useCallback(async (notifyOnDone = false) => {
+    try {
+      const res = await logaktivitasService.list({ limit: 100 });
+      setData(res.data.map(mapLogToRow));
+      if (notifyOnDone) {
+        setNotice('Data log aktivitas berhasil dimuat ulang dari server.');
+      }
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat log aktivitas dari server.',
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadLogs(false);
+  }, [loadLogs]);
 
   useEffect(() => {
     if (!notice) return;
@@ -192,21 +138,21 @@ export default function LogAktivitas() {
     setSearch('');
     setTanggalMulai('');
     setTanggalSelesai('');
-    setNotice('Filter dan pencarian berhasil direset.');
+    void loadLogs(true);
   }
 
-  function handleDelete(item: LogAktivitasItem) {
-    const confirmed = window.confirm(
-      `Apakah kamu yakin ingin menghapus log aktivitas "${item.aktivitas}"?`,
-    );
+  async function handleOpenDetail(item: LogAktivitasItem) {
+    setSelectedLog(item);
+    try {
+      const detail = await logaktivitasService.getById(item.id);
+      setSelectedLog(mapLogToRow(detail));
+    } catch {
+      // Tetap tampilkan ringkasan jika gagal memuat detail terbaru
+    }
+  }
 
-    if (!confirmed) return;
-
-    setData((current) => current.filter((log) => log.id !== item.id));
-
-    setSelectedLog((current) => (current?.id === item.id ? null : current));
-
-    setNotice('Log aktivitas berhasil dihapus.');
+  function handleDelete(_item: LogAktivitasItem) {
+    setNotice('Penghapusan log aktivitas belum didukung oleh endpoint backend.');
   }
 
   return (
@@ -404,7 +350,7 @@ export default function LogAktivitas() {
                       <div className="flex items-center justify-center gap-2">
                         <button
                           type="button"
-                          onClick={() => setSelectedLog(item)}
+                          onClick={() => void handleOpenDetail(item)}
                           title="Lihat detail"
                           aria-label="Lihat detail aktivitas"
                           className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#3569F6] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF]"
@@ -469,12 +415,17 @@ export default function LogAktivitas() {
             {/* HEADER MODAL */}
             <div className="flex items-center justify-between border-b border-[#E8EDF5] px-5 py-4 sm:px-6">
               <div>
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    <Eye size={17} />
+                  </div>
                 <h2
                   id="detail-log-title"
                   className="text-[16px] font-bold text-[#273449]"
                 >
                   Detail Log Aktivitas
                 </h2>
+                </div>
 
                 <p className="mt-1 text-[11px] text-[#91A4BF]">
                   Informasi lengkap aktivitas pengguna.

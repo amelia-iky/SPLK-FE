@@ -47,16 +47,10 @@ export const dosenMenuItems: DosenMenuItem[] = [
     path: '/magang/dosen/jurnal-harian',
   },
   {
-    id: 'logbook',
-    label: 'Logbook',
+    id: 'logbook-bimbingan',
+    label: 'Logbook Bimbingan',
     icon: ClipboardList,
-    path: '/magang/dosen/logbook',
-  },
-  {
-    id: 'bimbingan',
-    label: 'Bimbingan',
-    icon: ClipboardList,
-    path: '/magang/dosen/bimbingan',
+    path: '/magang/dosen/logbook-bimbingan',
   },
 ];
 

@@ -1,16 +1,7 @@
-import { useState } from 'react';
-import {
-  CalendarDays,
-  Building2,
-  ClipboardList,
-  Clock,
-  Plus,
-  Pencil,
-  Trash2,
-  X,
-  CheckCircle2,
-  Info,
-} from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { CalendarDays, Building2, ClipboardList, Clock, Plus, Pencil, Trash2, X, Info, Check } from 'lucide-react';
+import { ApiError, jurnalService, pendaftaranService } from '../../../../services';
+import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
 
 interface Journal {
   id: number;
@@ -39,56 +30,12 @@ const formatDate = (value: string) =>
     year: 'numeric',
   });
 
-const initialJournals: Journal[] = [
-  {
-    id: 1,
-    date: 'Selasa, 15 September 2026',
-    dateISO: '2026-09-15',
-    time: '14:10 WITA',
-    title: 'Membuat Komponen Dashboard Magang',
-    description:
-      'Membuat beberapa komponen dashboard magang menggunakan React dan Tailwind CSS sesuai panduan desain yang diberikan.',
-  },
-  {
-    id: 2,
-    date: 'Senin, 14 September 2026',
-    dateISO: '2026-09-14',
-    time: '15:00 WITA',
-    title: 'Melakukan Pengembangan Antarmuka',
-    description:
-      'Melanjutkan pengembangan antarmuka halaman mahasiswa dan menyesuaikan tampilan dengan desain Figma.',
-  },
-  {
-    id: 3,
-    date: 'Jumat, 11 September 2026',
-    dateISO: '2026-09-11',
-    time: '14:30 WITA',
-    title: 'Menyusun Komponen Halaman',
-    description:
-      'Membuat dan merapikan komponen halaman pada Sistem Pembelajaran Luar Kampus.',
-  },
-  {
-    id: 4,
-    date: 'Kamis, 10 September 2026',
-    dateISO: '2026-09-10',
-    time: '14:00 WITA',
-    title: 'Melakukan Penyesuaian Desain',
-    description:
-      'Menyesuaikan ukuran, jarak, warna, dan komponen antarmuka agar sesuai dengan rancangan Figma.',
-  },
-  {
-    id: 5,
-    date: 'Rabu, 9 September 2026',
-    dateISO: '2026-09-09',
-    time: '15:10 WITA',
-    title: 'Mempelajari Struktur Project',
-    description:
-      'Mempelajari struktur folder dan alur navigasi pada project Sistem Pembelajaran Luar Kampus.',
-  },
-];
-
 export default function JurnalMagang() {
-  const [journals, setJournals] = useState<Journal[]>(initialJournals);
+  const [pendaftaranId, setPendaftaranId] = useState<number | null>(null);
+  const [isReadOnly, setIsReadOnly] = useState(false);
+  const [journals, setJournals] = useState<Journal[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
@@ -98,6 +45,55 @@ export default function JurnalMagang() {
     title: '',
     description: '',
   });
+
+  const loadJournals = useCallback(async () => {
+    setIsLoading(true);
+    setErrorMsg(null);
+    try {
+      const daftarRes = await pendaftaranService.list({ jenis_program: 'magang', limit: 10 });
+      const isReadOnlyMode =
+        localStorage.getItem('program-readonly') === 'true' ||
+        sessionStorage.getItem('program-readonly') === 'true';
+      const active = isReadOnlyMode
+        ? (daftarRes.data.find((d) => d.status === 'selesai') ?? daftarRes.data[0])
+        : (daftarRes.data.find((d) => d.status !== 'selesai') ?? null);
+      if (!active) {
+        setPendaftaranId(null);
+        setJournals([]);
+        return;
+      }
+      setPendaftaranId(active.id);
+      setIsReadOnly(
+        active.status === 'selesai' ||
+          localStorage.getItem('program-readonly') === 'true',
+      );
+      const jRes = await jurnalService.list(active.id, { limit: 100 });
+      setJournals(
+        jRes.data.map((j) => ({
+          id: j.id,
+          date: formatDate(j.tanggal),
+          dateISO: j.tanggal,
+          time: new Date(j.created_at).toLocaleTimeString('id-ID', {
+            hour: '2-digit',
+            minute: '2-digit',
+            timeZone: 'Asia/Makassar',
+          }) + ' WITA',
+          title: j.judul,
+          description: j.isi,
+        })),
+      );
+    } catch (err) {
+      setErrorMsg(
+        err instanceof ApiError ? err.message : 'Gagal memuat jurnal dari server.',
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadJournals();
+  }, [loadJournals]);
 
   const resetForm = () => {
     setFormData({
@@ -124,50 +120,43 @@ export default function JurnalMagang() {
     setModalOpen(true);
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (editingId !== null) {
-      setJournals((prev) =>
-        prev.map((journal) =>
-          journal.id === editingId
-            ? {
-                ...journal,
-                date: formatDate(formData.date),
-                dateISO: formData.date,
-                title: formData.title.trim(),
-                description: formData.description.trim(),
-              }
-            : journal,
-        ),
-      );
-    } else {
-      const newJournal: Journal = {
-        id: Date.now(),
-        date: formatDate(formData.date),
-        dateISO: formData.date,
-        time:
-          new Date().toLocaleTimeString('id-ID', {
-            hour: '2-digit',
-            minute: '2-digit',
-            timeZone: 'Asia/Makassar',
-          }) + ' WITA',
-        title: formData.title.trim(),
-        description: formData.description.trim(),
-      };
-
-      setJournals((prev) => [newJournal, ...prev]);
+    if (!pendaftaranId) {
+      setErrorMsg('Pendaftaran program Magang aktif belum ditemukan.');
+      return;
     }
 
-    setModalOpen(false);
-    resetForm();
+    try {
+      if (editingId !== null) {
+        await jurnalService.update(pendaftaranId, editingId, {
+          tanggal: formData.date,
+          judul: formData.title.trim(),
+          isi: formData.description.trim(),
+          status: 'disubmit',
+        });
+      } else {
+        await jurnalService.create(pendaftaranId, {
+          tanggal: formData.date,
+          judul: formData.title.trim(),
+          isi: formData.description.trim(),
+          status: 'disubmit',
+        });
+      }
+      await loadJournals();
+      setModalOpen(false);
+      resetForm();
+    } catch (err) {
+      setErrorMsg(
+        err instanceof ApiError ? err.message : 'Gagal menyimpan jurnal ke server.',
+      );
+    }
   };
 
   const handleDelete = () => {
     if (deleteId === null) return;
-
-    setJournals((prev) => prev.filter((journal) => journal.id !== deleteId));
-
+    setErrorMsg('Penghapusan jurnal tidak tersedia di server; silakan edit jurnal yang ada.');
     setDeleteId(null);
   };
 
@@ -175,7 +164,7 @@ export default function JurnalMagang() {
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* Judul Halaman */}
         <div className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -254,7 +243,13 @@ export default function JurnalMagang() {
             <button
               type="button"
               onClick={openAddModal}
-              className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-3.5 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
+              disabled={isReadOnly}
+              title={
+                isReadOnly
+                  ? 'Program berstatus Riwayat (hanya lihat)'
+                  : 'Tambah Jurnal'
+              }
+              className="items-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] disabled:cursor-not-allowed disabled:bg-slate-300 inline-flex h-9 min-w-[140px] justify-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
             >
               <Plus size={14} />
               Tambah Jurnal
@@ -262,7 +257,21 @@ export default function JurnalMagang() {
           </div>
 
           <div className="space-y-3 p-4 sm:p-5">
-            {sortedJournals.map((journal, index) => (
+            {errorMsg && (
+              <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[11px] text-red-600">
+                {errorMsg}
+              </div>
+            )}
+            {isLoading ? (
+              <div className="py-10 text-center text-[12px] text-[#8A99B0]">
+                Memuat jurnal harian...
+              </div>
+            ) : sortedJournals.length === 0 ? (
+              <div className="py-10 text-center text-[12px] text-[#8A99B0]">
+                Belum ada entri jurnal harian.
+              </div>
+            ) : (
+              sortedJournals.map((journal, index) => (
               <article
                 key={journal.id}
                 className="rounded-lg border border-[#DCE7F8] bg-white p-4 transition hover:border-[#B8CCFF] hover:bg-[#FCFDFF]"
@@ -316,7 +325,8 @@ export default function JurnalMagang() {
                   </button>
                 </div>
               </article>
-            ))}
+            ))
+            )}
 
             {journals.length === 0 && (
               <div className="py-12 text-center">
@@ -443,9 +453,9 @@ export default function JurnalMagang() {
 
                 <button
                   type="submit"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
+                  className="inline-flex h-9 items-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4] justify-center gap-1.5"
                 >
-                  <CheckCircle2 size={14} />
+                  <Check size={14} />
                   Simpan Jurnal
                 </button>
               </div>
@@ -455,50 +465,14 @@ export default function JurnalMagang() {
       )}
 
       {/* Modal Konfirmasi Hapus */}
-      {deleteId !== null && (
-        <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-3 sm:p-5"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setDeleteId(null);
-          }}
-        >
-          <div className="w-full max-w-sm overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
-            <div className="p-5">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-50 text-red-600">
-                  <Info size={18} />
-                </div>
-                <h2 className="text-[14px] font-bold text-[#172943]">
-                  Hapus Jurnal?
-                </h2>
-              </div>
-
-              <p className="mt-3 text-[10px] leading-5 text-[#71819B]">
-                Apakah kamu yakin ingin menghapus jurnal ini? Data yang dihapus
-                tidak dapat ditampilkan kembali.
-              </p>
-
-              <div className="mt-5 flex justify-end gap-2 border-t border-[#E8EEF7] pt-4">
-                <button
-                  type="button"
-                  onClick={() => setDeleteId(null)}
-                  className="h-8 rounded-md border border-[#DCE5F1] px-3.5 text-[10px] font-semibold text-[#52627A] transition hover:bg-[#F4F7FC]"
-                >
-                  Batal
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleDelete}
-                  className="inline-flex h-8 items-center rounded-md bg-red-600 px-3.5 text-[10px] font-semibold text-white transition hover:bg-red-700"
-                >
-                  Ya, Hapus
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <DeleteConfirmModal
+        isOpen={deleteId !== null}
+        title="Konfirmasi Hapus"
+        description="Apakah Anda yakin ingin menghapus data ini?"
+        confirmLabel="Hapus"
+        onClose={() => setDeleteId(null)}
+        onConfirm={handleDelete}
+      />
       </div>
     </div>
   );

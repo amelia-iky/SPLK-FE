@@ -1,22 +1,8 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
-import {
-  UserRound,
-  Mail,
-  ShieldCheck,
-  Pencil,
-  Check,
-  X,
-  Upload,
-  CheckCircle2,
-  RefreshCw,
-  Phone,
-  GraduationCap,
-  Building2,
-  AlertCircle,
-  Hash,
-} from 'lucide-react';
+import { UserRound, Mail, ShieldCheck, Pencil, Check, X, Upload, CheckCircle2, RefreshCw, Phone, GraduationCap, Building2, AlertCircle, Hash } from 'lucide-react';
 import type { DosenAMProfileData } from '../Dashboard/DashboardDosenAM';
+import { ApiError, authService } from '../../../../services';
 
 const LOCAL_STORAGE_KEY = 'dosen_am_profile';
 const SESSION_STORAGE_KEY = 'dosen-profile';
@@ -163,27 +149,56 @@ export default function ProfileDosenAM() {
     }
   };
 
-  const handleSync = () => {
+  const syncFromApi = async (notifyOnDone = false) => {
     setIsSyncing(true);
-    setMessage('');
-    setError('');
-
-    window.setTimeout(() => {
-      setSavedProfile({ ...dosenInfo });
+    if (notifyOnDone) {
+      setMessage('');
+      setError('');
+    }
+    try {
+      const me = await authService.getMe();
+      setDosenInfo((prev) => {
+        const next: DosenAMProfileData = {
+          ...prev,
+          fullName: prev.fullName || me.username,
+          email: me.email || prev.email,
+        };
+        setSavedProfile(next);
+        return next;
+      });
+      if (notifyOnDone) {
+        setMessage('Data profil berhasil disinkronkan dari server.');
+      }
+    } catch (err) {
+      if (notifyOnDone) {
+        setError(
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal menyinkronkan profil dari server.',
+        );
+      }
+    } finally {
       setIsSyncing(false);
-      setMessage('Data profil berhasil disinkronkan.');
-    }, 800);
+    }
+  };
+
+  useEffect(() => {
+    void syncFromApi(false);
+  }, []);
+
+  const handleSync = () => {
+    void syncFromApi(true);
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto max-w-5xl space-y-6">
+    <div className="min-h-screen bg-[#F4F7FC] p-4 sm:p-6 lg:p-8">
+      <div className="w-full space-y-6">
         {/* Judul Halaman */}
         <header>
-          <h1 className="mt-2 text-2xl font-bold text-slate-900">
+          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943] mt-2">
             Profil Saya
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[#71819B]">
             Lihat dan kelola informasi profil Dosen Pembimbing Asistensi Mengajar (AM).
           </p>
         </header>
@@ -236,10 +251,10 @@ export default function ProfileDosenAM() {
             {/* Header Card + Sinkronisasi */}
             <div className="flex flex-col gap-3 border-b border-blue-200 bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
               <div>
-                <h2 className="text-sm font-bold text-slate-800">
+                <h2 className="text-sm font-bold text-[#172943]">
                   Informasi Profil Dosen Asistensi Mengajar
                 </h2>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-[#71819B]">
                   Data diri, identitas akademik, dan kontak Dosen Pembimbing AM.
                 </p>
               </div>
@@ -248,7 +263,7 @@ export default function ProfileDosenAM() {
                 type="button"
                 onClick={handleSync}
                 disabled={isSyncing}
-                className="inline-flex h-9 items-center justify-center gap-2 self-start rounded-md bg-blue-600 px-4 text-xs font-medium text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 sm:self-auto"
+                className="inline-flex h-9 items-center justify-center gap-2 self-start rounded-md bg-[#3569F6] px-4 text-xs font-medium text-white shadow-sm transition hover:bg-[#2857E4] disabled:cursor-not-allowed disabled:opacity-60 sm:self-auto"
               >
                 <RefreshCw
                   size={13}
@@ -276,11 +291,11 @@ export default function ProfileDosenAM() {
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-xl font-bold text-slate-900">
+                  <h3 className="text-xl font-bold text-[#172943]">
                     {dosenInfo.fullName || 'Dr. I Gede Wirawan, S.Kom., M.T.'}
                   </h3>
 
-                  <p className="mt-1 text-sm text-slate-500">
+                  <p className="mt-1 text-sm text-[#71819B]">
                     NIP: {dosenInfo.nip || '-'}
                   </p>
 
@@ -551,9 +566,9 @@ export default function ProfileDosenAM() {
 
                   <button
                     type="submit"
-                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"
+                    className="inline-flex items-center justify-center rounded-lg bg-[#3569F6] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#2857E4] gap-1.5"
                   >
-                    <Check size={15} />
+                    <Check size={14} />
                     Simpan Perubahan
                   </button>
                 </div>

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Search,
   Plus,
@@ -11,20 +11,55 @@ import {
   ChevronRight,
   UserCheck,
 } from 'lucide-react';
-import {
-  INITIAL_STUDENTS_GURU_AM,
-  type MahasiswaGuruAM,
-} from '../components/guruAMData';
+import { INITIAL_STUDENTS_GURU_AM, type MahasiswaGuruAM } from '../components/guruAMData';
+import { jurnalService, pendaftaranService } from '../../../../services';
 import ModalJurnalGuru from '../components/ModalJurnalGuru';
 import ModalProkerGuru from '../components/ModalProkerGuru';
 import ModalDiskusiGuru from '../components/ModalDiskusiGuru';
 import ModalKonfirmasiTagihanGuru from '../components/ModalKonfirmasiTagihanGuru';
 
 export default function AktivitasPengembanganImplementasi() {
-  const [students, setStudents] = useState<MahasiswaGuruAM[]>(
-    INITIAL_STUDENTS_GURU_AM
-  );
+  const [students, setStudents] = useState<MahasiswaGuruAM[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const res = await pendaftaranService.list({
+          jenis_program: 'asistensi_mengajar',
+          limit: 100,
+        });
+        const rows = await Promise.all(
+          res.data.map(async (item) => {
+            const [detail, jurnals] = await Promise.all([
+              pendaftaranService.getById(item.id).catch(() => null),
+              jurnalService.list(item.id, { limit: 50 }).catch(() => null),
+            ]);
+            return {
+              nim: detail?.mahasiswa.nim || item.nim_mahasiswa,
+              nama: detail?.mahasiswa.nama || item.nama_mahasiswa,
+              prodi: detail?.mahasiswa.prodi || '-',
+              sekolah: detail?.tempat_program?.nama || '-',
+              kelompok: 'Kelompok 34',
+              pembimbing: detail?.dosen_pembimbing?.nama || '-',
+              guruPamong:
+                detail?.pembimbing_lapangan?.nama || 'Dra. Ni Ketut Sekarini, M.Pd.',
+              kontak: '-',
+              statusTagihan: 'Belum Lengkap',
+              statusPenilaian: 'Belum Dinilai',
+            } as MahasiswaGuruAM;
+          }),
+        );
+        const existingNims = new Set(rows.map((r) => r.nim));
+        setStudents([
+          ...rows,
+          ...INITIAL_STUDENTS_GURU_AM.filter((s) => !existingNims.has(s.nim)),
+        ]);
+      } catch {
+        setStudents(INITIAL_STUDENTS_GURU_AM);
+      }
+    })();
+  }, []);
   const [limit, setLimit] = useState<number | 'all'>(10);
   const [currentPage, setCurrentPage] = useState(1);
   const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({});
@@ -72,7 +107,7 @@ export default function AktivitasPengembanganImplementasi() {
 
   return (
     <div className="min-h-screen bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* JUDUL HALAMAN (Di Luar Card) */}
         <div className="mb-5">
           <div className="flex items-center gap-2">

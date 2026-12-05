@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard,
+  Home,
   ClipboardList,
   ChevronDown,
   ChevronRight,
@@ -12,6 +12,7 @@ import {
   CalendarCheck,
   Archive,
   UserRound,
+  Video,
 } from 'lucide-react';
 
 interface DosenAMSidebarProps {
@@ -50,6 +51,9 @@ export default function DosenAMSidebar({ isOpen = true }: DosenAMSidebarProps) {
   const isRiwayatSPDActive = isCurrentActive('/am/dosen/spd/riwayat');
   const isAnySPDActive = isBookingSPDActive || isRiwayatSPDActive;
 
+  // 5. LINK VICON
+  const isLinkViconActive = isCurrentActive('/am/dosen/link-vicon');
+
   // EXPAND / COLLAPSE STATES
   const [isAktivitasExpanded, setIsAktivitasExpanded] = useState<boolean>(true);
   const [isSPDExpanded, setIsSPDExpanded] = useState<boolean>(false);
@@ -72,15 +76,13 @@ export default function DosenAMSidebar({ isOpen = true }: DosenAMSidebarProps) {
 
   return (
     <aside
-      className={`sticky top-0 flex h-screen min-h-0 shrink-0 flex-col overflow-hidden bg-[#093060] text-white transition-[width] duration-300 ${
-        isOpen ? 'w-[245px]' : 'w-[76px]'
-      }`}
+      className={`sticky top-0 flex h-screen min-h-0 shrink-0 flex-col overflow-hidden bg-[#093060] text-white transition-[width] duration-300 ${isOpen ? 'w-[260px]' : 'w-[76px]'
+        }`}
     >
       {/* LOGO BRAND - IDENTITAS GLOBAL SISTEM */}
       <div
-        className={`flex h-[74px] min-h-[74px] shrink-0 items-center gap-3 border-b border-white/10 ${
-          isOpen ? 'px-4' : 'justify-center px-2'
-        }`}
+        className={`flex h-[74px] min-h-[74px] shrink-0 items-center gap-3 border-b border-white/10 ${isOpen ? 'px-4' : 'justify-center px-2'
+          }`}
       >
         <div className="flex h-10 w-10 shrink-0 items-center justify-center">
           <img
@@ -114,9 +116,8 @@ export default function DosenAMSidebar({ isOpen = true }: DosenAMSidebarProps) {
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[#093060]/20" />
 
         <div
-          className={`relative flex items-center gap-3 ${
-            !isOpen ? 'justify-center' : ''
-          }`}
+          className={`relative flex items-center gap-3 ${!isOpen ? 'justify-center' : ''
+            }`}
         >
           <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm">
             <UserRound className="h-7 w-7 text-[#093060]" />
@@ -150,28 +151,19 @@ export default function DosenAMSidebar({ isOpen = true }: DosenAMSidebarProps) {
             type="button"
             title={!isOpen ? 'Dashboard' : undefined}
             onClick={() => navigate('/am/dosen/dashboard')}
-            className={`group flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-xs transition-colors ${
-              !isOpen ? 'justify-center' : ''
-            } ${
-              isDashboardActive
+            className={`group flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-xs transition-colors ${!isOpen ? 'justify-center' : ''
+              } ${isDashboardActive
                 ? 'bg-[#7297C6] font-medium text-white shadow-sm'
                 : 'font-normal text-white hover:bg-white/10'
-            }`}
+              }`}
           >
-            <LayoutDashboard className="h-4 w-4 shrink-0 text-white" />
+            <Home className="h-4 w-4 shrink-0 text-white" />
             {isOpen && (
               <span className="min-w-0 flex-1 py-2 leading-[1.5]">
                 Dashboard
               </span>
             )}
           </button>
-
-          {/* KATEGORI 2: AKTIVITAS */}
-          {isOpen && (
-            <p className="px-1 pt-4 pb-2 text-[10px] font-semibold uppercase tracking-widest text-white/40">
-              AKTIVITAS
-            </p>
-          )}
 
           {/* 2. AKTIVITAS BIMBINGAN (MENU INDUK DENGAN 2 SUBMENU) */}
           <div>
@@ -183,13 +175,11 @@ export default function DosenAMSidebar({ isOpen = true }: DosenAMSidebarProps) {
                   setIsAktivitasExpanded((prev) => !prev);
                 }
               }}
-              className={`group flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-xs transition-colors ${
-                !isOpen ? 'justify-center' : ''
-              } ${
-                isAnyAktivitasActive
+              className={`group flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-xs transition-colors ${!isOpen ? 'justify-center' : ''
+                } ${isAnyAktivitasActive
                   ? 'bg-white/10 font-medium text-white shadow-xs'
                   : 'font-normal text-white hover:bg-white/10'
-              }`}
+                }`}
             >
               <ClipboardList className="h-4 w-4 shrink-0 text-white" />
               {isOpen && (
@@ -207,60 +197,42 @@ export default function DosenAMSidebar({ isOpen = true }: DosenAMSidebarProps) {
             </button>
 
             {/* ANAK MENU AKTIVITAS BIMBINGAN */}
-            {(isAktivitasExpanded || !isOpen) && (
-              <div className="mt-1 space-y-1">
+            {isOpen && isAktivitasExpanded && (
+              <div className="mt-1 space-y-1 pl-2">
                 {/* 2.1 AKTIVITAS ORIENTASI DAN OBSERVASI */}
                 <button
                   type="button"
-                  title={
-                    !isOpen ? 'Aktivitas Orientasi dan Observasi' : undefined
-                  }
+                  title="Aktivitas Orientasi dan Observasi"
                   onClick={() =>
                     navigate('/am/dosen/aktivitas-orientasi-observasi')
                   }
-                  className={`group flex min-h-[40px] w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-left text-xs transition-colors ${
-                    !isOpen ? 'justify-center' : ''
-                  } ${
-                    isOrientasiActive
+                  className={`group flex min-h-[38px] w-full cursor-pointer items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-[11px] leading-[1.35] transition-colors ${isOrientasiActive
                       ? 'bg-[#7297C6] font-medium text-white shadow-sm'
                       : 'font-normal text-white/90 hover:bg-white/10 hover:text-white'
-                  }`}
-                  style={isOpen ? { paddingLeft: '28px' } : undefined}
+                    }`}
                 >
-                  <Eye className="h-3.5 w-3.5 shrink-0 text-white/80" />
-                  {isOpen && (
-                    <span className="min-w-0 flex-1 truncate">
-                      Aktivitas Orientasi dan Observasi
-                    </span>
-                  )}
+                  <Eye className="mt-0.5 h-3.5 w-3.5 shrink-0 text-white/80" />
+                  <span className="min-w-0 flex-1 whitespace-normal break-words">
+                    Aktivitas Orientasi dan Observasi
+                  </span>
                 </button>
 
                 {/* 2.2 AKTIVITAS PENGEMBANGAN DAN IMPLEMENTASI */}
                 <button
                   type="button"
-                  title={
-                    !isOpen
-                      ? 'Aktivitas Pengembangan dan Implementasi'
-                      : undefined
-                  }
+                  title="Aktivitas Pengembangan dan Implementasi"
                   onClick={() =>
                     navigate('/am/dosen/aktivitas-pengembangan-implementasi')
                   }
-                  className={`group flex min-h-[40px] w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-left text-xs transition-colors ${
-                    !isOpen ? 'justify-center' : ''
-                  } ${
-                    isImplementasiActive
+                  className={`group flex min-h-[38px] w-full cursor-pointer items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-[11px] leading-[1.35] transition-colors ${isImplementasiActive
                       ? 'bg-[#7297C6] font-medium text-white shadow-sm'
                       : 'font-normal text-white/90 hover:bg-white/10 hover:text-white'
-                  }`}
-                  style={isOpen ? { paddingLeft: '28px' } : undefined}
+                    }`}
                 >
-                  <Briefcase className="h-3.5 w-3.5 shrink-0 text-white/80" />
-                  {isOpen && (
-                    <span className="min-w-0 flex-1 truncate">
-                      Aktivitas Pengembangan dan Implementasi
-                    </span>
-                  )}
+                  <Briefcase className="mt-0.5 h-3.5 w-3.5 shrink-0 text-white/80" />
+                  <span className="min-w-0 flex-1 whitespace-normal break-words">
+                    Aktivitas Pengembangan dan Implementasi
+                  </span>
                 </button>
               </div>
             )}
@@ -271,13 +243,11 @@ export default function DosenAMSidebar({ isOpen = true }: DosenAMSidebarProps) {
             type="button"
             title={!isOpen ? 'Riwayat Bimbingan' : undefined}
             onClick={() => navigate('/am/dosen/riwayat-bimbingan')}
-            className={`group flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-xs transition-colors ${
-              !isOpen ? 'justify-center' : ''
-            } ${
-              isRiwayatBimbinganActive
+            className={`group flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-xs transition-colors ${!isOpen ? 'justify-center' : ''
+              } ${isRiwayatBimbinganActive
                 ? 'bg-[#7297C6] font-medium text-white shadow-sm'
                 : 'font-normal text-white hover:bg-white/10'
-            }`}
+              }`}
           >
             <History className="h-4 w-4 shrink-0 text-white" />
             {isOpen && (
@@ -297,13 +267,11 @@ export default function DosenAMSidebar({ isOpen = true }: DosenAMSidebarProps) {
                   setIsSPDExpanded((prev) => !prev);
                 }
               }}
-              className={`group flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-xs transition-colors ${
-                !isOpen ? 'justify-center' : ''
-              } ${
-                isAnySPDActive
+              className={`group flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-xs transition-colors ${!isOpen ? 'justify-center' : ''
+                } ${isAnySPDActive
                   ? 'bg-white/10 font-medium text-white shadow-xs'
                   : 'font-normal text-white hover:bg-white/10'
-              }`}
+                }`}
             >
               <FileText className="h-4 w-4 shrink-0 text-white" />
               {isOpen && (
@@ -321,58 +289,61 @@ export default function DosenAMSidebar({ isOpen = true }: DosenAMSidebarProps) {
             </button>
 
             {/* ANAK MENU SURAT PERJALANAN DINAS */}
-            {(isSPDExpanded || !isOpen) && (
-              <div className="mt-1 space-y-1">
+            {isOpen && isSPDExpanded && (
+              <div className="mt-1 space-y-1 pl-2">
                 {/* 4.1 BOOKING SURAT PERJALANAN DINAS */}
                 <button
                   type="button"
-                  title={
-                    !isOpen ? 'Booking Surat Perjalanan Dinas' : undefined
-                  }
+                  title="Booking Surat Perjalanan Dinas"
                   onClick={() => navigate('/am/dosen/spd/booking')}
-                  className={`group flex min-h-[40px] w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-left text-xs transition-colors ${
-                    !isOpen ? 'justify-center' : ''
-                  } ${
-                    isBookingSPDActive
+                  className={`group flex min-h-[38px] w-full cursor-pointer items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-[11px] leading-[1.35] transition-colors ${isBookingSPDActive
                       ? 'bg-[#7297C6] font-medium text-white shadow-sm'
                       : 'font-normal text-white/90 hover:bg-white/10 hover:text-white'
-                  }`}
-                  style={isOpen ? { paddingLeft: '28px' } : undefined}
+                    }`}
                 >
-                  <CalendarCheck className="h-3.5 w-3.5 shrink-0 text-white/80" />
-                  {isOpen && (
-                    <span className="min-w-0 flex-1 truncate">
-                      Booking Surat Perjalanan Dinas
-                    </span>
-                  )}
+                  <CalendarCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-white/80" />
+                  <span className="min-w-0 flex-1 whitespace-normal break-words">
+                    Booking Surat Perjalanan Dinas
+                  </span>
                 </button>
 
                 {/* 4.2 RIWAYAT SURAT PERJALANAN DINAS */}
                 <button
                   type="button"
-                  title={
-                    !isOpen ? 'Riwayat Surat Perjalanan Dinas' : undefined
-                  }
+                  title="Riwayat Surat Perjalanan Dinas"
                   onClick={() => navigate('/am/dosen/spd/riwayat')}
-                  className={`group flex min-h-[40px] w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-left text-xs transition-colors ${
-                    !isOpen ? 'justify-center' : ''
-                  } ${
-                    isRiwayatSPDActive
+                  className={`group flex min-h-[38px] w-full cursor-pointer items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-[11px] leading-[1.35] transition-colors ${isRiwayatSPDActive
                       ? 'bg-[#7297C6] font-medium text-white shadow-sm'
                       : 'font-normal text-white/90 hover:bg-white/10 hover:text-white'
-                  }`}
-                  style={isOpen ? { paddingLeft: '28px' } : undefined}
+                    }`}
                 >
-                  <Archive className="h-3.5 w-3.5 shrink-0 text-white/80" />
-                  {isOpen && (
-                    <span className="min-w-0 flex-1 truncate">
-                      Riwayat Surat Perjalanan Dinas
-                    </span>
-                  )}
+                  <Archive className="mt-0.5 h-3.5 w-3.5 shrink-0 text-white/80" />
+                  <span className="min-w-0 flex-1 whitespace-normal break-words">
+                    Riwayat Surat Perjalanan Dinas
+                  </span>
                 </button>
               </div>
             )}
           </div>
+
+          {/* 5. LINK VICON */}
+          <button
+            type="button"
+            title={!isOpen ? 'Link Vicon' : undefined}
+            onClick={() => navigate('/am/dosen/link-vicon')}
+            className={`group flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-xs transition-colors ${!isOpen ? 'justify-center' : ''
+              } ${isLinkViconActive
+                ? 'bg-[#7297C6] font-medium text-white shadow-sm'
+                : 'font-normal text-white hover:bg-white/10'
+              }`}
+          >
+            <Video className="h-4 w-4 shrink-0 text-white" />
+            {isOpen && (
+              <span className="min-w-0 flex-1 py-2 leading-[1.5]">
+                Link Vicon
+              </span>
+            )}
+          </button>
         </div>
       </nav>
     </aside>

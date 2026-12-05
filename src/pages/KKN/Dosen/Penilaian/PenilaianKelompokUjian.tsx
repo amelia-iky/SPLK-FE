@@ -1,7 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Info,
-  Save,
   CheckCircle2,
   Search,
   ChevronLeft,
@@ -10,8 +9,16 @@ import {
   Download,
   ArrowLeft,
   Users,
+  Check,
 } from 'lucide-react';
-import { INITIAL_KELOMPOK_UJIAN, type KelompokUjianItem } from '../components/dosenKKNData';
+import { type KelompokUjianItem } from '../components/dosenKKNData';
+import {
+  ApiError,
+  authService,
+  kknService,
+  pendaftaranService,
+  penilaianService,
+} from '../../../../services';
 
 interface AssessmentAspect {
   name: string;
@@ -36,119 +43,131 @@ interface MahasiswaUjianItem {
   scores: number[];
 }
 
-const INITIAL_MAHASISWA_UJIAN_DATA: MahasiswaUjianItem[] = [
-  // Desa Sumberkima (ID Kelompok 4360)
-  {
-    id: 101,
-    idKelompok: '4360',
-    nim: '2215101099',
-    nama: 'Gede Arya Pratama',
-    prodi: 'Sistem Informasi (S1)',
-    fakultas: 'Fakultas Teknik dan Kejuruan',
-    scores: [85, 88, 90, 85],
-  },
-  {
-    id: 102,
-    idKelompok: '4360',
-    nim: '2215101088',
-    nama: 'Ketut Dwi Rahayu',
-    prodi: 'Pendidikan Teknik Informatika (S1)',
-    fakultas: 'Fakultas Teknik dan Kejuruan',
-    scores: [80, 85, 85, 80],
-  },
-  {
-    id: 103,
-    idKelompok: '4360',
-    nim: '2214101055',
-    nama: 'Putu Hendra Wijaya',
-    prodi: 'Ilmu Hukum (S1)',
-    fakultas: 'Fakultas Hukum dan Ilmu Sosial',
-    scores: [85, 80, 85, 85],
-  },
-  {
-    id: 104,
-    idKelompok: '4360',
-    nim: '2211831044',
-    nama: 'Made Ayu Saraswati',
-    prodi: 'Pendidikan Guru Sekolah Dasar (S1)',
-    fakultas: 'Fakultas Ilmu Pendidikan',
-    scores: [85, 85, 90, 85],
-  },
-  {
-    id: 105,
-    idKelompok: '4360',
-    nim: '2212011033',
-    nama: 'Komang Wahyu Sanjaya',
-    prodi: 'Pendidikan Bahasa Inggris (S1)',
-    fakultas: 'Fakultas Bahasa dan Seni',
-    scores: [80, 85, 80, 85],
-  },
-
-  // Desa Pejarakan (ID Kelompok 4361)
-  {
-    id: 201,
-    idKelompok: '4361',
-    nim: '2214101088',
-    nama: 'Kadek Dwi Lestari',
-    prodi: 'Ilmu Hukum (S1)',
-    fakultas: 'Fakultas Hukum dan Ilmu Sosial',
-    scores: [85, 85, 85, 85],
-  },
-  {
-    id: 202,
-    idKelompok: '4361',
-    nim: '2215101019',
-    nama: 'Putu Bagus Mahendra',
-    prodi: 'Sistem Informasi (S1)',
-    fakultas: 'Fakultas Teknik dan Kejuruan',
-    scores: [80, 85, 85, 80],
-  },
-  {
-    id: 203,
-    idKelompok: '4361',
-    nim: '2211831011',
-    nama: 'Ni Kadek Citra Dewi',
-    prodi: 'Pendidikan Guru Sekolah Dasar (S1)',
-    fakultas: 'Fakultas Ilmu Pendidikan',
-    scores: [85, 80, 85, 85],
-  },
-  {
-    id: 204,
-    idKelompok: '4361',
-    nim: '2212011044',
-    nama: 'Made Yoga Pratama',
-    prodi: 'Pendidikan Bahasa Inggris (S1)',
-    fakultas: 'Fakultas Bahasa dan Seni',
-    scores: [85, 85, 85, 85],
-  },
-  {
-    id: 205,
-    idKelompok: '4361',
-    nim: '2216011022',
-    nama: 'Komang Rini Astuti',
-    prodi: 'Manajemen (S1)',
-    fakultas: 'Fakultas Ekonomi',
-    scores: [80, 80, 85, 80],
-  },
-];
-
 export default function PenilaianKelompokUjian() {
-  const [kelompokList, setKelompokList] = useState<KelompokUjianItem[]>(INITIAL_KELOMPOK_UJIAN);
+  const [kelompokList, setKelompokList] = useState<KelompokUjianItem[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5;
 
   // Desa/Kelompok ujian yang sedang dibuka untuk penilaian
-  const [activeKelompokUjian, setActiveKelompokUjian] = useState<KelompokUjianItem | null>(null);
+  const [activeKelompokUjian, setActiveKelompokUjian] =
+    useState<KelompokUjianItem | null>(null);
 
   // Data mahasiswa kelompok ujian
-  const [mahasiswaUjianList, setMahasiswaUjianList] = useState<MahasiswaUjianItem[]>(
-    INITIAL_MAHASISWA_UJIAN_DATA
-  );
+  const [mahasiswaUjianList, setMahasiswaUjianList] = useState<
+    MahasiswaUjianItem[]
+  >([]);
 
-  const [savedScoresSnapshot, setSavedScoresSnapshot] = useState(
-    JSON.stringify(INITIAL_MAHASISWA_UJIAN_DATA.map((m) => m.scores))
-  );
+  const [savedScoresSnapshot, setSavedScoresSnapshot] = useState('[]');
+
+  const loadData = useCallback(async () => {
+    try {
+      const [me, klpRes, res] = await Promise.all([
+        authService.getMe().catch(() => null),
+        kknService.admin.listKelompok({ limit: 50 }).catch(() => null),
+        pendaftaranService.list({
+          jenis_program: 'kkn',
+          limit: 100,
+        }),
+      ]);
+
+      const idDosen = me?.profiles?.id_dosen;
+      const allKelompok = klpRes?.data ?? [];
+      const kelompoksWithMembers = allKelompok.filter(
+        (k) => Array.isArray(k.anggota) && k.anggota.length > 0,
+      );
+      const matchedKelompoks =
+        idDosen && kelompoksWithMembers.some((k) => k.id_dosen === idDosen)
+          ? kelompoksWithMembers.filter((k) => k.id_dosen === idDosen)
+          : kelompoksWithMembers;
+
+      const pendaftaranIds = new Set(res.data.map((p) => p.id));
+      const groupMap = new Map<
+        string,
+        { item: KelompokUjianItem; scores: number[] }
+      >();
+      const mhsRows: MahasiswaUjianItem[] = [];
+
+      for (const klp of matchedKelompoks) {
+        const grpId = String(klp.id);
+        const ketua = klp.anggota.find((a) => a.is_ketua) ?? klp.anggota[0];
+        const koordinatorText = ketua ? `${ketua.nama} (${ketua.nim})` : '-';
+
+        const memberRows = await Promise.all(
+          klp.anggota.map(async (anggota) => {
+            const idPendaftaran = anggota.id_pendaftaran ?? 0;
+            const hasReg = pendaftaranIds.has(idPendaftaran);
+            const nilai = hasReg
+              ? await penilaianService.getNilai(idPendaftaran).catch(() => null)
+              : null;
+            const nilaiItems = Array.isArray(nilai?.items) ? nilai.items : [];
+            const ujianDetail = nilaiItems.filter(
+              (n) => n.role_penilai === 'dosen_penguji',
+            );
+            const hasScores = ujianDetail.length > 0;
+            const s0 = ujianDetail[0]?.nilai ?? 0;
+            const s1 = ujianDetail[1]?.nilai ?? 0;
+            const s2 = ujianDetail[2]?.nilai ?? 0;
+            const s3 = ujianDetail[3]?.nilai ?? 0;
+            const avg = hasScores
+              ? ujianDetail.reduce((acc, n) => acc + n.nilai, 0) /
+                ujianDetail.length
+              : 0;
+
+            mhsRows.push({
+              id: idPendaftaran,
+              idKelompok: grpId,
+              nim: anggota.nim,
+              nama: anggota.nama,
+              prodi: anggota.prodi || '-',
+              fakultas: anggota.fakultas || '-',
+              scores: [s0, s1, s2, s3],
+            });
+            return avg;
+          }),
+        );
+
+        const validAvgs = memberRows.filter((v) => v > 0);
+        groupMap.set(grpId, {
+          item: {
+            id: klp.id,
+            idKelompok: grpId,
+            namaDesa: klp.desa || klp.nama_kelompok,
+            namaKecamatan: klp.kecamatan || '-',
+            namaKabupaten: klp.kabupaten || '-',
+            koordinator: koordinatorText,
+            jumlahMahasiswa: klp.anggota.length,
+            statusUjian:
+              validAvgs.length > 0 ? 'Sudah Dinilai' : 'Belum Dinilai',
+            nilaiUjian:
+              validAvgs.length > 0
+                ? Math.round(
+                    validAvgs.reduce((a, b) => a + b, 0) / validAvgs.length,
+                  )
+                : undefined,
+          },
+          scores: validAvgs,
+        });
+      }
+
+      setKelompokList(Array.from(groupMap.values()).map((g) => g.item));
+      setMahasiswaUjianList(mhsRows);
+      setSavedScoresSnapshot(JSON.stringify(mhsRows.map((m) => m.scores)));
+    } catch {
+      setKelompokList([]);
+      setMahasiswaUjianList([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) return loadData();
+    });
+    return () => {
+      active = false;
+    };
+  }, [loadData]);
 
   // Pagination Lembar Penilaian Ujian
   const [scoringPage, setScoringPage] = useState(1);
@@ -163,15 +182,26 @@ export default function PenilaianKelompokUjian() {
   // Mahasiswa yang terikat pada kelompok/desa terpilih
   const currentGroupStudents = useMemo(() => {
     if (!activeKelompokUjian) return [];
-    return mahasiswaUjianList.filter((m) => m.idKelompok === activeKelompokUjian.idKelompok);
+    return mahasiswaUjianList.filter(
+      (m) => m.idKelompok === activeKelompokUjian.idKelompok,
+    );
   }, [activeKelompokUjian, mahasiswaUjianList]);
 
   // Indikator Perubahan Belum Disimpan
-  const currentScoresSnapshot = JSON.stringify(mahasiswaUjianList.map((m) => m.scores));
-  const hasUnsavedChanges = currentScoresSnapshot !== savedScoresSnapshot;
+  const currentScoresSnapshot = JSON.stringify(
+    mahasiswaUjianList.map((m) => m.scores),
+  );
+  const hasUnsavedChanges = currentSnapshotChanged(
+    currentScoresSnapshot,
+    savedScoresSnapshot,
+  );
 
   // Update nilai per aspek untuk mahasiswa tertentu
-  const handleUpdateStudentScore = (studentId: number, aspectIndex: number, value: string) => {
+  const handleUpdateStudentScore = (
+    studentId: number,
+    aspectIndex: number,
+    value: string,
+  ) => {
     if (value !== '' && !/^\d{1,3}$/.test(value)) return;
     if (value !== '' && Number(value) > maxScore) return;
 
@@ -179,14 +209,15 @@ export default function PenilaianKelompokUjian() {
       prev.map((s) => {
         if (s.id !== studentId) return s;
         const newScores = [...s.scores];
-        newScores[aspectIndex] = value === '' ? ('' as unknown as number) : Number(value);
+        newScores[aspectIndex] =
+          value === '' ? ('' as unknown as number) : Number(value);
         return { ...s, scores: newScores };
-      })
+      }),
     );
   };
 
   // Simpan penilaian seminar hasil kelompok ujian
-  const handleSaveAllScores = () => {
+  const handleSaveAllScores = async () => {
     if (!activeKelompokUjian) return;
 
     // Validasi nilai mahasiswa pada kelompok yang sedang dinilai
@@ -196,57 +227,56 @@ export default function PenilaianKelompokUjian() {
           sc === ('' as unknown as number) ||
           !Number.isFinite(sc) ||
           sc < minScore ||
-          sc > maxScore
-      )
+          sc > maxScore,
+      ),
     );
 
     if (hasInvalid) {
-      setNotification('Periksa kembali nilai. Masukkan angka 20–100 pada setiap kolom aspek penilaian.');
+      setNotification(
+        'Periksa kembali nilai. Masukkan angka 20–100 pada setiap kolom aspek penilaian.',
+      );
       return;
     }
 
-    // Hitung rata-rata nilai akhir kelompok
-    let totalAll = 0;
-    currentGroupStudents.forEach((s) => {
-      const avgStudent = (s.scores[0] + s.scores[1] + s.scores[2] + s.scores[3]) / 4;
-      totalAll += avgStudent;
-    });
-    const groupFinalScore = Math.round(totalAll / (currentGroupStudents.length || 1));
-
-    // Perbarui status ujian kelompok
-    setKelompokList((prev) =>
-      prev.map((k) =>
-        k.id === activeKelompokUjian.id
-          ? {
-              ...k,
-              statusUjian: 'Sudah Dinilai' as const,
-              nilaiUjian: groupFinalScore,
-            }
-          : k
-      )
-    );
-
-    setActiveKelompokUjian((prev) =>
-      prev
-        ? {
-            ...prev,
-            statusUjian: 'Sudah Dinilai',
-            nilaiUjian: groupFinalScore,
-          }
-        : null
-    );
-
-    setSavedScoresSnapshot(JSON.stringify(mahasiswaUjianList.map((m) => m.scores)));
-    setNotification(`Penilaian seminar hasil KKN Desa ${activeKelompokUjian.namaDesa} berhasil disimpan dengan skor ${groupFinalScore}.`);
+    try {
+      for (const s of currentGroupStudents) {
+        const formRes = await penilaianService
+          .getFormPenilaian(s.id)
+          .catch(() => null);
+        if (!formRes || formRes.items.length === 0) continue;
+        const avg = (s.scores[0] + s.scores[1] + s.scores[2] + s.scores[3]) / 4;
+        await penilaianService.submitPenilaian(s.id, {
+          items: formRes.items.map((inst, idx) => ({
+            id_instrumen: inst.id_instrumen,
+            nilai: s.scores[idx] ?? Math.round(avg),
+          })),
+        });
+      }
+      await loadData();
+      setNotification(
+        `Penilaian seminar hasil KKN Desa ${activeKelompokUjian.namaDesa} berhasil disimpan ke server.`,
+      );
+    } catch (err) {
+      setNotification(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menyimpan penilaian ujian kelompok.',
+      );
+    }
   };
 
   // Unduh Formulir Penilaian Kelompok Ujian (Berfungsi Penuh)
   const handleUnduhFormulir = (kel: KelompokUjianItem) => {
-    const groupMembers = mahasiswaUjianList.filter((m) => m.idKelompok === kel.idKelompok);
+    const groupMembers = mahasiswaUjianList.filter(
+      (m) => m.idKelompok === kel.idKelompok,
+    );
 
-    const membersText = groupMembers.length > 0
-      ? groupMembers.map((m, i) => `${i + 1}. ${m.nim} - ${m.nama} (${m.prodi})`).join('\n')
-      : '1. Gede Arya Pratama (2215101099)\n2. Ketut Dwi Rahayu (2215101088)\n3. Putu Hendra Wijaya (2214101055)\n4. Made Ayu Saraswati (2211831044)\n5. Komang Wahyu Sanjaya (2212011033)';
+    const membersText =
+      groupMembers.length > 0
+        ? groupMembers
+            .map((m, i) => `${i + 1}. ${m.nim} - ${m.nama} (${m.prodi})`)
+            .join('\n')
+        : '1. Gede Arya Pratama (2215101099)\n2. Ketut Dwi Rahayu (2215101088)\n3. Putu Hendra Wijaya (2214101055)\n4. Made Ayu Saraswati (2211831044)\n5. Komang Wahyu Sanjaya (2212011033)';
 
     const content = `========================================================================
 FORMULIR PENILAIAN UJIAN SEMINAR HASIL KKN
@@ -299,13 +329,19 @@ NIP           : 198205142008121002
     if (!keyword) return kelompokList;
 
     return kelompokList.filter((item) =>
-      [item.namaDesa, item.namaKecamatan, item.namaKabupaten, item.idKelompok].some((val) =>
-        val.toLowerCase().includes(keyword)
-      )
+      [
+        item.namaDesa,
+        item.namaKecamatan,
+        item.namaKabupaten,
+        item.idKelompok,
+      ].some((val) => val.toLowerCase().includes(keyword)),
     );
   }, [kelompokList, searchTerm]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredKelompok.length / itemsPerPage));
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredKelompok.length / itemsPerPage),
+  );
   const safePage = Math.min(currentPage, totalPages);
   const paginatedKelompok = useMemo(() => {
     const start = (safePage - 1) * itemsPerPage;
@@ -313,15 +349,18 @@ NIP           : 198205142008121002
   }, [filteredKelompok, safePage, itemsPerPage]);
 
   // Pagination Lembar Penilaian Kelompok Ujian
-  const scoringPageCount = Math.max(1, Math.ceil(currentGroupStudents.length / scoringPageSize));
+  const scoringPageCount = Math.max(
+    1,
+    Math.ceil(currentGroupStudents.length / scoringPageSize),
+  );
   const visibleGroupStudents = currentGroupStudents.slice(
     (scoringPage - 1) * scoringPageSize,
-    scoringPage * scoringPageSize
+    scoringPage * scoringPageSize,
   );
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px] space-y-5">
+      <div className="w-full space-y-5">
         {/* =========================================================================
             TAMPILAN 1: HALAMAN PROSES PENILAIAN KELOMPOK UJIAN (MODEL PENILAIANKKN)
            ========================================================================= */}
@@ -355,7 +394,10 @@ NIP           : 198205142008121002
                 Penilaian Kelompok Ujian
               </h1>
               <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
-                Desa {activeKelompokUjian.namaDesa}, Kecamatan {activeKelompokUjian.namaKecamatan}, {activeKelompokUjian.namaKabupaten} · ID Kelompok: {activeKelompokUjian.idKelompok}.
+                Desa {activeKelompokUjian.namaDesa}, Kecamatan{' '}
+                {activeKelompokUjian.namaKecamatan},{' '}
+                {activeKelompokUjian.namaKabupaten} · ID Kelompok:{' '}
+                {activeKelompokUjian.idKelompok}.
               </p>
             </div>
 
@@ -368,11 +410,14 @@ NIP           : 198205142008121002
 
                 <div className="min-w-0 flex-1">
                   <h2 className="text-[13px] font-bold text-[#172943]">
-                    Petunjuk Penilaian Kelompok Ujian Desa {activeKelompokUjian.namaDesa}
+                    Petunjuk Penilaian Kelompok Ujian Desa{' '}
+                    {activeKelompokUjian.namaDesa}
                   </h2>
 
                   <p className="mt-1 text-[11px] leading-5 text-[#71819B]">
-                    Masukkan nilai pada setiap aspek pengujian seminar hasil. Nilai harus berada dalam rentang {minScore}–{maxScore} untuk masing-masing mahasiswa kelompok ujian.
+                    Masukkan nilai pada setiap aspek pengujian seminar hasil.
+                    Nilai harus berada dalam rentang {minScore}–{maxScore} untuk
+                    masing-masing mahasiswa kelompok ujian.
                   </p>
 
                   <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -405,10 +450,12 @@ NIP           : 198205142008121002
               <div className="flex flex-col gap-2 border-b border-[#E8EEF7] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                 <div>
                   <h2 className="text-[13px] font-bold text-[#172943]">
-                    Lembar Penilaian Mahasiswa Kelompok Ujian — Desa {activeKelompokUjian.namaDesa}
+                    Lembar Penilaian Mahasiswa Kelompok Ujian — Desa{' '}
+                    {activeKelompokUjian.namaDesa}
                   </h2>
                   <p className="mt-0.5 text-[11px] text-[#71819B]">
-                    Koordinator: {activeKelompokUjian.koordinator} · Berikan penilaian seminar hasil sesuai aspek.
+                    Koordinator: {activeKelompokUjian.koordinator} · Berikan
+                    penilaian seminar hasil sesuai aspek.
                   </p>
                 </div>
 
@@ -443,7 +490,9 @@ NIP           : 198205142008121002
                           key={aspect.name}
                           className="w-24 px-2 py-3 text-center text-[9px] font-bold text-[#52627A]"
                         >
-                          <span className="block">{aspect.name.toUpperCase()} ({aspect.weight}%)</span>
+                          <span className="block">
+                            {aspect.name.toUpperCase()} ({aspect.weight}%)
+                          </span>
                           <span className="mt-0.5 block text-[8px] font-normal text-[#71819B]">
                             {aspect.description.toUpperCase()}
                           </span>
@@ -482,7 +531,10 @@ NIP           : 198205142008121002
                         </td>
 
                         {UJIAN_ASPECTS.map((aspect, aspectIndex) => (
-                          <td key={aspect.name} className="px-2 py-3 text-center">
+                          <td
+                            key={aspect.name}
+                            className="px-2 py-3 text-center"
+                          >
                             <input
                               type="number"
                               min={minScore}
@@ -494,11 +546,11 @@ NIP           : 198205142008121002
                                 handleUpdateStudentScore(
                                   student.id,
                                   aspectIndex,
-                                  e.target.value
+                                  e.target.value,
                                 )
                               }
                               className="h-8 w-[58px] rounded-md border border-[#B8CCFF] bg-white px-1.5 text-center text-[11px] font-semibold text-[#273750] outline-none transition focus:border-[#3569F6]"
-                              placeholder="20-100"
+                              placeholder="0"
                             />
                           </td>
                         ))}
@@ -522,15 +574,21 @@ NIP           : 198205142008121002
               {/* Footer Card: Pagination & Tombol Simpan */}
               <div className="flex flex-col gap-3 border-t border-[#E8EEF7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                 <p className="text-[10px] text-[#8291A8]">
-                  <Info size={12} className="mr-1 inline-block text-[#3569F6]" />
-                  Nilai dapat diperbarui selama periode penilaian KKN berlangsung.
+                  <Info
+                    size={12}
+                    className="mr-1 inline-block text-[#3569F6]"
+                  />
+                  Nilai dapat diperbarui selama periode penilaian KKN
+                  berlangsung.
                 </p>
 
                 <div className="flex items-center justify-between gap-4 sm:justify-end">
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => setScoringPage((current) => Math.max(1, current - 1))}
+                      onClick={() =>
+                        setScoringPage((current) => Math.max(1, current - 1))
+                      }
                       disabled={scoringPage === 1}
                       aria-label="Halaman sebelumnya"
                       className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] disabled:opacity-40"
@@ -544,7 +602,11 @@ NIP           : 198205142008121002
 
                     <button
                       type="button"
-                      onClick={() => setScoringPage((current) => Math.min(scoringPageCount, current + 1))}
+                      onClick={() =>
+                        setScoringPage((current) =>
+                          Math.min(scoringPageCount, current + 1),
+                        )
+                      }
                       disabled={scoringPage === scoringPageCount}
                       aria-label="Halaman berikutnya"
                       className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] disabled:opacity-40"
@@ -556,9 +618,9 @@ NIP           : 198205142008121002
                   <button
                     type="button"
                     onClick={handleSaveAllScores}
-                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
+                    className="inline-flex h-9 items-center justify-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4] gap-1.5"
                   >
-                    <Save size={13} />
+                    <Check size={14} />
                     Simpan Penilaian
                   </button>
                 </div>
@@ -583,7 +645,8 @@ NIP           : 198205142008121002
                 Penilaian Kelompok Ujian KKN
               </h1>
               <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
-                Pengujian dan penilaian seminar hasil program kerja kelompok mahasiswa KKN di desa penugasan penguji.
+                Pengujian dan penilaian seminar hasil program kerja kelompok
+                mahasiswa KKN di desa penugasan penguji.
               </p>
             </div>
 
@@ -594,7 +657,8 @@ NIP           : 198205142008121002
                   Data Kelompok KKN yang Diuji
                 </h2>
                 <p className="mt-1 text-[11px] text-[#71819B]">
-                  Total {filteredKelompok.length} kelompok penugasan pengujian seminar hasil.
+                  Total {filteredKelompok.length} kelompok penugasan pengujian
+                  seminar hasil.
                 </p>
               </div>
 
@@ -648,7 +712,10 @@ NIP           : 198205142008121002
                   <tbody>
                     {paginatedKelompok.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="py-12 text-center text-[10px] text-[#71819B]">
+                        <td
+                          colSpan={5}
+                          className="py-12 text-center text-[10px] text-[#71819B]"
+                        >
                           Tidak ada kelompok KKN yang sesuai dengan pencarian.
                         </td>
                       </tr>
@@ -691,7 +758,7 @@ NIP           : 198205142008121002
                                 type="button"
                                 onClick={() => setActiveKelompokUjian(kel)}
                                 title="Lakukan Penilaian Kelompok Ujian"
-                                className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-3 text-[10px] font-semibold text-white shadow-xs transition hover:bg-blue-700"
+                                className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-3 text-[10px] font-semibold text-white shadow-xs transition hover:bg-[#2857E4]"
                               >
                                 <Pencil size={12} />
                                 Lakukan Penilaian
@@ -721,11 +788,16 @@ NIP           : 198205142008121002
                 <p className="text-[10px] text-[#8291A8]">
                   Menampilkan{' '}
                   <span className="font-semibold text-[#52627A]">
-                    {filteredKelompok.length > 0 ? (safePage - 1) * itemsPerPage + 1 : 0}–
+                    {filteredKelompok.length > 0
+                      ? (safePage - 1) * itemsPerPage + 1
+                      : 0}
+                    –
                     {Math.min(safePage * itemsPerPage, filteredKelompok.length)}
                   </span>{' '}
                   dari{' '}
-                  <span className="font-semibold text-[#52627A]">{filteredKelompok.length}</span>{' '}
+                  <span className="font-semibold text-[#52627A]">
+                    {filteredKelompok.length}
+                  </span>{' '}
                   kelompok
                 </p>
 
@@ -739,24 +811,28 @@ NIP           : 198205142008121002
                     <ChevronLeft size={14} />
                   </button>
 
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => (
-                    <button
-                      key={num}
-                      type="button"
-                      onClick={() => setCurrentPage(num)}
-                      className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${
-                        safePage === num
-                          ? 'bg-[#3569F6] text-white'
-                          : 'border border-[#DCE5F1] text-[#71819B] hover:bg-[#F4F7FC]'
-                      }`}
-                    >
-                      {num}
-                    </button>
-                  ))}
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                    (num) => (
+                      <button
+                        key={num}
+                        type="button"
+                        onClick={() => setCurrentPage(num)}
+                        className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${
+                          safePage === num
+                            ? 'bg-[#3569F6] text-white'
+                            : 'border border-[#DCE5F1] text-[#71819B] hover:bg-[#F4F7FC]'
+                        }`}
+                      >
+                        {num}
+                      </button>
+                    ),
+                  )}
 
                   <button
                     type="button"
-                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                    onClick={() =>
+                      setCurrentPage((p) => Math.min(totalPages, p + 1))
+                    }
                     disabled={safePage === totalPages}
                     className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40"
                   >
@@ -814,4 +890,8 @@ NIP           : 198205142008121002
       </div>
     </div>
   );
+}
+
+function currentSnapshotChanged(current: string, saved: string) {
+  return current !== saved;
 }

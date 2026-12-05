@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Search,
   X,
@@ -8,6 +8,7 @@ import {
   RefreshCw,
   Info,
 } from 'lucide-react';
+import { ApiError, akademikService } from '../../../services';
 
 export type JurusanItem = {
   id: number;
@@ -16,20 +17,10 @@ export type JurusanItem = {
   fakultas: string;
 };
 
-const jurusanData: JurusanItem[] = [
-  { id: 1, kodeJurusan: 'J051', namaJurusan: 'Teknik Informatika', fakultas: 'Fakultas Teknik dan Kejuruan' },
-  { id: 2, kodeJurusan: 'J052', namaJurusan: 'Teknik Elektro', fakultas: 'Fakultas Teknik dan Kejuruan' },
-  { id: 3, kodeJurusan: 'J053', namaJurusan: 'Manajemen Informatika', fakultas: 'Fakultas Teknik dan Kejuruan' },
-  { id: 4, kodeJurusan: 'J031', namaJurusan: 'Matematika', fakultas: 'Fakultas Matematika dan Ilmu Pengetahuan Alam' },
-  { id: 5, kodeJurusan: 'J032', namaJurusan: 'Fisika dan Pengajaran IPA', fakultas: 'Fakultas Matematika dan Ilmu Pengetahuan Alam' },
-  { id: 6, kodeJurusan: 'J021', namaJurusan: 'Bahasa Asing', fakultas: 'Fakultas Bahasa dan Seni' },
-  { id: 7, kodeJurusan: 'J022', namaJurusan: 'Seni dan Desain', fakultas: 'Fakultas Bahasa dan Seni' },
-  { id: 8, kodeJurusan: 'J011', namaJurusan: 'Ilmu Pendidikan, Psikologi & Bimbingan', fakultas: 'Fakultas Ilmu Pendidikan' },
-  { id: 9, kodeJurusan: 'J081', namaJurusan: 'Manajemen', fakultas: 'Fakultas Ekonomi' },
-  { id: 10, kodeJurusan: 'J082', namaJurusan: 'Akuntansi', fakultas: 'Fakultas Ekonomi' },
-];
-
 export default function MasterJurusan() {
+  const [jurusanData, setJurusanData] = useState<JurusanItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const pageSize = 8;
@@ -40,6 +31,41 @@ export default function MasterJurusan() {
     setTimeout(() => setNotice(null), 3000);
   };
 
+  const fetchJurusan = useCallback(async (notifyOnDone = false) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const [jurusanRes, fakultasRes] = await Promise.all([
+        akademikService.listJurusan(),
+        akademikService.listFakultas(),
+      ]);
+      const fakMap = new Map(fakultasRes.data.map((f) => [f.id, f.nama]));
+      setJurusanData(
+        jurusanRes.data.map((j) => ({
+          id: j.id,
+          kodeJurusan: j.kode_jurusan || `J${String(j.id).padStart(3, '0')}`,
+          namaJurusan: j.nama,
+          fakultas: j.nama_fakultas || fakMap.get(j.id_fakultas) || '-',
+        })),
+      );
+      if (notifyOnDone) {
+        showNotice('Data jurusan berhasil disegarkan dari server.');
+      }
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat data jurusan dari server.',
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchJurusan(false);
+  }, [fetchJurusan]);
+
   const filteredData = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return jurusanData;
@@ -49,7 +75,7 @@ export default function MasterJurusan() {
         j.namaJurusan.toLowerCase().includes(q) ||
         j.fakultas.toLowerCase().includes(q)
     );
-  }, [search]);
+  }, [jurusanData, search]);
 
   const totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
   const safePage = Math.min(page, totalPages);
@@ -62,12 +88,12 @@ export default function MasterJurusan() {
   const handleRefresh = () => {
     setSearch('');
     setPage(1);
-    showNotice('Data jurusan berhasil disegarkan.');
+    void fetchJurusan(true);
   };
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 font-sans text-[#24334D] sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* HEADER */}
         <header className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -190,7 +216,25 @@ export default function MasterJurusan() {
                 </tr>
               </thead>
               <tbody>
-                {paginatedData.length === 0 ? (
+                {isLoading ? (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="px-4 py-12 text-center text-[12px] text-[#8A99B0]"
+                    >
+                      Memuat data jurusan...
+                    </td>
+                  </tr>
+                ) : error ? (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="px-4 py-12 text-center text-[12px] text-red-600"
+                    >
+                      {error}
+                    </td>
+                  </tr>
+                ) : paginatedData.length === 0 ? (
                   <tr>
                     <td
                       colSpan={4}

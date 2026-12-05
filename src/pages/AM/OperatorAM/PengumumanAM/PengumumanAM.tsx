@@ -1,25 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import {
-  Plus,
-  Search,
-  Pencil,
-  Trash2,
-  X,
-  Check,
-  ChevronDown,
-  Bold,
-  Italic,
-  Underline,
-  AlignLeft,
-  AlignCenter,
-  AlignRight,
-  List,
-  ListOrdered,
-  Undo,
-  Redo,
-  Palette,
-} from 'lucide-react';
+import { Plus, Search, Pencil, Trash2, X, Check, ChevronDown, Bold, Italic, Underline, AlignLeft, AlignCenter, AlignRight, List, ListOrdered, Undo, Redo, Palette } from 'lucide-react';
+import { ApiError, pengumumanService } from '../../../../services';
+import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
 
 type StatusPengumuman = 'Publikasi' | 'Draft';
 
@@ -54,33 +37,6 @@ const TARGET_OPTIONS: TargetPembaca[] = [
   'Guru',
 ];
 
-const initialData: Pengumuman[] = [
-  {
-    id: 1,
-    judul: 'Informasi Pelaksanaan Asistensi Mengajar',
-    status: 'Publikasi',
-    penulis: 'Administrator',
-    targetPembaca: ['Mahasiswa Undiksha', 'Mahasiswa Luar', 'Dosen', 'Guru'],
-    isi: '<p>Disampaikan kepada seluruh peserta Asistensi Mengajar untuk memperhatikan informasi pelaksanaan kegiatan.</p>',
-  },
-  {
-    id: 2,
-    judul: 'Pengumpulan Laporan Kegiatan Asistensi Mengajar',
-    status: 'Publikasi',
-    penulis: 'Administrator',
-    targetPembaca: ['Mahasiswa Undiksha'],
-    isi: '<p>Mahasiswa diharapkan mengumpulkan laporan kegiatan sesuai dengan ketentuan yang berlaku.</p>',
-  },
-  {
-    id: 3,
-    judul: 'Jadwal Pembekalan Peserta Asistensi Mengajar',
-    status: 'Draft',
-    penulis: 'Administrator',
-    targetPembaca: ['Mahasiswa Undiksha', 'Mahasiswa Luar'],
-    isi: '<p>Informasi jadwal pembekalan peserta Asistensi Mengajar.</p>',
-  },
-];
-
 const createEmptyForm = (): FormPengumuman => ({
   judul: '',
   status: 'Draft',
@@ -89,10 +45,35 @@ const createEmptyForm = (): FormPengumuman => ({
 });
 
 export default function PengumumanAM() {
-  const [data, setData] = useState<Pengumuman[]>(initialData);
+  const [data, setData] = useState<Pengumuman[]>([]);
   const [search, setSearch] = useState('');
 
   const [showModal, setShowModal] = useState(false);
+
+  const loadData = useCallback(async () => {
+    try {
+      const res = await pengumumanService.admin.list({
+        jenis_program: 'asistensi_mengajar',
+        limit: 100,
+      });
+      setData(
+        res.data.map((p) => ({
+          id: p.id,
+          judul: p.judul,
+          status: p.is_published ? 'Publikasi' : 'Draft',
+          penulis: 'Administrator',
+          targetPembaca: ['Mahasiswa Undiksha', 'Dosen', 'Guru'],
+          isi: p.isi,
+        })),
+      );
+    } catch {
+      setData([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showTargetOptions, setShowTargetOptions] = useState(false);
 
@@ -190,7 +171,7 @@ export default function PengumumanAM() {
     handleEditorInput();
   };
 
-  const savePengumuman = (event: FormEvent<HTMLFormElement>) => {
+  const savePengumuman = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const isi = editorRef.current?.innerHTML ?? form.isi;
@@ -212,34 +193,28 @@ export default function PengumumanAM() {
       return;
     }
 
-    const payload: FormPengumuman = {
-      ...form,
-      judul: form.judul.trim(),
-      isi,
-    };
-
-    if (editingId !== null) {
-      setData((previous) =>
-        previous.map((item) =>
-          item.id === editingId
-            ? {
-                ...item,
-                ...payload,
-              }
-            : item,
-        ),
+    try {
+      if (editingId !== null) {
+        await pengumumanService.admin.update(editingId, {
+          judul: form.judul.trim(),
+          isi,
+          is_published: form.status === 'Publikasi',
+        });
+      } else {
+        await pengumumanService.admin.create({
+          judul: form.judul.trim(),
+          isi,
+          jenis_program: 'asistensi_mengajar',
+          is_published: form.status === 'Publikasi',
+        });
+      }
+      await loadData();
+      closeModal();
+    } catch (err) {
+      alert(
+        err instanceof ApiError ? err.message : 'Gagal menyimpan pengumuman.',
       );
-    } else {
-      const newPengumuman: Pengumuman = {
-        id: Date.now(),
-        ...payload,
-        penulis: 'Administrator',
-      };
-
-      setData((previous) => [newPengumuman, ...previous]);
     }
-
-    closeModal();
   };
 
   const openDeleteModal = (id: number) => {
@@ -252,17 +227,23 @@ export default function PengumumanAM() {
     setShowDeleteModal(false);
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (deletingId === null) return;
 
-    setData((previous) => previous.filter((item) => item.id !== deletingId));
-
-    closeDeleteModal();
+    try {
+      await pengumumanService.admin.delete(deletingId);
+      await loadData();
+      closeDeleteModal();
+    } catch (err) {
+      alert(
+        err instanceof ApiError ? err.message : 'Gagal menghapus pengumuman.',
+      );
+    }
   };
 
   return (
     <div className="min-h-screen bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* JUDUL HALAMAN */}
         <div className="mb-5">
           <div className="flex items-center gap-2">
@@ -308,7 +289,7 @@ export default function PengumumanAM() {
             <button
               type="button"
               onClick={openAddModal}
-              className="flex h-9 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-blue-700 sm:ml-auto"
+              className="items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] sm:ml-auto inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
             >
               <Plus size={15} />
               Tambah Pengumuman
@@ -375,23 +356,23 @@ export default function PengumumanAM() {
                       </td>
 
                       <td className="px-4 py-3.5">
-                        <div className="flex items-center justify-center gap-1">
+                        <div className="flex items-center justify-center gap-2">
                           <button
                             type="button"
                             title="Edit"
                             onClick={() => openEditModal(item)}
-                            className="flex h-7 w-7 items-center justify-center rounded-md text-[#3569F6] transition hover:bg-blue-50"
+                            className="flex h-8 w-8 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF]"
                           >
-                            <Pencil size={14} />
+                            <Pencil size={15} />
                           </button>
 
                           <button
                             type="button"
                             title="Hapus"
                             onClick={() => openDeleteModal(item.id)}
-                            className="flex h-7 w-7 items-center justify-center rounded-md text-red-500 transition hover:bg-red-50"
+                            className="flex h-8 w-8 items-center justify-center rounded-md border border-[#FFB8B8] bg-white text-[#FF3333] transition hover:bg-red-50"
                           >
-                            <Trash2 size={14} />
+                            <Trash2 size={15} />
                           </button>
                         </div>
                       </td>
@@ -420,9 +401,14 @@ export default function PengumumanAM() {
             {/* HEADER MODAL */}
             <div className="flex items-center justify-between border-b border-[#DCE7F8] px-5 py-4">
               <div>
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    {editingId !== null ? <Pencil size={17} /> : <Plus size={17} />}
+                  </div>
                 <h2 className="text-[15px] font-bold text-[#172943]">
                   {editingId !== null ? 'Edit Pengumuman' : 'Tambah Pengumuman'}
                 </h2>
+                </div>
 
                 <p className="mt-1 text-[11px] text-[#71819B]">
                   Lengkapi informasi pengumuman Asistensi Mengajar.
@@ -760,7 +746,7 @@ export default function PengumumanAM() {
 
                 <button
                   type="submit"
-                  className="flex h-9 items-center gap-2 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+                  className="flex h-9 items-center rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4] justify-center gap-1.5"
                 >
                   <Check size={14} />
 
@@ -775,42 +761,14 @@ export default function PengumumanAM() {
       )}
 
       {/* MODAL KONFIRMASI HAPUS */}
-      {showDeleteModal && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-sm rounded-xl bg-white p-5 shadow-xl">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-500">
-              <Trash2 size={21} />
-            </div>
-
-            <h2 className="text-center text-[13px] font-bold text-[#172943]">
-              Hapus Pengumuman?
-            </h2>
-
-            <p className="mt-2 text-center text-[11px] leading-5 text-[#71819B]">
-              Apakah kamu yakin ingin menghapus pengumuman ini? Data yang
-              dihapus tidak dapat dikembalikan.
-            </p>
-
-            <div className="mt-5 flex justify-center gap-2">
-              <button
-                type="button"
-                onClick={closeDeleteModal}
-                className="h-9 rounded-md border border-[#B8CCFF] px-4 text-[11px] font-semibold text-[#52627A] hover:bg-[#EEF4FF]"
-              >
-                Batal
-              </button>
-
-              <button
-                type="button"
-                onClick={confirmDelete}
-                className="h-9 rounded-md bg-red-500 px-4 text-[11px] font-semibold text-white hover:bg-red-600"
-              >
-                Ya, Hapus
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <DeleteConfirmModal
+        isOpen={showDeleteModal}
+        title="Konfirmasi Hapus"
+        description="Apakah Anda yakin ingin menghapus data ini?"
+        confirmLabel="Hapus"
+        onClose={closeDeleteModal}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

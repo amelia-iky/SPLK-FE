@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CalendarDays,
   ChevronDown,
@@ -12,6 +12,7 @@ import {
   Check,
   X,
 } from 'lucide-react';
+import { ApiError, pendaftaranService, penilaianService } from '../../../../services';
 
 type Student = {
   id: number;
@@ -32,132 +33,108 @@ type Student = {
   finalGrade?: string;
 };
 
-const students: Student[] = [
-  {
-    id: 1,
-    name: 'Mahasiswa Dummy 27991',
-    nim: '9900027991',
-    prodi: 'Sistem Informasi (S1)',
-    faculty: 'Fakultas Teknik & Kejuruan',
-    place: 'Perusahaan Dummy 1350',
-    location: 'Denpasar, Bali',
-    type: 'Internal',
-    semester: 'Semester 7 • Reguler',
-    supervisor: 'Dosen Dummy 424',
-    mentor: 'Budi Santoso, S.Kom.',
-    examiner: 'Dosen Dummy 424',
-    supervisorGrade: 'Belum dinilai',
-  },
-  {
-    id: 2,
-    name: 'Mahasiswa Dummy 27991',
-    nim: '9900027991',
-    prodi: 'Sistem Informasi (S1)',
-    faculty: 'Fakultas Teknik & Kejuruan',
-    place: 'Perusahaan Dummy 1350',
-    location: 'Denpasar, Bali',
-    type: 'Internal',
-    semester: 'Semester 7 • Reguler',
-    supervisor: 'Dosen Dummy 424',
-    mentor: 'Budi Santoso, S.Kom.',
-    examiner: 'Dosen Dummy 424',
-    supervisorGrade: 'Belum dinilai',
-  },
-  {
-    id: 3,
-    name: 'Amelia Rizky Yuniar',
-    nim: '2215100001',
-    prodi: 'Sistem Informasi (S1)',
-    faculty: 'Fakultas Teknik & Kejuruan',
-    place: 'PT Teknologi Nusantara',
-    location: 'Badung, Bali',
-    type: 'Internal',
-    semester: 'Semester 7 • Reguler',
-    supervisor: 'Dosen Pembimbing',
-    mentor: 'Mentor Lapangan',
-    examiner: 'Dosen Penguji',
-    supervisorGrade: '88.50',
-    mentorGrade: '90.00',
-    examinerGrade: '87.00',
-    finalGrade: '88.50',
-  },
-  {
-    id: 4,
-    name: 'Ni Made Putri',
-    nim: '2215100002',
-    prodi: 'Sistem Informasi (S1)',
-    faculty: 'Fakultas Teknik & Kejuruan',
-    place: 'CV Digital Bali',
-    location: 'Singaraja, Bali',
-    type: 'Eksternal',
-    semester: 'Semester 7 • Reguler',
-    supervisor: 'I Made Dosen',
-    mentor: 'Ayu Lestari, S.Kom.',
-    examiner: 'Komang Dosen',
-    supervisorGrade: '85.00',
-    mentorGrade: '86.00',
-    examinerGrade: '84.00',
-    finalGrade: '85.00',
-  },
-  {
-    id: 5,
-    name: 'I Gede Pratama',
-    nim: '2215100003',
-    prodi: 'Sistem Informasi (S1)',
-    faculty: 'Fakultas Teknik & Kejuruan',
-    place: 'PT Bali Teknologi',
-    location: 'Denpasar, Bali',
-    type: 'Eksternal',
-    semester: 'Semester 7 • Reguler',
-    supervisor: 'I Ketut Dosen',
-    mentor: 'Made Arya, S.Kom.',
-    examiner: 'Putu Dosen',
-    supervisorGrade: 'Belum dinilai',
-  },
-  {
-    id: 6,
-    name: 'Kadek Sari',
-    nim: '2215100004',
-    prodi: 'Sistem Informasi (S1)',
-    faculty: 'Fakultas Teknik & Kejuruan',
-    place: 'PT Inovasi Digital',
-    location: 'Badung, Bali',
-    type: 'Internal',
-    semester: 'Semester 7 • Reguler',
-    supervisor: 'Dosen Pembimbing',
-    mentor: 'Mentor Lapangan',
-    examiner: 'Dosen Penguji',
-    finalGrade: '82.00',
-  },
-];
-
 const selectClass =
   'h-10 rounded-md border border-[#B8CCFF] bg-white px-3 text-xs text-[#354760] outline-none transition focus:border-[#3569F6] focus:ring-2 focus:ring-blue-100';
 
 export default function PenilaianMagang() {
+  const [students, setStudents] = useState<Student[]>([]);
   const [period, setPeriod] = useState('');
+  const [jenisMagang, setJenisMagang] = useState('');
   const [search, setSearch] = useState('');
-  const [expanded, setExpanded] = useState<number[]>([1, 2]);
+  const [expanded, setExpanded] = useState<number[]>([]);
   const [page, setPage] = useState(1);
   const [notice, setNotice] = useState('');
 
+  const fetchPenilaian = useCallback(async (notifyOnDone = false) => {
+    try {
+      const res = await pendaftaranService.list({ jenis_program: 'magang', limit: 100 });
+      const rows = await Promise.all(
+        res.data.map(async (item) => {
+          const [detail, nilai] = await Promise.all([
+            pendaftaranService.getById(item.id).catch(() => null),
+            penilaianService.getNilai(item.id).catch(() => null),
+          ]);
+          const dosenItems = nilai?.items.filter((i) => i.role_penilai === 'dosen_pembimbing') ?? [];
+          const mentorItems = nilai?.items.filter((i) => i.role_penilai === 'pembimbing_lapangan') ?? [];
+          const avg = (arr: typeof dosenItems) =>
+            arr.length > 0
+              ? (arr.reduce((sum, a) => sum + a.nilai, 0) / arr.length).toFixed(2)
+              : 'Belum dinilai';
+
+          return {
+            id: item.id,
+            name: detail?.mahasiswa.nama || item.nama_mahasiswa,
+            nim: detail?.mahasiswa.nim || item.nim_mahasiswa,
+            prodi: detail?.mahasiswa.prodi || '-',
+            faculty: '-',
+            place: detail?.tempat_program?.nama || '-',
+            location: detail?.tempat_program?.alamat || '-',
+            type: (() => {
+              const pName = (detail?.periode.nama || item.nama_periode || '').toLowerCase();
+              if (pName.includes('studi independen')) return 'Studi Independen';
+              if (pName.includes('mandiri')) return 'Mandiri';
+              return 'Reguler';
+            })(),
+            semester: detail?.periode.tahun_semester || item.nama_periode,
+            supervisor: detail?.dosen_pembimbing?.nama || 'Belum ditentukan',
+            mentor: detail?.pembimbing_lapangan?.nama || 'Belum ditentukan',
+            examiner: detail?.dosen_penguji?.nama || 'Belum ditentukan',
+            supervisorGrade: avg(dosenItems),
+            mentorGrade: avg(mentorItems),
+            examinerGrade: detail?.grade_huruf || '-',
+            finalGrade:
+              nilai?.nilai_akhir != null
+                ? nilai.nilai_akhir.toFixed(2)
+                : item.nilai_akhir != null
+                  ? item.nilai_akhir.toFixed(2)
+                  : undefined,
+          } as Student;
+        }),
+      );
+      setStudents(rows);
+      if (notifyOnDone) {
+        setNotice('Data penilaian magang berhasil disinkronkan dari server.');
+      }
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat data penilaian dari server.',
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchPenilaian(false);
+  }, [fetchPenilaian]);
+
   const filteredStudents = useMemo(() => {
     const query = search.trim().toLowerCase();
-    if (!query) return students;
-    return students.filter((student) =>
-      [
-        student.name,
-        student.nim,
-        student.prodi,
-        student.place,
-        student.supervisor,
-        student.mentor,
-      ]
-        .join(' ')
-        .toLowerCase()
-        .includes(query),
-    );
-  }, [search]);
+    return students.filter((student) => {
+      const matchesJenis =
+        !jenisMagang ||
+        student.type.toLowerCase() === jenisMagang.toLowerCase();
+      const matchesPeriod =
+        !period ||
+        student.semester.toLowerCase().includes(period.toLowerCase()) ||
+        period.toLowerCase().includes(student.type.toLowerCase());
+      const matchesQuery =
+        !query ||
+        [
+          student.name,
+          student.nim,
+          student.prodi,
+          student.place,
+          student.type,
+          student.supervisor,
+          student.mentor,
+        ]
+          .join(' ')
+          .toLowerCase()
+          .includes(query);
+      return matchesJenis && matchesPeriod && matchesQuery;
+    });
+  }, [students, search, jenisMagang, period]);
 
   const pageSize = 4;
   const totalPages = Math.max(1, Math.ceil(filteredStudents.length / pageSize));
@@ -184,9 +161,102 @@ export default function PenilaianMagang() {
     setNotice(message);
   };
 
+  const downloadCsvFile = (
+    filename: string,
+    headers: string[],
+    rows: string[][],
+  ) => {
+    const csvContent = [headers, ...rows]
+      .map((row) =>
+        row.map((val) => `"${String(val ?? '-').replace(/"/g, '""')}"`).join(','),
+      )
+      .join('\n');
+    const blob = new Blob(['\uFEFF' + csvContent], {
+      type: 'text/csv;charset=utf-8;',
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const downloadStudentReport = (
+    jenisLaporan: 'blog' | 'jurnal' | 'laporan-akhir',
+    student: Student,
+  ) => {
+    const safeNim = student.nim.replace(/[^a-zA-Z0-9_-]/g, '');
+    if (jenisLaporan === 'blog') {
+      downloadCsvFile(
+        `laporan-blog-${safeNim}.csv`,
+        ['NIM', 'Nama', 'Prodi', 'Tempat Magang', 'Jenis Magang', 'Periode', 'Pembimbing', 'Status Blog'],
+        [[student.nim, student.name, student.prodi, student.place, student.type, student.semester, student.supervisor, 'Tersedia']],
+      );
+      showNotice(`Laporan blog ${student.name} berhasil diunduh.`);
+      return;
+    }
+    if (jenisLaporan === 'jurnal') {
+      downloadCsvFile(
+        `laporan-jurnal-harian-${safeNim}.csv`,
+        ['NIM', 'Nama', 'Prodi', 'Tempat Magang', 'Jenis Magang', 'Periode', 'Pembimbing', 'Mentor', 'Status Jurnal'],
+        [[student.nim, student.name, student.prodi, student.place, student.type, student.semester, student.supervisor, student.mentor, 'Tersedia']],
+      );
+      showNotice(`Laporan jurnal harian ${student.name} berhasil diunduh.`);
+      return;
+    }
+    downloadCsvFile(
+      `laporan-akhir-${safeNim}.csv`,
+      ['NIM', 'Nama', 'Prodi', 'Tempat Magang', 'Jenis Magang', 'Periode', 'Nilai Pembimbing', 'Nilai Mentor', 'Nilai Penguji', 'Nilai Akhir'],
+      [[
+        student.nim,
+        student.name,
+        student.prodi,
+        student.place,
+        student.type,
+        student.semester,
+        student.supervisorGrade ?? 'Belum dinilai',
+        student.mentorGrade ?? 'Belum dinilai',
+        student.examinerGrade ?? '-',
+        student.finalGrade ?? 'Belum dinilai',
+      ]],
+    );
+    showNotice(`Laporan akhir ${student.name} berhasil diunduh.`);
+  };
+
+  const downloadRekapNilai = () => {
+    if (filteredStudents.length === 0) {
+      showNotice('Tidak ada data mahasiswa untuk diunduh.');
+      return;
+    }
+    const slugPeriod = period
+      ? period.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+      : 'semua-periode';
+    downloadCsvFile(
+      `rekap-nilai-magang-${slugPeriod}.csv`,
+      ['No', 'NIM', 'Nama', 'Prodi', 'Tempat Magang', 'Jenis Magang', 'Periode', 'Nilai Pembimbing', 'Nilai Mentor', 'Nilai Penguji', 'Nilai Akhir'],
+      filteredStudents.map((s, idx) => [
+        String(idx + 1),
+        s.nim,
+        s.name,
+        s.prodi,
+        s.place,
+        s.type,
+        s.semester,
+        s.supervisorGrade ?? 'Belum dinilai',
+        s.mentorGrade ?? 'Belum dinilai',
+        s.examinerGrade ?? '-',
+        s.finalGrade ?? 'Belum dinilai',
+      ]),
+    );
+    showNotice('Rekap nilai magang berhasil diunduh.');
+  };
+
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7 text-[#17243A]">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {notice && (
           <div
             role="status"
@@ -216,7 +286,7 @@ export default function PenilaianMagang() {
         )}
 
         <header className="mb-5">
-          <h1 className="text-xl font-semibold tracking-tight text-[#17243A]">
+          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943] tracking-tight text-[#17243A]">
             Penilaian Magang
           </h1>
           <p className="mt-1 text-sm text-[#687D9C]">
@@ -244,7 +314,7 @@ export default function PenilaianMagang() {
           </div>
 
           <div className="px-4 py-3">
-            <div className="grid grid-cols-1 items-center gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto]">
+            <div className="grid grid-cols-1 items-center gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,220px)_minmax(0,1fr)_auto_auto]">
               <label className="relative flex h-10 min-w-0 items-center gap-2 rounded-md border border-[#C5D7F5] bg-[#E7F0FC] px-3">
                 <Search size={13} className="shrink-0 text-[#8EA3C0]" />
                 <input
@@ -259,6 +329,27 @@ export default function PenilaianMagang() {
               </label>
 
               <div className="relative min-w-0">
+                <select
+                  className={`${selectClass} w-full appearance-none pl-3 pr-9`}
+                  value={jenisMagang}
+                  onChange={(event) => {
+                    setJenisMagang(event.target.value);
+                    setPage(1);
+                  }}
+                  aria-label="Filter jenis magang"
+                >
+                  <option value="">Semua Jenis Magang</option>
+                  <option value="Studi Independen">Studi Independen</option>
+                  <option value="Reguler">Reguler</option>
+                  <option value="Mandiri">Mandiri</option>
+                </select>
+                <ChevronDown
+                  size={14}
+                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#8191A8]"
+                />
+              </div>
+
+              <div className="relative min-w-0">
                 <CalendarDays
                   size={14}
                   className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#3569F6]"
@@ -266,18 +357,24 @@ export default function PenilaianMagang() {
                 <select
                   className={`${selectClass} w-full appearance-none pl-9 pr-9`}
                   value={period}
-                  onChange={(event) => setPeriod(event.target.value)}
+                  onChange={(event) => {
+                    setPeriod(event.target.value);
+                    setPage(1);
+                  }}
                   aria-label="Pilih periode magang"
                 >
                   <option value="">Pilih periode magang</option>
-                  <option value="Magang Fast Track S1 Sistem Informasi Ganjil 2026/2027">
-                    Magang Fast Track S1 Sistem Informasi Ganjil 2026/2027
-                  </option>
                   <option value="Magang Reguler S1 Sistem Informasi Ganjil 2026/2027">
                     Magang Reguler S1 Sistem Informasi Ganjil 2026/2027
                   </option>
-                  <option value="Magang Fast Track S1 Sistem Informasi Genap 2025/2026">
-                    Magang Fast Track S1 Sistem Informasi Genap 2025/2026
+                  <option value="Magang Mandiri S1 Sistem Informasi Ganjil 2026/2027">
+                    Magang Mandiri S1 Sistem Informasi Ganjil 2026/2027
+                  </option>
+                  <option value="Studi Independen S1 Sistem Informasi Ganjil 2026/2027">
+                    Studi Independen S1 Sistem Informasi Ganjil 2026/2027
+                  </option>
+                  <option value="Magang Genap 2025/2026">
+                    Magang Genap 2025/2026
                   </option>
                 </select>
                 <ChevronDown
@@ -288,13 +385,7 @@ export default function PenilaianMagang() {
 
               <button
                 type="button"
-                onClick={() =>
-                  showNotice(
-                    period
-                      ? 'Rekap nilai siap ditampilkan.'
-                      : 'Pilih periode magang terlebih dahulu.',
-                  )
-                }
+                onClick={downloadRekapNilai}
                 className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-[#2857D9]"
               >
                 <FileText size={14} /> Rekap Nilai
@@ -305,7 +396,7 @@ export default function PenilaianMagang() {
                 onClick={() => {
                   setSearch('');
                   setPage(1);
-                  showNotice('Daftar mahasiswa diperbarui.');
+                  void fetchPenilaian(true);
                 }}
                 title="Sinkronisasi data"
                 aria-label="Sinkronisasi data"
@@ -348,7 +439,7 @@ export default function PenilaianMagang() {
               </thead>
               <tbody>
                 {visibleStudents.map((student, index) => (
-                  <>
+                  <Fragment key={`student-row-${student.id}`}>
                     <tr
                       key={`student-${student.id}`}
                       className="border-t border-[#E8EEF6] text-[10px] text-[#34445D] hover:bg-[#FBFCFE]"
@@ -410,9 +501,8 @@ export default function PenilaianMagang() {
                       </td>
                       <td className="px-3 py-3 text-center">
                         <button
-                          onClick={() =>
-                            showNotice(`Membuka blog ${student.name}`)
-                          }
+                          type="button"
+                          onClick={() => downloadStudentReport('blog', student)}
                           className="inline-flex items-center gap-1 rounded border border-[#B8CCFF] bg-white px-2 py-1 text-[9px] font-medium text-[#3569F6] transition hover:bg-[#EEF4FF]"
                         >
                           <Pencil size={10} /> Blog
@@ -420,9 +510,8 @@ export default function PenilaianMagang() {
                       </td>
                       <td className="px-3 py-3 text-center">
                         <button
-                          onClick={() =>
-                            showNotice(`Membuka jurnal harian ${student.name}`)
-                          }
+                          type="button"
+                          onClick={() => downloadStudentReport('jurnal', student)}
                           className="inline-flex items-center gap-1 rounded border border-[#B8CCFF] bg-white px-2 py-1 text-[9px] font-medium text-[#3569F6] transition hover:bg-[#EEF4FF]"
                         >
                           <BookOpen size={10} /> Jurnal
@@ -430,9 +519,8 @@ export default function PenilaianMagang() {
                       </td>
                       <td className="px-3 py-3 text-center">
                         <button
-                          onClick={() =>
-                            showNotice(`Membuka laporan akhir ${student.name}`)
-                          }
+                          type="button"
+                          onClick={() => downloadStudentReport('laporan-akhir', student)}
                           className="inline-flex items-center gap-1 rounded border border-[#B8CCFF] bg-white px-2 py-1 text-[9px] font-medium text-[#3569F6] transition hover:bg-[#EEF4FF]"
                         >
                           <FileText size={10} /> Laporan
@@ -489,7 +577,7 @@ export default function PenilaianMagang() {
                         </td>
                       </tr>
                     )}
-                  </>
+                  </Fragment>
                 ))}
                 {visibleStudents.length === 0 && (
                   <tr>

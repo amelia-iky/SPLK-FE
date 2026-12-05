@@ -1,19 +1,6 @@
-import { useState } from 'react';
-import {
-  GraduationCap,
-  CheckCircle2,
-  Info,
-  Mail,
-  Phone,
-  School,
-  Building2,
-  Plus,
-  X,
-  Save,
-  ShieldCheck,
-  Send,
-  UserRound,
-} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { GraduationCap, CheckCircle2, Info, Mail, Phone, School, Building2, Plus, X, ShieldCheck, Send, UserRound, Check } from 'lucide-react';
+import { pendaftaranService } from '../../../../services';
 
 type Person = {
   name: string;
@@ -49,28 +36,10 @@ const emptyPerson: Person = {
   verified: false,
 };
 
-const sampleSupervisors = [
-  {
-    name: 'Dr. I Made Agus Wirawan, S.Kom., M.Cs.',
-    nip: '198203152008121002',
-    email: 'agus.wirawan@undiksha.ac.id',
-    phone: '0889231456789',
-  },
-  {
-    name: 'Nama Dosen Pembimbing 2',
-    nip: 'NIP belum tersedia',
-    email: 'Belum tersedia',
-    phone: 'Belum tersedia',
-  },
-  {
-    name: 'Nama Dosen Pembimbing 3',
-    nip: 'NIP belum tersedia',
-    email: 'Belum tersedia',
-    phone: 'Belum tersedia',
-  },
-];
-
 export default function PendampingAM() {
+  const [supervisors, setSupervisors] = useState<
+    Array<{ name: string; nip: string; email: string; phone: string }>
+  >([]);
   const [guruPamong, setGuruPamong] = useState<Person | null>(null);
   const [kepalaSekolah, setKepalaSekolah] = useState<Person | null>(null);
   const [modalType, setModalType] = useState<'guru' | 'kepala' | null>(null);
@@ -78,6 +47,42 @@ export default function PendampingAM() {
   const [otp, setOtp] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const res = await pendaftaranService.list({
+          jenis_program: 'asistensi_mengajar',
+          limit: 10,
+        });
+        const first = res.data[0];
+        if (!first) return;
+        const detail = await pendaftaranService.getById(first.id);
+        if (detail.dosen_pembimbing) {
+          setSupervisors([
+            {
+              name: detail.dosen_pembimbing.nama,
+              nip: detail.dosen_pembimbing.nip || '-',
+              email: '-',
+              phone: '-',
+            },
+          ]);
+        }
+        if (detail.pembimbing_lapangan) {
+          setGuruPamong({
+            ...emptyPerson,
+            name: detail.pembimbing_lapangan.nama,
+            phone: detail.pembimbing_lapangan.kontak || '-',
+            position: detail.pembimbing_lapangan.jabatan || 'Guru Pamong',
+            school: detail.tempat_program?.nama || '-',
+            verified: true,
+          });
+        }
+      } catch {
+        setSupervisors([]);
+      }
+    })();
+  }, []);
 
   const isGuru = modalType === 'guru';
 
@@ -159,7 +164,7 @@ export default function PendampingAM() {
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* JUDUL HALAMAN */}
         <div className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -188,7 +193,7 @@ export default function PendampingAM() {
 
             <div className="p-4 sm:p-5">
               <div className="space-y-3">
-                {sampleSupervisors.map((person, index) => (
+                {supervisors.map((person, index) => (
                   <PersonCard
                     key={index}
                     title={`DOSEN PEMBIMBING ${index + 1}`}
@@ -606,9 +611,9 @@ export default function PendampingAM() {
                   </button>
                   <button
                     onClick={savePerson}
-                    className="inline-flex h-9 items-center gap-2 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2558E0]"
+                    className="inline-flex h-9 items-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2558E0] justify-center gap-1.5"
                   >
-                    <Save size={14} />
+                    <Check size={14} />
                     {isGuru ? 'Simpan Guru Pamong' : 'Simpan Kepala Sekolah'}
                   </button>
                 </div>

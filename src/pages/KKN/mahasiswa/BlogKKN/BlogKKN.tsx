@@ -1,20 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
-import {
-  Search,
-  Plus,
-  MapPin,
-  CalendarDays,
-  Eye,
-  X,
-  ImagePlus,
-  Upload,
-  Pencil,
-  Trash2,
-  ChevronLeft,
-  ChevronRight,
-  BookOpen,
-  Check,
-} from 'lucide-react';
+import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
+import { Search, Plus, MapPin, CalendarDays, Eye, X, ImagePlus, Upload, Pencil, Trash2, ChevronLeft, ChevronRight, BookOpen, Check } from 'lucide-react';
 
 interface BlogPost {
   id: number;
@@ -262,12 +248,12 @@ export default function BlogKKN() {
         previous.map((post) =>
           post.id === targetId
             ? {
-                ...post,
-                title: formData.title.trim(),
-                content: formData.content.trim(),
-                image: formData.image,
-                imageName: formData.imageName,
-              }
+              ...post,
+              title: formData.title.trim(),
+              content: formData.content.trim(),
+              image: formData.image,
+              imageName: formData.imageName,
+            }
             : post,
         ),
       );
@@ -318,7 +304,7 @@ export default function BlogKKN() {
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* JUDUL HALAMAN */}
         <div className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -379,29 +365,19 @@ export default function BlogKKN() {
           </span>
         </div>
 
-        {/* CARD RIWAYAT BLOG */}
-        <section className="overflow-visible rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
-          <div className="flex flex-col gap-3 border-b border-[#E8EEF7] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-            <div>
-              <h2 className="text-[13px] font-bold text-[#172943]">
-                Riwayat Blog
-              </h2>
-              <p className="mt-0.5 text-[11px] text-[#71819B]">
-                Daftar postingan kegiatan KKN yang telah dibuat.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={openAddModal}
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-3.5 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
-            >
-              <Plus size={14} />
-              Buat Postingan
-            </button>
+        {/* CARD PERTAMA: PENCARIAN & TAMBAH BLOG */}
+        <section className="mb-5 rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
+          <div className="px-4 pb-3 pt-4 sm:px-5">
+            <h2 className="text-[13px] font-bold text-[#172943]">
+              Kelola Blog KKN
+            </h2>
+            <p className="mt-1 text-[11px] text-[#71819B]">
+              Cari postingan berdasarkan judul, lokasi, isi, atau penulis, atau
+              tambahkan postingan blog baru.
+            </p>
           </div>
 
-          <div className="px-4 pb-3 pt-4 sm:px-5">
+          <div className="flex flex-col gap-3 px-4 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
             {/* SEARCH */}
             <div className="flex h-9 w-full max-w-[520px] items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3">
               <Search size={15} className="shrink-0 text-[#8EA3C0]" />
@@ -415,7 +391,41 @@ export default function BlogKKN() {
                 placeholder="Cari judul postingan, lokasi, isi, atau penulis..."
                 className="w-full bg-transparent text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF]"
               />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch('');
+                    setCurrentPage(1);
+                  }}
+                  aria-label="Hapus pencarian"
+                  className="shrink-0 text-[#8EA3C0] hover:text-[#3569F6]"
+                >
+                  <X size={13} />
+                </button>
+              )}
             </div>
+
+            <button
+              type="button"
+              onClick={openAddModal}
+              className="inline-flex h-9 min-w-[140px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4]"
+            >
+              <Plus size={14} />
+              Tambah Blog
+            </button>
+          </div>
+        </section>
+
+        {/* CARD KEDUA: RIWAYAT BLOG */}
+        <section className="overflow-visible rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
+          <div className="flex flex-col gap-1 border-b border-[#E8EEF7] px-4 py-4 sm:px-5">
+            <h2 className="text-[13px] font-bold text-[#172943]">
+              Riwayat Blog
+            </h2>
+            <p className="mt-1 text-[11px] text-[#71819B]">
+              Daftar postingan kegiatan KKN yang telah dibuat.
+            </p>
           </div>
 
           <div className="overflow-x-auto hide-scrollbar">
@@ -582,11 +592,10 @@ export default function BlogKKN() {
                   key={index + 1}
                   type="button"
                   onClick={() => setCurrentPage(index + 1)}
-                  className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold ${
-                    safePage === index + 1
-                      ? 'bg-[#3569F6] text-white'
-                      : 'border border-[#DCE5F1] text-[#71819B] hover:bg-[#F4F7FC]'
-                  }`}
+                  className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold ${safePage === index + 1
+                    ? 'bg-[#3569F6] text-white'
+                    : 'border border-[#DCE5F1] text-[#71819B] hover:bg-[#F4F7FC]'
+                    }`}
                 >
                   {index + 1}
                 </button>
@@ -804,7 +813,7 @@ export default function BlogKKN() {
 
                   <button
                     type="submit"
-                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
+                    className="inline-flex h-9 items-center justify-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4] gap-1.5"
                   >
                     {editingId !== null ? (
                       <>
@@ -813,7 +822,7 @@ export default function BlogKKN() {
                       </>
                     ) : (
                       <>
-                        <Plus size={14} />
+                        <Check size={14} />
                         Posting Blog
                       </>
                     )}
@@ -895,19 +904,6 @@ export default function BlogKKN() {
               <div className="flex justify-end gap-2 border-t border-[#E8EEF7] pt-4">
                 <button
                   type="button"
-                  onClick={() => {
-                    const post = detailPost;
-                    setDetailPost(null);
-                    openEditModal(post);
-                  }}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#B8CCFF] bg-white px-3 text-[10px] font-semibold text-[#3569F6] transition hover:bg-[#EEF4FF]"
-                >
-                  <Pencil size={12} />
-                  Edit Blog
-                </button>
-
-                <button
-                  type="button"
                   onClick={() => setDetailPost(null)}
                   className="h-8 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
                 >
@@ -920,44 +916,14 @@ export default function BlogKKN() {
       )}
 
       {/* MODAL KONFIRMASI HAPUS */}
-      {deleteId !== null && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-sm rounded-xl border border-[#DCE5F1] bg-white p-5 shadow-2xl">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-50 text-red-600">
-                <Trash2 size={18} />
-              </div>
-
-              <h2 className="text-[14px] font-bold text-[#172943]">
-                Hapus Blog?
-              </h2>
-            </div>
-
-            <p className="mt-3 text-[10px] leading-5 text-[#71819B]">
-              Apakah kamu yakin ingin menghapus postingan ini? Tindakan ini
-              tidak dapat dibatalkan.
-            </p>
-
-            <div className="mt-5 flex justify-end gap-2 border-t border-[#E8EEF7] pt-4">
-              <button
-                type="button"
-                onClick={() => setDeleteId(null)}
-                className="h-8 rounded-md border border-[#DCE5F1] px-3.5 text-[10px] font-semibold text-[#52627A] transition hover:bg-[#F4F7FC]"
-              >
-                Batal
-              </button>
-
-              <button
-                type="button"
-                onClick={handleDelete}
-                className="inline-flex h-8 items-center rounded-md bg-red-600 px-3.5 text-[10px] font-semibold text-white transition hover:bg-red-700"
-              >
-                Ya, Hapus
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <DeleteConfirmModal
+        isOpen={deleteId !== null}
+        title="Konfirmasi Hapus"
+        description="Apakah Anda yakin ingin menghapus data ini?"
+        confirmLabel="Hapus"
+        onClose={() => setDeleteId(null)}
+        onConfirm={handleDelete}
+      />
     </div>
   );
 }

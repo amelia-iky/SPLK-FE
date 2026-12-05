@@ -1,23 +1,65 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, RefreshCw, ClipboardList, Check, X } from 'lucide-react';
-import { mahasiswaBimbingan } from './dataLogbookBimbingan';
+import type { MahasiswaBimbingan } from './dataLogbookBimbingan';
+import { ApiError, pendaftaranService } from '../../../../services';
 
 export default function LogbookBimbingan() {
   const navigate = useNavigate();
 
+  const [rows, setRows] = useState<MahasiswaBimbingan[]>([]);
   const [search, setSearch] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
+
+  const fetchList = useCallback(async (notifyOnDone = false) => {
+    try {
+      const res = await pendaftaranService.list({ jenis_program: 'magang', limit: 100 });
+      const details = await Promise.all(
+        res.data.map(async (item) => {
+          try {
+            return await pendaftaranService.getById(item.id);
+          } catch {
+            return null;
+          }
+        }),
+      );
+      setRows(
+        res.data.map((item, idx) => {
+          const det = details[idx];
+          return {
+            nama: det?.mahasiswa.nama || item.nama_mahasiswa,
+            nim: det?.mahasiswa.nim || item.nim_mahasiswa,
+            pembimbing: det?.dosen_pembimbing?.nama || '-',
+            tempatMagang: det?.tempat_program?.nama || '-',
+            jurusan: det?.mahasiswa.prodi || '-',
+          };
+        }),
+      );
+      if (notifyOnDone) {
+        setNotice('Data logbook bimbingan berhasil dimuat ulang dari server.');
+      }
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat daftar bimbingan dari server.',
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchList(false);
+  }, [fetchList]);
 
   const filteredData = useMemo(() => {
     const keyword = search.trim().toLowerCase();
 
-    return mahasiswaBimbingan.filter((item) =>
+    return rows.filter((item) =>
       `${item.nama} ${item.nim} ${item.pembimbing} ${item.tempatMagang} ${item.jurusan}`
         .toLowerCase()
         .includes(keyword),
     );
-  }, [search]);
+  }, [rows, search]);
 
   useEffect(() => {
     if (!notice) return;
@@ -31,12 +73,12 @@ export default function LogbookBimbingan() {
 
   function resetSearch() {
     setSearch('');
-    setNotice('Data logbook bimbingan berhasil dimuat ulang.');
+    void fetchList(true);
   }
 
   return (
     <div className="min-h-full bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1400px]">
+      <div className="w-full">
         <header className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
             Logbook Bimbingan
@@ -168,7 +210,7 @@ export default function LogbookBimbingan() {
 
           <div className="flex items-center justify-between border-t border-[#EDF1F7] px-4 py-3">
             <p className="text-[10px] text-[#8A99B0]">
-              Menampilkan {filteredData.length} dari {mahasiswaBimbingan.length}{' '}
+              Menampilkan {filteredData.length} dari {rows.length}{' '}
               mahasiswa
             </p>
           </div>

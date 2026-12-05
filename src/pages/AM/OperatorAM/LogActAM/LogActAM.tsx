@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Search,
   RefreshCw,
@@ -12,6 +12,7 @@ import {
   Monitor,
   Activity,
 } from 'lucide-react';
+import { ApiError, logaktivitasService } from '../../../../services';
 
 type ActivityItem = {
   id: number;
@@ -27,34 +28,8 @@ type ActivityItem = {
   data: { field: string; value: string }[];
 };
 
-const initialData: ActivityItem[] = [
-  {
-    id: 1,
-    tanggal: '2026-11-11 11:18:48',
-    role: 'administrator',
-    identitas: 'Genta Purnawati',
-    menu: 'Kelola Instrumen PPL',
-    keterangan: 'Tambah data instrumen PPL',
-    url: 'http://asistensimengajar-dev.undiksha.ac.id/management/instrumen-ppl/store',
-    tipeAksi: '200',
-    ip: '192.168.10.116',
-    agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb',
-    data: [
-      { field: '_token', value: '2DuwHDfaGgdddq51bPwZz9cS83h6aixFwmAPsi17' },
-      { field: 'id_instrumen_ppl', value: '-' },
-      { field: 'id_periode_ppl', value: '55' },
-      {
-        field: 'nama_instrumen',
-        value: 'Instrumen Penilaian Rencana Persiapan Pembelajaran',
-      },
-      { field: 'status', value: 'aktif' },
-      { field: 'keterangan_instrumen', value: 'jdhhd' },
-    ],
-  },
-];
-
 export default function LogActivity() {
-  const [data] = useState<ActivityItem[]>(initialData);
+  const [data, setData] = useState<ActivityItem[]>([]);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [selectedActivity, setSelectedActivity] = useState<ActivityItem | null>(
@@ -62,6 +37,64 @@ export default function LogActivity() {
   );
   const [syncing, setSyncing] = useState(false);
   const [notice, setNotice] = useState('');
+
+  const mapLogToActivity = (log: {
+    id: number;
+    id_user: number;
+    nama_user: string;
+    ip_user?: string | null;
+    agent_browser?: string | null;
+    action: string;
+    status: boolean;
+    created_at: string;
+  }): ActivityItem => ({
+    id: log.id,
+    tanggal: log.created_at ? log.created_at.replace('T', ' ').slice(0, 19) : '-',
+    role: 'user',
+    identitas: log.nama_user || `User #${log.id_user}`,
+    menu: log.action,
+    keterangan: `${log.action} (${log.status ? 'Berhasil' : 'Gagal'})`,
+    url: '/api/v1/log-aktivitas',
+    tipeAksi: log.status ? '200' : '400',
+    ip: log.ip_user || '-',
+    agent: log.agent_browser || '-',
+    data: [
+      { field: 'id_user', value: String(log.id_user) },
+      { field: 'nama_user', value: log.nama_user },
+      { field: 'action', value: log.action },
+      { field: 'status', value: log.status ? 'sukses' : 'gagal' },
+      { field: 'created_at', value: log.created_at },
+    ],
+  });
+
+  const loadLogs = useCallback(async (notifyOnDone = false) => {
+    setSyncing(true);
+    try {
+      const res = await logaktivitasService.list({ limit: 100 });
+      setData(res.data.map(mapLogToActivity));
+      if (notifyOnDone) {
+        setNotice('Data log aktivitas berhasil diperbarui dari server.');
+      }
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat log aktivitas dari server.',
+      );
+    } finally {
+      setSyncing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadLogs(false);
+  }, [loadLogs]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(''), 3000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
   const pageSize = 10;
 
@@ -97,22 +130,20 @@ export default function LogActivity() {
   // REFRESH DATA
   function handleRefresh() {
     if (syncing) return;
-
-    setSyncing(true);
     setSearch('');
     setPage(1);
-
-    window.setTimeout(() => {
-      setSyncing(false);
-      setNotice('Data berhasil diperbarui.');
-
-      window.setTimeout(() => setNotice(''), 3000);
-    }, 800);
+    void loadLogs(true);
   }
 
   // BUKA DETAIL
-  function openDetail(item: ActivityItem) {
+  async function openDetail(item: ActivityItem) {
     setSelectedActivity(item);
+    try {
+      const detail = await logaktivitasService.getById(item.id);
+      setSelectedActivity(mapLogToActivity(detail));
+    } catch {
+      // Tetap tampilkan ringkasan item jika gagal memuat ulang detail
+    }
   }
 
   // TUTUP MODAL
@@ -122,7 +153,7 @@ export default function LogActivity() {
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* JUDUL HALAMAN */}
         <div className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">

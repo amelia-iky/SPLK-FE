@@ -92,7 +92,7 @@ export default function AktivitasBimbingan() {
 
   return (
     <div className="min-h-screen bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* JUDUL HALAMAN (Di Luar Card) */}
         <div className="mb-5">
           <div className="flex items-center gap-2">
@@ -276,7 +276,7 @@ export default function AktivitasBimbingan() {
                                   setActiveStudent(student);
                                   setIsPenilaianOpen(true);
                                 }}
-                                className="flex h-7 w-7 items-center justify-center rounded-md bg-[#3569F6] text-white transition hover:bg-blue-700 shadow-sm"
+                                className="flex h-7 w-7 items-center justify-center rounded-md bg-[#3569F6] text-white transition hover:bg-[#2857E4] shadow-sm"
                                 title="Input atau Ubah Nilai Guru Pamong"
                               >
                                 <ClipboardCheck size={14} />

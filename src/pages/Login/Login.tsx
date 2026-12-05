@@ -1,6 +1,100 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
+import { ApiError, authService, userService } from '../../services';
+import type { BackendRole, MeResponse } from '../../types/api';
+
+function resolveSessionFromJabatan(
+  jabatan?: string,
+): { userRole: string; redirectTo: string; operatorProgram?: 'magang' | 'kkn' | 'am' } | null {
+  const j = (jabatan || '').trim().toLowerCase();
+  if (!j) return null;
+
+  if (j.includes('pic') || j.includes('kejur')) {
+    return {
+      userRole: 'pic_magang',
+      redirectTo: '/magang/pic/dashboard',
+    };
+  }
+  if (j.includes('kkn')) {
+    return {
+      userRole: 'operator',
+      operatorProgram: 'kkn',
+      redirectTo: '/operator/kkn/dashboard',
+    };
+  }
+  if (j.includes('asistensi') || /\bam\b/.test(j)) {
+    return {
+      userRole: 'operator',
+      operatorProgram: 'am',
+      redirectTo: '/operator/am/dashboard',
+    };
+  }
+  if (j.includes('magang') || j.includes('operator')) {
+    return {
+      userRole: 'operator',
+      operatorProgram: 'magang',
+      redirectTo: '/operator/magang/dashboard',
+    };
+  }
+  return null;
+}
+
+function resolveFrontendSession(
+  roles: BackendRole[],
+  identifier: string,
+  jabatan?: string,
+): { userRole: string; redirectTo: string; operatorProgram?: 'magang' | 'kkn' | 'am' } {
+  const primaryRole = roles[0];
+
+  if (roles.includes('admin') || primaryRole === 'admin') {
+    return {
+      userRole: 'admin',
+      redirectTo: '/admin/master-data/mahasiswa',
+    };
+  }
+
+  if (roles.includes('mahasiswa') || primaryRole === 'mahasiswa') {
+    return {
+      userRole: 'mahasiswa',
+      redirectTo: '/pendaftaran-program',
+    };
+  }
+
+  if (primaryRole === 'pegawai') {
+    const byJabatan = resolveSessionFromJabatan(jabatan);
+    if (byJabatan) return byJabatan;
+
+    return {
+      userRole: 'operator',
+      operatorProgram: 'magang',
+      redirectTo: '/operator/magang/dashboard',
+    };
+  }
+
+  if (primaryRole === 'dosen') {
+    const lower = identifier.toLowerCase();
+    if (lower.includes('kkn')) {
+      return { userRole: 'dosen_kkn', redirectTo: '/kkn/dosen/dashboard' };
+    }
+    if (lower.includes('am')) {
+      return { userRole: 'dosen_am', redirectTo: '/am/dosen/dashboard' };
+    }
+    return { userRole: 'dosen', redirectTo: '/magang/dosen/dashboard' };
+  }
+
+  if (primaryRole === 'pembimbing_lapangan') {
+    return {
+      userRole: 'guru_am',
+      redirectTo: '/am/guru/dashboard',
+    };
+  }
+
+  return {
+    userRole: 'mahasiswa',
+    redirectTo: '/pendaftaran-program',
+  };
+}
 
 export default function Login() {
   const navigate = useNavigate();
@@ -9,249 +103,81 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleLogin = (event: FormEvent<HTMLFormElement>) => {
+  const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError('');
 
-    const normalizedEmail = email.trim().toLowerCase();
+    const identifier = email.trim();
+    const normalizedEmail = identifier.toLowerCase();
 
-    // LOGIN MAHASISWA
-    if (
-      normalizedEmail === 'mahasiswa@undiksha.ac.id' &&
-      password === 'mahasiswa123'
-    ) {
-      sessionStorage.setItem('user-role', 'mahasiswa');
-      sessionStorage.setItem('user-email', normalizedEmail);
-      sessionStorage.removeItem('admin-program');
-
-      navigate('/pendaftaran-program');
+    if (!identifier || !password) {
+      setError('Username/email dan password wajib diisi.');
       return;
     }
 
-    // LOGIN ADMIN (MASTER DATA)
-    if (
-      (normalizedEmail === 'admin@undiksha.ac.id' ||
-        normalizedEmail === 'admin' ||
-        normalizedEmail === 'superadmin' ||
-        normalizedEmail === 'masterdata@undiksha.ac.id' ||
-        normalizedEmail === 'masterdata') &&
-      password === 'admin123'
-    ) {
-      sessionStorage.setItem('user-role', 'admin');
-      sessionStorage.setItem('user-email', normalizedEmail);
-      sessionStorage.removeItem('operator-program');
-      sessionStorage.removeItem('admin-program');
-
-      navigate('/admin/master-data/mahasiswa');
-      return;
-    }
-
-    // LOGIN OPERATOR DARI DATA OPERATOR TERSIMPAN
+    setIsLoading(true);
     try {
-      const savedOps = localStorage.getItem('splk_data_operator');
-      if (savedOps) {
-        const operators: Array<{ email: string; jenis: string; status: string }> =
-          JSON.parse(savedOps);
-        const matchedOp = operators.find(
-          (op) => op.email.trim().toLowerCase() === normalizedEmail,
-        );
+      const loginRes = await authService.login({
+        username: identifier,
+        email: identifier.includes('@') ? normalizedEmail : undefined,
+        password,
+      });
+
+      let me: MeResponse | null = null;
+      let jabatan: string | undefined;
+      try {
+        me = await authService.getMe();
         if (
-          matchedOp &&
-          matchedOp.status === 'Aktif' &&
-          (password === 'operator123' ||
-            password === 'admin123' ||
-            password === `${matchedOp.jenis.toLowerCase()}123`)
+          me?.profiles?.id_pegawai &&
+          (loginRes.user.roles.includes('admin') || loginRes.user.roles.includes('pegawai'))
         ) {
-          const prog = matchedOp.jenis.toLowerCase() as 'magang' | 'kkn' | 'am';
-          sessionStorage.setItem('user-role', 'operator');
-          sessionStorage.setItem('user-email', matchedOp.email.toLowerCase());
-          sessionStorage.setItem('operator-program', prog);
-          sessionStorage.setItem('admin-program', prog);
-
-          navigate(`/operator/${prog}/dashboard`);
-          return;
+          const peg = await userService.admin.getPegawai(me.profiles.id_pegawai);
+          jabatan = peg.jabatan;
         }
+      } catch {
+        // Profil tambahan opsional; sesi login tetap valid
       }
-    } catch {
-      // ignore
-    }
 
-    // LOGIN OPERATOR MAGANG
-    if (
-      (normalizedEmail === 'operatormagang@undiksha.ac.id' ||
-        normalizedEmail === 'operatormagang' ||
-        normalizedEmail === 'optmagang' ||
-        normalizedEmail === 'adminmagang@undiksha.ac.id' ||
-        normalizedEmail === 'adminmagang') &&
-      (password === 'operator123' ||
-        password === 'magang123' ||
-        password === 'admin123')
-    ) {
-      sessionStorage.setItem('user-role', 'operator');
-      sessionStorage.setItem('user-email', normalizedEmail);
-      sessionStorage.setItem('operator-program', 'magang');
-      sessionStorage.setItem('admin-program', 'magang');
+      const resolved = resolveFrontendSession(
+        me?.roles ?? loginRes.user.roles,
+        loginRes.user.username || normalizedEmail,
+        jabatan,
+      );
 
-      navigate('/operator/magang/dashboard');
+      localStorage.removeItem('user-role');
+      localStorage.removeItem('user-email');
+      localStorage.removeItem('user-name');
+      sessionStorage.setItem('user-role', resolved.userRole);
+      sessionStorage.setItem('user-email', loginRes.user.email || normalizedEmail);
+      sessionStorage.setItem('user-name', loginRes.user.username);
+
+      localStorage.removeItem('active-program');
+      sessionStorage.removeItem('active-program');
+
+      localStorage.removeItem('operator-program');
+      localStorage.removeItem('admin-program');
+      if (resolved.operatorProgram) {
+        sessionStorage.setItem('operator-program', resolved.operatorProgram);
+        sessionStorage.setItem('admin-program', resolved.operatorProgram);
+      } else {
+        sessionStorage.removeItem('operator-program');
+        sessionStorage.removeItem('admin-program');
+      }
+
+      navigate(resolved.redirectTo);
+      window.dispatchEvent(new Event('auth:updated'));
       return;
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.message);
+      } else {
+        setError('Login gagal. Periksa kembali username/email dan password Anda.');
+      }
+    } finally {
+      setIsLoading(false);
     }
-
-    // LOGIN OPERATOR KKN
-    if (
-      (normalizedEmail === 'operatorkkn@undiksha.ac.id' ||
-        normalizedEmail === 'operatorkkn' ||
-        normalizedEmail === 'optkkn' ||
-        normalizedEmail === 'adminkkn@undiksha.ac.id' ||
-        normalizedEmail === 'adminkkn') &&
-      (password === 'operator123' ||
-        password === 'kkn123' ||
-        password === 'admin123')
-    ) {
-      sessionStorage.setItem('user-role', 'operator');
-      sessionStorage.setItem('user-email', normalizedEmail);
-      sessionStorage.setItem('operator-program', 'kkn');
-      sessionStorage.setItem('admin-program', 'kkn');
-
-      navigate('/operator/kkn/dashboard');
-      return;
-    }
-
-    // LOGIN OPERATOR ASISTENSI MENGAJAR
-    if (
-      (normalizedEmail === 'operatoram@undiksha.ac.id' ||
-        normalizedEmail === 'operatoram' ||
-        normalizedEmail === 'optam' ||
-        normalizedEmail === 'adminam@undiksha.ac.id' ||
-        normalizedEmail === 'adminam') &&
-      (password === 'operator123' ||
-        password === 'am123' ||
-        password === 'admin123')
-    ) {
-      sessionStorage.setItem('user-role', 'operator');
-      sessionStorage.setItem('user-email', normalizedEmail);
-      sessionStorage.setItem('operator-program', 'am');
-      sessionStorage.setItem('admin-program', 'am');
-
-      navigate('/operator/am/dashboard');
-      return;
-    }
-
-    // LOGIN PIC MAGANG
-    if (
-      (normalizedEmail === 'picmagang@undiksha.ac.id' ||
-        normalizedEmail === 'pic.magang@undiksha.ac.id' ||
-        normalizedEmail === 'picmagang' ||
-        normalizedEmail === 'pic' ||
-        normalizedEmail === 'kejur@undiksha.ac.id' ||
-        normalizedEmail === 'kejur' ||
-        normalizedEmail === 'pickejur') &&
-      (password === 'magang123' ||
-        password === 'pic123' ||
-        password === 'kejur123' ||
-        password === 'admin123')
-    ) {
-      sessionStorage.setItem('user-role', 'pic_magang');
-      sessionStorage.setItem('user-email', normalizedEmail);
-      sessionStorage.removeItem('admin-program');
-
-      navigate('/magang/pic/dashboard');
-      return;
-    }
-
-    // LOGIN DOSEN (PEMBIMBING & PENGUJI)
-    if (
-      (normalizedEmail === 'dosen@undiksha.ac.id' ||
-        normalizedEmail === 'dosen.magang@undiksha.ac.id' ||
-        normalizedEmail === 'wirawan@undiksha.ac.id' ||
-        normalizedEmail === 'dosen' ||
-        normalizedEmail === 'dosenmagang' ||
-        normalizedEmail === 'pembimbing@undiksha.ac.id' ||
-        normalizedEmail === 'penguji@undiksha.ac.id' ||
-        normalizedEmail === 'pembimbing' ||
-        normalizedEmail === 'penguji') &&
-      (password === 'dosen123' ||
-        password === 'magang123' ||
-        password === 'admin123')
-    ) {
-      sessionStorage.setItem('user-role', 'dosen');
-      sessionStorage.setItem('dosen-program', 'magang');
-      sessionStorage.setItem('user-email', normalizedEmail);
-      sessionStorage.setItem('user-name', 'Dr. I Gede Wirawan, S.Kom., M.T.');
-      sessionStorage.removeItem('admin-program');
-
-      navigate('/magang/dosen/dashboard');
-      return;
-    }
-
-    // LOGIN DOSEN AM (ASISTENSI MENGAJAR)
-    if (
-      (normalizedEmail === 'dosenam@undiksha.ac.id' ||
-        normalizedEmail === 'dosen.am@undiksha.ac.id' ||
-        normalizedEmail === 'dosenam' ||
-        normalizedEmail === 'dosen_am' ||
-        normalizedEmail === 'pembimbingam@undiksha.ac.id' ||
-        normalizedEmail === 'pembimbingam') &&
-      (password === 'dosen123' ||
-        password === 'am123' ||
-        password === 'admin123')
-    ) {
-      sessionStorage.setItem('user-role', 'dosen_am');
-      sessionStorage.setItem('dosen-program', 'am');
-      sessionStorage.setItem('user-email', normalizedEmail);
-      sessionStorage.setItem('user-name', 'Dr. I Gede Wirawan, S.Kom., M.T.');
-      sessionStorage.removeItem('admin-program');
-
-      navigate('/am/dosen/dashboard');
-      return;
-    }
-
-    // LOGIN DOSEN KKN (KULIAH KERJA NYATA)
-    if (
-      (normalizedEmail === 'dosenkkn@undiksha.ac.id' ||
-        normalizedEmail === 'dosen.kkn@undiksha.ac.id' ||
-        normalizedEmail === 'dosenkkn' ||
-        normalizedEmail === 'dosen_kkn' ||
-        normalizedEmail === 'pembimbingkkn@undiksha.ac.id' ||
-        normalizedEmail === 'pembimbingkkn') &&
-      (password === 'dosen123' ||
-        password === 'kkn123' ||
-        password === 'admin123')
-    ) {
-      sessionStorage.setItem('user-role', 'dosen_kkn');
-      sessionStorage.setItem('dosen-program', 'kkn');
-      sessionStorage.setItem('user-email', normalizedEmail);
-      sessionStorage.setItem('user-name', 'Dr. I Gede Wirawan, S.Kom., M.T.');
-      sessionStorage.removeItem('admin-program');
-
-      navigate('/kkn/dosen/dashboard');
-      return;
-    }
-
-    // LOGIN GURU PAMONG / GURU AM (ASISTENSI MENGAJAR)
-    if (
-      (normalizedEmail === 'guruam@undiksha.ac.id' ||
-        normalizedEmail === 'guru.am@undiksha.ac.id' ||
-        normalizedEmail === 'guruam' ||
-        normalizedEmail === 'guru_am' ||
-        normalizedEmail === 'gurupamong' ||
-        normalizedEmail === 'pamong' ||
-        normalizedEmail === 'pamongam@undiksha.ac.id' ||
-        normalizedEmail === 'gurupamong@undiksha.ac.id') &&
-      (password === 'guru123' ||
-        password === 'am123' ||
-        password === 'admin123')
-    ) {
-      sessionStorage.setItem('user-role', 'guru_am');
-      sessionStorage.setItem('user-email', normalizedEmail);
-      sessionStorage.setItem('user-name', 'Dra. Ni Ketut Sekarini, M.Pd.');
-      sessionStorage.removeItem('admin-program');
-
-      navigate('/am/guru/dashboard');
-      return;
-    }
-
-    setError('Username atau password yang Anda masukkan salah.');
   };
 
   return (
@@ -483,7 +409,8 @@ export default function Login() {
               {/* TOMBOL LOGIN */}
               <button
                 type="submit"
-                className="w-full font-semibold text-white transition-colors"
+                disabled={isLoading}
+                className="w-full font-semibold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-60"
                 style={{
                   backgroundColor: '#1957B7',
                   borderRadius: '8px',
@@ -492,13 +419,13 @@ export default function Login() {
                   letterSpacing: '0.01em',
                 }}
                 onMouseEnter={(event) => {
-                  event.currentTarget.style.backgroundColor = '#154FA3';
+                  if (!isLoading) event.currentTarget.style.backgroundColor = '#154FA3';
                 }}
                 onMouseLeave={(event) => {
                   event.currentTarget.style.backgroundColor = '#1957B7';
                 }}
               >
-                Login
+                {isLoading ? 'Memproses...' : 'Login'}
               </button>
             </form>
 

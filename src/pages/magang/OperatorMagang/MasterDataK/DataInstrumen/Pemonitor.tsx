@@ -1,14 +1,6 @@
 import { useMemo, useState } from 'react';
-import {
-  Search,
-  RefreshCw,
-  Plus,
-  Pencil,
-  Trash2,
-  X,
-  Check,
-  Info,
-} from 'lucide-react';
+import { Search, RefreshCw, Plus, Pencil, Trash2, X, Check, Info } from 'lucide-react';
+import DeleteConfirmModal from '../../../../../components/common/DeleteConfirmModal';
 
 type Instrumen = {
   id: number;
@@ -41,6 +33,7 @@ const inputClass =
 
 export default function Pemonitor() {
   const [data, setData] = useState<Instrumen[]>(initialData);
+  const [pendingDeleteAction, setPendingDeleteAction] = useState<(() => void | Promise<void>) | null>(null);
   const [search, setSearch] = useState('');
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -131,9 +124,11 @@ export default function Pemonitor() {
   }
 
   function deleteData(item: Instrumen) {
-    if (!window.confirm(`Yakin ingin menghapus instrumen "${item.nama}"?`)) {
-      return;
-    }
+    setPendingDeleteAction(() => () => executeDeleteData(item));
+    return;
+  }
+
+  function executeDeleteData(item: Instrumen) {
 
     setData((current) => current.filter((row) => row.id !== item.id));
 
@@ -155,7 +150,7 @@ export default function Pemonitor() {
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         <header className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
             Instrumen Pemonitor
@@ -203,7 +198,7 @@ export default function Pemonitor() {
               <button
                 type="button"
                 onClick={openAdd}
-                className="inline-flex h-10 items-center gap-1.5 rounded-md bg-[#3569F6] px-3 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+                className="items-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-[140px] justify-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
               >
                 <Plus size={15} />
                 Tambah Data
@@ -334,6 +329,10 @@ export default function Pemonitor() {
         >
           <div className="w-full max-w-[480px] overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
             <div className="flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                  {editingId !== null ? <Pencil size={17} /> : <Plus size={17} />}
+                </div>
               <div>
                 <h2 className="text-[14px] font-bold text-[#172943]">
                   {editingId !== null
@@ -343,6 +342,7 @@ export default function Pemonitor() {
                 <p className="mt-1 text-[10px] text-[#8291A8]">
                   Lengkapi informasi instrumen penilaian.
                 </p>
+              </div>
               </div>
               <button
                 type="button"
@@ -439,7 +439,7 @@ export default function Pemonitor() {
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+                  className="inline-flex h-9 items-center rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4] justify-center gap-1.5"
                 >
                   <Check size={14} />
                   Simpan Data
@@ -477,6 +477,20 @@ export default function Pemonitor() {
           </button>
         </div>
       )}
+
+      <DeleteConfirmModal
+        isOpen={pendingDeleteAction !== null}
+        title="Konfirmasi Hapus"
+        description="Apakah Anda yakin ingin menghapus data ini?"
+        confirmLabel="Hapus"
+        cancelLabel="Batal"
+        onClose={() => setPendingDeleteAction(null)}
+        onConfirm={() => {
+          const action = pendingDeleteAction;
+          setPendingDeleteAction(null);
+          if (action) void action();
+        }}
+      />
     </div>
   );
 }

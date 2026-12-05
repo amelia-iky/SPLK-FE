@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   MapPin,
   CheckCircle2,
@@ -15,14 +15,73 @@ import {
   GraduationCap,
   Users,
 } from 'lucide-react';
-import { INITIAL_PENEMPATAN_KKN } from '../components/dosenKKNData';
+import { kknService, pendaftaranService } from '../../../../services';
 
 export default function PenempatanKKN() {
-  const data = INITIAL_PENEMPATAN_KKN;
+  const [data, setData] = useState({
+    namaDesa: 'Belum Ditentukan',
+    kecamatan: '-',
+    kabupaten: '-',
+    kelompokNama: '-',
+    jumlahMahasiswa: 0,
+    periode: '-',
+    namaKepalaDesa: '-',
+    telpKepalaDesa: '-',
+    namaKoordinator: '-',
+    nimKoordinator: '-',
+    telpKoordinator: '-',
+    alamatKantorDesa: '-',
+  });
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const daftarRes = await pendaftaranService.list({
+          jenis_program: 'kkn',
+          limit: 50,
+        });
+        const first = daftarRes.data[0];
+        if (!first) return;
+        const detail = await pendaftaranService.getById(first.id);
+        let kelompokDetail = null;
+        if (detail.kelompok_kkn?.id) {
+          kelompokDetail = await kknService
+            .getKelompok(detail.kelompok_kkn.id)
+            .catch(() => null);
+        }
+        const firstAnggota = kelompokDetail?.anggota[0];
+        setData({
+          namaDesa:
+            kelompokDetail?.nama_tempat ||
+            detail.tempat_program?.nama ||
+            'Belum Ditentukan',
+          kecamatan: '-',
+          kabupaten: detail.tempat_program?.kota || '-',
+          kelompokNama:
+            kelompokDetail?.nama_kelompok ||
+            detail.kelompok_kkn?.nama_kelompok ||
+            '-',
+          jumlahMahasiswa: kelompokDetail?.anggota.length || daftarRes.data.length,
+          periode: detail.periode.nama || first.nama_periode || '-',
+          namaKepalaDesa:
+            kelompokDetail?.nama_pembimbing_lapangan ||
+            detail.pembimbing_lapangan?.nama ||
+            '-',
+          telpKepalaDesa: detail.pembimbing_lapangan?.kontak || '-',
+          namaKoordinator: firstAnggota?.nama || detail.mahasiswa.nama || '-',
+          nimKoordinator: firstAnggota?.nim || detail.mahasiswa.nim || '-',
+          telpKoordinator: '-',
+          alamatKantorDesa: detail.tempat_program?.alamat || '-',
+        });
+      } catch {
+        // tetap tampilkan default kosong
+      }
+    })();
+  }, []);
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* 1. JUDUL HALAMAN */}
         <div className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">

@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useMemo,
   useState,
@@ -26,6 +27,8 @@ import {
   School as SchoolIcon,
   ChevronDown,
 } from 'lucide-react';
+import { ApiError, tempatService } from '../../../../services';
+import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
 
 type SekolahItem = {
   id: number;
@@ -43,50 +46,70 @@ type SekolahItem = {
 
 type SekolahForm = Omit<SekolahItem, 'id' | 'diperbarui'>;
 
-const initialData: SekolahItem[] = [
-  {
-    id: 1,
-    npsn: '50100238',
-    namaSekolah: 'SD NEGERI 1 ALASANGKER',
-    provinsi: 'Bali',
-    kabupaten: 'Buleleng',
-    kecamatan: 'Buleleng',
-    noTelp: '0362-21234',
-    alamat: 'Jl. Raya Alasangker, Kecamatan Buleleng, Kabupaten Buleleng, Bali',
-    email: 'sdn1alasangker@gmail.com',
-    website: 'https://sdn1alasangker.sch.id',
-    diperbarui: '2024-08-30 02:41:28',
-  },
-  {
-    id: 2,
-    npsn: '50100239',
-    namaSekolah: 'SD NEGERI 2 BULELENG',
-    provinsi: 'Bali',
-    kabupaten: 'Buleleng',
-    kecamatan: 'Buleleng',
-    noTelp: '0362-22145',
-    alamat: 'Jl. Gajah Mada, Kecamatan Buleleng, Kabupaten Buleleng, Bali',
-    email: 'sdn2buleleng@gmail.com',
-    website: 'https://sdn2buleleng.sch.id',
-    diperbarui: '2024-08-30 02:41:28',
-  },
-  {
-    id: 3,
-    npsn: '50100240',
-    namaSekolah: 'SD NEGERI 1 SUKASADA',
-    provinsi: 'Bali',
-    kabupaten: 'Buleleng',
-    kecamatan: 'Sukasada',
-    noTelp: '0362-330123',
-    alamat: 'Jl. Raya Sukasada, Kecamatan Sukasada, Kabupaten Buleleng, Bali',
-    email: 'sdn1sukasada@gmail.com',
-    website: 'https://sdn1sukasada.sch.id',
-    diperbarui: '2024-08-30 02:41:28',
-  },
-];
-
 type Wilayah = { id: string; name: string };
-const API = 'https://www.emsifa.com/api-wilayah-indonesia/api';
+const DUMMY_PROVINCES: Wilayah[] = [
+  { id: '51', name: 'Bali' },
+  { id: '35', name: 'Jawa Timur' },
+  { id: '33', name: 'Jawa Tengah' },
+  { id: '32', name: 'Jawa Barat' },
+  { id: '31', name: 'DKI Jakarta' },
+];
+const DUMMY_REGENCIES: Record<string, Wilayah[]> = {
+  '51': [
+    { id: '5108', name: 'Buleleng' },
+    { id: '5171', name: 'Denpasar' },
+    { id: '5103', name: 'Badung' },
+    { id: '5104', name: 'Gianyar' },
+    { id: '5105', name: 'Klungkung' },
+    { id: '5106', name: 'Bangli' },
+    { id: '5102', name: 'Tabanan' },
+    { id: '5101', name: 'Jembrana' },
+    { id: '5107', name: 'Karangasem' },
+  ],
+  '35': [
+    { id: '3578', name: 'Surabaya' },
+    { id: '3573', name: 'Malang' },
+    { id: '3510', name: 'Banyuwangi' },
+  ],
+  '33': [
+    { id: '3374', name: 'Semarang' },
+    { id: '3372', name: 'Surakarta' },
+  ],
+  '32': [
+    { id: '3273', name: 'Bandung' },
+    { id: '3271', name: 'Bogor' },
+  ],
+  '31': [
+    { id: '3171', name: 'Jakarta Selatan' },
+    { id: '3174', name: 'Jakarta Pusat' },
+  ],
+};
+const DUMMY_DISTRICTS: Record<string, Wilayah[]> = {
+  '5108': [
+    { id: '5108060', name: 'Buleleng' },
+    { id: '5108050', name: 'Sukasada' },
+    { id: '5108040', name: 'Banjar' },
+    { id: '5108030', name: 'Seririt' },
+    { id: '5108070', name: 'Sawan' },
+    { id: '5108080', name: 'Kubutambahan' },
+  ],
+  '5171': [
+    { id: '5171010', name: 'Denpasar Selatan' },
+    { id: '5171020', name: 'Denpasar Timur' },
+    { id: '5171030', name: 'Denpasar Barat' },
+    { id: '5171040', name: 'Denpasar Utara' },
+  ],
+  '5103': [
+    { id: '5103010', name: 'Kuta Selatan' },
+    { id: '5103020', name: 'Kuta' },
+    { id: '5103030', name: 'Kuta Utara' },
+    { id: '5103040', name: 'Mengwi' },
+  ],
+  '5105': [
+    { id: '5105020', name: 'Banjarangkan' },
+    { id: '5105030', name: 'Klungkung' },
+  ],
+};
 const namaWilayah = (name: string) =>
   name
     .replace(/^(KABUPATEN|KOTA)\s+/i, '')
@@ -114,9 +137,57 @@ const inputClass =
   'mt-1.5 h-10 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[11px] text-[#354760] outline-none transition focus:border-[#3569F6]';
 
 export default function Sekolah() {
-  const [data, setData] = useState<SekolahItem[]>(initialData);
+  const [data, setData] = useState<SekolahItem[]>([]);
+  const [pendingDeleteAction, setPendingDeleteAction] = useState<
+    (() => void | Promise<void>) | null
+  >(null);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
+  const [notice, setNotice] = useState('');
+  const [syncing, setSyncing] = useState(false);
+
+  const loadData = useCallback(async (notifyOnDone = false) => {
+    try {
+      const res = await tempatService.list({
+        jenis_program: 'asistensi_mengajar',
+        limit: 100,
+      });
+      setData(
+        res.data.map((t) => ({
+          id: t.id,
+          npsn: String(t.id),
+          namaSekolah: t.nama,
+          provinsi: 'Bali',
+          kabupaten: t.kota || '-',
+          kecamatan: '-',
+          noTelp: t.kontak || '-',
+          alamat: t.alamat || '-',
+          email: '-',
+          website: '-',
+          diperbarui: new Date().toLocaleString('sv-SE').replace('T', ' '),
+        })),
+      );
+      if (notifyOnDone) {
+        setNotice('Data sekolah berhasil disinkronkan dari server.');
+      }
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError ? err.message : 'Gagal memuat data sekolah.',
+      );
+    } finally {
+      setSyncing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) return loadData(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [loadData]);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [detailOpen, setDetailOpen] = useState(false);
@@ -125,14 +196,6 @@ export default function Sekolah() {
 
   const [form, setForm] = useState<SekolahForm>({ ...emptyForm });
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
-  const [syncing, setSyncing] = useState(false);
-  const [provinsiList, setProvinsiList] = useState<Wilayah[]>([]);
-  const [kabupatenList, setKabupatenList] = useState<Wilayah[]>([]);
-  const [kecamatanList, setKecamatanList] = useState<Wilayah[]>([]);
-  const [loadingProvinsi, setLoadingProvinsi] = useState(true);
-  const [loadingKabupaten, setLoadingKabupaten] = useState(false);
-  const [loadingKecamatan, setLoadingKecamatan] = useState(false);
   const [wilayahError, setWilayahError] = useState('');
   const [highlightField, setHighlightField] = useState<
     'provinsi' | 'kabupaten' | null
@@ -140,79 +203,29 @@ export default function Sekolah() {
   const provinsiRef = useRef<HTMLInputElement>(null);
   const kabupatenRef = useRef<HTMLInputElement>(null);
 
-  // Mengambil seluruh data provinsi
-  useEffect(() => {
-    fetch(`${API}/provinces.json`)
-      .then((r) => {
-        if (!r.ok) throw new Error();
-        return r.json();
-      })
-      .then((list: Wilayah[]) => {
-        setProvinsiList(rapikanWilayah(list));
-      })
-      .catch(() => {
-        setWilayahError('Gagal memuat provinsi. Periksa koneksi internet.');
-      })
-      .finally(() => {
-        setLoadingProvinsi(false);
-      });
-  }, []);
+  const provinsiList = useMemo(() => rapikanWilayah(DUMMY_PROVINCES), []);
 
-  // Mengambil kabupaten berdasarkan provinsi
-  useEffect(() => {
-    const controller = new AbortController();
-
+  const kabupatenList = useMemo(() => {
+    if (!modalOpen || !form.provinsi) return [];
     const provinsi = provinsiList.find(
       (p) => p.name.toLowerCase() === form.provinsi.toLowerCase(),
     );
-
-    if (!provinsi || !modalOpen) return () => controller.abort();
-
-    fetch(`${API}/regencies/${provinsi.id}.json`, {
-      signal: controller.signal,
-    })
-      .then((r) => {
-        if (!r.ok) throw new Error();
-        return r.json();
-      })
-      .then((list: Wilayah[]) => setKabupatenList(rapikanWilayah(list)))
-      .catch((e) => {
-        if (e.name !== 'AbortError')
-          setWilayahError('Gagal memuat kabupaten/kota.');
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoadingKabupaten(false);
-      });
-
-    return () => controller.abort();
+    if (!provinsi) return [];
+    return rapikanWilayah(DUMMY_REGENCIES[provinsi.id] ?? []);
   }, [form.provinsi, provinsiList, modalOpen]);
 
-  // Mengambil kecamatan berdasarkan kabupaten
-  useEffect(() => {
-    const controller = new AbortController();
-
+  const kecamatanList = useMemo(() => {
+    if (!modalOpen || !form.kabupaten) return [];
     const kabupaten = kabupatenList.find(
       (p) => p.name.toLowerCase() === form.kabupaten.toLowerCase(),
     );
-
-    if (!kabupaten || !modalOpen) return () => controller.abort();
-
-    fetch(`${API}/districts/${kabupaten.id}.json`, {
-      signal: controller.signal,
-    })
-      .then((r) => {
-        if (!r.ok) throw new Error();
-        return r.json();
-      })
-      .then((list: Wilayah[]) => setKecamatanList(rapikanWilayah(list)))
-      .catch((e) => {
-        if (e.name !== 'AbortError') setWilayahError('Gagal memuat kecamatan.');
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoadingKecamatan(false);
-      });
-
-    return () => controller.abort();
+    if (!kabupaten) return [];
+    const list = DUMMY_DISTRICTS[kabupaten.id] ?? [
+      { id: `${kabupaten.id}01`, name: `Kecamatan ${kabupaten.name} Kota` },
+      { id: `${kabupaten.id}02`, name: `Kecamatan ${kabupaten.name} Barat` },
+      { id: `${kabupaten.id}03`, name: `Kecamatan ${kabupaten.name} Timur` },
+    ];
+    return rapikanWilayah(list);
   }, [form.kabupaten, kabupatenList, modalOpen]);
 
   const pageSize = 10;
@@ -267,10 +280,6 @@ export default function Sekolah() {
   function openAdd() {
     setEditingId(null);
     setForm({ ...emptyForm });
-    setKabupatenList([]);
-    setKecamatanList([]);
-    setLoadingKabupaten(false);
-    setLoadingKecamatan(false);
     setError('');
     setWilayahError('');
     setHighlightField(null);
@@ -290,10 +299,6 @@ export default function Sekolah() {
       email: item.email,
       website: item.website,
     });
-    setKabupatenList([]);
-    setKecamatanList([]);
-    setLoadingKabupaten(Boolean(item.provinsi));
-    setLoadingKecamatan(Boolean(item.kabupaten));
     setError('');
     setWilayahError('');
     setHighlightField(null);
@@ -327,7 +332,7 @@ export default function Sekolah() {
     }));
   }
 
-  function saveData(event: FormEvent<HTMLFormElement>) {
+  async function saveData(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const npsn = form.npsn.trim();
@@ -346,62 +351,52 @@ export default function Sekolah() {
       return;
     }
 
-    const duplicate = data.some(
-      (item) => item.id !== editingId && item.npsn === npsn,
-    );
-
-    if (duplicate) {
-      setError('NPSN sudah digunakan oleh sekolah lain.');
-      return;
-    }
-
-    const waktu = new Date().toLocaleString('sv-SE').replace('T', ' ');
-
-    if (editingId !== null) {
-      setData((current) =>
-        current.map((item) =>
-          item.id === editingId
-            ? {
-                ...item,
-                ...form,
-                npsn,
-                namaSekolah,
-                diperbarui: waktu,
-              }
-            : item,
-        ),
+    try {
+      if (editingId !== null) {
+        await tempatService.admin.update(editingId, {
+          nama: namaSekolah,
+          jenis_program: 'asistensi_mengajar',
+          alamat: form.alamat.trim() || '-',
+          kota: form.kabupaten.trim() || undefined,
+          kontak: form.noTelp.trim() || undefined,
+        });
+        setNotice('Data sekolah berhasil diperbarui.');
+      } else {
+        await tempatService.admin.create({
+          nama: namaSekolah,
+          jenis_program: 'asistensi_mengajar',
+          alamat: form.alamat.trim() || '-',
+          kota: form.kabupaten.trim() || undefined,
+          kontak: form.noTelp.trim() || undefined,
+        });
+        setPage(1);
+        setNotice('Data sekolah berhasil ditambahkan.');
+      }
+      await loadData(false);
+      closeModal();
+    } catch (err) {
+      setError(
+        err instanceof ApiError ? err.message : 'Gagal menyimpan data sekolah.',
       );
-
-      setNotice('Data sekolah berhasil diperbarui.');
-    } else {
-      setData((current) => [
-        {
-          id: Date.now(),
-          ...form,
-          npsn,
-          namaSekolah,
-          diperbarui: waktu,
-        },
-        ...current,
-      ]);
-
-      setPage(1);
-      setNotice('Data sekolah berhasil ditambahkan.');
     }
-
-    closeModal();
   }
 
-  function deleteData(id: number) {
-    const confirmed = window.confirm(
-      'Apakah kamu yakin ingin menghapus data sekolah ini?',
-    );
+  async function deleteData(id: number) {
+    setPendingDeleteAction(() => () => executeDeleteData(id));
+    return;
+  }
 
-    if (!confirmed) return;
-
-    setData((current) => current.filter((item) => item.id !== id));
-    setPage(1);
-    setNotice('Data sekolah berhasil dihapus.');
+  async function executeDeleteData(id: number) {
+    try {
+      await tempatService.admin.delete(id);
+      await loadData(false);
+      setPage(1);
+      setNotice('Data sekolah berhasil dihapus.');
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError ? err.message : 'Gagal menghapus data sekolah.',
+      );
+    }
   }
 
   function handleRefresh() {
@@ -410,16 +405,12 @@ export default function Sekolah() {
     setSyncing(true);
     setSearch('');
     setPage(1);
-
-    window.setTimeout(() => {
-      setSyncing(false);
-      setNotice('Proses sinkronisasi data sekolah selesai.');
-    }, 1000);
+    void loadData(true);
   }
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* JUDUL */}
         <div className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -464,7 +455,7 @@ export default function Sekolah() {
               <button
                 type="button"
                 onClick={openAdd}
-                className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-3.5 text-[10px] font-semibold text-white transition hover:bg-blue-700"
+                className="items-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-[140px] justify-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
               >
                 <Plus size={15} />
                 Tambah Data
@@ -705,11 +696,20 @@ export default function Sekolah() {
           <div className="max-h-[92vh] w-full max-w-[520px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
             <div className="flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4">
               <div>
-                <h2 className="text-[14px] font-bold text-[#172943]">
-                  {editingId !== null
-                    ? 'Edit Data Sekolah'
-                    : 'Tambah Data Sekolah'}
-                </h2>
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    {editingId !== null ? (
+                      <Pencil size={17} />
+                    ) : (
+                      <Plus size={17} />
+                    )}
+                  </div>
+                  <h2 className="text-[14px] font-bold text-[#172943]">
+                    {editingId !== null
+                      ? 'Edit Data Sekolah'
+                      : 'Tambah Data Sekolah'}
+                  </h2>
+                </div>
 
                 <p className="mt-1 text-[10px] text-[#8291A8]">
                   {editingId !== null
@@ -787,7 +787,6 @@ export default function Sekolah() {
                 placeholder="Pilih atau ketik provinsi"
                 value={form.provinsi}
                 items={provinsiList}
-                loading={loadingProvinsi}
                 inputRef={provinsiRef}
                 highlighted={highlightField === 'provinsi'}
                 hint={
@@ -802,10 +801,6 @@ export default function Sekolah() {
                     kabupaten: '',
                     kecamatan: '',
                   }));
-                  setKabupatenList([]);
-                  setKecamatanList([]);
-                  setLoadingKabupaten(Boolean(value));
-                  setLoadingKecamatan(false);
                   setHighlightField(null);
                   setWilayahError('');
                 }}
@@ -820,7 +815,6 @@ export default function Sekolah() {
                 }
                 value={form.kabupaten}
                 items={kabupatenList}
-                loading={loadingKabupaten}
                 locked={!form.provinsi}
                 inputRef={kabupatenRef}
                 highlighted={highlightField === 'kabupaten'}
@@ -836,8 +830,6 @@ export default function Sekolah() {
                     kabupaten: value,
                     kecamatan: '',
                   }));
-                  setKecamatanList([]);
-                  setLoadingKecamatan(Boolean(value));
                   setHighlightField(null);
                   setWilayahError('');
                 }}
@@ -852,7 +844,6 @@ export default function Sekolah() {
                 }
                 value={form.kecamatan}
                 items={kecamatanList}
-                loading={loadingKecamatan}
                 locked={!form.provinsi || !form.kabupaten}
                 onBlocked={() => requireParent('kecamatan')}
                 onChange={(value) => {
@@ -975,7 +966,7 @@ export default function Sekolah() {
 
                 <button
                   type="submit"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-blue-700"
+                  className="inline-flex h-9 items-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4] justify-center gap-1.5"
                 >
                   <Check size={14} />
                   {editingId !== null ? 'Simpan Perubahan' : 'Simpan Data'}
@@ -1088,7 +1079,7 @@ export default function Sekolah() {
               <button
                 type="button"
                 onClick={closeDetail}
-                className="h-9 rounded-md bg-[#3569F6] px-5 text-[10px] font-semibold text-white transition hover:bg-blue-700"
+                className="h-9 rounded-md bg-[#3569F6] px-5 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
               >
                 Tutup
               </button>
@@ -1096,6 +1087,20 @@ export default function Sekolah() {
           </div>
         </div>
       )}
+
+      <DeleteConfirmModal
+        isOpen={pendingDeleteAction !== null}
+        title="Konfirmasi Hapus"
+        description="Apakah Anda yakin ingin menghapus data ini?"
+        confirmLabel="Hapus"
+        cancelLabel="Batal"
+        onClose={() => setPendingDeleteAction(null)}
+        onConfirm={() => {
+          const action = pendingDeleteAction;
+          setPendingDeleteAction(null);
+          if (action) void action();
+        }}
+      />
     </div>
   );
 }

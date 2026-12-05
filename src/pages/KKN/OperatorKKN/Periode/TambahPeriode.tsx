@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, CalendarDays, Plus, Trash2, Save } from 'lucide-react';
-import { STORAGE_KEY, type PeriodeKKNData } from './Periode';
+import { ArrowLeft, CalendarDays, Plus, Trash2, Check, Pencil } from 'lucide-react';
+import { ApiError, periodeService } from '../../../../services';
 
 type Agenda = {
   id: number;
@@ -59,6 +59,7 @@ export default function TambahPeriode() {
     nomorSuratTugas: '',
   });
   const [editAgendaId, setEditAgendaId] = useState<number | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState('');
 
   function ubah(field: keyof typeof defaultForm, value: string) {
@@ -94,7 +95,7 @@ export default function TambahPeriode() {
     setModalAgenda(false);
   }
 
-  function simpan(event: FormEvent<HTMLFormElement>) {
+  async function simpan(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError('');
 
@@ -119,76 +120,31 @@ export default function TambahPeriode() {
       return;
     }
 
-    // Ambil data periode yang sudah tersimpan.
-    const saved = localStorage.getItem(STORAGE_KEY);
+    setIsSaving(true);
+    try {
+      await periodeService.admin.create({
+        nama: `KKN ${form.tahunAjar} ${form.semester} Putaran ${form.putaran} - ${form.desa.trim()}`,
+        jenis_program: 'kkn',
+        tahun_semester: `${form.tahunAjar} ${form.semester}`.trim(),
+        tanggal_mulai: form.pelaksanaanAwal,
+        tanggal_selesai: form.pelaksanaanAkhir,
+        tanggal_buka_daftar: form.pendaftaranAwal,
+        tanggal_tutup_daftar: form.pendaftaranAkhir,
+      });
 
-    const existing: PeriodeKKNData[] = (() => {
-      if (!saved) return [];
-
-      try {
-        const parsed: unknown = JSON.parse(saved);
-
-        return Array.isArray(parsed) ? (parsed as PeriodeKKNData[]) : [];
-      } catch {
-        return [];
-      }
-    })();
-
-    const now = new Date();
-
-    const periodeBaru: PeriodeKKNData = {
-      id: Date.now(),
-      tahunAjar: form.tahunAjar,
-      semester: form.semester,
-      putaran: Number(form.putaran),
-      kabupaten: form.kabupaten,
-      kecamatan: form.kecamatan,
-      desa: form.desa,
-      status: 'Aktif',
-      disimpanPada: now.toISOString().replace('T', ' ').slice(0, 19),
-      detail: {
-        ...form,
-        agenda,
-        daftarDesa: [
-          {
-            id: Date.now(),
-            nama: form.desa,
-            namaDesa: form.desa,
-            kecamatan: form.kecamatan,
-            kabupaten: form.kabupaten,
-            pembimbing: '',
-            dosenPembimbing: '',
-            nipPembimbing: '',
-            fakultasPembimbing: '',
-            penguji: '',
-            penguji1: '',
-            nipPenguji1: '',
-            penguji2: '',
-            nipPenguji2: '',
-            koordinator: '',
-            koordinatorDesa: '',
-            kepalaDesa: '',
-            telepon: '',
-            alamat: '',
-            klaster: '',
-            peserta: 0,
-            jumlahBlog: 0,
-            status: 'Belum Ditugaskan',
-          },
-        ],
-      },
-    };
-
-    // Simpan periode baru bersama data sebelumnya.
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify([periodeBaru, ...existing]),
-    );
-
-    // Kembali ke halaman utama periode.
-    navigate('/admin/kkn/periode', {
-      state: { saved: true },
-    });
+      navigate('/admin/kkn/periode', {
+        state: { saved: true },
+      });
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menyimpan periode KKN ke server.',
+      );
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   function bagian(
@@ -242,7 +198,7 @@ export default function TambahPeriode() {
 
   return (
     <div className="min-h-screen bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* HEADER */}
         <div className="mb-5 flex items-center gap-3">
           <button
@@ -255,7 +211,7 @@ export default function TambahPeriode() {
           </button>
 
           <div>
-            <h1 className="text-[20px] font-bold text-[#172943]">
+            <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
               Tambah Periode KKN
             </h1>
             <p className="mt-1 text-[11px] text-[#71819B]">
@@ -478,7 +434,7 @@ export default function TambahPeriode() {
                   <button
                     type="button"
                     onClick={tambahAgenda}
-                    className="inline-flex h-8 items-center gap-1 rounded-md bg-[#3569F6] px-3 text-[10px] font-semibold text-white hover:bg-blue-700"
+                    className="inline-flex items-center rounded-md bg-[#3569F6] hover:bg-[#2857E4] h-8 justify-center gap-1.5 whitespace-nowrap px-3 text-[11px] font-semibold"
                   >
                     <Plus size={13} />
                     Tambah Kegiatan
@@ -589,10 +545,11 @@ export default function TambahPeriode() {
 
             <button
               type="submit"
-              className="inline-flex h-10 items-center gap-2 rounded-md bg-[#064BC5] px-5 text-[11px] font-semibold text-white hover:bg-blue-800"
+              disabled={isSaving}
+              className="inline-flex h-10 items-center rounded-md bg-[#064BC5] px-5 text-[11px] font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60 justify-center gap-1.5"
             >
-              <Save size={15} />
-              Simpan Periode KKN
+              <Check size={14} />
+              {isSaving ? 'Menyimpan...' : 'Simpan Periode KKN'}
             </button>
           </div>
         </form>
@@ -606,6 +563,10 @@ export default function TambahPeriode() {
           >
             <div className="w-full max-w-[620px] rounded-lg bg-white shadow-xl">
               <div className="flex items-center justify-between border-b border-[#E3ECFA] px-5 py-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    {editAgendaId === null ? <Plus size={17} /> : <Pencil size={17} />}
+                  </div>
                 <div>
                   <h2 className="text-[13px] font-bold text-[#172943]">
                     {editAgendaId === null
@@ -615,6 +576,7 @@ export default function TambahPeriode() {
                   <p className="mt-1 text-[10px] text-[#71819B]">
                     Lengkapi informasi jadwal kegiatan KKN.
                   </p>
+                </div>
                 </div>
                 <button
                   type="button"
@@ -725,8 +687,9 @@ export default function TambahPeriode() {
                   </button>
                   <button
                     type="submit"
-                    className="h-9 rounded-md bg-[#064BC5] px-4 text-[10px] font-semibold text-white hover:bg-blue-800"
+                    className="inline-flex h-9 rounded-md bg-[#064BC5] px-4 text-[10px] font-semibold text-white hover:bg-blue-800 items-center justify-center gap-1.5"
                   >
+                    <Check size={14} />
                     Simpan Kegiatan
                   </button>
                 </div>

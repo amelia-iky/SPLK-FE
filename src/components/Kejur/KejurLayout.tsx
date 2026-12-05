@@ -47,7 +47,7 @@ export default function KejurLayout() {
         <Header onToggleSidebar={handleToggleSidebar} />
 
         <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8">
-          <div className="mx-auto max-w-[1500px]">
+          <div className="w-full">
             <Outlet />
           </div>
         </main>

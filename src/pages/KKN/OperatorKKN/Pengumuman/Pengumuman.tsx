@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
+} from 'react';
 import {
   Search,
   Plus,
@@ -23,6 +29,8 @@ import {
   Redo2,
   ExternalLink,
 } from 'lucide-react';
+import { ApiError, pengumumanService } from '../../../../services';
+import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
 
 type Lampiran = {
   name: string;
@@ -37,6 +45,7 @@ type PengumumanItem = {
   judul: string;
   isi: string;
   lampiran: Lampiran | null;
+  created_at?: string;
 };
 
 type FormData = {
@@ -45,47 +54,11 @@ type FormData = {
   lampiran: Lampiran | null;
 };
 
-const initialData: PengumumanItem[] = [
-  {
-    id: 1,
-    tanggalDisimpan: '31 Oktober 2026, 13.20',
-    judul: 'Buku Pedoman KKN 2026 – Undiksha',
-    isi: 'Disampaikan kepada seluruh mahasiswa peserta Kuliah Kerja Nyata (KKN) Universitas Pendidikan Ganesha Tahun Akademik 2026, bahwa Buku Pedoman Pelaksanaan KKN telah resmi diterbitkan oleh LPPM Undiksha.\n\nHarap membaca dan memahami setiap petunjuk teknis serta tahapan penyusunan program kerja yang tercantum pada dokumen lampiran berikut.',
-    lampiran: null,
-  },
-  {
-    id: 2,
-    tanggalDisimpan: '30 Oktober 2026, 10.15',
-    judul: 'Informasi Pembekalan Peserta KKN',
-    isi: 'Pembekalan peserta KKN akan dilaksanakan sebelum kegiatan penerjunan. Seluruh peserta diwajibkan mengikuti kegiatan pembekalan sesuai jadwal yang telah ditentukan.',
-    lampiran: null,
-  },
-  {
-    id: 3,
-    tanggalDisimpan: '29 Oktober 2026, 08.30',
-    judul: 'Jadwal Pelaksanaan KKN Periode 2026',
-    isi: 'Pelaksanaan kegiatan KKN periode 2026 akan dilaksanakan sesuai kalender akademik. Informasi lebih lanjut mengenai jadwal dan lokasi penempatan akan disampaikan melalui sistem.',
-    lampiran: null,
-  },
-];
-
 const emptyForm: FormData = {
   judul: '',
   isi: '',
   lampiran: null,
 };
-
-const formatTanggal = () =>
-  new Date()
-    .toLocaleString('id-ID', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    })
-    .replace(' pukul ', ', ');
 
 const formatSize = (bytes: number) =>
   bytes >= 1024 * 1024
@@ -93,7 +66,10 @@ const formatSize = (bytes: number) =>
     : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 
 export default function Pengumuman() {
-  const [data, setData] = useState<PengumumanItem[]>(initialData);
+  const [data, setData] = useState<PengumumanItem[]>([]);
+  const [pendingDeleteAction, setPendingDeleteAction] = useState<
+    (() => void | Promise<void>) | null
+  >(null);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
 
@@ -108,6 +84,32 @@ export default function Pengumuman() {
   const [error, setError] = useState('');
 
   const pageSize = 10;
+
+  const loadData = useCallback(async () => {
+    try {
+      const res = await pengumumanService.admin.list({
+        // jenis_program: 'kkn',
+        limit: 100,
+      });
+      setData(
+        res.data.map((p) => ({
+          id: p.id,
+          tanggalDisimpan: new Date(p.tanggal_terbit).toLocaleString('id-ID'),
+          judul: p.judul,
+          isi: p.isi,
+          lampiran: null,
+        })),
+      );
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError ? err.message : 'Gagal memuat pengumuman.',
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
 
   useEffect(() => {
     if (!notice) return;
@@ -195,7 +197,7 @@ export default function Pengumuman() {
     }));
   }
 
-  function saveData(event: FormEvent<HTMLFormElement>) {
+  async function saveData(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (!form.judul.trim() || !form.isi.replace(/<[^>]*>/g, '').trim()) {
@@ -203,50 +205,50 @@ export default function Pengumuman() {
       return;
     }
 
-    if (editingId !== null) {
-      setData((current) =>
-        current.map((item) =>
-          item.id === editingId
-            ? {
-                ...item,
-                judul: form.judul.trim(),
-                isi: form.isi,
-                lampiran: form.lampiran,
-              }
-            : item,
-        ),
+    try {
+      if (editingId !== null) {
+        await pengumumanService.admin.update(editingId, {
+          judul: form.judul.trim(),
+          isi: form.isi,
+        });
+        setNotice('Pengumuman berhasil diperbarui.');
+      } else {
+        await pengumumanService.admin.create({
+          judul: form.judul.trim(),
+          isi: form.isi,
+          jenis_program: 'kkn',
+          is_published: true,
+        });
+        setPage(1);
+        setNotice('Pengumuman berhasil ditambahkan.');
+      }
+      await loadData();
+      setFormOpen(false);
+      setForm({ ...emptyForm });
+      setError('');
+    } catch (err) {
+      setError(
+        err instanceof ApiError ? err.message : 'Gagal menyimpan pengumuman.',
       );
-
-      setNotice('Pengumuman berhasil diperbarui.');
-    } else {
-      const newItem: PengumumanItem = {
-        id: Date.now(),
-        tanggalDisimpan: formatTanggal(),
-        judul: form.judul.trim(),
-        isi: form.isi,
-        lampiran: form.lampiran,
-      };
-
-      setData((current) => [newItem, ...current]);
-      setPage(1);
-      setNotice('Pengumuman berhasil ditambahkan.');
     }
-
-    setFormOpen(false);
-    setForm({ ...emptyForm });
-    setError('');
   }
 
-  function deleteData(id: number) {
-    const confirmed = window.confirm(
-      'Apakah kamu yakin ingin menghapus pengumuman ini?',
-    );
+  async function deleteData(id: number) {
+    setPendingDeleteAction(() => () => executeDeleteData(id));
+    return;
+  }
 
-    if (!confirmed) return;
-
-    setData((current) => current.filter((item) => item.id !== id));
-    setPage(1);
-    setNotice('Pengumuman berhasil dihapus.');
+  async function executeDeleteData(id: number) {
+    try {
+      await pengumumanService.admin.delete(id);
+      await loadData();
+      setPage(1);
+      setNotice('Pengumuman berhasil dihapus.');
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError ? err.message : 'Gagal menghapus pengumuman.',
+      );
+    }
   }
 
   function formatText(command: string, value?: string) {
@@ -264,7 +266,7 @@ export default function Pengumuman() {
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* JUDUL HALAMAN */}
         <div className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -307,7 +309,7 @@ export default function Pengumuman() {
               <button
                 type="button"
                 onClick={openAdd}
-                className="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-blue-700 sm:flex-none"
+                className="flex-1 items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] sm:flex-none inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
               >
                 <Plus size={15} />
                 Tambah Pengumuman
@@ -407,7 +409,7 @@ export default function Pengumuman() {
                             onClick={() => openEdit(item)}
                             title="Edit pengumuman"
                             aria-label="Edit pengumuman"
-                            className="flex h-9 w-9 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF]"
+                            className="flex h-9 w-9 items-center justify-center rounded-md border border-blue-200 bg-white text-blue-500 transition hover:bg-blue-50"
                           >
                             <Pencil size={16} />
                           </button>
@@ -514,11 +516,20 @@ export default function Pengumuman() {
             <div className="sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-4 py-3.5 sm:px-5">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-[13px] font-bold text-[#172943]">
-                    {editingId !== null
-                      ? 'Edit Pengumuman'
-                      : 'Tambah Pengumuman'}
-                  </h2>
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                      {editingId !== null ? (
+                        <Pencil size={17} />
+                      ) : (
+                        <Plus size={17} />
+                      )}
+                    </div>
+                    <h2 className="text-[13px] font-bold text-[#172943]">
+                      {editingId !== null
+                        ? 'Edit Pengumuman'
+                        : 'Tambah Pengumuman'}
+                    </h2>
+                  </div>
 
                   {editingId !== null && (
                     <span className="rounded-full border border-blue-100 bg-blue-50 px-2 py-0.5 text-[9px] font-medium text-[#3569F6]">
@@ -787,9 +798,9 @@ export default function Pengumuman() {
 
                   <button
                     type="submit"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#3569F6] px-3 text-[10px] font-semibold text-white hover:bg-blue-700"
+                    className="inline-flex h-8 items-center rounded-md bg-[#3569F6] px-3 text-[10px] font-semibold text-white hover:bg-[#2857E4] justify-center gap-1.5"
                   >
-                    <Check size={13} />
+                    <Check size={14} />
                     {editingId !== null
                       ? 'Simpan Perubahan'
                       : 'Simpan Pengumuman'}
@@ -814,9 +825,14 @@ export default function Pengumuman() {
           <div className="max-h-[90vh] w-full max-w-[640px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
             <div className="flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4">
               <div>
-                <h2 className="text-[14px] font-bold text-[#172943]">
-                  Detail Pengumuman
-                </h2>
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    <Eye size={17} />
+                  </div>
+                  <h2 className="text-[14px] font-bold text-[#172943]">
+                    Detail Pengumuman
+                  </h2>
+                </div>
 
                 <p className="mt-1 text-[10px] text-[#8291A8]">
                   Informasi lengkap pengumuman KKN.
@@ -892,7 +908,7 @@ export default function Pengumuman() {
               <button
                 type="button"
                 onClick={() => setViewOpen(false)}
-                className="h-9 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white hover:bg-blue-700"
+                className="h-9 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white hover:bg-[#2857E4]"
               >
                 Tutup
               </button>
@@ -900,6 +916,20 @@ export default function Pengumuman() {
           </div>
         </div>
       )}
+
+      <DeleteConfirmModal
+        isOpen={pendingDeleteAction !== null}
+        title="Konfirmasi Hapus"
+        description="Apakah Anda yakin ingin menghapus data ini?"
+        confirmLabel="Hapus"
+        cancelLabel="Batal"
+        onClose={() => setPendingDeleteAction(null)}
+        onConfirm={() => {
+          const action = pendingDeleteAction;
+          setPendingDeleteAction(null);
+          if (action) void action();
+        }}
+      />
     </div>
   );
 }

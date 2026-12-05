@@ -1,12 +1,5 @@
 import { useRef, useState, type ChangeEvent } from 'react';
-import {
-  ClipboardCheck,
-  FileText,
-  Upload,
-  Save,
-  CheckCircle2,
-  Download,
-} from 'lucide-react';
+import { ClipboardCheck, FileText, Upload, CheckCircle2, Download, Check } from 'lucide-react';
 
 type PrasyaratItem = {
   id: number;
@@ -418,9 +411,9 @@ export default function PrasyaratBerkas() {
           <button
             type="button"
             onClick={simpan}
-            className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-5 text-[10px] font-semibold text-white transition hover:bg-[#2856D9]"
+            className="inline-flex h-9 items-center justify-center rounded-md bg-[#3569F6] px-5 text-[10px] font-semibold text-white transition hover:bg-[#2856D9] gap-1.5"
           >
-            <Save size={14} />
+            <Check size={14} />
             Simpan Pengaturan
           </button>
         </div>

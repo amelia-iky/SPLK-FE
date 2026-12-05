@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Search,
   X,
@@ -8,6 +8,7 @@ import {
   RefreshCw,
   Info,
 } from 'lucide-react';
+import { ApiError, akademikService } from '../../../services';
 
 export type ProdiItem = {
   id: number;
@@ -18,20 +19,10 @@ export type ProdiItem = {
   fakultas: string;
 };
 
-const prodiData: ProdiItem[] = [
-  { id: 1, kodeProdi: '51151', namaProdi: 'Pendidikan Teknik Informatika', jenjang: 'S1', jurusan: 'Teknik Informatika', fakultas: 'Fakultas Teknik dan Kejuruan' },
-  { id: 2, kodeProdi: '51152', namaProdi: 'Sistem Informasi', jenjang: 'S1', jurusan: 'Teknik Informatika', fakultas: 'Fakultas Teknik dan Kejuruan' },
-  { id: 3, kodeProdi: '51153', namaProdi: 'Ilmu Komputer', jenjang: 'S1', jurusan: 'Teknik Informatika', fakultas: 'Fakultas Teknik dan Kejuruan' },
-  { id: 4, kodeProdi: '51154', namaProdi: 'Pendidikan Teknik Elektro', jenjang: 'S1', jurusan: 'Teknik Elektro', fakultas: 'Fakultas Teknik dan Kejuruan' },
-  { id: 5, kodeProdi: '31151', namaProdi: 'Manajemen Informatika', jenjang: 'D3', jurusan: 'Manajemen Informatika', fakultas: 'Fakultas Teknik dan Kejuruan' },
-  { id: 6, kodeProdi: '51021', namaProdi: 'Pendidikan Bahasa Inggris', jenjang: 'S1', jurusan: 'Bahasa Asing', fakultas: 'Fakultas Bahasa dan Seni' },
-  { id: 7, kodeProdi: '51031', namaProdi: 'Pendidikan Matematika', jenjang: 'S1', jurusan: 'Matematika', fakultas: 'Fakultas Matematika dan Ilmu Pengetahuan Alam' },
-  { id: 8, kodeProdi: '51032', namaProdi: 'Pendidikan Fisika', jenjang: 'S1', jurusan: 'Fisika dan Pengajaran IPA', fakultas: 'Fakultas Matematika dan Ilmu Pengetahuan Alam' },
-  { id: 9, kodeProdi: '51011', namaProdi: 'Pendidikan Guru Sekolah Dasar (PGSD)', jenjang: 'S1', jurusan: 'Ilmu Pendidikan, Psikologi & Bimbingan', fakultas: 'Fakultas Ilmu Pendidikan' },
-  { id: 10, kodeProdi: '51081', namaProdi: 'Manajemen', jenjang: 'S1', jurusan: 'Manajemen', fakultas: 'Fakultas Ekonomi' },
-];
-
 export default function MasterProdi() {
+  const [prodiData, setProdiData] = useState<ProdiItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [filterJenjang, setFilterJenjang] = useState<'Semua' | 'S1' | 'D3'>('Semua');
   const [page, setPage] = useState(1);
@@ -42,6 +33,50 @@ export default function MasterProdi() {
     setNotice(msg);
     setTimeout(() => setNotice(null), 3000);
   };
+
+  const fetchProdi = useCallback(async (notifyOnDone = false) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const [prodiRes, jurusanRes, fakultasRes] = await Promise.all([
+        akademikService.listProgramStudi(),
+        akademikService.listJurusan(),
+        akademikService.listFakultas(),
+      ]);
+      const fakMap = new Map(fakultasRes.data.map((f) => [f.id, f.nama]));
+      const jurMap = new Map(jurusanRes.data.map((j) => [j.id, j]));
+
+      setProdiData(
+        prodiRes.data.map((p) => {
+          const jur = jurMap.get(p.id_jurusan);
+          const kode = p.kode || String(p.id).padStart(5, '0');
+          return {
+            id: p.id,
+            kodeProdi: kode,
+            namaProdi: p.nama,
+            jenjang: kode.startsWith('3') ? 'D3' : 'S1',
+            jurusan: p.nama_jurusan || jur?.nama || '-',
+            fakultas: jur ? fakMap.get(jur.id_fakultas) || '-' : '-',
+          };
+        }),
+      );
+      if (notifyOnDone) {
+        showNotice('Data program studi berhasil disegarkan dari server.');
+      }
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat data program studi dari server.',
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchProdi(false);
+  }, [fetchProdi]);
 
   const filteredData = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -58,7 +93,7 @@ export default function MasterProdi() {
 
       return matchSearch && matchJenjang;
     });
-  }, [search, filterJenjang]);
+  }, [prodiData, search, filterJenjang]);
 
   const totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
   const safePage = Math.min(page, totalPages);
@@ -72,12 +107,12 @@ export default function MasterProdi() {
     setSearch('');
     setFilterJenjang('Semua');
     setPage(1);
-    showNotice('Data program studi berhasil disegarkan.');
+    void fetchProdi(true);
   };
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 font-sans text-[#24334D] sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* HEADER */}
         <header className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -222,7 +257,25 @@ export default function MasterProdi() {
                 </tr>
               </thead>
               <tbody>
-                {paginatedData.length === 0 ? (
+                {isLoading ? (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="px-4 py-12 text-center text-[12px] text-[#8A99B0]"
+                    >
+                      Memuat data program studi...
+                    </td>
+                  </tr>
+                ) : error ? (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="px-4 py-12 text-center text-[12px] text-red-600"
+                    >
+                      {error}
+                    </td>
+                  </tr>
+                ) : paginatedData.length === 0 ? (
                   <tr>
                     <td
                       colSpan={6}

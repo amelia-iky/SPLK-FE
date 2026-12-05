@@ -1,17 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
-import {
-  UserRound,
-  AtSign,
-  Mail,
-  ShieldCheck,
-  Pencil,
-  Check,
-  X,
-  Upload,
-  CheckCircle2,
-  RefreshCw,
-} from 'lucide-react';
+import { UserRound, AtSign, Mail, ShieldCheck, Pencil, Check, X, Upload, CheckCircle2, RefreshCw } from 'lucide-react';
+import { ApiError, authService } from '../../services';
 
 interface AdminInfo {
   fullName: string;
@@ -194,29 +184,58 @@ export default function ProfilAdmin() {
     }
   };
 
-  const handleSync = () => {
+  const syncFromApi = async (notifyOnDone = false) => {
     setIsSyncing(true);
-    setMessage('');
-    setError('');
-
-    // Simulasi sinkronisasi frontend.
-    // Dapat diganti dengan pemanggilan API backend.
-    window.setTimeout(() => {
-      setSavedProfile({ ...adminInfo });
+    if (notifyOnDone) {
+      setMessage('');
+      setError('');
+    }
+    try {
+      const me = await authService.getMe();
+      setAdminInfo((prev) => {
+        const next: AdminInfo = {
+          ...prev,
+          username: me.username || prev.username,
+          email: me.email || prev.email,
+          fullName: prev.fullName || me.username,
+          role: me.roles?.[0] ? prev.role || me.roles[0] : prev.role,
+        };
+        setSavedProfile(next);
+        return next;
+      });
+      if (notifyOnDone) {
+        setMessage('Data profil berhasil disinkronkan dari server.');
+      }
+    } catch (err) {
+      if (notifyOnDone) {
+        setError(
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal menyinkronkan profil dari server.',
+        );
+      }
+    } finally {
       setIsSyncing(false);
-      setMessage('Data profil berhasil disinkronkan.');
-    }, 800);
+    }
+  };
+
+  useEffect(() => {
+    void syncFromApi(false);
+  }, []);
+
+  const handleSync = () => {
+    void syncFromApi(true);
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto max-w-5xl space-y-6">
+    <div className="min-h-screen bg-[#F4F7FC] p-4 sm:p-6 lg:p-8">
+      <div className="w-full space-y-6">
         {/* Judul Halaman */}
         <header>
-          <h1 className="mt-2 text-2xl font-bold text-slate-900">
+          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943] mt-2">
             Profil Saya
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[#71819B]">
             Lihat dan kelola informasi profil administrator.
           </p>
         </header>
@@ -248,10 +267,10 @@ export default function ProfilAdmin() {
             {/* Header Card + Sinkronisasi */}
             <div className="flex flex-col gap-3 border-b border-blue-200 bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
               <div>
-                <h2 className="text-sm font-bold text-slate-800">
+                <h2 className="text-sm font-bold text-[#172943]">
                   Informasi Administrator
                 </h2>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-[#71819B]">
                   Data diri dan identitas akun administrator.
                 </p>
               </div>
@@ -260,7 +279,7 @@ export default function ProfilAdmin() {
                 type="button"
                 onClick={handleSync}
                 disabled={isSyncing}
-                className="inline-flex h-9 items-center justify-center gap-2 self-start rounded-md bg-blue-600 px-4 text-xs font-medium text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 sm:self-auto"
+                className="inline-flex h-9 items-center justify-center gap-2 self-start rounded-md bg-[#3569F6] px-4 text-xs font-medium text-white shadow-sm transition hover:bg-[#2857E4] disabled:cursor-not-allowed disabled:opacity-60 sm:self-auto"
               >
                 <RefreshCw
                   size={13}
@@ -288,11 +307,11 @@ export default function ProfilAdmin() {
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-xl font-bold text-slate-900">
+                  <h3 className="text-xl font-bold text-[#172943]">
                     {adminInfo.fullName || 'Administrator'}
                   </h3>
 
-                  <p className="mt-1 text-sm text-slate-500">
+                  <p className="mt-1 text-sm text-[#71819B]">
                     @{adminInfo.username || 'username'}
                   </p>
 
@@ -387,7 +406,7 @@ export default function ProfilAdmin() {
             {/* Tombol Simpan dan Batal */}
             {isEditing && (
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-blue-200 bg-blue-50/40 px-5 py-4 sm:px-6">
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[#71819B]">
                   Pastikan informasi akun sudah benar.
                 </p>
 
@@ -403,9 +422,9 @@ export default function ProfilAdmin() {
 
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+                    className="inline-flex items-center rounded-lg bg-[#3569F6] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#2857E4] justify-center gap-1.5"
                   >
-                    <Check size={16} />
+                    <Check size={14} />
                     Simpan Perubahan
                   </button>
                 </div>

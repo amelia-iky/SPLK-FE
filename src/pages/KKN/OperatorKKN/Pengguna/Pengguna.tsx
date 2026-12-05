@@ -1,16 +1,7 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import {
-  Search,
-  Plus,
-  ChevronLeft,
-  ChevronRight,
-  Pencil,
-  Trash2,
-  X,
-  Check,
-  Eye,
-  EyeOff,
-} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Search, Plus, ChevronLeft, ChevronRight, Pencil, Trash2, X, Check, Eye, EyeOff } from 'lucide-react';
+import { ApiError, userService } from '../../../../services';
+import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
 
 type PenggunaItem = {
   id: number;
@@ -26,39 +17,6 @@ type FormData = {
   konfirmasiPassword: string;
 };
 
-const initialData: PenggunaItem[] = [
-  {
-    id: 1,
-    nama: 'User Dummy 1',
-    email: 'user.dummy.1@dummy.ac.id',
-    password: 'password123',
-  },
-  {
-    id: 2,
-    nama: 'User Dummy 2',
-    email: 'user.dummy.2@dummy.ac.id',
-    password: 'password123',
-  },
-  {
-    id: 3,
-    nama: 'User Dummy 3',
-    email: 'user.dummy.3@dummy.ac.id',
-    password: 'password123',
-  },
-  {
-    id: 4,
-    nama: 'User Dummy 4',
-    email: 'user.dummy.4@dummy.ac.id',
-    password: 'password123',
-  },
-  {
-    id: 5,
-    nama: 'User Dummy 5',
-    email: 'user.dummy.5@dummy.ac.id',
-    password: 'password123',
-  },
-];
-
 const emptyForm: FormData = {
   nama: '',
   email: '',
@@ -67,9 +25,32 @@ const emptyForm: FormData = {
 };
 
 export default function DaftarPengguna() {
-  const [data, setData] = useState<PenggunaItem[]>(initialData);
+  const [data, setData] = useState<PenggunaItem[]>([]);
+  const [pendingDeleteAction, setPendingDeleteAction] = useState<(() => void | Promise<void>) | null>(null);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
+
+  const loadData = useCallback(async () => {
+    try {
+      const res = await userService.admin.listUsers({ limit: 100 });
+      setData(
+        res.data.map((u) => ({
+          id: u.id,
+          nama: u.username,
+          email: u.email,
+          password: '',
+        })),
+      );
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError ? err.message : 'Gagal memuat daftar pengguna.',
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<'add' | 'edit'>('add');
@@ -225,11 +206,11 @@ export default function DaftarPengguna() {
 
   // HAPUS DATA
   function deleteData(id: number) {
-    const confirmed = window.confirm(
-      'Apakah kamu yakin ingin menghapus data pengguna ini?',
-    );
+    setPendingDeleteAction(() => () => executeDeleteData(id));
+    return;
+  }
 
-    if (!confirmed) return;
+  function executeDeleteData(id: number) {
 
     setData((current) => current.filter((item) => item.id !== id));
     setPage(1);
@@ -238,7 +219,7 @@ export default function DaftarPengguna() {
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* JUDUL HALAMAN */}
         <div className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -283,7 +264,7 @@ export default function DaftarPengguna() {
             <button
               type="button"
               onClick={openAdd}
-              className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-blue-700"
+              className="shrink-0 items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
             >
               <Plus size={14} />
               Tambah Pengguna
@@ -477,9 +458,14 @@ export default function DaftarPengguna() {
             {/* HEADER MODAL */}
             <div className="flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4">
               <div>
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    {modalMode === 'add' ? <Plus size={17} /> : <Pencil size={17} />}
+                  </div>
                 <h2 className="text-[14px] font-bold text-[#172943]">
                   {modalMode === 'add' ? 'Tambah Pengguna' : 'Edit Pengguna'}
                 </h2>
+                </div>
 
                 <p className="mt-1 text-[10px] text-[#8291A8]">
                   {modalMode === 'add'
@@ -719,9 +705,9 @@ export default function DaftarPengguna() {
 
                   <button
                     type="submit"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-blue-700"
+                    className="inline-flex h-9 items-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4] justify-center gap-1.5"
                   >
-                    <Check size={13} />
+                    <Check size={14} />
                     {modalMode === 'add'
                       ? 'Simpan Pengguna'
                       : 'Simpan Perubahan'}
@@ -732,6 +718,20 @@ export default function DaftarPengguna() {
           </div>
         </div>
       )}
+
+      <DeleteConfirmModal
+        isOpen={pendingDeleteAction !== null}
+        title="Konfirmasi Hapus"
+        description="Apakah Anda yakin ingin menghapus data ini?"
+        confirmLabel="Hapus"
+        cancelLabel="Batal"
+        onClose={() => setPendingDeleteAction(null)}
+        onConfirm={() => {
+          const action = pendingDeleteAction;
+          setPendingDeleteAction(null);
+          if (action) void action();
+        }}
+      />
     </div>
   );
 }

@@ -1,21 +1,13 @@
 import React, { useMemo, useState } from 'react';
-import {
-  Search,
-  Plus,
-  Eye,
-  Trash2,
-  Calendar,
-  X,
-  MapPin,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-react';
+import { Search, Plus, Eye, Trash2, Calendar, X, MapPin, ChevronLeft, ChevronRight, Check } from 'lucide-react';
 import { INITIAL_BUKTI_KUNJUNGAN, type BuktiKunjunganItem } from '../components/dosenKKNData';
+import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
 
 const ITEMS_PER_PAGE = 5;
 
 export default function BuktiKunjunganKKN() {
   const [kunjunganList, setKunjunganList] = useState<BuktiKunjunganItem[]>(INITIAL_BUKTI_KUNJUNGAN);
+  const [pendingDeleteAction, setPendingDeleteAction] = useState<(() => void | Promise<void>) | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -71,14 +63,14 @@ export default function BuktiKunjunganKKN() {
 
   // Handler Hapus Bukti Kunjungan
   const handleHapus = (id: number) => {
-    if (window.confirm('Apakah Anda yakin ingin menghapus data bukti kunjungan ini?')) {
+    setPendingDeleteAction(() => () => {
       setKunjunganList(kunjunganList.filter((item) => item.id !== id));
-    }
+    });
   };
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* 1. HEADER HALAMAN */}
         <div className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -119,7 +111,7 @@ export default function BuktiKunjunganKKN() {
               <button
                 type="button"
                 onClick={() => setIsTambahOpen(true)}
-                className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white shadow-sm transition hover:bg-blue-700"
+                className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white shadow-sm transition hover:bg-[#2857E4]"
               >
                 <Plus size={15} />
                 Tambah Bukti Kunjungan
@@ -301,6 +293,10 @@ export default function BuktiKunjunganKKN() {
               className="max-h-[94vh] w-full max-w-[560px] overflow-y-auto rounded-lg border border-[#DCE5F1] bg-white shadow-2xl"
             >
               <div className="sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-4 py-3.5 sm:px-5">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    <Plus size={17} />
+                  </div>
                 <div>
                   <h2 className="text-[13px] font-bold text-[#172943]">
                     Tambah Bukti Kunjungan
@@ -308,6 +304,7 @@ export default function BuktiKunjunganKKN() {
                   <p className="mt-1 text-[10px] text-[#8291A8]">
                     Unggah catatan dan foto dokumentasi kegiatan supervisi KKN.
                   </p>
+                </div>
                 </div>
 
                 <button
@@ -389,8 +386,9 @@ export default function BuktiKunjunganKKN() {
                   </button>
                   <button
                     type="submit"
-                    className="inline-flex h-8 items-center justify-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white shadow-sm transition hover:bg-blue-700"
+                    className="inline-flex h-8 items-center justify-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white shadow-sm transition hover:bg-[#2857E4] gap-1.5"
                   >
+                    <Check size={14} />
                     Simpan Bukti Kunjungan
                   </button>
                 </div>
@@ -413,6 +411,10 @@ export default function BuktiKunjunganKKN() {
               className="max-h-[94vh] w-full max-w-[640px] overflow-y-auto rounded-lg border border-[#DCE5F1] bg-white shadow-2xl"
             >
               <div className="sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-4 py-3.5 sm:px-5">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    <Eye size={17} />
+                  </div>
                 <div>
                   <h2 className="text-[13px] font-bold text-[#172943]">
                     Detail Foto Bukti Kunjungan
@@ -420,6 +422,7 @@ export default function BuktiKunjunganKKN() {
                   <p className="mt-1 text-[10px] text-[#8291A8]">
                     {previewItem.tanggalKunjungan} · {previewItem.lokasi}
                   </p>
+                </div>
                 </div>
 
                 <button
@@ -464,6 +467,20 @@ export default function BuktiKunjunganKKN() {
           </div>
         )}
       </div>
+
+      <DeleteConfirmModal
+        isOpen={pendingDeleteAction !== null}
+        title="Konfirmasi Hapus"
+        description="Apakah Anda yakin ingin menghapus data ini?"
+        confirmLabel="Hapus"
+        cancelLabel="Batal"
+        onClose={() => setPendingDeleteAction(null)}
+        onConfirm={() => {
+          const action = pendingDeleteAction;
+          setPendingDeleteAction(null);
+          if (action) void action();
+        }}
+      />
     </div>
   );
 }

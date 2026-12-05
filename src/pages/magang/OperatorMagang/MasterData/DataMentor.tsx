@@ -1,22 +1,10 @@
-import { useMemo, useState, type FormEvent } from 'react';
-import {
-  Search,
-  RefreshCw,
-  Plus,
-  Download,
-  Pencil,
-  Trash2,
-  Fingerprint,
-  X,
-  Check,
-  Info,
-  ChevronLeft,
-  ChevronRight,
-  Users,
-} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Search, RefreshCw, Plus, Download, Pencil, Trash2, Fingerprint, X, Check, Info, ChevronLeft, ChevronRight, Users } from 'lucide-react';
+import { ApiError, tempatService, userService } from '../../../../services';
 
 type Mentor = {
   id: number;
+  idUser?: number;
   tempatMagang: string;
   nama: string;
   email: string;
@@ -26,119 +14,6 @@ type Mentor = {
   golongan: string;
   jumlahMahasiswa: number;
 };
-
-const initialData: Mentor[] = [
-  {
-    id: 1,
-    tempatMagang: 'PT Telkom Indonesia',
-    nama: 'Ir. Putu Agus Semarabawa, M.Kom.',
-    email: 'agus.semarabawa@telkom.co.id',
-    alamat: 'Jl. Japati No. 1, Bandung',
-    noHp: '081234567812',
-    jabatan: 'Senior Software Engineer',
-    golongan: 'IV/a',
-    jumlahMahasiswa: 3,
-  },
-  {
-    id: 2,
-    tempatMagang: 'Bank BPD Bali Kantor Pusat',
-    nama: 'Ni Made Rai Sukmadewi, S.T., M.T.',
-    email: 'rai.sukma@bpdbali.id',
-    alamat: 'Jl. Renon No. 8, Denpasar',
-    noHp: '081987654321',
-    jabatan: 'Kepala Divisi IT & Digital',
-    golongan: 'Senior Specialist',
-    jumlahMahasiswa: 4,
-  },
-  {
-    id: 3,
-    tempatMagang: 'Dinas Kominfo Provinsi Bali',
-    nama: 'Gede Bayu Permana, S.Kom.',
-    email: 'bayu.permana@baliprov.go.id',
-    alamat: 'Jl. D.I. Panjaitan No. 7, Denpasar',
-    noHp: '082145678901',
-    jabatan: 'Pranata Komputer Ahli Muda',
-    golongan: 'III/c',
-    jumlahMahasiswa: 5,
-  },
-  {
-    id: 4,
-    tempatMagang: 'PT Integra Teknologi Mandiri',
-    nama: 'I Komang Wahyu Suputra, M.Cs.',
-    email: 'wahyu.suputra@integra.co.id',
-    alamat: 'Jl. Gatot Subroto Timur No. 120, Denpasar',
-    noHp: '085239123456',
-    jabatan: 'Lead UI/UX Designer',
-    golongan: '-',
-    jumlahMahasiswa: 2,
-  },
-  {
-    id: 5,
-    tempatMagang: 'Kantor Bappeda Kab. Buleleng',
-    nama: 'Dewa Ketut Ariyasa, S.T., M.Si.',
-    email: 'ariyasa.bappeda@bulelengkab.go.id',
-    alamat: 'Jl. Pahlawan No. 1, Singaraja',
-    noHp: '087861234567',
-    jabatan: 'Kasubag Perencanaan & Evaluasi',
-    golongan: 'IV/b',
-    jumlahMahasiswa: 3,
-  },
-  {
-    id: 6,
-    tempatMagang: 'RSUD Kabupaten Buleleng',
-    nama: 'dr. Luh Putu Saraswati, M.Biomed.',
-    email: 'saraswati.rsud@bulelengkab.go.id',
-    alamat: 'Jl. Ngurah Rai No. 30, Singaraja',
-    noHp: '081339876543',
-    jabatan: 'Koordinator Diklit & SIMRS',
-    golongan: 'III/d',
-    jumlahMahasiswa: 4,
-  },
-  {
-    id: 7,
-    tempatMagang: 'PT Bali Media Grafika',
-    nama: 'Anak Agung Ngurah Mahendra, S.Sn.',
-    email: 'ngurah.mahendra@balimedia.com',
-    alamat: 'Jl. Hayam Wuruk No. 54, Denpasar',
-    noHp: '089678123456',
-    jabatan: 'Creative Production Lead',
-    golongan: '-',
-    jumlahMahasiswa: 3,
-  },
-  {
-    id: 8,
-    tempatMagang: 'Universitas Pendidikan Ganesha',
-    nama: 'I Made Arya Pratama, S.Kom.',
-    email: 'arya.pratama@undiksha.ac.id',
-    alamat: 'Jl. Udayana No. 11, Singaraja',
-    noHp: '081234567890',
-    jabatan: 'Koordinator Laboratorium',
-    golongan: 'III/b',
-    jumlahMahasiswa: 2,
-  },
-  {
-    id: 9,
-    tempatMagang: 'CV Digital Bali',
-    nama: 'Kadek Dwi Pradnyana, S.Kom.',
-    email: 'kadek.pradnyana@digitalbali.id',
-    alamat: 'Jl. Diponegoro No. 21, Denpasar',
-    noHp: '082145678901',
-    jabatan: 'Software Developer',
-    golongan: '-',
-    jumlahMahasiswa: 3,
-  },
-  {
-    id: 10,
-    tempatMagang: 'PT Teknologi Nusantara',
-    nama: 'Ni Luh Putu Maharani, S.Kom.',
-    email: 'maharani@teknus.id',
-    alamat: 'Jl. Merdeka No. 15, Singaraja',
-    noHp: '085239123456',
-    jabatan: 'IT Project Manager',
-    golongan: 'III/b',
-    jumlahMahasiswa: 2,
-  },
-];
 
 const emptyForm = {
   tempatMagang: '',
@@ -155,7 +30,8 @@ const fieldClass =
   'mt-1.5 h-9 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[11px] text-[#354760] outline-none focus:border-[#3569F6]';
 
 export default function DataMentor() {
-  const [data, setData] = useState<Mentor[]>(initialData);
+  const [data, setData] = useState<Mentor[]>([]);
+  const [tempatList, setTempatList] = useState<Array<{ id: number; nama: string }>>([]);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const pageSize = 7;
@@ -166,6 +42,52 @@ export default function DataMentor() {
     title: string;
     message: string;
   } | null>(null);
+
+  const loadData = useCallback(async (notifyOnDone = false) => {
+    try {
+      const [mentorRes, tempatRes] = await Promise.all([
+        userService.admin.listPembimbingLapangan({ limit: 100 }),
+        tempatService.list({ jenis_program: 'magang', limit: 100 }),
+      ]);
+      const tempatMap = new Map(tempatRes.data.map((t) => [t.id, t]));
+      setTempatList(tempatRes.data.map((t) => ({ id: t.id, nama: t.nama })));
+      setData(
+        mentorRes.data
+          .filter((m) => m.jenis === 'mentor')
+          .map((m) => ({
+            id: m.id,
+            idUser: m.id_user,
+            tempatMagang:
+              m.nama_tempat || tempatMap.get(m.id_tempat_program)?.nama || '-',
+            nama: m.nama,
+            email: m.email,
+            alamat: tempatMap.get(m.id_tempat_program)?.alamat || '-',
+            noHp: m.kontak || '-',
+            jabatan: m.jabatan || '-',
+            golongan: '-',
+            jumlahMahasiswa: 0,
+          })),
+      );
+      if (notifyOnDone) {
+        setNotice({
+          title: 'Sinkronisasi Berhasil',
+          message: 'Daftar mentor berhasil disinkronkan dari server.',
+        });
+      }
+    } catch (err) {
+      setNotice({
+        title: 'Gagal memuat data',
+        message:
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal memuat data mentor dari server.',
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadData(false);
+  }, [loadData]);
 
   const filteredData = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -211,56 +133,91 @@ export default function DataMentor() {
     setModalOpen(true);
   }
 
-  function saveData(event: FormEvent<HTMLFormElement>) {
+  async function saveData(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const values = {
-      ...form,
-      jumlahMahasiswa: Math.max(0, Number(form.jumlahMahasiswa) || 0),
-    };
-    if (editingId !== null) {
-      setData((current) =>
-        current.map((item) =>
-          item.id === editingId ? { ...item, ...values } : item,
-        ),
-      );
+    const matchedTempat = tempatList.find(
+      (t) => t.nama.toLowerCase() === form.tempatMagang.trim().toLowerCase(),
+    );
+    const idTempat = matchedTempat?.id || tempatList[0]?.id || 1;
+    try {
+      if (editingId !== null) {
+        await userService.admin.updatePembimbingLapangan(editingId, {
+          jenis: 'mentor',
+          id_tempat_program: idTempat,
+          nama: form.nama.trim(),
+          jabatan: form.jabatan.trim() || undefined,
+          kontak: form.noHp.trim() || undefined,
+        });
+        setNotice({
+          title: 'Data mentor diperbarui',
+          message: 'Perubahan data mentor berhasil disimpan.',
+        });
+      } else {
+        await userService.admin.createPembimbingLapangan({
+          username: form.email.trim() || `mentor_${Date.now()}`,
+          email: form.email.trim(),
+          password: 'password123',
+          jenis: 'mentor',
+          id_tempat_program: idTempat,
+          nama: form.nama.trim(),
+          jabatan: form.jabatan.trim() || undefined,
+          kontak: form.noHp.trim() || undefined,
+        });
+        setPage(1);
+        setNotice({
+          title: 'Data mentor ditambahkan',
+          message: 'Data mentor baru berhasil disimpan.',
+        });
+      }
+      await loadData(false);
+      setModalOpen(false);
+    } catch (err) {
       setNotice({
-        title: 'Data mentor diperbarui',
-        message: 'Perubahan data mentor berhasil disimpan.',
-      });
-    } else {
-      setData((current) => [{ id: Date.now(), ...values }, ...current]);
-      setPage(1);
-      setNotice({
-        title: 'Data mentor ditambahkan',
-        message: 'Data mentor baru berhasil disimpan.',
+        title: 'Gagal menyimpan data',
+        message:
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal menyimpan data mentor.',
       });
     }
-    setModalOpen(false);
   }
 
   function deleteData(item: Mentor) {
-    if (!window.confirm(`Yakin ingin menghapus mentor "${item.nama}"?`)) return;
-    setData((current) => current.filter((row) => row.id !== item.id));
     setNotice({
-      title: 'Data mentor dihapus',
-      message: 'Data mentor telah dihapus dari daftar.',
+      title: 'Hapus belum didukung',
+      message: `Penghapusan mentor "${item.nama}" belum tersedia pada endpoint backend.`,
     });
   }
 
-  function resetPassword(item: Mentor) {
-    setNotice({
-      title: 'Reset password',
-      message: `Permintaan reset password untuk ${item.nama}. Fitur ini belum terhubung ke backend.`,
-    });
+  async function resetPassword(item: Mentor) {
+    if (!item.idUser) {
+      setNotice({
+        title: 'Reset password gagal',
+        message: `ID akun untuk ${item.nama} tidak tersedia.`,
+      });
+      return;
+    }
+    try {
+      await userService.admin.resetPassword(item.idUser, 'password123');
+      setNotice({
+        title: 'Reset password berhasil',
+        message: `Password untuk ${item.nama} direset menjadi default.`,
+      });
+    } catch (err) {
+      setNotice({
+        title: 'Reset password gagal',
+        message:
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal mereset password mentor.',
+      });
+    }
   }
 
   function syncData() {
     setSearch('');
     setPage(1);
-    setNotice({
-      title: 'Sinkronisasi Berhasil',
-      message: 'Daftar mentor diperbarui. Data saat ini masih berupa dummy.',
-    });
+    void loadData(true);
   }
 
   function exportData() {
@@ -337,7 +294,7 @@ export default function DataMentor() {
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         <header className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
             Data Mentor
@@ -376,7 +333,7 @@ export default function DataMentor() {
               <button
                 type="button"
                 onClick={openAdd}
-                className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-3 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+                className="items-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-[140px] justify-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
               >
                 <Plus size={14} /> Tambah Data Mentor
               </button>
@@ -596,6 +553,10 @@ export default function DataMentor() {
         >
           <div className="max-h-[94vh] w-full max-w-[760px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
             <div className="sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                  {editingId !== null ? <Pencil size={17} /> : <Plus size={17} />}
+                </div>
               <div>
                 <h2 className="text-[14px] font-bold text-[#172943]">
                   {editingId !== null
@@ -605,6 +566,7 @@ export default function DataMentor() {
                 <p className="mt-1 text-[10px] text-[#8291A8]">
                   Lengkapi informasi mentor dan tempat magang.
                 </p>
+              </div>
               </div>
               <button
                 type="button"
@@ -640,9 +602,9 @@ export default function DataMentor() {
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex h-[36px] items-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+                  className="inline-flex h-[36px] items-center rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4] justify-center gap-1.5"
                 >
-                  <Check size={13} strokeWidth={2.5} />
+                  <Check size={14} strokeWidth={2.5} />
                   Simpan Data
                 </button>
               </div>

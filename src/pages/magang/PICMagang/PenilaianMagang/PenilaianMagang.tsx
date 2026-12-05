@@ -1,19 +1,11 @@
-import React, { Fragment, useEffect, useMemo, useState } from 'react';
+import React, { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, FileText, RefreshCw, Search, BookOpen, Pencil, Check, X, Download, Award, ClipboardCheck } from 'lucide-react';
 import {
-  CalendarDays,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  FileText,
-  RefreshCw,
-  Search,
-  BookOpen,
-  Pencil,
-  Check,
-  X,
-  Download,
-  Award,
-} from 'lucide-react';
+  ApiError,
+  pendaftaranService,
+  penilaianService,
+  periodeService,
+} from '../../../../services';
 
 export type Student = {
   id: number;
@@ -37,153 +29,86 @@ export type Student = {
   laporanStatus?: string;
 };
 
-const initialStudents: Student[] = [
-  {
-    id: 1,
-    name: 'Amelia Rizky Yuniar',
-    nim: '2215100001',
-    prodi: 'Sistem Informasi (S1)',
-    faculty: 'Fakultas Teknik & Kejuruan',
-    place: 'PT Telkom Indonesia',
-    location: 'Denpasar, Bali',
-    type: 'Internal',
-    semester: 'Semester 7 • Reguler',
-    supervisor: 'Dr. I Gede Made Karma',
-    mentor: 'Made Arta, S.T.',
-    examiner: 'Dr. Nyoman Sugihartini',
-    supervisorGrade: '88.50',
-    mentorGrade: '90.00',
-    examinerGrade: '87.00',
-    finalGrade: '88.50',
-    blogCount: 8,
-    jurnalCount: 42,
-    laporanStatus: 'Sudah Unggah',
-  },
-  {
-    id: 2,
-    name: 'Gede Arya Pratama',
-    nim: '2215100002',
-    prodi: 'Sistem Informasi (S1)',
-    faculty: 'Fakultas Teknik & Kejuruan',
-    place: 'PT Digital Bali Solusindo',
-    location: 'Singaraja, Bali',
-    type: 'Eksternal',
-    semester: 'Semester 7 • Reguler',
-    supervisor: 'Dr. I Gede Made Karma',
-    mentor: 'Putu Sri Wahyuni, S.Kom.',
-    examiner: 'Prof. Dr. I Made Candiasa',
-    supervisorGrade: '85.00',
-    mentorGrade: '86.00',
-    examinerGrade: '84.00',
-    finalGrade: '85.00',
-    blogCount: 6,
-    jurnalCount: 38,
-    laporanStatus: 'Sudah Unggah',
-  },
-  {
-    id: 3,
-    name: 'Ni Luh Putu Devita',
-    nim: '2215100014',
-    prodi: 'Sistem Informasi (S1)',
-    faculty: 'Fakultas Teknik & Kejuruan',
-    place: 'Kantor Dinas Kominfo Buleleng',
-    location: 'Singaraja, Bali',
-    type: 'Internal',
-    semester: 'Semester 7 • Reguler',
-    supervisor: 'Dr. I Gede Made Karma',
-    mentor: 'I Ketut Suardana, S.Kom.',
-    examiner: 'I Gede Partha Sindu, M.Pd.',
-    supervisorGrade: '84.00',
-    mentorGrade: '85.00',
-    examinerGrade: '82.00',
-    finalGrade: '83.75',
-    blogCount: 7,
-    jurnalCount: 40,
-    laporanStatus: 'Sudah Unggah',
-  },
-  {
-    id: 4,
-    name: 'Kadek Aditya Wijaya',
-    nim: '2215100028',
-    prodi: 'Sistem Informasi (S1)',
-    faculty: 'Fakultas Teknik & Kejuruan',
-    place: 'CV Bali Digital Kreatif',
-    location: 'Denpasar, Bali',
-    type: 'Eksternal',
-    semester: 'Semester 7 • Reguler',
-    supervisor: 'Dr. I Gede Made Karma',
-    mentor: 'Komang Ratih, S.Kom.',
-    examiner: 'Dr. Made Aditya, M.T.',
-    supervisorGrade: 'Belum dinilai',
-    mentorGrade: '88.00',
-    examinerGrade: 'Belum dinilai',
-    finalGrade: undefined,
-    blogCount: 4,
-    jurnalCount: 32,
-    laporanStatus: 'Menunggu Revisi',
-  },
-  {
-    id: 5,
-    name: 'Komang Ayu Triana Dewi',
-    nim: '2215100035',
-    prodi: 'Sistem Informasi (S1)',
-    faculty: 'Fakultas Teknik & Kejuruan',
-    place: 'Bank BPD Bali Cabang Singaraja',
-    location: 'Buleleng, Bali',
-    type: 'Internal',
-    semester: 'Semester 7 • Reguler',
-    supervisor: 'Dr. I Gede Made Karma',
-    mentor: 'Made Bayu Saputra, S.E.',
-    examiner: 'Dr. Ketut Agustini, S.Si., M.Si.',
-    supervisorGrade: '90.00',
-    mentorGrade: '92.00',
-    examinerGrade: '89.00',
-    finalGrade: '90.55',
-    blogCount: 9,
-    jurnalCount: 45,
-    laporanStatus: 'Sudah Unggah',
-  },
-  {
-    id: 6,
-    name: 'I Made Bayu Kusuma',
-    nim: '2215100049',
-    prodi: 'Sistem Informasi (S1)',
-    faculty: 'Fakultas Teknik & Kejuruan',
-    place: 'PT Bali Inovasi Media',
-    location: 'Badung, Bali',
-    type: 'Eksternal',
-    semester: 'Semester 7 • Reguler',
-    supervisor: 'Dr. I Gede Made Karma',
-    mentor: 'Wayan Agus Pratama, S.T.',
-    examiner: 'Dr. Nyoman Sugihartini',
-    supervisorGrade: 'Belum dinilai',
-    mentorGrade: 'Belum dinilai',
-    examinerGrade: 'Belum dinilai',
-    finalGrade: undefined,
-    blogCount: 2,
-    jurnalCount: 20,
-    laporanStatus: 'Belum Unggah',
-  },
-];
-
-const periodOptions = [
-  'Magang Reguler S1 Sistem Informasi Ganjil 2026/2027',
-  'Magang Fast Track S1 Sistem Informasi Ganjil 2026/2027',
-  'Magang Reguler S1 Sistem Informasi Genap 2025/2026',
-];
-
 const selectClass =
   'h-10 rounded-md border border-[#B8CCFF] bg-white px-3 text-xs text-[#354760] outline-none transition focus:border-[#3569F6] focus:ring-2 focus:ring-blue-100';
 
 export default function PenilaianMagang() {
-  const [data, setData] = useState<Student[]>(initialStudents);
-  const [period, setPeriod] = useState(
-    'Magang Reguler S1 Sistem Informasi Ganjil 2026/2027'
-  );
+  const [data, setData] = useState<Student[]>([]);
+  const [periodOptions, setPeriodOptions] = useState<string[]>(['Semua Periode']);
+  const [period, setPeriod] = useState('Semua Periode');
   const [search, setSearch] = useState('');
-  const [expanded, setExpanded] = useState<number[]>([1, 2]);
+  const [expanded, setExpanded] = useState<number[]>([]);
   const [page, setPage] = useState(1);
   const [notice, setNotice] = useState('');
+
+  const loadData = useCallback(async (notifyOnDone = false) => {
+    try {
+      const [daftarRes, periodeRes] = await Promise.all([
+        pendaftaranService.list({ jenis_program: 'magang', limit: 100 }),
+        periodeService.list({ jenis_program: 'magang', limit: 50 }),
+      ]);
+      setPeriodOptions([
+        'Semua Periode',
+        ...periodeRes.data.map((p) => p.nama),
+      ]);
+      const rows = await Promise.all(
+        daftarRes.data.map(async (item) => {
+          const [detail, nilai] = await Promise.all([
+            pendaftaranService.getById(item.id).catch(() => null),
+            penilaianService.getNilai(item.id).catch(() => null),
+          ]);
+          const avgByRole = (role: string) => {
+            const nilaiItems = Array.isArray(nilai?.items) ? nilai.items : [];
+            const items = nilaiItems.filter((d) => d.role_penilai === role);
+            if (items.length === 0) return 'Belum dinilai';
+            return (
+              items.reduce((acc, d) => acc + d.nilai, 0) / items.length
+            ).toFixed(2);
+          };
+          return {
+            id: item.id,
+            name: detail?.mahasiswa.nama || item.nama_mahasiswa,
+            nim: detail?.mahasiswa.nim || item.nim_mahasiswa,
+            prodi: detail?.mahasiswa.prodi || '-',
+            faculty: '-',
+            place: detail?.tempat_program?.nama || '-',
+            location: detail?.tempat_program?.kota || '-',
+            type: 'Internal',
+            semester: detail?.periode.nama || item.nama_periode || '-',
+            supervisor: detail?.dosen_pembimbing?.nama || '-',
+            mentor: detail?.pembimbing_lapangan?.nama || '-',
+            examiner: detail?.dosen_penguji?.nama || '-',
+            supervisorGrade: avgByRole('dosen_pembimbing'),
+            mentorGrade: avgByRole('pembimbing_lapangan'),
+            examinerGrade: avgByRole('dosen_penguji'),
+            finalGrade:
+              nilai?.nilai_akhir != null
+                ? nilai.nilai_akhir.toFixed(2)
+                : item.nilai_akhir != null
+                  ? item.nilai_akhir.toFixed(2)
+                  : undefined,
+            blogCount: 0,
+            jurnalCount: 0,
+            laporanStatus: 'Lihat Dokumen',
+          } as Student;
+        }),
+      );
+      setData(rows);
+      if (notifyOnDone) {
+        setNotice('Data penilaian magang berhasil disinkronkan dari server.');
+      }
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat data penilaian magang.',
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadData(false);
+  }, [loadData]);
 
   // Modals
   const [rekapModalOpen, setRekapModalOpen] = useState(false);
@@ -350,8 +275,10 @@ export default function PenilaianMagang() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7 text-[#17243A]">
-      <div className="mx-auto max-w-[1200px]">
+    <div className="px-4 py-6 sm:px-8 sm:py-8">
+      <div className="w-full">
+        <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7 text-[#17243A]">
+          <div className="w-full">
         {/* Notifikasi Toast */}
         {notice && (
           <div
@@ -383,7 +310,7 @@ export default function PenilaianMagang() {
 
         {/* Header Sesuai Standar Penilaian Magang Admin */}
         <header className="mb-5">
-          <h1 className="text-xl font-semibold tracking-tight text-[#17243A]">
+          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943] tracking-tight text-[#17243A]">
             Penilaian Magang
           </h1>
           <p className="mt-1 text-sm text-[#687D9C]">
@@ -466,7 +393,7 @@ export default function PenilaianMagang() {
                 onClick={() => {
                   setSearch('');
                   setPage(1);
-                  showNotice('Data penilaian mahasiswa berhasil disinkronisasi.');
+                  void loadData(true);
                 }}
                 title="Sinkronisasi data"
                 aria-label="Sinkronisasi data"
@@ -722,22 +649,29 @@ export default function PenilaianMagang() {
           </div>
 
           {/* Footer Pagination */}
-          <footer className="flex flex-col gap-3 border-t border-[#E8EEF6] px-4 py-3 text-[10px] text-[#8191A8] sm:flex-row sm:items-center sm:justify-between">
-            <span>
+          <div className="flex flex-col gap-3 border-t border-[#E8EEF7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[10px] text-[#8291A8]">
               Menampilkan{' '}
-              {visibleStudents.length ? (page - 1) * pageSize + 1 : 0}–
-              {Math.min(page * pageSize, filteredStudents.length)} dari{' '}
-              {filteredStudents.length} entri
-            </span>
-            <div className="flex items-center gap-1">
+              <span className="font-semibold text-[#52627A]">
+                {visibleStudents.length ? (page - 1) * pageSize + 1 : 0}
+                {'–'}
+                {Math.min(page * pageSize, filteredStudents.length)}
+              </span>{' '}
+              dari{' '}
+              <span className="font-semibold text-[#52627A]">
+                {filteredStudents.length}
+              </span>{' '}
+              mahasiswa
+            </p>
+            <div className="flex items-center justify-end gap-1.5">
               <button
                 type="button"
                 aria-label="Halaman sebelumnya"
                 disabled={page === 1}
                 onClick={() => setPage((current) => Math.max(1, current - 1))}
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] hover:bg-[#F4F7FB] disabled:opacity-40"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <ChevronLeft size={13} />
+                <ChevronLeft size={14} />
               </button>
               {Array.from({ length: totalPages }, (_, i) => i + 1).map(
                 (number) => (
@@ -745,10 +679,10 @@ export default function PenilaianMagang() {
                     type="button"
                     key={number}
                     onClick={() => setPage(number)}
-                    className={`h-7 min-w-7 rounded-md border px-2 text-[10px] transition ${
+                    className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${
                       page === number
-                        ? 'border-[#3569F6] bg-[#3569F6] font-semibold text-white'
-                        : 'border-[#DCE5F1] bg-white text-[#61748E] hover:bg-[#F4F7FB]'
+                        ? 'bg-[#3569F6] text-white'
+                        : 'border border-[#DCE5F1] text-[#71819B] hover:bg-[#F4F7FC]'
                     }`}
                   >
                     {number}
@@ -762,12 +696,12 @@ export default function PenilaianMagang() {
                 onClick={() =>
                   setPage((current) => Math.min(totalPages, current + 1))
                 }
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] hover:bg-[#F4F7FB] disabled:opacity-40"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <ChevronRight size={13} />
+                <ChevronRight size={14} />
               </button>
             </div>
-          </footer>
+          </div>
         </section>
 
         {/* ========================================================= */}
@@ -777,11 +711,16 @@ export default function PenilaianMagang() {
           <div className="fixed inset-0 z-[70] flex items-center justify-center bg-[#14233A]/50 p-4">
             <div className="w-full max-w-4xl overflow-hidden rounded-xl bg-white shadow-2xl">
               <div className="flex items-center justify-between border-b border-[#E8EEF6] px-5 py-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    <ClipboardCheck size={17} />
+                  </div>
                 <div>
                   <h3 className="text-sm font-bold text-[#172943]">
                     Rekapitulasi Nilai Magang
                   </h3>
                   <p className="mt-0.5 text-[11px] text-[#71819B]">{period}</p>
+                </div>
                 </div>
                 <button
                   type="button"
@@ -869,6 +808,10 @@ export default function PenilaianMagang() {
           <div className="fixed inset-0 z-[70] flex items-center justify-center bg-[#14233A]/50 p-4">
             <div className="w-full max-w-md overflow-hidden rounded-xl bg-white shadow-2xl">
               <div className="flex items-center justify-between border-b border-[#E8EEF6] px-5 py-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    <ClipboardCheck size={17} />
+                  </div>
                 <div>
                   <h3 className="text-sm font-bold text-[#172943]">
                     Kelola Nilai Mahasiswa
@@ -876,6 +819,7 @@ export default function PenilaianMagang() {
                   <p className="mt-0.5 text-[11px] text-[#71819B]">
                     {editModalStudent.name} ({editModalStudent.nim})
                   </p>
+                </div>
                 </div>
                 <button
                   type="button"
@@ -915,7 +859,7 @@ export default function PenilaianMagang() {
                     placeholder="Contoh: 88.50"
                     className="mt-1 h-9 w-full rounded-md border border-[#B8CCFF] px-3 text-xs text-[#24344D] outline-none focus:border-[#3569F6] focus:ring-1 focus:ring-[#3569F6]"
                   />
-                  <p className="mt-1 text-[9px] text-slate-500">
+                  <p className="mt-1 text-[9px] text-[#71819B]">
                     Pembimbing: {editModalStudent.supervisor}
                   </p>
                 </div>
@@ -939,7 +883,7 @@ export default function PenilaianMagang() {
                     placeholder="Contoh: 90.00"
                     className="mt-1 h-9 w-full rounded-md border border-[#B8CCFF] px-3 text-xs text-[#24344D] outline-none focus:border-[#3569F6] focus:ring-1 focus:ring-[#3569F6]"
                   />
-                  <p className="mt-1 text-[9px] text-slate-500">
+                  <p className="mt-1 text-[9px] text-[#71819B]">
                     Mentor: {editModalStudent.mentor}
                   </p>
                 </div>
@@ -963,7 +907,7 @@ export default function PenilaianMagang() {
                     placeholder="Contoh: 87.00"
                     className="mt-1 h-9 w-full rounded-md border border-[#B8CCFF] px-3 text-xs text-[#24344D] outline-none focus:border-[#3569F6] focus:ring-1 focus:ring-[#3569F6]"
                   />
-                  <p className="mt-1 text-[9px] text-slate-500">
+                  <p className="mt-1 text-[9px] text-[#71819B]">
                     Penguji: {editModalStudent.examiner}
                   </p>
                 </div>
@@ -978,8 +922,9 @@ export default function PenilaianMagang() {
                   </button>
                   <button
                     type="submit"
-                    className="rounded-md bg-[#3569F6] px-4 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-[#2554D8]"
+                    className="inline-flex rounded-md bg-[#3569F6] px-4 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-[#2554D8] items-center justify-center gap-1.5"
                   >
+                    <Check size={14} />
                     Simpan Nilai
                   </button>
                 </div>
@@ -1023,7 +968,7 @@ export default function PenilaianMagang() {
                   <p className="font-semibold text-[#17243A]">
                     {viewDetailModal.student.name}
                   </p>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-[#71819B]">
                     {viewDetailModal.student.nim} • {viewDetailModal.student.prodi}
                   </p>
                   <p className="mt-1 text-[11px] text-[#3569F6]">
@@ -1095,6 +1040,8 @@ export default function PenilaianMagang() {
             </div>
           </div>
         )}
+          </div>
+        </div>
       </div>
     </div>
   );

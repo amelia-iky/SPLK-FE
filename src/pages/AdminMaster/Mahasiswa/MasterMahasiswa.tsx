@@ -1,4 +1,10 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
+} from 'react';
 import {
   Search,
   Plus,
@@ -11,82 +17,22 @@ import {
   RefreshCw,
   Info,
 } from 'lucide-react';
+import { ApiError, akademikService, userService } from '../../../services';
+import type { Fakultas, Jurusan, ProgramStudi } from '../../../types/api';
+import AdminAutocompleteInput from '../../../components/layout/adminmaster/AdminAutocompleteInput';
+import DeleteConfirmModal from '../../../components/common/DeleteConfirmModal';
 
 export type MahasiswaMasterItem = {
   id: number;
+  userId?: number;
+  idProdi?: number;
+  angkatan?: number;
   nama: string;
   nim: string;
   jurusan: string;
   prodi: string;
   telepon: string;
 };
-
-const initialData: MahasiswaMasterItem[] = [
-  {
-    id: 1,
-    nama: 'Amelia Rizky Yuniar',
-    nim: '2115101024',
-    jurusan: 'Teknik Informatika',
-    prodi: 'S1 Pendidikan Teknik Informatika',
-    telepon: '081234567890',
-  },
-  {
-    id: 2,
-    nama: 'Gede Arya Wicaksana',
-    nim: '2115101035',
-    jurusan: 'Teknik Informatika',
-    prodi: 'S1 Sistem Informasi',
-    telepon: '081987654321',
-  },
-  {
-    id: 3,
-    nama: 'Kadek Dwi Pradnyana',
-    nim: '2115101012',
-    jurusan: 'Teknik Informatika',
-    prodi: 'S1 Ilmu Komputer',
-    telepon: '082145678901',
-  },
-  {
-    id: 4,
-    nama: 'Ni Putu Ayu Maharani',
-    nim: '2115051044',
-    jurusan: 'Teknik Elektro',
-    prodi: 'S1 Pendidikan Teknik Elektro',
-    telepon: '085239123456',
-  },
-  {
-    id: 5,
-    nama: 'I Wayan Sudarma Putra',
-    nim: '2115091018',
-    jurusan: 'Manajemen Informatika',
-    prodi: 'D3 Manajemen Informatika',
-    telepon: '087812345678',
-  },
-  {
-    id: 6,
-    nama: 'Luh Made Diah Permata',
-    nim: '2115011029',
-    jurusan: 'Ilmu Hukum',
-    prodi: 'S1 Ilmu Hukum',
-    telepon: '081339876543',
-  },
-  {
-    id: 7,
-    nama: 'Ketut Agus Surya Dharma',
-    nim: '2115021008',
-    jurusan: 'Manajemen',
-    prodi: 'S1 Manajemen',
-    telepon: '089678123456',
-  },
-  {
-    id: 8,
-    nama: 'Ni Kadek Sintya Devi',
-    nim: '2115031055',
-    jurusan: 'Akuntansi',
-    prodi: 'S1 Akuntansi',
-    telepon: '082234567891',
-  },
-];
 
 const emptyForm = {
   nama: '',
@@ -97,7 +43,13 @@ const emptyForm = {
 };
 
 export default function MasterMahasiswa() {
-  const [data, setData] = useState<MahasiswaMasterItem[]>(initialData);
+  const [data, setData] = useState<MahasiswaMasterItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [fakultasList, setFakultasList] = useState<Fakultas[]>([]);
+  const [jurusanList, setJurusanList] = useState<Jurusan[]>([]);
+  const [prodiList, setProdiList] = useState<ProgramStudi[]>([]);
+  const [selectedProdiId, setSelectedProdiId] = useState<number | null>(null);
   const [search, setSearch] = useState('');
   const [filterProdi, setFilterProdi] = useState('Semua Prodi');
   const [page, setPage] = useState(1);
@@ -107,13 +59,119 @@ export default function MasterMahasiswa() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState({ ...emptyForm });
-  const [deletingItem, setDeletingItem] = useState<MahasiswaMasterItem | null>(null);
+  const [modalError, setModalError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [deletingItem, setDeletingItem] = useState<MahasiswaMasterItem | null>(
+    null,
+  );
   const [notice, setNotice] = useState<string | null>(null);
 
   const showNotice = (msg: string) => {
     setNotice(msg);
     setTimeout(() => setNotice(null), 3000);
   };
+
+  const fetchMahasiswa = useCallback(async (notifyOnDone = false) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const [mhsResult, prodiResult, jurResult, fakResult] =
+        await Promise.allSettled([
+          userService.admin.listMahasiswa({ limit: 100 }),
+          akademikService.listProgramStudi(),
+          akademikService.listJurusan(),
+          akademikService.listFakultas(),
+        ]);
+
+      const prodiData =
+        prodiResult.status === 'fulfilled' ? prodiResult.value.data : [];
+      const jurData =
+        jurResult.status === 'fulfilled' ? jurResult.value.data : [];
+      const fakData =
+        fakResult.status === 'fulfilled' ? fakResult.value.data : [];
+      setFakultasList(fakData);
+      setJurusanList(jurData);
+      setProdiList(prodiData);
+
+      if (mhsResult.status === 'rejected') {
+        throw mhsResult.reason;
+      }
+
+      const jurMap = new Map(jurData.map((j) => [j.id, j.nama]));
+      const prodiMap = new Map(prodiData.map((p) => [p.id, p]));
+
+      setData(
+        mhsResult.value.data.map((m) => {
+          const p = prodiMap.get(m.id_prodi);
+          return {
+            id: m.id,
+            userId: m.id_user,
+            idProdi: m.id_prodi,
+            angkatan: m.angkatan,
+            nama: m.nama,
+            nim: m.nim,
+            jurusan: p
+              ? p.nama_jurusan || jurMap.get(p.id_jurusan) || '-'
+              : '-',
+            prodi: m.nama_prodi || p?.nama || '-',
+            telepon: m.no_hp || '-',
+          };
+        }),
+      );
+      if (notifyOnDone) {
+        showNotice('Data mahasiswa berhasil disegarkan dari server.');
+      }
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat data mahasiswa dari server.',
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) return fetchMahasiswa(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [fetchMahasiswa]);
+
+  const jurusanById = useMemo(
+    () => new Map(jurusanList.map((j) => [j.id, j])),
+    [jurusanList],
+  );
+
+  const fakultasById = useMemo(
+    () => new Map(fakultasList.map((f) => [f.id, f])),
+    [fakultasList],
+  );
+
+  const prodiOptionsForModal = useMemo(() => {
+    const jurQuery = formData.jurusan.trim().toLowerCase();
+    const matchedByJurusan = jurQuery
+      ? prodiList.filter((p) => {
+          const jurNama =
+            jurusanById.get(p.id_jurusan)?.nama || p.nama_jurusan || '';
+          return jurNama.toLowerCase().includes(jurQuery);
+        })
+      : prodiList;
+
+    const source = matchedByJurusan.length > 0 ? matchedByJurusan : prodiList;
+    return source.map((p) => {
+      const jurNama = jurusanById.get(p.id_jurusan)?.nama || p.nama_jurusan;
+      return {
+        id: p.id,
+        label: p.nama,
+        subtitle: jurNama || p.kode || undefined,
+      };
+    });
+  }, [formData.jurusan, jurusanById, prodiList]);
 
   const prodiOptions = useMemo(() => {
     const list = Array.from(new Set(data.map((item) => item.prodi))).sort();
@@ -149,12 +207,16 @@ export default function MasterMahasiswa() {
 
   const handleOpenAdd = () => {
     setEditingId(null);
+    setSelectedProdiId(null);
+    setModalError(null);
     setFormData({ ...emptyForm });
     setIsModalOpen(true);
   };
 
   const handleOpenEdit = (item: MahasiswaMasterItem) => {
     setEditingId(item.id);
+    setSelectedProdiId(item.idProdi ?? null);
+    setModalError(null);
     setFormData({
       nama: item.nama,
       nim: item.nim,
@@ -165,54 +227,134 @@ export default function MasterMahasiswa() {
     setIsModalOpen(true);
   };
 
-  const handleSave = (e: FormEvent) => {
+  const handleSave = async (e: FormEvent) => {
     e.preventDefault();
+    setModalError(null);
+
+    const prodiQuery = formData.prodi.trim().toLowerCase();
+    const matchedProdi =
+      (selectedProdiId
+        ? prodiList.find((p) => p.id === selectedProdiId)
+        : undefined) ||
+      (prodiQuery
+        ? prodiList.find((p) => p.nama.toLowerCase() === prodiQuery) ||
+          prodiList.find((p) => p.nama.toLowerCase().includes(prodiQuery))
+        : undefined);
 
     if (editingId) {
-      setData((prev) =>
-        prev.map((item) =>
-          item.id === editingId ? { ...item, ...formData } : item
-        )
-      );
-      showNotice(`Data mahasiswa ${formData.nama} berhasil diperbarui.`);
+      const currentItem = data.find((d) => d.id === editingId);
+      const targetProdiId = matchedProdi?.id || currentItem?.idProdi;
+      if (!targetProdiId) {
+        setModalError(
+          'Program Studi tidak valid. Pilih Program Studi dari daftar yang tersedia.',
+        );
+        return;
+      }
+      setIsSubmitting(true);
+      try {
+        await userService.admin.updateMahasiswa(editingId, {
+          nim: formData.nim.trim(),
+          nama: formData.nama.trim(),
+          id_prodi: targetProdiId,
+          angkatan: currentItem?.angkatan || new Date().getFullYear(),
+          no_hp: formData.telepon.trim() || undefined,
+        });
+        await fetchMahasiswa(false);
+        showNotice(`Data mahasiswa ${formData.nama} berhasil diperbarui.`);
+        setIsModalOpen(false);
+      } catch (err) {
+        setModalError(
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal memperbarui data mahasiswa.',
+        );
+      } finally {
+        setIsSubmitting(false);
+      }
     } else {
-      const newItem: MahasiswaMasterItem = {
-        id: Date.now(),
-        ...formData,
-      };
-      setData((prev) => [newItem, ...prev]);
-      setPage(1);
-      showNotice(`Mahasiswa baru ${formData.nama} berhasil ditambahkan.`);
-    }
+      const nimClean = formData.nim.trim();
+      if (!nimClean || /\s/.test(nimClean)) {
+        setModalError('NIM tidak boleh kosong atau mengandung spasi.');
+        return;
+      }
+      if (nimClean.length > 20) {
+        setModalError('NIM maksimal 20 karakter.');
+        return;
+      }
+      if (!matchedProdi?.id) {
+        setModalError(
+          'Program Studi tidak ditemukan. Pilih Program Studi dari daftar saran yang tersedia di sistem.',
+        );
+        return;
+      }
+      const generatedPassword =
+        nimClean.length >= 4 ? `${nimClean}1234` : `${nimClean}12345678`;
+      const noHpClean = formData.telepon.trim();
 
-    setIsModalOpen(false);
+      setIsSubmitting(true);
+      try {
+        await userService.admin.createMahasiswa({
+          username: nimClean,
+          email: `${nimClean}@student.undiksha.ac.id`,
+          password: generatedPassword,
+          nim: nimClean,
+          nama: formData.nama.trim(),
+          id_prodi: matchedProdi.id,
+          angkatan: new Date().getFullYear(),
+          no_hp: noHpClean ? noHpClean.slice(0, 20) : undefined,
+        });
+        await fetchMahasiswa(false);
+        setPage(1);
+        showNotice(`Mahasiswa baru ${formData.nama} berhasil ditambahkan.`);
+        setIsModalOpen(false);
+      } catch (err) {
+        setModalError(
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal menambahkan data mahasiswa.',
+        );
+      } finally {
+        setIsSubmitting(false);
+      }
+    }
   };
 
-  const handleDelete = () => {
-    if (!deletingItem) return;
-    setData((prev) => prev.filter((item) => item.id !== deletingItem.id));
-    showNotice(`Data mahasiswa ${deletingItem.nama} berhasil dihapus.`);
-    setDeletingItem(null);
+  const handleDelete = async () => {
+    if (!deletingItem || !deletingItem.userId) return;
+
+    try {
+      await userService.admin.toggleStatus(deletingItem.userId, false);
+      await fetchMahasiswa(false);
+      showNotice(`Akun mahasiswa ${deletingItem.nama} berhasil dinonaktifkan.`);
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menonaktifkan akun mahasiswa.',
+      );
+    } finally {
+      setDeletingItem(null);
+    }
   };
 
   const handleRefresh = () => {
-    setData([...initialData]);
     setSearch('');
     setFilterProdi('Semua Prodi');
     setPage(1);
-    showNotice('Data mahasiswa berhasil disegarkan.');
+    void fetchMahasiswa(true);
   };
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 font-sans text-[#24334D] sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* HEADER */}
         <header className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
             Master Data Mahasiswa
           </h1>
           <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
-            Kelola master data mahasiswa Universitas Pendidikan Ganesha sebagai basis data peserta program.
+            Kelola master data mahasiswa Universitas Pendidikan Ganesha sebagai
+            basis data peserta program.
           </p>
         </header>
 
@@ -224,7 +366,9 @@ export default function MasterMahasiswa() {
               INFORMASI
             </p>
             <p className="mt-1 text-[11px] leading-5 text-[#354660]">
-              Master Data Mahasiswa menjadi acuan utama verifikasi kepesertaan mahasiswa pada seluruh program pembelajaran luar kampus. Pastikan NIM, jurusan, dan prodi terdaftar secara valid.
+              Master Data Mahasiswa menjadi acuan utama verifikasi kepesertaan
+              mahasiswa pada seluruh program pembelajaran luar kampus. Pastikan
+              NIM, jurusan, dan prodi terdaftar secara valid.
             </p>
           </div>
         </div>
@@ -287,7 +431,7 @@ export default function MasterMahasiswa() {
               <button
                 type="button"
                 onClick={handleOpenAdd}
-                className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-3 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+                className="items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
               >
                 <Plus size={14} />
                 Tambah Mahasiswa
@@ -364,13 +508,32 @@ export default function MasterMahasiswa() {
                 </tr>
               </thead>
               <tbody>
-                {paginatedData.length === 0 ? (
+                {isLoading ? (
                   <tr>
                     <td
                       colSpan={7}
                       className="px-4 py-12 text-center text-[12px] text-[#8A99B0]"
                     >
-                      Tidak ada data mahasiswa yang sesuai dengan pencarian atau filter.
+                      Memuat data mahasiswa...
+                    </td>
+                  </tr>
+                ) : error ? (
+                  <tr>
+                    <td
+                      colSpan={7}
+                      className="px-4 py-12 text-center text-[12px] text-red-600"
+                    >
+                      {error}
+                    </td>
+                  </tr>
+                ) : paginatedData.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={7}
+                      className="px-4 py-12 text-center text-[12px] text-[#8A99B0]"
+                    >
+                      Tidak ada data mahasiswa yang sesuai dengan pencarian atau
+                      filter.
                     </td>
                   </tr>
                 ) : (
@@ -403,7 +566,7 @@ export default function MasterMahasiswa() {
                             type="button"
                             onClick={() => handleOpenEdit(item)}
                             title="Edit mahasiswa"
-                            className="flex h-7 w-7 items-center justify-center rounded-md border border-[#B8CCFF] text-[#3569F6] transition hover:bg-blue-50"
+                            className="flex h-7 w-7 items-center justify-center rounded-md border border-blue-200 text-blue-500 transition hover:bg-blue-50"
                           >
                             <Pencil size={12} />
                           </button>
@@ -463,9 +626,16 @@ export default function MasterMahasiswa() {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
             <div className="w-full max-w-lg rounded-xl border border-[#B8CCFF] bg-white p-6 shadow-2xl">
               <div className="mb-4 flex items-center justify-between border-b border-[#EDF1F7] pb-3">
-                <h3 className="text-[14px] font-bold text-[#172943]">
-                  {editingId ? 'Edit Data Mahasiswa' : 'Tambah Mahasiswa Baru'}
-                </h3>
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    {editingId ? <Pencil size={17} /> : <Plus size={17} />}
+                  </div>
+                  <h3 className="text-[14px] font-bold text-[#172943]">
+                    {editingId
+                      ? 'Edit Data Mahasiswa'
+                      : 'Tambah Mahasiswa Baru'}
+                  </h3>
+                </div>
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
@@ -476,6 +646,15 @@ export default function MasterMahasiswa() {
               </div>
 
               <form onSubmit={handleSave} className="space-y-4">
+                {modalError && (
+                  <div
+                    role="alert"
+                    className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-[11px] text-red-700"
+                  >
+                    {modalError}
+                  </div>
+                )}
+
                 <div>
                   <label className="mb-1 block text-[11px] font-semibold text-[#354760]">
                     Nama Lengkap <span className="text-red-500">*</span>
@@ -528,15 +707,22 @@ export default function MasterMahasiswa() {
                   <label className="mb-1 block text-[11px] font-semibold text-[#354760]">
                     Jurusan <span className="text-red-500">*</span>
                   </label>
-                  <input
-                    type="text"
+                  <AdminAutocompleteInput
                     required
                     value={formData.jurusan}
-                    onChange={(e) =>
-                      setFormData({ ...formData, jurusan: e.target.value })
+                    onChange={(value) =>
+                      setFormData({ ...formData, jurusan: value })
                     }
+                    options={jurusanList.map((j) => ({
+                      id: j.id,
+                      label: j.nama,
+                      subtitle:
+                        fakultasById.get(j.id_fakultas)?.nama ||
+                        j.nama_fakultas ||
+                        j.kode_jurusan ||
+                        undefined,
+                    }))}
                     placeholder="Contoh: Teknik Informatika"
-                    className="h-9 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
                   />
                 </div>
 
@@ -544,15 +730,29 @@ export default function MasterMahasiswa() {
                   <label className="mb-1 block text-[11px] font-semibold text-[#354760]">
                     Program Studi <span className="text-red-500">*</span>
                   </label>
-                  <input
-                    type="text"
+                  <AdminAutocompleteInput
                     required
                     value={formData.prodi}
-                    onChange={(e) =>
-                      setFormData({ ...formData, prodi: e.target.value })
-                    }
+                    onChange={(value) => {
+                      setSelectedProdiId(null);
+                      setFormData({ ...formData, prodi: value });
+                    }}
+                    onSelect={(opt) => {
+                      const p = prodiList.find(
+                        (item) => item.id === Number(opt.id),
+                      );
+                      const jurNama = p
+                        ? jurusanById.get(p.id_jurusan)?.nama || p.nama_jurusan
+                        : undefined;
+                      setSelectedProdiId(Number(opt.id));
+                      setFormData((prev) => ({
+                        ...prev,
+                        prodi: opt.label,
+                        jurusan: jurNama || prev.jurusan,
+                      }));
+                    }}
+                    options={prodiOptionsForModal}
                     placeholder="Contoh: S1 Pendidikan Teknik Informatika"
-                    className="h-9 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
                   />
                 </div>
 
@@ -566,9 +766,14 @@ export default function MasterMahasiswa() {
                   </button>
                   <button
                     type="submit"
-                    className="h-9 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+                    disabled={isSubmitting}
+                    className="h-9 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4] disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    {editingId ? 'Simpan Perubahan' : 'Tambah Mahasiswa'}
+                    {isSubmitting
+                      ? 'Menyimpan...'
+                      : editingId
+                        ? 'Simpan Perubahan'
+                        : 'Tambah Mahasiswa'}
                   </button>
                 </div>
               </form>
@@ -577,46 +782,13 @@ export default function MasterMahasiswa() {
         )}
 
         {/* MODAL KONFIRMASI HAPUS */}
-        {deletingItem && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
-            <div className="w-full max-w-md rounded-xl border border-[#B8CCFF] bg-white p-6 shadow-2xl">
-              <div className="mb-4 flex items-center justify-between border-b border-[#EDF1F7] pb-3">
-                <h3 className="text-[14px] font-bold text-[#172943]">
-                  Konfirmasi Hapus
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setDeletingItem(null)}
-                  className="rounded-md p-1 text-[#8295B0] hover:bg-slate-100 hover:text-[#172943]"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-
-              <p className="text-[12px] text-[#52627A]">
-                Apakah Anda yakin ingin menghapus data mahasiswa{' '}
-                <strong className="text-[#172943]">{deletingItem.nama}</strong> ({deletingItem.nim})? Tindakan ini tidak dapat dibatalkan.
-              </p>
-
-              <div className="mt-5 flex justify-end gap-2 border-t border-[#EDF1F7] pt-4">
-                <button
-                  type="button"
-                  onClick={() => setDeletingItem(null)}
-                  className="h-9 rounded-md border border-[#DCE5F1] px-4 text-[11px] font-medium text-[#52627A] hover:bg-slate-50"
-                >
-                  Batal
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDelete}
-                  className="h-9 rounded-md bg-red-600 px-4 text-[11px] font-semibold text-white transition hover:bg-red-700"
-                >
-                  Hapus
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        <DeleteConfirmModal
+          isOpen={Boolean(deletingItem)}
+          title="Konfirmasi Hapus"
+          description="Apakah Anda yakin ingin menghapus data ini?"
+          onClose={() => setDeletingItem(null)}
+          onConfirm={handleDelete}
+        />
       </div>
     </div>
   );

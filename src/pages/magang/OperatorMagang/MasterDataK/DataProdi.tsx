@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Search, RefreshCw, Check, X, Info } from 'lucide-react';
+import { ApiError, akademikService } from '../../../../services';
 
 type Prodi = {
   id: number;
@@ -8,73 +9,41 @@ type Prodi = {
   namaJurusan: string;
 };
 
-const initialData: Prodi[] = [
-  {
-    id: 1,
-    namaProdi: 'Pendidikan Kimia (S3)',
-    kodeProdi: '',
-    namaJurusan: '',
-  },
-  {
-    id: 2,
-    namaProdi: 'Pendidikan Kimia (S2)',
-    kodeProdi: '07615',
-    namaJurusan: '',
-  },
-  {
-    id: 3,
-    namaProdi: 'Bimbingan Konseling (BK) (S1)',
-    kodeProdi: '01501',
-    namaJurusan: '',
-  },
-  {
-    id: 4,
-    namaProdi: 'Teknologi Pendidikan (TP) (S1)',
-    kodeProdi: '01502',
-    namaJurusan: '',
-  },
-  {
-    id: 5,
-    namaProdi: 'Pendidikan Guru Sekolah Dasar (PGSD) (S1)',
-    kodeProdi: '01503',
-    namaJurusan: '',
-  },
-  {
-    id: 6,
-    namaProdi: 'Pendidikan Guru Pendidikan Anak Usia Dini (PGPAUD) (S1)',
-    kodeProdi: '01504',
-    namaJurusan: '',
-  },
-  {
-    id: 7,
-    namaProdi: 'Bahasa Inggris (D3)',
-    kodeProdi: '02301',
-    namaJurusan: '',
-  },
-  {
-    id: 8,
-    namaProdi: 'Pendidikan Bahasa Jepang (D3)',
-    kodeProdi: '02302',
-    namaJurusan: '',
-  },
-  {
-    id: 9,
-    namaProdi: 'Pendidikan Bahasa Bali (D3)',
-    kodeProdi: '02303',
-    namaJurusan: '',
-  },
-  {
-    id: 10,
-    namaProdi: 'Desain Komunikasi Visual (D3)',
-    kodeProdi: '02307',
-    namaJurusan: '',
-  },
-];
-
 export default function DataProdi() {
-  const [data, setData] = useState<Prodi[]>(initialData);
+  const [data, setData] = useState<Prodi[]>([]);
   const [search, setSearch] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
+
+  const loadProdi = useCallback(async (notifyOnDone = false) => {
+    try {
+      const [prodiRes, jurRes] = await Promise.all([
+        akademikService.listProgramStudi(),
+        akademikService.listJurusan(),
+      ]);
+      const jurMap = new Map(jurRes.data.map((j) => [j.id, j.nama]));
+      setData(
+        prodiRes.data.map((item) => ({
+          id: item.id,
+          namaProdi: item.nama,
+          kodeProdi: item.kode,
+          namaJurusan: jurMap.get(item.id_jurusan) || '-',
+        })),
+      );
+      if (notifyOnDone) {
+        setNotice('Data program studi berhasil dimuat ulang dari server.');
+      }
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat data program studi dari server.',
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadProdi(false);
+  }, [loadProdi]);
 
   const filteredData = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -87,15 +56,13 @@ export default function DataProdi() {
   }, [data, search]);
 
   function syncData() {
-    // Data sementara, belum terhubung ke API backend.
-    setData([...initialData]);
     setSearch('');
-    setNotice('Data program studi berhasil dimuat ulang.');
+    void loadProdi(true);
   }
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         <header className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
             Data Prodi

@@ -1,16 +1,7 @@
-import { useMemo, useState, type FormEvent } from 'react';
-import {
-  Search,
-  Plus,
-  Pencil,
-  Trash2,
-  X,
-  Save,
-  ClipboardList,
-  Trash,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Search, Plus, Pencil, Trash2, X, ClipboardList, ChevronLeft, ChevronRight, Check } from 'lucide-react';
+import { ApiError, penilaianService } from '../../../../services';
+import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
 
 type StatusInstrumen = 'Aktif' | 'Tidak Aktif';
 type TargetPenilai = 'Administrator' | 'Guru' | 'Dosen';
@@ -35,68 +26,6 @@ type Instrumen = {
 
 type FormInstrumen = Omit<Instrumen, 'id'>;
 
-const dataAwal: Instrumen[] = [
-  {
-    id: 1,
-    nama: 'Instrumen Penilaian Guru',
-    keterangan:
-      'Penilaian terhadap kinerja mahasiswa selama kegiatan asistensi mengajar.',
-    khususProdi: '',
-    prodiBerlawanan: '',
-    targetPenilai: ['Guru', 'Dosen'],
-    status: 'Aktif',
-    indikator: [
-      {
-        id: 1,
-        nomorUrut: 1,
-        nilaiMaksimum: 20,
-        indikator: 'Kemampuan mengelola pembelajaran',
-      },
-      {
-        id: 2,
-        nomorUrut: 2,
-        nilaiMaksimum: 30,
-        indikator: 'Kemampuan menyampaikan materi',
-      },
-    ],
-  },
-  {
-    id: 2,
-    nama: 'Instrumen Penilaian Dosen',
-    keterangan: 'Instrumen penilaian oleh dosen pembimbing.',
-    khususProdi: '',
-    prodiBerlawanan: '',
-    targetPenilai: ['Dosen'],
-    status: 'Aktif',
-    indikator: [
-      {
-        id: 3,
-        nomorUrut: 1,
-        nilaiMaksimum: 25,
-        indikator: 'Pelaksanaan program kerja',
-      },
-    ],
-  },
-  {
-    id: 3,
-    nama: 'Instrumen Khusus Prodi TP',
-    keterangan:
-      'Instrumen penilaian khusus untuk program studi Teknologi Pendidikan.',
-    khususProdi: 'Teknologi Pendidikan (TP) (S1)',
-    prodiBerlawanan: 'Pendidikan Guru Sekolah Dasar (PGSD) (S1)',
-    targetPenilai: ['Administrator', 'Dosen'],
-    status: 'Tidak Aktif',
-    indikator: [
-      {
-        id: 4,
-        nomorUrut: 1,
-        nilaiMaksimum: 40,
-        indikator: 'Pengembangan media pembelajaran',
-      },
-    ],
-  },
-];
-
 const formKosong: FormInstrumen = {
   nama: '',
   keterangan: '',
@@ -110,7 +39,7 @@ const formKosong: FormInstrumen = {
 const daftarTarget: TargetPenilai[] = ['Administrator', 'Guru', 'Dosen'];
 
 export default function InstrumenPenilaian() {
-  const [dataInstrumen, setDataInstrumen] = useState<Instrumen[]>(dataAwal);
+  const [dataInstrumen, setDataInstrumen] = useState<Instrumen[]>([]);
   const [search, setSearch] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5;
@@ -121,6 +50,40 @@ export default function InstrumenPenilaian() {
   const [form, setForm] = useState<FormInstrumen>(formKosong);
 
   const [hapusTarget, setHapusTarget] = useState<Instrumen | null>(null);
+
+  const loadData = useCallback(async () => {
+    try {
+      const res = await penilaianService.admin.listInstrumen('asistensi_mengajar');
+      setDataInstrumen(
+        res.data.map((item) => ({
+          id: item.id,
+          nama: item.nama_aspek,
+          keterangan: `Role penilai: ${item.role_penilai}`,
+          khususProdi: '',
+          prodiBerlawanan: '',
+          targetPenilai:
+            item.role_penilai === 'pembimbing_lapangan'
+              ? ['Guru']
+              : ['Dosen'],
+          status: 'Aktif',
+          indikator: [
+            {
+              id: item.id,
+              nomorUrut: 1,
+              nilaiMaksimum: item.bobot,
+              indikator: item.nama_aspek,
+            },
+          ],
+        })),
+      );
+    } catch {
+      setDataInstrumen([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
 
   // FILTER DATA INSTRUMEN
   const dataFilter = useMemo(() => {
@@ -241,7 +204,7 @@ export default function InstrumenPenilaian() {
   };
 
   // SIMPAN INSTRUMEN
-  const simpanInstrumen = (event: FormEvent<HTMLFormElement>) => {
+  const simpanInstrumen = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (form.targetPenilai.length === 0) {
@@ -249,57 +212,52 @@ export default function InstrumenPenilaian() {
       return;
     }
 
-    if (form.khususProdi && !form.prodiBerlawanan.trim()) {
-      alert('Instrumen Prodi Berlawanan harus diisi.');
-      return;
-    }
+    const rolePenilai = form.targetPenilai.includes('Guru')
+      ? 'pembimbing_lapangan'
+      : 'dosen_pembimbing';
+    const bobot =
+      form.indikator.reduce((sum, i) => sum + Number(i.nilaiMaksimum || 0), 0) ||
+      100;
 
-    if (
-      form.indikator.some(
-        (item) => !item.indikator.trim() || item.nilaiMaksimum <= 0,
-      )
-    ) {
-      alert('Lengkapi indikator dan nilai maksimum dengan benar.');
-      return;
-    }
-
-    const dataForm: FormInstrumen = {
-      ...form,
-      indikator: form.indikator.map((item, index) => ({
-        ...item,
-        nomorUrut: index + 1,
-      })),
-    };
-
-    if (mode === 'tambah') {
-      const dataBaru: Instrumen = {
-        id: Date.now(),
-        ...dataForm,
-      };
-
-      setDataInstrumen((prev) => [...prev, dataBaru]);
-      setCurrentPage(1);
-    } else {
-      setDataInstrumen((prev) =>
-        prev.map((item) =>
-          item.id === selectedId ? { ...item, ...dataForm } : item,
-        ),
+    try {
+      if (mode === 'tambah') {
+        await penilaianService.admin.createInstrumen({
+          jenis_program: 'asistensi_mengajar',
+          nama_aspek: form.nama.trim(),
+          bobot,
+          role_penilai: rolePenilai,
+        });
+        setCurrentPage(1);
+      } else if (selectedId !== null) {
+        await penilaianService.admin.updateInstrumen(selectedId, {
+          nama_aspek: form.nama.trim(),
+          bobot,
+          role_penilai: rolePenilai,
+        });
+      }
+      await loadData();
+      setModalForm(false);
+      setForm(formKosong);
+    } catch (err) {
+      alert(
+        err instanceof ApiError ? err.message : 'Gagal menyimpan instrumen.',
       );
     }
-
-    setModalForm(false);
-    setForm(formKosong);
   };
 
   // HAPUS INSTRUMEN
-  const hapusInstrumen = () => {
+  const hapusInstrumen = async () => {
     if (!hapusTarget) return;
 
-    setDataInstrumen((prev) =>
-      prev.filter((item) => item.id !== hapusTarget.id),
-    );
-
-    setHapusTarget(null);
+    try {
+      await penilaianService.admin.deleteInstrumen(hapusTarget.id);
+      await loadData();
+      setHapusTarget(null);
+    } catch (err) {
+      alert(
+        err instanceof ApiError ? err.message : 'Gagal menghapus instrumen.',
+      );
+    }
   };
 
   const inputClass =
@@ -312,7 +270,7 @@ export default function InstrumenPenilaian() {
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* JUDUL HALAMAN */}
         <div className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -356,7 +314,7 @@ export default function InstrumenPenilaian() {
               <button
                 type="button"
                 onClick={bukaModalTambah}
-                className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-3.5 text-[10px] font-semibold text-white transition hover:bg-[#2856D9]"
+                className="items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2856D9] inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
               >
                 <Plus size={14} />
                 Tambah Data
@@ -541,6 +499,10 @@ export default function InstrumenPenilaian() {
             <div className="my-auto w-full max-w-[650px] overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
               {/* HEADER MODAL */}
               <div className="flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    {mode === 'tambah' ? <Plus size={17} /> : <Pencil size={17} />}
+                  </div>
                 <div>
                   <h2 className="text-[14px] font-bold text-[#172943]">
                     {mode === 'tambah'
@@ -550,6 +512,7 @@ export default function InstrumenPenilaian() {
                   <p className="mt-1 text-[10px] text-[#71819B]">
                     Lengkapi informasi instrumen dan data indikator penilaian.
                   </p>
+                </div>
                 </div>
 
                 <button
@@ -763,7 +726,7 @@ export default function InstrumenPenilaian() {
                               title="Hapus indikator"
                               className="mx-auto flex h-7 w-7 items-center justify-center rounded-md text-[#E05252] transition hover:bg-[#FFF1F1]"
                             >
-                              <Trash size={13} />
+                              <Trash2 size={13} />
                             </button>
                           </div>
                         ))
@@ -777,7 +740,7 @@ export default function InstrumenPenilaian() {
                     <button
                       type="button"
                       onClick={tambahIndikator}
-                      className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-md border border-[#B8CCFF] px-3 text-[10px] font-semibold text-[#3569F6] transition hover:bg-[#EEF4FF]"
+                      className="mt-3 inline-flex items-center rounded-md border border-[#B8CCFF] text-[#3569F6] transition hover:bg-[#EEF4FF] h-8 justify-center gap-1.5 whitespace-nowrap px-3 text-[11px] font-semibold"
                     >
                       <Plus size={13} />
                       Tambah Indikator
@@ -799,7 +762,7 @@ export default function InstrumenPenilaian() {
                     type="submit"
                     className={`${tombolModal} bg-[#3569F6] text-white hover:bg-[#2856D9]`}
                   >
-                    <Save size={13} />
+                    <Check size={14} />
                     {mode === 'tambah' ? 'Simpan Data' : 'Simpan Perubahan'}
                   </button>
                 </div>
@@ -809,45 +772,14 @@ export default function InstrumenPenilaian() {
         )}
 
         {/* MODAL KONFIRMASI HAPUS */}
-        {hapusTarget && (
-          <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/45 p-3 sm:p-5">
-            <div className="w-full max-w-[360px] rounded-xl border border-[#DCE5F1] bg-white p-5 shadow-2xl">
-              <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF1F1] text-[#E05252]">
-                <Trash2 size={18} />
-              </div>
-
-              <h2 className="text-center text-[14px] font-bold text-[#172943]">
-                Hapus Instrumen?
-              </h2>
-
-              <p className="mt-2 text-center text-[11px] leading-relaxed text-[#71819B]">
-                Apakah kamu yakin ingin menghapus instrumen{' '}
-                <span className="font-semibold text-[#52627A]">
-                  {hapusTarget.nama}
-                </span>
-                ?
-              </p>
-
-              <div className="mt-5 flex justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setHapusTarget(null)}
-                  className={`${tombolModal} border border-[#DCE4F0] text-[#64748B] hover:bg-[#F7F9FC]`}
-                >
-                  Batal
-                </button>
-
-                <button
-                  type="button"
-                  onClick={hapusInstrumen}
-                  className={`${tombolModal} bg-[#E05252] text-white hover:bg-[#C94040]`}
-                >
-                  Ya, Hapus
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        <DeleteConfirmModal
+          isOpen={Boolean(hapusTarget)}
+          title="Konfirmasi Hapus"
+          description="Apakah Anda yakin ingin menghapus data ini?"
+          confirmLabel="Ya, Hapus"
+          onClose={() => setHapusTarget(null)}
+          onConfirm={hapusInstrumen}
+        />
       </div>
     </div>
   );

@@ -1,20 +1,6 @@
-import { useMemo, useState, type FormEvent } from 'react';
-import {
-  Search,
-  RefreshCw,
-  Plus,
-  Download,
-  Pencil,
-  Trash2,
-  Eye,
-  X,
-  Check,
-  Info,
-  ChevronLeft,
-  ChevronRight,
-  Users,
-  GraduationCap,
-} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Search, RefreshCw, Plus, Download, Pencil, Trash2, Eye, X, Check, Info, ChevronLeft, ChevronRight, Users, GraduationCap } from 'lucide-react';
+import { ApiError, tempatService, userService } from '../../../../services';
 
 type Mahasiswa = {
   nama: string;
@@ -33,274 +19,6 @@ type Mentor = {
   golongan: string;
   mahasiswa: Mahasiswa[];
 };
-
-const initialData: Mentor[] = [
-  {
-    id: 1,
-    tempatMagang: 'PT Telkom Indonesia',
-    nama: 'Ir. Putu Agus Semarabawa, M.Kom.',
-    email: 'agus.semarabawa@telkom.co.id',
-    alamat: 'Jl. Japati No. 1, Bandung',
-    noHp: '081234567812',
-    jabatan: 'Senior Software Engineer',
-    golongan: 'IV/a',
-    mahasiswa: [
-      {
-        nama: 'Amelia Rizky Yuniar',
-        fakultas: 'Fakultas Teknik dan Kejuruan',
-        prodi: 'Sistem Informasi',
-      },
-      {
-        nama: 'Mochammad Syahrul Kurniawan',
-        fakultas: 'Fakultas Teknik dan Kejuruan',
-        prodi: 'Manajemen Informatika',
-      },
-    ],
-  },
-  {
-    id: 2,
-    tempatMagang: 'Bank BPD Bali Kantor Pusat',
-    nama: 'Ni Made Rai Sukmadewi, S.T., M.T.',
-    email: 'rai.sukma@bpdbali.id',
-    alamat: 'Jl. Renon No. 8, Denpasar',
-    noHp: '081987654321',
-    jabatan: 'Kepala Divisi IT & Digital',
-    golongan: 'Senior Specialist',
-    mahasiswa: [
-      {
-        nama: 'Berliana Putri',
-        fakultas: 'Fakultas Teknik dan Kejuruan',
-        prodi: 'Sistem Informasi',
-      },
-      {
-        nama: 'Jivy Febrina Athalita',
-        fakultas: 'Fakultas Teknik dan Kejuruan',
-        prodi: 'Sistem Informasi',
-      },
-      {
-        nama: 'Amelia Rizky Yuniar',
-        fakultas: 'Fakultas Teknik dan Kejuruan',
-        prodi: 'Sistem Informasi',
-      },
-      {
-        nama: 'Syarifatus Suroyya',
-        fakultas: 'Fakultas Teknik dan Kejuruan',
-        prodi: 'Manajemen Informatika',
-      },
-      {
-        nama: 'Anggun Priliyan Trihapsari',
-        fakultas: 'Fakultas Ekonomi',
-        prodi: 'Akuntansi',
-      },
-      {
-        nama: 'Amanda Claudia Ayuning',
-        fakultas: 'Fakultas Teknik dan Kejuruan',
-        prodi: 'Pendidikan Teknik Informatika',
-      },
-    ],
-  },
-  {
-    id: 3,
-    tempatMagang: 'Dinas Kominfo Provinsi Bali',
-    nama: 'Gede Bayu Permana, S.Kom.',
-    email: 'bayu.permana@baliprov.go.id',
-    alamat: 'Jl. D.I. Panjaitan No. 7, Denpasar',
-    noHp: '082145678901',
-    jabatan: 'Pranata Komputer Ahli Muda',
-    golongan: 'III/c',
-    mahasiswa: [
-      {
-        nama: 'Isyana Ariprabha',
-        fakultas: 'Fakultas Bahasa dan Seni',
-        prodi: 'Pendidikan Bahasa Inggris',
-      },
-      {
-        nama: 'Billie Eilish',
-        fakultas: 'Fakultas Teknik dan Kejuruan',
-        prodi: 'Sistem Informasi',
-      },
-      {
-        nama: 'Niki Zefanya',
-        fakultas: 'Fakultas Ekonomi',
-        prodi: 'Manajemen',
-      },
-    ],
-  },
-  {
-    id: 4,
-    tempatMagang: 'PT Integra Teknologi Mandiri',
-    nama: 'I Komang Wahyu Suputra, M.Cs.',
-    email: 'wahyu.suputra@integra.co.id',
-    alamat: 'Jl. Gatot Subroto Timur No. 120, Denpasar',
-    noHp: '085239123456',
-    jabatan: 'Lead UI/UX Designer',
-    golongan: '-',
-    mahasiswa: [
-      {
-        nama: 'Kylie Jenner',
-        fakultas: 'Fakultas Teknik dan Kejuruan',
-        prodi: 'Sistem Informasi',
-      },
-      {
-        nama: 'Kendall Jenner',
-        fakultas: 'Fakultas Teknik dan Kejuruan',
-        prodi: 'Pendidikan Teknik Informatika',
-      },
-    ],
-  },
-  {
-    id: 5,
-    tempatMagang: 'Kantor Bappeda Kab. Buleleng',
-    nama: 'Dewa Ketut Ariyasa, S.T., M.Si.',
-    email: 'ariyasa.bappeda@bulelengkab.go.id',
-    alamat: 'Jl. Pahlawan No. 1, Singaraja',
-    noHp: '087861234567',
-    jabatan: 'Kasubag Perencanaan & Evaluasi',
-    golongan: 'IV/b',
-    mahasiswa: [
-      {
-        nama: 'Siti Gigi Hadid',
-        fakultas: 'Fakultas Ekonomi',
-        prodi: 'Akuntansi',
-      },
-      {
-        nama: 'Zaenab Bella Hadid',
-        fakultas: 'Fakultas Ekonomi',
-        prodi: 'Manajemen',
-      },
-      {
-        nama: 'Raden Zayn Malik',
-        fakultas: 'Fakultas Teknik dan Kejuruan',
-        prodi: 'Sistem Informasi',
-      },
-    ],
-  },
-  {
-    id: 6,
-    tempatMagang: 'RSUD Kabupaten Buleleng',
-    nama: 'dr. Luh Putu Saraswati, M.Biomed.',
-    email: 'saraswati.rsud@bulelengkab.go.id',
-    alamat: 'Jl. Ngurah Rai No. 30, Singaraja',
-    noHp: '081339876543',
-    jabatan: 'Koordinator Diklit & SIMRS',
-    golongan: 'III/d',
-    mahasiswa: [
-      {
-        nama: 'Nadia Omara',
-        fakultas: 'Fakultas Kedokteran',
-        prodi: 'Kedokteran',
-      },
-      {
-        nama: 'Raditya Dika',
-        fakultas: 'Fakultas Teknik dan Kejuruan',
-        prodi: 'Manajemen Informatika',
-      },
-      {
-        nama: 'Windah Basudara',
-        fakultas: 'Fakultas Ilmu Pendidikan',
-        prodi: 'Pendidikan Guru Sekolah Dasar',
-      },
-      {
-        nama: 'Kunto Aji',
-        fakultas: 'Fakultas Bahasa dan Seni',
-        prodi: 'Pendidikan Seni Musik',
-      },
-    ],
-  },
-  {
-    id: 7,
-    tempatMagang: 'PT Bali Media Grafika',
-    nama: 'Anak Agung Ngurah Mahendra, S.Sn.',
-    email: 'ngurah.mahendra@balimedia.com',
-    alamat: 'Jl. Hayam Wuruk No. 54, Denpasar',
-    noHp: '089678123456',
-    jabatan: 'Creative Production Lead',
-    golongan: '-',
-    mahasiswa: [
-      {
-        nama: 'Iqbal Ramadhan',
-        fakultas: 'Fakultas Bahasa dan Seni',
-        prodi: 'Desain Komunikasi Visual',
-      },
-      {
-        nama: 'Jefri Nichole',
-        fakultas: 'Fakultas Bahasa dan Seni',
-        prodi: 'Desain Komunikasi Visual',
-      },
-      {
-        nama: 'Baskara Putra',
-        fakultas: 'Fakultas Bahasa dan Seni',
-        prodi: 'Pendidikan Seni Rupa',
-      },
-    ],
-  },
-  {
-    id: 8,
-    tempatMagang: 'Universitas Pendidikan Ganesha',
-    nama: 'I Made Arya Pratama, S.Kom.',
-    email: 'arya.pratama@undiksha.ac.id',
-    alamat: 'Jl. Udayana No. 11, Singaraja',
-    noHp: '081234567890',
-    jabatan: 'Koordinator Laboratorium',
-    golongan: 'III/b',
-    mahasiswa: [
-      {
-        nama: 'Spongebob Squarepants',
-        fakultas: 'Fakultas Teknik dan Kejuruan',
-        prodi: 'Sistem Informasi',
-      },
-      {
-        nama: 'Dora The Explorer',
-        fakultas: 'Fakultas Ilmu Pendidikan',
-        prodi: 'Pendidikan Guru Sekolah Dasar',
-      },
-    ],
-  },
-  {
-    id: 9,
-    tempatMagang: 'CV Digital Bali',
-    nama: 'Kadek Dwi Pradnyana, S.Kom.',
-    email: 'kadek.pradnyana@digitalbali.id',
-    alamat: 'Jl. Diponegoro No. 21, Denpasar',
-    noHp: '082145678901',
-    jabatan: 'Software Developer',
-    golongan: '-',
-    mahasiswa: [
-      {
-        nama: 'Jokowi Dada',
-        fakultas: 'Fakultas Teknik dan Kejuruan',
-        prodi: 'Sistem Informasi',
-      },
-      {
-        nama: 'Girban Rakabuming',
-        fakultas: 'Fakultas Ekonomi',
-        prodi: 'Manajemen',
-      },
-    ],
-  },
-  {
-    id: 10,
-    tempatMagang: 'PT Teknologi Nusantara',
-    nama: 'Ni Luh Putu Maharani, S.Kom.',
-    email: 'maharani@teknus.id',
-    alamat: 'Jl. Merdeka No. 15, Singaraja',
-    noHp: '085239123456',
-    jabatan: 'IT Project Manager',
-    golongan: 'III/b',
-    mahasiswa: [
-      {
-        nama: 'Embege',
-        fakultas: 'Fakultas Teknik dan Kejuruan',
-        prodi: 'Manajemen Informatika',
-      },
-      {
-        nama: 'Kopdes',
-        fakultas: 'Fakultas Ekonomi',
-        prodi: 'Akuntansi',
-      },
-    ],
-  },
-];
 
 const emptyForm = {
   tempatMagang: '',
@@ -322,7 +40,8 @@ const fieldClass =
   'mt-1.5 h-9 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[11px] text-[#354760] outline-none focus:border-[#3569F6]';
 
 export default function DataMentor() {
-  const [data, setData] = useState<Mentor[]>(initialData);
+  const [data, setData] = useState<Mentor[]>([]);
+  const [tempatList, setTempatList] = useState<Array<{ id: number; nama: string }>>([]);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const pageSize = 7;
@@ -338,6 +57,51 @@ export default function DataMentor() {
     title: string;
     message: string;
   } | null>(null);
+
+  const loadData = useCallback(async (notifyOnDone = false) => {
+    try {
+      const [mentorRes, tempatRes] = await Promise.all([
+        userService.admin.listPembimbingLapangan({ limit: 100 }),
+        tempatService.list({ jenis_program: 'magang', limit: 100 }),
+      ]);
+      const tempatMap = new Map(tempatRes.data.map((t) => [t.id, t]));
+      setTempatList(tempatRes.data.map((t) => ({ id: t.id, nama: t.nama })));
+      setData(
+        mentorRes.data
+          .filter((m) => m.jenis === 'mentor')
+          .map((m) => ({
+            id: m.id,
+            tempatMagang:
+              m.nama_tempat || tempatMap.get(m.id_tempat_program)?.nama || '-',
+            nama: m.nama,
+            email: m.email,
+            alamat: tempatMap.get(m.id_tempat_program)?.alamat || '-',
+            noHp: m.kontak || '-',
+            jabatan: m.jabatan || '-',
+            golongan: '-',
+            mahasiswa: [],
+          })),
+      );
+      if (notifyOnDone) {
+        setNotice({
+          title: 'Sinkronisasi Berhasil',
+          message: 'Daftar mentor disinkronkan dari server.',
+        });
+      }
+    } catch (err) {
+      setNotice({
+        title: 'Gagal memuat data',
+        message:
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal memuat data mentor dari server.',
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadData(false);
+  }, [loadData]);
 
   const filteredData = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -414,70 +178,66 @@ export default function DataMentor() {
     setMahasiswaForm((current) => current.filter((_, i) => i !== index));
   }
 
-  function saveData(event: FormEvent<HTMLFormElement>) {
+  async function saveData(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
-    const validMahasiswa = mahasiswaForm.filter(
-      (mhs) => mhs.nama.trim() && mhs.fakultas.trim() && mhs.prodi.trim(),
+    const matchedTempat = tempatList.find(
+      (t) => t.nama.toLowerCase() === form.tempatMagang.trim().toLowerCase(),
     );
-
-    if (validMahasiswa.length !== mahasiswaForm.length) {
+    const idTempat = matchedTempat?.id || tempatList[0]?.id || 1;
+    try {
+      if (editingId !== null) {
+        await userService.admin.updatePembimbingLapangan(editingId, {
+          jenis: 'mentor',
+          id_tempat_program: idTempat,
+          nama: form.nama.trim(),
+          jabatan: form.jabatan.trim() || undefined,
+          kontak: form.noHp.trim() || undefined,
+        });
+        setNotice({
+          title: 'Data mentor diperbarui',
+          message: 'Informasi mentor berhasil diperbarui.',
+        });
+      } else {
+        await userService.admin.createPembimbingLapangan({
+          username: form.email.trim() || `mentor_${Date.now()}`,
+          email: form.email.trim(),
+          password: 'password123',
+          jenis: 'mentor',
+          id_tempat_program: idTempat,
+          nama: form.nama.trim(),
+          jabatan: form.jabatan.trim() || undefined,
+          kontak: form.noHp.trim() || undefined,
+        });
+        setPage(1);
+        setNotice({
+          title: 'Data mentor ditambahkan',
+          message: 'Data mentor baru berhasil ditambahkan.',
+        });
+      }
+      await loadData(false);
+      setModalOpen(false);
+    } catch (err) {
       setNotice({
-        title: 'Data mahasiswa belum lengkap',
-        message: 'Lengkapi nama, fakultas, dan program studi setiap mahasiswa.',
+        title: 'Gagal menyimpan data',
+        message:
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal menyimpan data mentor.',
       });
-      return;
     }
-
-    const newMentor: Mentor = {
-      id: editingId ?? Date.now(),
-      ...form,
-      mahasiswa: validMahasiswa,
-    };
-
-    if (editingId !== null) {
-      setData((current) =>
-        current.map((item) => (item.id === editingId ? newMentor : item)),
-      );
-
-      setNotice({
-        title: 'Data mentor diperbarui',
-        message: 'Informasi mentor dan daftar mahasiswa berhasil diperbarui.',
-      });
-    } else {
-      setData((current) => [newMentor, ...current]);
-      setPage(1);
-
-      setNotice({
-        title: 'Data mentor ditambahkan',
-        message: 'Data mentor beserta daftar mahasiswa berhasil ditambahkan.',
-      });
-    }
-
-    setModalOpen(false);
   }
 
   function deleteData(item: Mentor) {
-    if (!window.confirm(`Yakin ingin menghapus mentor "${item.nama}"?`)) {
-      return;
-    }
-
-    setData((current) => current.filter((row) => row.id !== item.id));
-
     setNotice({
-      title: 'Data mentor dihapus',
-      message: 'Data mentor telah dihapus dari daftar.',
+      title: 'Hapus belum didukung',
+      message: `Penghapusan mentor "${item.nama}" belum tersedia pada endpoint backend.`,
     });
   }
 
   function syncData() {
     setSearch('');
     setPage(1);
-
-    setNotice({
-      title: 'Sinkronisasi Berhasil',
-      message: 'Daftar mentor diperbarui. Data saat ini masih berupa dummy.',
-    });
+    void loadData(true);
   }
 
   function exportData() {
@@ -577,8 +337,10 @@ export default function DataMentor() {
   );
 
   return (
-    <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+    <div className="px-4 py-6 sm:px-8 sm:py-8">
+      <div className="w-full">
+        <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
+          <div className="w-full">
         <header className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
             Data Mentor
@@ -617,7 +379,7 @@ export default function DataMentor() {
               <button
                 type="button"
                 onClick={openAdd}
-                className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-3 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+                className="items-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-[140px] justify-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
               >
                 <Plus size={14} />
                 Tambah Data Mentor
@@ -773,21 +535,21 @@ export default function DataMentor() {
             </table>
           </div>
 
-          <div className="flex flex-col gap-3 border-t border-[#EDF1F7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[9px] text-[#8A99B0]">
+          <div className="flex flex-col gap-3 border-t border-[#E8EEF7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[10px] text-[#8291A8]">
               Menampilkan{' '}
               {filteredData.length === 0 ? 0 : (safePage - 1) * pageSize + 1}–
               {Math.min(safePage * pageSize, filteredData.length)} dari{' '}
               {filteredData.length} entri
             </p>
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center justify-end gap-1.5">
               <button
                 type="button"
                 disabled={safePage <= 1}
                 onClick={() => setPage((current) => Math.max(1, current - 1))}
                 aria-label="Halaman sebelumnya"
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E1E8F2] text-[#8295B0] disabled:opacity-40"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronLeft size={14} />
               </button>
@@ -798,10 +560,10 @@ export default function DataMentor() {
                     key={number}
                     type="button"
                     onClick={() => setPage(number)}
-                    className={`h-7 min-w-7 rounded-md border px-2 text-[10px] ${
+                    className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${
                       safePage === number
-                        ? 'border-[#3569F6] bg-[#3569F6] font-semibold text-white'
-                        : 'border-[#E1E8F2] text-[#61718A] hover:bg-blue-50'
+                        ? 'bg-[#3569F6] text-white'
+                        : 'border border-[#DCE5F1] text-[#71819B] hover:bg-[#F4F7FC]'
                     }`}
                   >
                     {number}
@@ -816,7 +578,7 @@ export default function DataMentor() {
                   setPage((current) => Math.min(totalPages, current + 1))
                 }
                 aria-label="Halaman berikutnya"
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E1E8F2] text-[#8295B0] disabled:opacity-40"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronRight size={14} />
               </button>
@@ -868,6 +630,10 @@ export default function DataMentor() {
         >
           <div className="max-h-[94vh] w-full max-w-[820px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
             <div className="sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                  {editingId !== null ? <Pencil size={17} /> : <Plus size={17} />}
+                </div>
               <div>
                 <h2 className="text-[14px] font-bold text-[#172943]">
                   {editingId !== null
@@ -877,6 +643,7 @@ export default function DataMentor() {
                 <p className="mt-1 text-[10px] text-[#8291A8]">
                   Lengkapi informasi mentor dan daftar mahasiswa bimbingan.
                 </p>
+              </div>
               </div>
 
               <button
@@ -923,7 +690,7 @@ export default function DataMentor() {
                 <button
                   type="button"
                   onClick={addMahasiswa}
-                  className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-[#B8CCFF] px-3 text-[10px] font-semibold text-[#3569F6] hover:bg-blue-50"
+                  className="inline-flex items-center justify-center rounded-md border border-[#B8CCFF] text-[#3569F6] hover:bg-blue-50 h-8 gap-1.5 whitespace-nowrap px-3 text-[11px] font-semibold"
                 >
                   <Plus size={13} />
                   Tambah Mahasiswa
@@ -1044,9 +811,9 @@ export default function DataMentor() {
 
                   <button
                     type="submit"
-                    className="inline-flex h-[36px] items-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+                    className="inline-flex h-[36px] items-center rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4] justify-center gap-1.5"
                   >
-                    <Check size={13} strokeWidth={2.5} />
+                    <Check size={14} strokeWidth={2.5} />
                     Simpan Data
                   </button>
                 </div>
@@ -1068,6 +835,10 @@ export default function DataMentor() {
         >
           <div className="max-h-[90vh] w-full max-w-[720px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
             <div className="flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                  <Eye size={17} />
+                </div>
               <div>
                 <h2 className="text-[14px] font-bold text-[#172943]">
                   Detail Data Mentor
@@ -1075,6 +846,7 @@ export default function DataMentor() {
                 <p className="mt-1 text-[10px] text-[#8291A8]">
                   Informasi lengkap mentor dan mahasiswa bimbingan.
                 </p>
+              </div>
               </div>
 
               <button
@@ -1198,6 +970,8 @@ export default function DataMentor() {
           </div>
         </div>
       )}
+        </div>
+      </div>
     </div>
   );
 }

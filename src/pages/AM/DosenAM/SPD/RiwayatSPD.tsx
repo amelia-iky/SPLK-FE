@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   Search,
   Download,
@@ -8,6 +8,7 @@ import {
   Info,
   Calendar,
 } from 'lucide-react';
+import { spdService } from '../../../../services';
 
 interface RiwayatSPDRow {
   id: number;
@@ -20,34 +21,54 @@ interface RiwayatSPDRow {
   statusPerihal: 'Aktif' | 'Non-Aktif';
 }
 
-const INITIAL_SPD: RiwayatSPDRow[] = [
-  {
-    id: 1,
-    perihal: 'Pembimbingan 4 Aktivitas Pengembangan dan Implementasi Program Strategis',
-    periode: 'Asistensi Mengajar di Satuan Pendidikan (PIPS / KKN Kependidikan Genap 2025/2026)',
-    kelompok: '89',
-    sekolahTujuan: 'SD NEGERI 2 KAMPUNG BARU',
-    tanggalBerangkat: '3 Desember 2025',
-    nomorSPD: '2073/UN48.15/KU/2025',
-    statusPerihal: 'Non-Aktif',
-  },
-];
-
 export default function RiwayatSPD() {
-  const [spdList] = useState<RiwayatSPDRow[]>(INITIAL_SPD);
+  const [spdList, setSpdList] = useState<RiwayatSPDRow[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [limit, setLimit] = useState<number | 'all'>(10);
   const [currentPage, setCurrentPage] = useState(1);
   const [downloadSuccess, setDownloadSuccess] = useState<string | null>(null);
 
+  useEffect(() => {
+    void (async () => {
+      try {
+        const res = await spdService.list({ limit: 100 });
+        const amSpd = res.data.filter(
+          (s) => s.jenis_program === 'asistensi_mengajar',
+        );
+        const targetSpd = amSpd.length > 0 ? amSpd : res.data;
+        setSpdList(
+          targetSpd.map((s) => ({
+            id: s.id,
+            perihal: s.tujuan || `Supervisi Asistensi Mengajar (${s.nama_dosen})`,
+            periode: 'Asistensi Mengajar Genap 2025/2026',
+            kelompok: s.nama_mahasiswa
+              ? `${s.nama_mahasiswa} (${s.nim_mahasiswa})`
+              : '-',
+            sekolahTujuan: s.tujuan || '-',
+            tanggalBerangkat: s.tanggal_berangkat
+              ? s.tanggal_berangkat.slice(0, 10)
+              : '-',
+            nomorSPD: s.file_url
+              ? s.file_url.replace(/\.pdf$/i, '').toUpperCase()
+              : `SPD-AM-${String(s.id).padStart(3, '0')}`,
+            statusPerihal: s.file_url ? 'Aktif' : 'Non-Aktif',
+          })),
+        );
+      } catch {
+        setSpdList([]);
+      }
+    })();
+  }, []);
+
   const filteredList = useMemo(() => {
+    const q = searchTerm.toLowerCase();
     return spdList.filter(
       (item) =>
-        item.perihal.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.periode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.kelompok.includes(searchTerm) ||
-        item.sekolahTujuan.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.nomorSPD.toLowerCase().includes(searchTerm.toLowerCase())
+        (item.perihal ?? '').toLowerCase().includes(q) ||
+        (item.periode ?? '').toLowerCase().includes(q) ||
+        (item.kelompok ?? '').toLowerCase().includes(q) ||
+        (item.sekolahTujuan ?? '').toLowerCase().includes(q) ||
+        (item.nomorSPD ?? '').toLowerCase().includes(q)
     );
   }, [spdList, searchTerm]);
 
@@ -71,7 +92,7 @@ export default function RiwayatSPD() {
 
   return (
     <div className="min-h-screen bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* JUDUL HALAMAN (Di Luar Card) */}
         <div className="mb-5">
           <div className="flex items-center gap-2">
@@ -224,7 +245,7 @@ export default function RiwayatSPD() {
                           <button
                             type="button"
                             onClick={() => handleDownload(item.nomorSPD)}
-                            className="inline-flex h-7 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-3 text-[10px] font-semibold text-white transition hover:bg-blue-700"
+                            className="inline-flex h-7 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-3 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
                             title="Unduh Berkas SPD"
                           >
                             <Download size={13} />

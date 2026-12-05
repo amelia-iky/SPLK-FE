@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ChevronDown, UserRound, LogOut, ClipboardList } from 'lucide-react';
+import { ChevronDown, UserRound, LogOut } from 'lucide-react';
+import { authService } from '../../services';
 
 interface ProfileDropdownProps {
   name?: string;
@@ -19,7 +20,8 @@ export default function ProfileDropdown({
   const navigate = useNavigate();
   const location = useLocation();
 
-  const userRole = sessionStorage.getItem('user-role');
+  const userRole =
+    localStorage.getItem('user-role') || sessionStorage.getItem('user-role');
   const isPIC =
     userRole === 'pic_magang' ||
     userRole === 'kejur' ||
@@ -57,17 +59,19 @@ export default function ProfileDropdown({
   const handleOpenProfile = () => {
     setOpen(false);
 
+    const currentRole =
+      localStorage.getItem('user-role') || sessionStorage.getItem('user-role');
     const isMasterAdmin =
-      sessionStorage.getItem('user-role') === 'admin' ||
+      currentRole === 'admin' ||
       location.pathname.startsWith('/admin/master-data');
     const isDosenKKN =
-      sessionStorage.getItem('user-role') === 'dosen_kkn' ||
+      currentRole === 'dosen_kkn' ||
       location.pathname.startsWith('/kkn/dosen');
     const isGuruAM =
-      sessionStorage.getItem('user-role') === 'guru_am' ||
+      currentRole === 'guru_am' ||
       location.pathname.startsWith('/am/guru');
     const isDosenAM =
-      sessionStorage.getItem('user-role') === 'dosen_am' ||
+      currentRole === 'dosen_am' ||
       location.pathname.startsWith('/am/dosen');
 
     if (isDosenKKN) {
@@ -85,7 +89,7 @@ export default function ProfileDropdown({
       return;
     }
     const isOperator =
-      sessionStorage.getItem('user-role') === 'operator' ||
+      currentRole === 'operator' ||
       location.pathname.startsWith('/operator') ||
       (!isMasterAdmin &&
         (location.pathname.startsWith('/admin/am') ||
@@ -133,7 +137,7 @@ export default function ProfileDropdown({
   };
 
   // Logout
-  const handleLogout = () => {
+  const handleLogout = async () => {
     setOpen(false);
 
     if (onLogout) {
@@ -141,34 +145,28 @@ export default function ProfileDropdown({
       return;
     }
 
+    const currentRole =
+      localStorage.getItem('user-role') || sessionStorage.getItem('user-role');
     const isDosenRole =
-      sessionStorage.getItem('user-role') === 'dosen' ||
-      sessionStorage.getItem('user-role') === 'dosen_magang' ||
-      sessionStorage.getItem('user-role') === 'dosen_am' ||
-      sessionStorage.getItem('user-role') === 'dosen_kkn' ||
-      sessionStorage.getItem('user-role') === 'guru_am' ||
+      currentRole === 'dosen' ||
+      currentRole === 'dosen_magang' ||
+      currentRole === 'dosen_am' ||
+      currentRole === 'dosen_kkn' ||
+      currentRole === 'guru_am' ||
       location.pathname.startsWith('/kkn/dosen') ||
       location.pathname.startsWith('/am/dosen') ||
       location.pathname.startsWith('/am/guru') ||
       location.pathname.startsWith('/magang/dosen') ||
       location.pathname.startsWith('/dosen');
 
-    sessionStorage.removeItem('user-role');
-    sessionStorage.removeItem('user-email');
-    sessionStorage.removeItem('user-name');
-    sessionStorage.removeItem('dosen-program');
-    sessionStorage.removeItem('admin-program');
-    sessionStorage.removeItem('operator-program');
-    sessionStorage.removeItem('active-program');
-    sessionStorage.removeItem('dosen-profile');
-    sessionStorage.removeItem('dosen-magang-profile');
+    await authService.logout();
 
     if (isDosenRole) {
       navigate('/login');
       return;
     }
 
-    navigate('/');
+    navigate('/login');
   };
 
   return (
@@ -211,23 +209,6 @@ export default function ProfileDropdown({
             <UserRound size={17} />
             Profil Saya
           </button>
-
-          {/* Menu Logbook & Bimbingan Khusus PIC Magang */}
-          {isPIC && (
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setOpen(false);
-                navigate('/magang/pic/logbook-bimbingan');
-              }}
-              className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-slate-700 transition hover:bg-blue-50 hover:text-blue-700"
-            >
-              <ClipboardList size={17} />
-              Logbook & Bimbingan
-            </button>
-          )}
-
 
           <div className="mx-3 border-t border-slate-100" />
 

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   GraduationCap,
   CheckCircle2,
@@ -5,11 +6,41 @@ import {
   Info,
   FileText,
 } from 'lucide-react';
+import { pendaftaranService } from '../../../../services';
 
 export default function PendampingKKN() {
+  const [pembimbingNama, setPembimbingNama] = useState<string | null>(null);
+  const [pembimbingNip, setPembimbingNip] = useState<string>('-');
+  const [pengujiNama, setPengujiNama] = useState<string | null>(null);
+  const [pengujiNip, setPengujiNip] = useState<string>('-');
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const res = await pendaftaranService.list({
+          jenis_program: 'kkn',
+          limit: 10,
+        });
+        const first = res.data[0];
+        if (!first) return;
+        const detail = await pendaftaranService.getById(first.id);
+        if (detail.dosen_pembimbing) {
+          setPembimbingNama(detail.dosen_pembimbing.nama);
+          setPembimbingNip(detail.dosen_pembimbing.nip || '-');
+        }
+        if (detail.dosen_penguji) {
+          setPengujiNama(detail.dosen_penguji.nama);
+          setPengujiNip(detail.dosen_penguji.nip || '-');
+        }
+      } catch {
+        // fallback ke belum ditentukan
+      }
+    })();
+  }, []);
+
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* JUDUL HALAMAN */}
         <div className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -41,7 +72,7 @@ export default function PendampingKKN() {
 
               <span className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[9px] font-semibold text-emerald-600">
                 <CheckCircle2 size={12} />
-                Telah Ditentukan
+                {pembimbingNama ? 'Telah Ditentukan' : 'Belum Ditentukan'}
               </span>
             </div>
 
@@ -53,10 +84,10 @@ export default function PendampingKKN() {
                   </div>
                   <div className="min-w-0">
                     <h3 className="text-[12px] font-bold leading-5 text-[#172943]">
-                      Dr. I Made Agus Wirawan, S.Kom., M.Cs.
+                      {pembimbingNama || 'Dosen Pembimbing Belum Ditentukan'}
                     </h3>
                     <p className="mt-0.5 text-[10px] text-[#71819B]">
-                      NIP. 198203152008121002
+                      NIP. {pembimbingNip}
                     </p>
                   </div>
                 </div>
@@ -65,13 +96,13 @@ export default function PendampingKKN() {
                   <div className="min-w-0 rounded-md border border-[#DCE7F8] bg-white px-3 py-2">
                     <p className="text-[9px] font-medium text-[#8291A8]">No. HP</p>
                     <p className="mt-0.5 break-all text-[10px] font-semibold text-[#273750]">
-                      0889231456789
+                      -
                     </p>
                   </div>
                   <div className="min-w-0 rounded-md border border-[#DCE7F8] bg-white px-3 py-2">
                     <p className="text-[9px] font-medium text-[#8291A8]">Email</p>
                     <p className="mt-0.5 break-all text-[10px] font-semibold text-[#273750]">
-                      agus.wirawan@undiksha.ac.id
+                      -
                     </p>
                   </div>
                 </div>
@@ -107,7 +138,7 @@ export default function PendampingKKN() {
 
               <span className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-[9px] font-semibold text-slate-600">
                 <Clock3 size={11} />
-                Belum Ditentukan
+                {pengujiNama ? 'Telah Ditentukan' : 'Belum Ditentukan'}
               </span>
             </div>
 
@@ -118,11 +149,12 @@ export default function PendampingKKN() {
                 </div>
                 <div className="min-w-0">
                   <h3 className="text-[12px] font-bold text-[#52627A]">
-                    Dosen Penguji Belum Ditugaskan
+                    {pengujiNama || 'Dosen Penguji Belum Ditugaskan'}
                   </h3>
                   <p className="mt-0.5 text-[11px] leading-relaxed text-[#71819B]">
-                    Penugasan dosen penguji akan segera dijadwalkan oleh program
-                    studi.
+                    {pengujiNama
+                      ? `NIP. ${pengujiNip}`
+                      : 'Penugasan dosen penguji akan segera dijadwalkan oleh program studi.'}
                   </p>
                 </div>
               </div>

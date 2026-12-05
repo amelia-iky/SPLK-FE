@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   GraduationCap,
@@ -14,14 +14,20 @@ import {
   Building,
   Mail,
   Phone,
-  MessageSquare,
-  Award,
+  ArrowRight,
+  History,
+  UserRound,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import {
   DEFAULT_DOSEN_KKN_PROFILE,
   type DosenKKNProfile,
 } from '../components/dosenKKNData';
+import {
+  authService,
+  jurnalService,
+  pendaftaranService,
+} from '../../../../services';
 
 export interface DosenKKNActivityItem {
   id: number;
@@ -36,88 +42,85 @@ export interface DosenKKNActivityItem {
   time: string;
 }
 
-const defaultActivitiesKKN: DosenKKNActivityItem[] = [
-  {
-    id: 1,
-    category: 'Jurnal Harian',
-    icon: BookOpen,
-    iconColor: '#3569F6',
-    description: 'Mengunggah Jurnal Harian Pelaksanaan Program Kerja',
-    detailText: 'Pendampingan digitalisasi katalog produk kuliner dan kerajinan warga desa.',
-    actorName: 'Amelia Rizky Yuniar',
-    actorNim: '2215101001',
-    prodi: 'Sistem Informasi (S1)',
-    time: '25 menit yang lalu',
-  },
-  {
-    id: 2,
-    category: 'Blog Kelompok',
-    icon: MessageSquare,
-    iconColor: '#059669',
-    description: 'Mempublikasikan Artikel Blog Dokumentasi Lapangan',
-    detailText: 'Artikel mengenai sosialisasi mitigasi dan sanitasi lingkungan Desa Bakas.',
-    actorName: 'I Made Aditya Pratama',
-    actorNim: '2215101012',
-    prodi: 'Sistem Informasi (S1)',
-    time: '2 jam yang lalu',
-  },
-  {
-    id: 3,
-    category: 'Bukti Kunjungan',
-    icon: Camera,
-    iconColor: '#D97706',
-    description: 'Dosen Mengunggah Dokumentasi Monitoring Lapangan',
-    detailText: 'Evaluasi program pojok literasi di SD Negeri Bakas, Banjarangkan.',
-    actorName: 'Dr. I Gede Wirawan, S.Kom., M.T.',
-    actorNim: '198205142008121002',
-    prodi: 'Dosen Pembimbing KKN',
-    time: 'Kemarin, 15:30 WITA',
-  },
-  {
-    id: 4,
-    category: 'Penilaian',
-    icon: Award,
-    iconColor: '#7C3AED',
-    description: 'Dosen Menyelesaikan Penilaian Laporan Individu',
-    detailText: 'Penilaian laporan individu mahasiswa Amelia Rizky Yuniar (Nilai: 91.8).',
-    actorName: 'Dr. I Gede Wirawan, S.Kom., M.T.',
-    actorNim: '198205142008121002',
-    prodi: 'Dosen Pembimbing KKN',
-    time: '2 hari yang lalu',
-  },
-  {
-    id: 5,
-    category: 'Jurnal Harian',
-    icon: BookOpen,
-    iconColor: '#3569F6',
-    description: 'Pembaruan Logbook Harian Aktivitas Gotong Royong',
-    detailText: 'Kerja bakti pembersihan saluran irigasi pertanian bersama masyarakat desa.',
-    actorName: 'Mahasiswa Dummy 31249',
-    actorNim: '2214101249',
-    prodi: 'Hukum dan Kewarganegaraan (S1)',
-    time: '2 hari yang lalu',
-  },
-];
-
 export default function DashboardDosenKKN() {
   const navigate = useNavigate();
 
-  // 1. Profil Dosen State (membaca dari localStorage/sessionStorage agar tersinkronisasi)
-  const [dosen] = useState<DosenKKNProfile>(() => {
+  const getInitialDosenKKNProfile = (): DosenKKNProfile => {
     try {
       const savedLocal = localStorage.getItem('dosen_kkn_profile');
-      if (savedLocal) return { ...DEFAULT_DOSEN_KKN_PROFILE, ...JSON.parse(savedLocal) };
-    } catch (e) {
-      console.error('Gagal membaca data profil dosen KKN dari localStorage:', e);
+      if (savedLocal) {
+        return { ...DEFAULT_DOSEN_KKN_PROFILE, ...JSON.parse(savedLocal) };
+      }
+    } catch {
+      // abaikan error localStorage
     }
     try {
-      const savedSession = sessionStorage.getItem('dosen-profile');
-      if (savedSession) return { ...DEFAULT_DOSEN_KKN_PROFILE, ...JSON.parse(savedSession) };
-    } catch (e) {
-      console.error('Gagal membaca data profil dosen KKN dari sessionStorage:', e);
+      const savedSession =
+        sessionStorage.getItem('dosen-kkn-profile') ||
+        sessionStorage.getItem('dosen-profile');
+      if (savedSession) {
+        return { ...DEFAULT_DOSEN_KKN_PROFILE, ...JSON.parse(savedSession) };
+      }
+    } catch {
+      // abaikan error sessionStorage
     }
     return DEFAULT_DOSEN_KKN_PROFILE;
-  });
+  };
+
+  const [dosen, setDosen] = useState<DosenKKNProfile>(
+    getInitialDosenKKNProfile,
+  );
+  const [activities, setActivities] = useState<DosenKKNActivityItem[]>([]);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const [me, daftarRes] = await Promise.all([
+          authService.getMe().catch(() => null),
+          pendaftaranService
+            .list({ jenis_program: 'kkn', limit: 20 })
+            .catch(() => null),
+        ]);
+        if (me) {
+          setDosen((prev) => ({
+            ...prev,
+            fullName:
+              prev.fullName && prev.fullName !== '-'
+                ? prev.fullName
+                : me.username,
+            email: prev.email && prev.email !== '-' ? prev.email : me.email,
+          }));
+        }
+        if (daftarRes) {
+          const collected: DosenKKNActivityItem[] = [];
+          await Promise.all(
+            daftarRes.data.slice(0, 5).map(async (item) => {
+              const jurnals = await jurnalService
+                .list(item.id, { limit: 3 })
+                .catch(() => null);
+              jurnals?.data.forEach((j) => {
+                collected.push({
+                  id: j.id,
+                  category: 'Jurnal Harian',
+                  icon: BookOpen,
+                  iconColor: '#3569F6',
+                  description: j.judul,
+                  detailText: j.isi,
+                  actorName: item.nama_mahasiswa,
+                  actorNim: item.nim_mahasiswa,
+                  prodi: 'KKN',
+                  time: j.tanggal.slice(0, 10),
+                });
+              });
+            }),
+          );
+          setActivities(collected.slice(0, 5));
+        }
+      } catch {
+        // tetap tampilkan kosong
+      }
+    })();
+  }, []);
 
   // Info fields untuk kartu biodata dosen
   const infoFields = [
@@ -132,7 +135,7 @@ export default function DashboardDosenKKN() {
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px] space-y-5">
+      <div className="w-full space-y-5">
         {/* ================================================================= */}
         {/* HEADER DASHBOARD                                                 */}
         {/* ================================================================= */}
@@ -141,7 +144,8 @@ export default function DashboardDosenKKN() {
             Dashboard Dosen KKN
           </h1>
           <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
-            Kelola dan pantau seluruh kegiatan bimbingan KKN mahasiswa di desa penempatan dengan mudah.
+            Kelola dan pantau seluruh kegiatan bimbingan KKN mahasiswa di desa
+            penempatan dengan mudah.
           </p>
         </div>
 
@@ -155,18 +159,19 @@ export default function DashboardDosenKKN() {
             </div>
 
             <div>
-              <h2 className="text-sm font-bold text-slate-800">
+              <h2 className="text-sm font-bold text-[#172943]">
                 Biodata Dosen Pembimbing KKN
               </h2>
               <p className="text-xs text-slate-400">
-                Data profil dan identitas akademik dosen pembimbing Kuliah Kerja Nyata.
+                Data profil dan identitas akademik dosen pembimbing Kuliah Kerja
+                Nyata.
               </p>
             </div>
           </div>
 
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-stretch">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
             {/* Foto Profil Dosen */}
-            <div className="flex h-48 w-full shrink-0 items-center justify-center overflow-hidden rounded-lg border border-blue-300 bg-[#E2E8F0] sm:h-auto sm:w-40 md:w-44">
+            <div className="mx-auto flex aspect-square h-40 w-40 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-blue-300 bg-[#E2E8F0] sm:mx-0 md:h-44 md:w-44">
               {dosen.photo ? (
                 <img
                   src={dosen.photo}
@@ -211,11 +216,12 @@ export default function DashboardDosenKKN() {
               <Sparkles className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-800">
+              <h3 className="text-sm font-bold text-[#172943]">
                 Akses Cepat Modul Pembimbingan KKN
               </h3>
               <p className="text-xs text-slate-400">
-                Pintasan cepat untuk mengakses informasi penempatan, logbook, bukti kunjungan, dan penilaian.
+                Pintasan cepat untuk mengakses informasi penempatan, logbook,
+                bukti kunjungan, dan penilaian.
               </p>
             </div>
           </div>
@@ -235,7 +241,7 @@ export default function DashboardDosenKKN() {
               className="group flex cursor-pointer items-center justify-between rounded-xl border border-blue-300 bg-white p-4 transition hover:border-blue-500 hover:bg-blue-50/40 hover:shadow-sm"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-[#3569F6] group-hover:text-white">
                   <MapPin size={17} />
                 </div>
                 <div>
@@ -247,7 +253,10 @@ export default function DashboardDosenKKN() {
                   </p>
                 </div>
               </div>
-              <ChevronRight size={15} className="text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-blue-600" />
+              <ChevronRight
+                size={15}
+                className="text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-blue-600"
+              />
             </div>
 
             {/* Bukti Kunjungan */}
@@ -264,7 +273,7 @@ export default function DashboardDosenKKN() {
               className="group flex cursor-pointer items-center justify-between rounded-xl border border-blue-300 bg-white p-4 transition hover:border-blue-500 hover:bg-blue-50/40 hover:shadow-sm"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-[#3569F6] group-hover:text-white">
                   <Camera size={17} />
                 </div>
                 <div>
@@ -276,7 +285,10 @@ export default function DashboardDosenKKN() {
                   </p>
                 </div>
               </div>
-              <ChevronRight size={15} className="text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-blue-600" />
+              <ChevronRight
+                size={15}
+                className="text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-blue-600"
+              />
             </div>
 
             {/* Blog Kelompok */}
@@ -293,7 +305,7 @@ export default function DashboardDosenKKN() {
               className="group flex cursor-pointer items-center justify-between rounded-xl border border-blue-300 bg-white p-4 transition hover:border-blue-500 hover:bg-blue-50/40 hover:shadow-sm"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-[#3569F6] group-hover:text-white">
                   <BookOpen size={17} />
                 </div>
                 <div>
@@ -305,7 +317,10 @@ export default function DashboardDosenKKN() {
                   </p>
                 </div>
               </div>
-              <ChevronRight size={15} className="text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-blue-600" />
+              <ChevronRight
+                size={15}
+                className="text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-blue-600"
+              />
             </div>
 
             {/* Penilaian KKN */}
@@ -322,7 +337,7 @@ export default function DashboardDosenKKN() {
               className="group flex cursor-pointer items-center justify-between rounded-xl border border-blue-300 bg-white p-4 transition hover:border-blue-500 hover:bg-blue-50/40 hover:shadow-sm"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-[#3569F6] group-hover:text-white">
                   <ClipboardCheck size={17} />
                 </div>
                 <div>
@@ -334,7 +349,10 @@ export default function DashboardDosenKKN() {
                   </p>
                 </div>
               </div>
-              <ChevronRight size={15} className="text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-blue-600" />
+              <ChevronRight
+                size={15}
+                className="text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-blue-600"
+              />
             </div>
           </div>
         </section>
@@ -342,80 +360,83 @@ export default function DashboardDosenKKN() {
         {/* ================================================================= */}
         {/* 3. AKTIVITAS TERBARU MAHASISWA KKN DESA BAKAS (TANPA FILTER)      */}
         {/* ================================================================= */}
-        <section className="rounded-xl border border-blue-300 bg-white p-6 shadow-sm">
-          <div className="mb-5 flex items-start gap-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-              <Clock3 className="h-4 w-4" />
-            </div>
+        <section className="overflow-hidden rounded-xl border border-[#B8CCFF] bg-white">
+          <div className="flex items-center justify-between gap-3 border-b border-[#E1E9F5] px-5 py-4">
             <div>
-              <h3 className="text-sm font-bold text-slate-800">
-                Aktivitas Terbaru Mahasiswa KKN Desa Bakas
-              </h3>
-              <p className="text-xs text-slate-400">
-                Riwayat pembaruan jurnal harian, publikasi blog kegiatan, supervisi dosen, dan progres evaluasi.
+              <h2 className="text-sm font-bold text-[#172943]">
+                Aktivitas Terbaru
+              </h2>
+              <p className="mt-1 text-[11px] text-[#71819B]">
+                Riwayat pembaruan jurnal harian, publikasi blog kegiatan,
+                supervisi dosen, dan progres evaluasi KKN.
               </p>
             </div>
+
+            <button
+              type="button"
+              onClick={() => navigate('/kkn/dosen/bukti-kunjungan')}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-[11px] font-semibold text-[#3569F6] transition hover:bg-[#EEF4FF]"
+            >
+              Lihat semua
+              <ArrowRight size={14} />
+            </button>
           </div>
 
-          <div className="divide-y divide-blue-100">
-            {defaultActivitiesKKN.map((item) => {
-              const Icon = item.icon;
+          {activities.length > 0 ? (
+            <div className="divide-y divide-[#EDF1F7]">
+              {activities.map((item) => {
+                const Icon = item.icon;
 
-              return (
-                <div
-                  key={item.id}
-                  className="flex flex-col gap-3 p-4 transition hover:bg-[#FCFDFF] sm:flex-row sm:items-center sm:justify-between sm:p-5"
-                >
-                  <div className="flex items-start gap-3.5">
-                    <span
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
-                      style={{
-                        backgroundColor: `${item.iconColor}15`,
-                        color: item.iconColor,
-                      }}
-                    >
+                return (
+                  <div
+                    key={item.id}
+                    className="flex items-start gap-3 px-5 py-4 transition hover:bg-[#FAFBFE]"
+                  >
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF4FF] text-[#3569F6]">
                       <Icon size={18} />
                     </span>
 
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-xs font-semibold text-[#172943]">
-                          {item.description}
-                        </p>
-                        <span
-                          className="rounded-full px-2 py-0.5 text-[10px] font-bold"
-                          style={{
-                            backgroundColor: `${item.iconColor}15`,
-                            color: item.iconColor,
-                          }}
-                        >
-                          {item.category}
-                        </span>
-                      </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words text-xs font-semibold text-[#273750]">
+                        {item.description}
+                      </p>
 
-                      <p className="mt-1 text-[11px] text-[#71819B]">
+                      <p className="mt-1 break-words text-[11px] leading-5 text-[#71819B]">
                         {item.detailText}
                       </p>
 
-                      <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-[#71819B]">
-                        <span className="inline-flex items-center gap-1 font-medium text-[#3569F6]">
-                          <User size={12} />
+                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span className="inline-flex items-center gap-1 text-[10px] text-[#91A4BF]">
+                          <UserRound size={12} />
                           {item.actorName} ({item.actorNim})
                         </span>
-                        <span className="text-[#D1D5DB]">•</span>
-                        <span>{item.prodi}</span>
+
+                        <span className="inline-flex items-center gap-1 text-[10px] text-[#91A4BF]">
+                          <Clock3 size={12} />
+                          {item.time}
+                        </span>
                       </div>
                     </div>
                   </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="flex min-h-[220px] flex-col items-center justify-center px-5 py-10 text-center">
+              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F3F6FC] text-[#91A4BF]">
+                <History size={26} />
+              </span>
 
-                  <div className="flex shrink-0 items-center gap-1.5 self-start text-[11px] text-[#71819B] sm:self-center">
-                    <Clock3 size={13} className="text-[#91A4BF]" />
-                    <span>{item.time}</span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+              <p className="mt-4 text-sm font-semibold text-[#34445E]">
+                Belum ada aktivitas
+              </p>
+
+              <p className="mt-1 max-w-sm text-xs leading-5 text-[#91A4BF]">
+                Aktivitas mahasiswa bimbingan KKN akan ditampilkan di sini
+                setelah tercatat dalam sistem.
+              </p>
+            </div>
+          )}
         </section>
       </div>
     </div>

@@ -1,17 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
-import {
-  Search,
-  RefreshCw,
-  Info,
-  Pencil,
-  Trash2,
-  X,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Plus,
-} from 'lucide-react';
+import { Search, RefreshCw, Info, Pencil, Trash2, X, Check, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { ApiError, akademikService, userService } from '../../../../services';
 
 type Mahasiswa = {
   id: number;
@@ -22,81 +12,6 @@ type Mahasiswa = {
   telepon: string;
 };
 
-const initialData: Mahasiswa[] = [
-  {
-    id: 1,
-    nama: 'Amelia Rizky Yuniar',
-    nim: '2115101024',
-    jurusan: 'Teknik Informatika',
-    prodi: 'S1 Pendidikan Teknik Informatika',
-    telepon: '081234567890',
-  },
-  {
-    id: 2,
-    nama: 'Gede Arya Wicaksana',
-    nim: '2115101035',
-    jurusan: 'Teknik Informatika',
-    prodi: 'S1 Sistem Informasi',
-    telepon: '081987654321',
-  },
-  {
-    id: 3,
-    nama: 'Kadek Dwi Pradnyana',
-    nim: '2115101012',
-    jurusan: 'Teknik Informatika',
-    prodi: 'S1 Ilmu Komputer',
-    telepon: '082145678901',
-  },
-  {
-    id: 4,
-    nama: 'Ni Putu Ayu Maharani',
-    nim: '2115051044',
-    jurusan: 'Teknik Elektro',
-    prodi: 'S1 Pendidikan Teknik Elektro',
-    telepon: '085239123456',
-  },
-  {
-    id: 5,
-    nama: 'I Wayan Sudarma Putra',
-    nim: '2115091018',
-    jurusan: 'Manajemen Informatika',
-    prodi: 'D3 Manajemen Informatika',
-    telepon: '087861234567',
-  },
-  {
-    id: 6,
-    nama: 'Made Devi Lestari',
-    nim: '2115011005',
-    jurusan: 'Bahasa Asing',
-    prodi: 'S1 Pendidikan Bahasa Inggris',
-    telepon: '081339876543',
-  },
-  {
-    id: 7,
-    nama: 'Ketut Bagus Dananjaya',
-    nim: '2115101088',
-    jurusan: 'Teknik Informatika',
-    prodi: 'S1 Sistem Informasi',
-    telepon: '089678123456',
-  },
-  {
-    id: 8,
-    nama: 'Luh Putu Dian Anggraeni',
-    nim: '2115041029',
-    jurusan: 'Matematika',
-    prodi: 'S1 Pendidikan Matematika',
-    telepon: '082236789012',
-  },
-  {
-    id: 9,
-    nama: 'I Komang Alit Sanjaya',
-    nim: '2115031051',
-    jurusan: 'Fisika dan Pengajaran IPA',
-    prodi: 'S1 Pendidikan Fisika',
-    telepon: '085338123789',
-  },
-];
-
 const emptyForm = {
   nama: '',
   nim: '',
@@ -105,19 +20,9 @@ const emptyForm = {
   telepon: '',
 };
 
-const prodiOptions = [
-  'S1 Pendidikan Teknik Informatika',
-  'S1 Sistem Informasi',
-  'S1 Ilmu Komputer',
-  'S1 Pendidikan Teknik Elektro',
-  'D3 Manajemen Informatika',
-  'S1 Pendidikan Bahasa Inggris',
-  'S1 Pendidikan Matematika',
-  'S1 Pendidikan Fisika',
-];
-
 export default function DataMahasiswa() {
-  const [data, setData] = useState<Mahasiswa[]>(initialData);
+  const [data, setData] = useState<Mahasiswa[]>([]);
+  const [prodiList, setProdiList] = useState<Array<{ id: number; nama: string }>>([]);
   const [search, setSearch] = useState('');
   const [filterProdi, setFilterProdi] = useState('Semua Prodi');
   const [page, setPage] = useState(1);
@@ -129,6 +34,52 @@ export default function DataMahasiswa() {
     title: string;
     message: string;
   } | null>(null);
+
+  const loadData = useCallback(async (notifyOnDone = false) => {
+    try {
+      const [mhsRes, prodiRes] = await Promise.all([
+        userService.admin.listMahasiswa({ limit: 100 }),
+        akademikService.listProgramStudi(),
+      ]);
+      setProdiList(prodiRes.data.map((p) => ({ id: p.id, nama: p.nama })));
+      setData(
+        mhsRes.data.map((m) => ({
+          id: m.id,
+          nama: m.nama,
+          nim: m.nim,
+          jurusan: m.nama_jurusan || '-',
+          prodi: m.nama_prodi || '-',
+          telepon: m.no_hp || '-',
+        })),
+      );
+      if (notifyOnDone) {
+        setNotice({
+          title: 'Sinkronisasi Berhasil',
+          message: 'Daftar mahasiswa berhasil disinkronkan dari server.',
+        });
+      }
+    } catch (err) {
+      setNotice({
+        title: 'Gagal memuat data',
+        message:
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal memuat data mahasiswa dari server.',
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadData(false);
+  }, [loadData]);
+
+  const prodiOptions = useMemo(() => {
+    const names = new Set<string>(prodiList.map((p) => p.nama));
+    data.forEach((d) => {
+      if (d.prodi && d.prodi !== '-') names.add(d.prodi);
+    });
+    return Array.from(names);
+  }, [prodiList, data]);
 
   const filteredData = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -174,47 +125,64 @@ export default function DataMahasiswa() {
     setFormOpen(true);
   }
 
-  function saveData(event: FormEvent<HTMLFormElement>) {
+  async function saveData(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
-    if (editingId !== null) {
-      setData((current) =>
-        current.map((item) =>
-          item.id === editingId ? { ...item, ...form } : item,
-        ),
-      );
-
+    const matchedProdi = prodiList.find(
+      (p) => p.nama.toLowerCase() === form.prodi.trim().toLowerCase(),
+    );
+    const idProdi = matchedProdi?.id || prodiList[0]?.id || 1;
+    try {
+      if (editingId !== null) {
+        await userService.admin.updateMahasiswa(editingId, {
+          nim: form.nim.trim(),
+          nama: form.nama.trim(),
+          id_prodi: idProdi,
+          angkatan: Number(form.nim.trim().slice(0, 2))
+            ? 2000 + Number(form.nim.trim().slice(0, 2))
+            : new Date().getFullYear(),
+          no_hp: form.telepon.trim() || undefined,
+        });
+        setNotice({
+          title: 'Data mahasiswa berhasil diperbarui',
+          message: 'Perubahan data mahasiswa berhasil disimpan.',
+        });
+      } else {
+        const nimClean = form.nim.trim();
+        await userService.admin.createMahasiswa({
+          username: nimClean,
+          email: `${nimClean}@student.undiksha.ac.id`,
+          password: nimClean || 'password123',
+          nim: nimClean,
+          nama: form.nama.trim(),
+          id_prodi: idProdi,
+          angkatan: Number(nimClean.slice(0, 2))
+            ? 2000 + Number(nimClean.slice(0, 2))
+            : new Date().getFullYear(),
+          no_hp: form.telepon.trim() || undefined,
+        });
+        setPage(1);
+        setNotice({
+          title: 'Data mahasiswa berhasil ditambahkan',
+          message: 'Data mahasiswa baru berhasil disimpan.',
+        });
+      }
+      await loadData(false);
+      setFormOpen(false);
+    } catch (err) {
       setNotice({
-        title: 'Data mahasiswa berhasil diperbarui',
-        message: 'Perubahan data mahasiswa berhasil disimpan.',
-      });
-    } else {
-      setData((current) => [{ id: Date.now(), ...form }, ...current]);
-      setPage(1);
-
-      setNotice({
-        title: 'Data mahasiswa berhasil ditambahkan',
-        message: 'Data mahasiswa baru berhasil disimpan.',
+        title: 'Gagal menyimpan data',
+        message:
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal menyimpan data mahasiswa.',
       });
     }
-
-    setFormOpen(false);
   }
 
   function deleteData(item: Mahasiswa) {
-    if (
-      !window.confirm(`Yakin ingin menghapus data mahasiswa "${item.nama}"?`)
-    ) {
-      return;
-    }
-
-    setData((current) => current.filter((row) => row.id !== item.id));
-
-    setPage(1);
-
     setNotice({
-      title: 'Data mahasiswa berhasil dihapus',
-      message: 'Data telah dihapus dari daftar.',
+      title: 'Hapus belum didukung',
+      message: `Penghapusan mahasiswa "${item.nama}" belum tersedia pada endpoint backend.`,
     });
   }
 
@@ -222,16 +190,12 @@ export default function DataMahasiswa() {
     setSearch('');
     setFilterProdi('Semua Prodi');
     setPage(1);
-
-    setNotice({
-      title: 'Sinkronisasi Berhasil',
-      message: 'Daftar mahasiswa berhasil diperbarui. Data masih berupa dummy.',
-    });
+    void loadData(true);
   }
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         <header className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
             Data Mahasiswa
@@ -270,7 +234,7 @@ export default function DataMahasiswa() {
               <button
                 type="button"
                 onClick={openAdd}
-                className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-3 text-[11px] font-medium text-white transition hover:bg-blue-700"
+                className="items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
               >
                 <Plus size={14} />
                 Tambah Mahasiswa
@@ -491,6 +455,10 @@ export default function DataMahasiswa() {
         >
           <div className="max-h-[94vh] w-full max-w-[700px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
             <div className="sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                  {editingId !== null ? <Pencil size={17} /> : <Plus size={17} />}
+                </div>
               <div>
                 <h2 className="text-[14px] font-bold text-[#172943]">
                   {editingId !== null
@@ -500,6 +468,7 @@ export default function DataMahasiswa() {
                 <p className="mt-1 text-[10px] text-[#8291A8]">
                   Lengkapi informasi data mahasiswa.
                 </p>
+              </div>
               </div>
 
               <button
@@ -621,9 +590,9 @@ export default function DataMahasiswa() {
 
                 <button
                   type="submit"
-                  className="inline-flex h-[36px] items-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+                  className="inline-flex h-[36px] items-center rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4] justify-center gap-1.5"
                 >
-                  <Check size={13} strokeWidth={2.5} />
+                  <Check size={14} strokeWidth={2.5} />
                   Simpan Data
                 </button>
               </div>

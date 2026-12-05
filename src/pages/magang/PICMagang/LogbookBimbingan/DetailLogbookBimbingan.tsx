@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -10,7 +10,8 @@ import {
   Check,
   X,
 } from 'lucide-react';
-import { mahasiswaBimbingan, logBimbingan } from './dataLogbookBimbingan';
+import type { LogBimbingan, MahasiswaBimbingan } from './dataLogbookBimbingan';
+import { ApiError, logbookService, pendaftaranService } from '../../../../services';
 
 function formatTanggal(tanggal: string) {
   const [tahun, bulan, hari] = tanggal.split('-');
@@ -27,12 +28,68 @@ export default function DetailLogbookBimbingan() {
       ? '/magang/dosen'
       : '/magang/pic';
 
+  const [mahasiswa, setMahasiswa] = useState<MahasiswaBimbingan | null>(null);
+  const [data, setData] = useState<LogBimbingan[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [sortAsc, setSortAsc] = useState(true);
   const [notification, setNotification] = useState<string | null>(null);
 
-  const mahasiswa = mahasiswaBimbingan.find((item) => item.nim === nim);
-  const data = nim ? (logBimbingan[nim] ?? []) : [];
+  const loadDetail = useCallback(async (notifyOnDone = false) => {
+    if (!nim) {
+      setIsLoading(false);
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const listRes = await pendaftaranService.list({
+        jenis_program: 'magang',
+        q: nim,
+        limit: 10,
+      });
+      const matched =
+        listRes.data.find((d) => d.nim_mahasiswa === nim) || listRes.data[0];
+      if (!matched) {
+        setMahasiswa(null);
+        setData([]);
+        return;
+      }
+      const [detail, lbRes] = await Promise.all([
+        pendaftaranService.getById(matched.id),
+        logbookService.list(matched.id, { limit: 100 }),
+      ]);
+      setMahasiswa({
+        nama: detail.mahasiswa.nama,
+        nim: detail.mahasiswa.nim,
+        pembimbing: detail.dosen_pembimbing?.nama || '-',
+        tempatMagang: detail.tempat_program?.nama || '-',
+        jurusan: detail.mahasiswa.prodi,
+      });
+      setData(
+        lbRes.data.map((l) => ({
+          id: l.id,
+          tanggal: l.tanggal,
+          judul: l.topik_bimbingan,
+          isi: l.catatan || '-',
+        })),
+      );
+      if (notifyOnDone) {
+        setNotification('Data log bimbingan berhasil dimuat ulang dari server.');
+      }
+    } catch (err) {
+      setNotification(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat logbook bimbingan dari server.',
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, [nim]);
+
+  useEffect(() => {
+    void loadDetail(false);
+  }, [loadDetail]);
 
   const filteredData = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -53,7 +110,7 @@ export default function DetailLogbookBimbingan() {
   function syncData() {
     setSearch('');
     setSortAsc(true);
-    setNotification('Data log bimbingan berhasil dimuat ulang.');
+    void loadDetail(true);
   }
 
   useEffect(() => {
@@ -65,6 +122,16 @@ export default function DetailLogbookBimbingan() {
 
     return () => window.clearTimeout(timer);
   }, [notification]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-full bg-[#F4F7FC] p-6">
+        <div className="rounded-xl border border-[#B8CCFF] bg-white p-8 text-center text-[12px] text-[#71819B]">
+          Memuat data logbook bimbingan...
+        </div>
+      </div>
+    );
+  }
 
   if (!mahasiswa) {
     return (
@@ -86,18 +153,20 @@ export default function DetailLogbookBimbingan() {
   }
 
   return (
-    <div className="min-h-full bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1400px]">
-        {/* Header & Tombol Kembali */}
-        <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-[22px] font-bold text-[#172943]">
-              Detail Logbook & Bimbingan
-            </h1>
-            <p className="mt-2 text-[12px] text-[#71819B]">
-              Riwayat bimbingan dan logbook kegiatan mahasiswa selama pelaksanaan magang.
-            </p>
-          </div>
+    <div className="px-4 py-6 sm:px-8 sm:py-8">
+      <div className="w-full">
+        <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
+          <div className="w-full">
+            {/* Header & Tombol Kembali */}
+            <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
+                  Detail Logbook Bimbingan
+                </h1>
+                <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
+                  Riwayat logbook bimbingan mahasiswa selama pelaksanaan magang.
+                </p>
+              </div>
 
           <button
             type="button"
@@ -143,7 +212,7 @@ export default function DetailLogbookBimbingan() {
           <div className="mb-4 flex items-center gap-2">
             <ClipboardList size={17} className="text-[#3569F6]" />
             <h2 className="text-[13px] font-bold text-[#172943]">
-              Log Bimbingan
+              Logbook Bimbingan
             </h2>
           </div>
 
@@ -288,6 +357,8 @@ export default function DetailLogbookBimbingan() {
           </button>
         </div>
       )}
+        </div>
+      </div>
     </div>
   );
 }

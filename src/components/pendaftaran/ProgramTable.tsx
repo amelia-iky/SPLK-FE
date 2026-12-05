@@ -1,21 +1,36 @@
-import { LogIn } from 'lucide-react';
+import { Eye, LogIn } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 export type Program = {
   id: number;
   nama: string;
   periode: string;
-  status: 'Belum Terdaftar' | 'Sedang Berlangsung' | 'Selesai';
+  status: 'Belum Terdaftar' | 'Sedang Berlangsung' | 'Riwayat';
 };
 
 type Props = {
   programs: Program[];
   onSelect: (nama: string) => void;
   onEnter: (nama: string) => void;
+  onView?: (nama: string) => void;
 };
 
-export default function ProgramTable({ programs, onSelect, onEnter }: Props) {
+export default function ProgramTable({ programs, onSelect, onEnter, onView }: Props) {
   const navigate = useNavigate();
+
+  const programRoutes: Record<string, string> = {
+    magang: '/magang/mahasiswa/dashboard',
+    kkn: '/kkn/mahasiswa/dashboard',
+    'asistensi mengajar': '/am/mahasiswa/dashboard',
+    am: '/am/mahasiswa/dashboard',
+  };
+
+  const programKeys: Record<string, string> = {
+    magang: 'magang',
+    kkn: 'kkn',
+    'asistensi mengajar': 'am',
+    am: 'am',
+  };
 
   const activePrograms = programs.filter(
     (program) => program.status === 'Sedang Berlangsung',
@@ -25,21 +40,6 @@ export default function ProgramTable({ programs, onSelect, onEnter }: Props) {
 
   const handleEnter = (nama: string) => {
     const normalizedName = nama.trim().toLowerCase();
-
-    const programRoutes: Record<string, string> = {
-      magang: '/magang/mahasiswa/dashboard',
-      kkn: '/kkn/mahasiswa/dashboard',
-      'asistensi mengajar': '/am/mahasiswa/dashboard',
-      am: '/am/mahasiswa/dashboard',
-    };
-
-    const programKeys: Record<string, string> = {
-      magang: 'magang',
-      kkn: 'kkn',
-      'asistensi mengajar': 'am',
-      am: 'am',
-    };
-
     const route = programRoutes[normalizedName];
     const activeProgram = programKeys[normalizedName];
 
@@ -58,9 +58,33 @@ export default function ProgramTable({ programs, onSelect, onEnter }: Props) {
       return;
     }
 
+    localStorage.setItem('active-program', activeProgram);
     sessionStorage.setItem('active-program', activeProgram);
+    localStorage.removeItem('program-readonly');
+    sessionStorage.removeItem('program-readonly');
     onEnter(nama);
     navigate(route);
+  };
+
+  const handleView = (nama: string) => {
+    const normalizedName = nama.trim().toLowerCase();
+    const route = programRoutes[normalizedName];
+    const activeProgram = programKeys[normalizedName];
+
+    if (!route || !activeProgram) {
+      alert(`Halaman riwayat untuk program "${nama}" belum tersedia.`);
+      return;
+    }
+
+    localStorage.setItem('active-program', activeProgram);
+    sessionStorage.setItem('active-program', activeProgram);
+    localStorage.setItem('program-readonly', 'true');
+    sessionStorage.setItem('program-readonly', 'true');
+    if (onView) {
+      onView(nama);
+    } else {
+      navigate(route);
+    }
   };
 
   const handleSelect = (nama: string) => {
@@ -103,10 +127,8 @@ export default function ProgramTable({ programs, onSelect, onEnter }: Props) {
             {programs.map((program, index) => {
               const isActive = program.status === 'Sedang Berlangsung';
 
-              const isFinished = program.status === 'Selesai';
-
               const isBlocked =
-                program.status === 'Belum Terdaftar' && hasActiveProgram;
+                program.status !== 'Sedang Berlangsung' && hasActiveProgram;
 
               return (
                 <tr
@@ -130,16 +152,10 @@ export default function ProgramTable({ programs, onSelect, onEnter }: Props) {
                       className={`inline-block rounded-sm px-2 py-1 text-[10px] font-semibold leading-4 sm:px-3 sm:text-xs ${
                         isActive
                           ? 'bg-[#D5F8D9] text-[#087D36]'
-                          : isFinished
-                            ? 'bg-slate-100 text-slate-500'
-                            : 'bg-[#FBDCDC] text-[#B91C1C]'
+                          : 'bg-[#FBDCDC] text-[#B91C1C]'
                       }`}
                     >
-                      {isActive
-                        ? 'Sedang Berlangsung'
-                        : isFinished
-                          ? 'Sudah Terlaksana'
-                          : 'Belum Terdaftar'}
+                      {isActive ? 'Sedang Berlangsung' : 'Riwayat'}
                     </span>
                   </td>
 
@@ -153,8 +169,15 @@ export default function ProgramTable({ programs, onSelect, onEnter }: Props) {
                         <LogIn size={14} />
                         Masuk
                       </button>
-                    ) : isFinished ? (
-                      <span className="text-slate-400">Selesai</span>
+                    ) : program.status === 'Riwayat' ? (
+                      <button
+                        type="button"
+                        onClick={() => handleView(program.nama)}
+                        className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap font-semibold text-black hover:text-blue-600"
+                      >
+                        <Eye size={14} />
+                        Lihat
+                      </button>
                     ) : (
                       <button
                         type="button"

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   Search,
   RefreshCw,
@@ -8,7 +8,11 @@ import {
   ArrowUpDown,
   Check,
   X,
+  Pencil,
+  Trash2,
 } from 'lucide-react';
+import { ApiError, spdService } from '../../../../services';
+import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
 
 type SPDItem = {
   id: number;
@@ -20,8 +24,6 @@ type SPDItem = {
   uraian: string;
 };
 
-const initialData: SPDItem[] = [];
-
 const tahunSemesterOptions = [
   '2026/2027 Ganjil',
   '2025/2026 Genap',
@@ -29,7 +31,7 @@ const tahunSemesterOptions = [
 ];
 
 export default function SPDMagang() {
-  const [data, setData] = useState<SPDItem[]>(initialData);
+  const [data, setData] = useState<SPDItem[]>([]);
   const [tahunSemester, setTahunSemester] = useState('Semua Semester');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
@@ -42,6 +44,57 @@ export default function SPDMagang() {
     key: keyof SPDItem;
     direction: 'asc' | 'desc';
   } | null>(null);
+  const [editingItem, setEditingItem] = useState<SPDItem | null>(null);
+  const [formEdit, setFormEdit] = useState({
+    tahunSemester: tahunSemesterOptions[0],
+    tanggalMulai: '',
+    tanggalSelesai: '',
+    nomorSPD: '',
+    nama: '',
+    nip: '',
+    uraian: '',
+  });
+  const [pendingDeleteAction, setPendingDeleteAction] = useState<(() => void | Promise<void>) | null>(null);
+
+  const fetchSPD = useCallback(async (notifyOnDone = false) => {
+    try {
+      const res = await spdService.list({ limit: 100 });
+      setData(
+        res.data
+          .filter((s) => s.jenis_program === 'magang')
+          .map((s) => ({
+            id: s.id,
+            tahunSemester: s.tanggal_berangkat.slice(0, 4),
+            tanggal:
+              s.tanggal_kembali && s.tanggal_kembali !== s.tanggal_berangkat
+                ? `${s.tanggal_berangkat} s.d. ${s.tanggal_kembali}`
+                : s.tanggal_berangkat,
+            nomorSPD: `SPD/${s.id}/${s.tanggal_berangkat.slice(0, 4)}`,
+            nama: s.nama_dosen,
+            nip: s.nip_dosen,
+            uraian: s.tujuan,
+          })),
+      );
+      if (notifyOnDone) {
+        setNotice({
+          title: 'Sinkronisasi berhasil',
+          message: 'Data SPD Magang berhasil diperbarui dari server.',
+        });
+      }
+    } catch (err) {
+      setNotice({
+        title: 'Gagal memuat SPD',
+        message:
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal memuat data SPD dari server.',
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchSPD(false);
+  }, [fetchSPD]);
 
   useEffect(() => {
     if (!notice) return;
@@ -84,10 +137,7 @@ export default function SPDMagang() {
   function syncData() {
     setSearch('');
     setPage(1);
-    setNotice({
-      title: 'Sinkronisasi berhasil',
-      message: 'Data SPD Magang berhasil diperbarui.',
-    });
+    void fetchSPD(true);
   }
 
   function importData(event: ChangeEvent<HTMLInputElement>) {
@@ -171,8 +221,91 @@ export default function SPDMagang() {
     }));
   }
 
+  function bukaEdit(item: SPDItem) {
+    const [mulai, selesai] = item.tanggal.includes(' s.d. ')
+      ? item.tanggal.split(' s.d. ').map((s) => s.trim())
+      : [item.tanggal, item.tanggal];
+    setEditingItem(item);
+    setFormEdit({
+      tahunSemester: item.tahunSemester || tahunSemesterOptions[0],
+      tanggalMulai: mulai === '-' ? '' : mulai,
+      tanggalSelesai: selesai === '-' ? '' : selesai,
+      nomorSPD: item.nomorSPD,
+      nama: item.nama,
+      nip: item.nip,
+      uraian: item.uraian,
+    });
+  }
+
+  async function simpanEdit(event: FormEvent) {
+    event.preventDefault();
+    if (!editingItem) return;
+    const tanggalStr =
+      formEdit.tanggalMulai && formEdit.tanggalSelesai
+        ? formEdit.tanggalMulai === formEdit.tanggalSelesai
+          ? formEdit.tanggalMulai
+          : `${formEdit.tanggalMulai} s.d. ${formEdit.tanggalSelesai}`
+        : formEdit.tanggalMulai || formEdit.tanggalSelesai || editingItem.tanggal;
+    try {
+      await spdService.update(editingItem.id, {
+        tanggal_berangkat: formEdit.tanggalMulai || undefined,
+        tanggal_kembali: formEdit.tanggalSelesai || undefined,
+        tujuan: formEdit.uraian.trim() || undefined,
+      });
+      setData((current) =>
+        current.map((row) =>
+          row.id === editingItem.id
+            ? {
+                ...row,
+                tahunSemester: formEdit.tahunSemester,
+                tanggal: tanggalStr,
+                nomorSPD: formEdit.nomorSPD.trim() || row.nomorSPD,
+                nama: formEdit.nama.trim() || row.nama,
+                nip: formEdit.nip.trim() || row.nip,
+                uraian: formEdit.uraian.trim() || row.uraian,
+              }
+            : row,
+        ),
+      );
+      setEditingItem(null);
+      setNotice({
+        title: 'Data berhasil diperbarui',
+        message: 'Perubahan data SPD telah disimpan.',
+      });
+    } catch (err) {
+      setNotice({
+        title: 'Gagal memperbarui SPD',
+        message:
+          err instanceof ApiError ? err.message : 'Gagal memperbarui data SPD.',
+      });
+    }
+  }
+
+  function hapusData(item: SPDItem) {
+    setPendingDeleteAction(() => () => executeHapusData(item));
+  }
+
+  async function executeHapusData(item: SPDItem) {
+    try {
+      await spdService.delete(item.id);
+      setData((current) => current.filter((row) => row.id !== item.id));
+      setNotice({
+        title: 'Data berhasil dihapus',
+        message: 'Data SPD telah dihapus.',
+      });
+    } catch (err) {
+      setNotice({
+        title: 'Gagal menghapus SPD',
+        message:
+          err instanceof ApiError ? err.message : 'Gagal menghapus data SPD.',
+      });
+    }
+  }
+
   return (
-    <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
+    <div className="px-4 py-6 sm:px-8 sm:py-8">
+      <div className="w-full">
+        <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
       {notice && (
         <div
           role="status"
@@ -201,7 +334,7 @@ export default function SPDMagang() {
         </div>
       )}
 
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         <div className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
             Surat Perjalanan Dinas Magang
@@ -222,7 +355,7 @@ export default function SPDMagang() {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <label className="inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-md bg-[#3569F6] px-3 text-[11px] font-semibold text-white transition hover:bg-blue-700">
+              <label className="inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-md bg-[#3569F6] px-3 text-[11px] font-semibold text-white transition hover:bg-[#2857E4]">
                 <Upload size={14} />
                 Impor Data SPD
                 <input
@@ -340,8 +473,27 @@ export default function SPDMagang() {
                       <td className="px-3 py-3 text-[10px] text-[#465670]">
                         {item.uraian || '-'}
                       </td>
-                      <td className="px-3 py-3 text-[10px] text-[#8291A8]">
-                        —
+                      <td className="px-3 py-3">
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => bukaEdit(item)}
+                            title="Edit SPD"
+                            aria-label={`Edit SPD ${item.nama}`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF]"
+                          >
+                            <Pencil size={13} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => hapusData(item)}
+                            title="Hapus SPD"
+                            aria-label={`Hapus SPD ${item.nama}`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-red-200 bg-white text-red-500 transition hover:bg-red-50"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -358,20 +510,27 @@ export default function SPDMagang() {
               </tbody>
             </table>
           </div>
-          <div className="flex flex-col gap-3 border-t border-[#EDF1F7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[9px] text-[#8A99B0]">
+          <div className="flex flex-col gap-3 border-t border-[#E8EEF7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[10px] text-[#8291A8]">
               Menampilkan{' '}
-              {filteredData.length === 0 ? 0 : (safePage - 1) * pageSize + 1}–
-              {Math.min(safePage * pageSize, filteredData.length)} dari{' '}
-              {filteredData.length} data SPD
+              <span className="font-semibold text-[#52627A]">
+                {filteredData.length === 0 ? 0 : (safePage - 1) * pageSize + 1}
+                {'–'}
+                {Math.min(safePage * pageSize, filteredData.length)}
+              </span>{' '}
+              dari{' '}
+              <span className="font-semibold text-[#52627A]">
+                {filteredData.length}
+              </span>{' '}
+              data SPD
             </p>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center justify-end gap-1.5">
               <button
                 type="button"
                 disabled={safePage <= 1}
                 onClick={() => setPage((current) => Math.max(1, current - 1))}
                 aria-label="Halaman sebelumnya"
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E1E8F2] text-[#8295B0] disabled:opacity-40"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronLeft size={14} />
               </button>
@@ -381,7 +540,11 @@ export default function SPDMagang() {
                     key={number}
                     type="button"
                     onClick={() => setPage(number)}
-                    className={`h-7 min-w-7 rounded-md border px-2 text-[10px] ${safePage === number ? 'border-[#3569F6] bg-[#3569F6] font-semibold text-white' : 'border-[#E1E8F2] text-[#61718A] hover:bg-blue-50'}`}
+                    className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${
+                      safePage === number
+                        ? 'bg-[#3569F6] text-white'
+                        : 'border border-[#DCE5F1] text-[#71819B] hover:bg-[#F4F7FC]'
+                    }`}
                   >
                     {number}
                   </button>
@@ -394,12 +557,181 @@ export default function SPDMagang() {
                   setPage((current) => Math.min(totalPages, current + 1))
                 }
                 aria-label="Halaman berikutnya"
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E1E8F2] text-[#8295B0] disabled:opacity-40"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronRight size={14} />
               </button>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* MODAL EDIT SPD */}
+      {editingItem && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setEditingItem(null);
+          }}
+        >
+          <form
+            onSubmit={simpanEdit}
+            className="w-full max-w-lg rounded-xl border border-[#DCE5F1] bg-white shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                  <Pencil size={16} />
+                </div>
+                <h2 className="text-[14px] font-bold text-[#172943]">
+                  Edit Data SPD
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingItem(null)}
+                aria-label="Tutup modal"
+                className="rounded-md p-1 text-[#8291A8] hover:bg-[#F4F7FC] hover:text-[#172943]"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="space-y-3.5 p-5">
+              <div>
+                <label className="mb-1 block text-[11px] font-semibold text-[#52627A]">
+                  Tahun Semester
+                </label>
+                <input
+                  type="text"
+                  value={formEdit.tahunSemester}
+                  onChange={(e) =>
+                    setFormEdit({ ...formEdit, tahunSemester: e.target.value })
+                  }
+                  className="h-9 w-full rounded-md border border-[#DCE5F1] px-3 text-[12px] text-[#172943] outline-none focus:border-[#3569F6]"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1 block text-[11px] font-semibold text-[#52627A]">
+                    Tanggal Mulai
+                  </label>
+                  <input
+                    type="date"
+                    value={formEdit.tanggalMulai}
+                    onChange={(e) =>
+                      setFormEdit({ ...formEdit, tanggalMulai: e.target.value })
+                    }
+                    className="h-9 w-full rounded-md border border-[#DCE5F1] px-3 text-[12px] text-[#172943] outline-none focus:border-[#3569F6]"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-semibold text-[#52627A]">
+                    Tanggal Selesai
+                  </label>
+                  <input
+                    type="date"
+                    value={formEdit.tanggalSelesai}
+                    onChange={(e) =>
+                      setFormEdit({ ...formEdit, tanggalSelesai: e.target.value })
+                    }
+                    className="h-9 w-full rounded-md border border-[#DCE5F1] px-3 text-[12px] text-[#172943] outline-none focus:border-[#3569F6]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-[11px] font-semibold text-[#52627A]">
+                  Nomor SPD
+                </label>
+                <input
+                  type="text"
+                  value={formEdit.nomorSPD}
+                  onChange={(e) =>
+                    setFormEdit({ ...formEdit, nomorSPD: e.target.value })
+                  }
+                  className="h-9 w-full rounded-md border border-[#DCE5F1] px-3 text-[12px] text-[#172943] outline-none focus:border-[#3569F6]"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1 block text-[11px] font-semibold text-[#52627A]">
+                    Nama Dosen
+                  </label>
+                  <input
+                    type="text"
+                    value={formEdit.nama}
+                    onChange={(e) =>
+                      setFormEdit({ ...formEdit, nama: e.target.value })
+                    }
+                    className="h-9 w-full rounded-md border border-[#DCE5F1] px-3 text-[12px] text-[#172943] outline-none focus:border-[#3569F6]"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-semibold text-[#52627A]">
+                    NIP
+                  </label>
+                  <input
+                    type="text"
+                    value={formEdit.nip}
+                    onChange={(e) =>
+                      setFormEdit({ ...formEdit, nip: e.target.value })
+                    }
+                    className="h-9 w-full rounded-md border border-[#DCE5F1] px-3 text-[12px] text-[#172943] outline-none focus:border-[#3569F6]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-[11px] font-semibold text-[#52627A]">
+                  Uraian
+                </label>
+                <textarea
+                  rows={2}
+                  value={formEdit.uraian}
+                  onChange={(e) =>
+                    setFormEdit({ ...formEdit, uraian: e.target.value })
+                  }
+                  className="w-full rounded-md border border-[#DCE5F1] p-3 text-[12px] text-[#172943] outline-none focus:border-[#3569F6]"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 border-t border-[#E8EEF7] px-5 py-3.5">
+              <button
+                type="button"
+                onClick={() => setEditingItem(null)}
+                className="h-9 rounded-md border border-[#DCE5F1] bg-white px-4 text-[11px] font-semibold text-[#52627A] hover:bg-[#F4F7FC]"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white hover:bg-[#2857E4]"
+              >
+                <Check size={14} />
+                Simpan Perubahan
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      <DeleteConfirmModal
+        isOpen={pendingDeleteAction !== null}
+        title="Konfirmasi Hapus"
+        description="Apakah Anda yakin ingin menghapus data ini?"
+        confirmLabel="Hapus"
+        cancelLabel="Batal"
+        onClose={() => setPendingDeleteAction(null)}
+        onConfirm={() => {
+          const action = pendingDeleteAction;
+          setPendingDeleteAction(null);
+          if (action) void action();
+        }}
+      />
         </div>
       </div>
     </div>

@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
-  Search,
-  Upload,
-  PencilLine,
-  Trash2,
-  X,
-  Check,
-} from 'lucide-react';
+  useEffect,
+  useMemo,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from 'react';
+import { Search, Upload, Pencil, Trash2, X, Check } from 'lucide-react';
+import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
 
 type Dosen = {
   id: number;
@@ -72,7 +72,9 @@ export default function SuratTugasDosen() {
       return DATA_AWAL;
     }
   });
-
+  const [pendingDeleteAction, setPendingDeleteAction] = useState<
+    (() => void | Promise<void>) | null
+  >(null);
   const [cari, setCari] = useState('');
   const [dosenEdit, setDosenEdit] = useState<Dosen | null>(null);
 
@@ -114,7 +116,9 @@ export default function SuratTugasDosen() {
     setNomorSurat(item.nomorSurat);
     const parts = item.tanggalSurat.split(/\s*s\.d\.\s*|\s*-\s*|\s*sampai\s*/i);
     setTanggalMulai(parts[0]?.trim() || item.tanggalSurat);
-    setTanggalSelesai(parts[1]?.trim() || parts[0]?.trim() || item.tanggalSurat);
+    setTanggalSelesai(
+      parts[1]?.trim() || parts[0]?.trim() || item.tanggalSurat,
+    );
     setError('');
   };
 
@@ -159,14 +163,22 @@ export default function SuratTugasDosen() {
           const vals = parseLine(line);
           const nipVal = getVal(vals, 'nip', 'nipdosen');
           const namaVal = getVal(vals, 'nama', 'namadosen', 'dosen');
-          const nomorSuratVal =
-            getVal(vals, 'nomorsurat', 'nomorsurattugas', 'nomorspd', 'nospd', 'nomor');
+          const nomorSuratVal = getVal(
+            vals,
+            'nomorsurat',
+            'nomorsurattugas',
+            'nomorspd',
+            'nospd',
+            'nomor',
+          );
           const tanggalVal =
-            getVal(vals, 'tanggal', 'tanggalsurat', 'rentangtanggal', 'tgl') || '2026-07-15';
+            getVal(vals, 'tanggal', 'tanggalsurat', 'rentangtanggal', 'tgl') ||
+            '2026-07-15';
 
           return {
             id: Date.now() + index,
-            nip: nipVal || `198${String(index + 10).padStart(2, '0')}0101201001`,
+            nip:
+              nipVal || `198${String(index + 10).padStart(2, '0')}0101201001`,
             nama: namaVal || `Dosen ${index + 1}`,
             nomorSurat: nomorSuratVal || `12${index + 6}/UN48.16/DT/2026`,
             tanggalSurat: tanggalVal,
@@ -239,12 +251,10 @@ export default function SuratTugasDosen() {
   };
 
   const hapusData = (item: Dosen) => {
-    const konfirmasi = window.confirm(
-      `Apakah kamu yakin ingin menghapus data SPD ${item.nama}?`,
-    );
+    setPendingDeleteAction(() => () => executeHapusData(item));
+  };
 
-    if (!konfirmasi) return;
-
+  const executeHapusData = (item: Dosen) => {
     setDataDosen((old) => old.filter((data) => data.id !== item.id));
     setNotice('Data SPD berhasil dihapus.');
   };
@@ -256,58 +266,66 @@ export default function SuratTugasDosen() {
 
   return (
     <div className="p-0">
-      {/* JUDUL */}
-      <div className="mb-5">
-        <h2 className="text-[15px] font-bold text-[#172943]">
-          SPD dan Surat Tugas Dosen
-        </h2>
+      {/* CARD 1: JUDUL & PENCARIAN */}
+      <div className="mb-5 rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
+        <div className="px-4 pb-3 pt-4 sm:px-5">
+          <h2 className="text-[13px] font-bold text-[#172943]">
+            SPD dan Surat Tugas Dosen
+          </h2>
 
-        <p className="mt-1 text-[11px] text-[#71819B]">
-          Kelola data dosen dan surat tugas dalam periode KKN.
-        </p>
-      </div>
-
-      {/* SEARCH DAN TAMBAH */}
-      <div className="mb-5 flex flex-col gap-3 rounded-[10px] border border-[#B8CCFF] bg-white p-4 shadow-[0_2px_5px_rgba(31,52,80,0.04)] sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full min-w-0 sm:max-w-[520px] sm:flex-1">
-          <Search
-            size={16}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#8EA3C0]"
-          />
-
-          <input
-            type="search"
-            value={cari}
-            onChange={(event) => setCari(event.target.value)}
-            placeholder="Cari NIP, nama dosen, atau nomor surat..."
-            aria-label="Cari surat tugas dosen"
-            className="h-10 w-full rounded-md border border-[#B8CCFF] bg-[#E7F0FC] pl-9 pr-3 text-[12px] text-[#34445E] outline-none placeholder:text-[#91A4BF] focus:border-[#3569F6] focus:ring-2 focus:ring-[#3569F6]/10"
-          />
+          <p className="mt-1 text-[11px] text-[#71819B]">
+            Kelola data dosen dan surat tugas dalam periode KKN.
+          </p>
         </div>
 
-        <label className="inline-flex h-10 cursor-pointer shrink-0 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-3.5 text-[11px] font-semibold text-white transition hover:bg-[#245BD6]">
-          <Upload size={15} />
-          Import Data SPD
-          <input
-            type="file"
-            accept=".csv"
-            onChange={handleImport}
-            className="hidden"
-          />
-        </label>
+        <div className="flex flex-col gap-3 px-4 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <div className="flex h-9 min-w-0 max-w-[520px] flex-1 items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3">
+            <Search size={15} className="shrink-0 text-[#8EA3C0]" />
+
+            <input
+              type="text"
+              value={cari}
+              onChange={(event) => setCari(event.target.value)}
+              placeholder="Cari NIP, nama dosen, atau nomor surat..."
+              aria-label="Cari surat tugas dosen"
+              className="w-full bg-transparent text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF]"
+            />
+          </div>
+
+          <label className="inline-flex h-9 min-w-[140px] cursor-pointer shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4]">
+            <Upload size={14} />
+            Import Data SPD
+            <input
+              type="file"
+              accept=".csv"
+              onChange={handleImport}
+              className="hidden"
+            />
+          </label>
+        </div>
       </div>
 
-      {/* TABEL */}
-      <div className="overflow-hidden rounded-lg border border-[#DCE7F7] bg-white">
+      {/* CARD 2: TABEL DATA SPD */}
+      <div className="overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[850px] border-collapse text-left">
             <thead>
-              <tr className="bg-[#EEF4FF] text-[9px] font-bold uppercase tracking-wide text-[#52627A]">
-                <th className="px-3 py-3">NIP</th>
-                <th className="px-3 py-3">Nama Dosen</th>
-                <th className="px-3 py-3">Nomor Surat Tugas / SPD</th>
-                <th className="px-3 py-3">Rentang Tanggal Pelaksanaan</th>
-                <th className="px-3 py-3 text-center">Aksi</th>
+              <tr className="border-y border-[#DCE7F8] bg-[#F7F9FC]">
+                <th className="px-4 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]">
+                  NIP
+                </th>
+                <th className="px-4 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]">
+                  Nama Dosen
+                </th>
+                <th className="px-4 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]">
+                  Nomor Surat Tugas / SPD
+                </th>
+                <th className="px-4 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]">
+                  Rentang Tanggal Pelaksanaan
+                </th>
+                <th className="px-4 py-3 text-center text-[9px] font-bold uppercase tracking-wide text-[#52627A]">
+                  Aksi
+                </th>
               </tr>
             </thead>
 
@@ -315,34 +333,34 @@ export default function SuratTugasDosen() {
               {dataTampil.map((item) => (
                 <tr
                   key={item.id}
-                  className="border-t border-[#EDF1F7] text-[10px] text-[#34445E] transition hover:bg-[#F8FAFF]"
+                  className="border-b border-[#EDF1F7] last:border-b-0 transition hover:bg-[#FCFDFF]"
                 >
-                  <td className="whitespace-nowrap px-3 py-3.5 font-medium">
+                  <td className="whitespace-nowrap px-4 py-4 text-[10px] text-[#465670]">
                     {item.nip}
                   </td>
 
-                  <td className="px-3 py-3">
-                    <p className="font-semibold text-[#273750]">{item.nama}</p>
+                  <td className="px-4 py-4 text-[10px] font-semibold leading-4 text-[#273750]">
+                    {item.nama}
                   </td>
 
-                  <td className="whitespace-nowrap px-3 py-3.5">
+                  <td className="whitespace-nowrap px-4 py-4 text-[10px] text-[#465670]">
                     {item.nomorSurat}
                   </td>
 
-                  <td className="whitespace-nowrap px-3 py-3.5">
+                  <td className="whitespace-nowrap px-4 py-4 text-[10px] text-[#465670]">
                     {formatTanggal(item.tanggalSurat)}
                   </td>
 
-                  <td className="px-3 py-3">
+                  <td className="px-4 py-3.5">
                     <div className="flex items-center justify-center gap-2">
                       <button
                         type="button"
                         title="Edit data"
                         aria-label={`Edit ${item.nama}`}
                         onClick={() => bukaEdit(item)}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#B8CCFF] text-[#245BD6] transition hover:bg-[#EEF4FF]"
+                        className="flex h-9 w-9 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF]"
                       >
-                        <PencilLine size={14} />
+                        <Pencil size={15} />
                       </button>
 
                       <button
@@ -350,9 +368,9 @@ export default function SuratTugasDosen() {
                         title="Hapus data"
                         aria-label={`Hapus ${item.nama}`}
                         onClick={() => hapusData(item)}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#FFCACA] text-[#D64545] transition hover:bg-[#FFF3F3]"
+                        className="flex h-9 w-9 items-center justify-center rounded-md border border-[#FFB8B8] bg-white text-[#FF3333] transition hover:bg-red-50"
                       >
-                        <Trash2 size={14} />
+                        <Trash2 size={15} />
                       </button>
                     </div>
                   </td>
@@ -363,7 +381,7 @@ export default function SuratTugasDosen() {
                 <tr>
                   <td
                     colSpan={5}
-                    className="px-4 py-12 text-center text-[11px] text-[#8492A8]"
+                    className="px-4 py-12 text-center text-[11px] text-[#91A0B5]"
                   >
                     {cari
                       ? 'Tidak ada data yang sesuai dengan pencarian.'
@@ -375,8 +393,10 @@ export default function SuratTugasDosen() {
           </table>
         </div>
 
-        <div className="border-t border-[#EDF1F7] px-3 py-3 text-[10px] text-[#8492A8]">
-          Menampilkan {dataTampil.length} dari {dataDosen.length} data dosen
+        <div className="flex flex-col gap-3 border-t border-[#E8EEF7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[10px] text-[#8291A8]">
+            Menampilkan {dataTampil.length} dari {dataDosen.length} data dosen
+          </p>
         </div>
       </div>
 
@@ -390,7 +410,7 @@ export default function SuratTugasDosen() {
             <div className="flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4">
               <div className="flex items-center gap-3">
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
-                  <PencilLine size={17} />
+                  <Pencil size={17} />
                 </div>
 
                 <div>
@@ -442,7 +462,8 @@ export default function SuratTugasDosen() {
 
               <div>
                 <label className={labelClass}>
-                  Nomor Surat Tugas / SPD <span className="text-red-500">*</span>
+                  Nomor Surat Tugas / SPD{' '}
+                  <span className="text-red-500">*</span>
                 </label>
                 <input
                   required
@@ -456,11 +477,14 @@ export default function SuratTugasDosen() {
               {/* Rentang Tanggal Pelaksanaan SPD */}
               <div>
                 <label className={labelClass}>
-                  Rentang Tanggal Pelaksanaan SPD <span className="text-red-500">*</span>
+                  Rentang Tanggal Pelaksanaan SPD{' '}
+                  <span className="text-red-500">*</span>
                 </label>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <span className="text-[9px] text-[#8291A8]">Tanggal Mulai</span>
+                    <span className="text-[9px] text-[#8291A8]">
+                      Tanggal Mulai
+                    </span>
                     <input
                       required
                       type="date"
@@ -470,12 +494,16 @@ export default function SuratTugasDosen() {
                     />
                   </div>
                   <div>
-                    <span className="text-[9px] text-[#8291A8]">Tanggal Selesai</span>
+                    <span className="text-[9px] text-[#8291A8]">
+                      Tanggal Selesai
+                    </span>
                     <input
                       required
                       type="date"
                       value={tanggalSelesai}
-                      onChange={(event) => setTanggalSelesai(event.target.value)}
+                      onChange={(event) =>
+                        setTanggalSelesai(event.target.value)
+                      }
                       className={fieldClass}
                     />
                   </div>
@@ -496,7 +524,7 @@ export default function SuratTugasDosen() {
 
               <button
                 type="submit"
-                className="inline-flex h-9 items-center gap-2 rounded-md bg-[#2860E8] px-4 text-[11px] font-semibold text-white transition hover:bg-[#194DBD]"
+                className="inline-flex h-9 items-center rounded-md bg-[#2860E8] px-4 text-[11px] font-semibold text-white transition hover:bg-[#194DBD] justify-center gap-1.5"
               >
                 <Check size={14} />
                 Simpan Perubahan
@@ -515,6 +543,20 @@ export default function SuratTugasDosen() {
           {notice}
         </div>
       )}
+
+      <DeleteConfirmModal
+        isOpen={pendingDeleteAction !== null}
+        title="Konfirmasi Hapus"
+        description="Apakah Anda yakin ingin menghapus data ini?"
+        confirmLabel="Hapus"
+        cancelLabel="Batal"
+        onClose={() => setPendingDeleteAction(null)}
+        onConfirm={() => {
+          const action = pendingDeleteAction;
+          setPendingDeleteAction(null);
+          if (action) void action();
+        }}
+      />
     </div>
   );
 }

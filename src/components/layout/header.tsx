@@ -11,7 +11,9 @@ export default function Header({ onToggleSidebar }: HeaderProps) {
   const { profile } = useProfile();
   const location = useLocation();
 
-  const userRole = sessionStorage.getItem('user-role');
+  const userRole =
+    localStorage.getItem('user-role') || sessionStorage.getItem('user-role');
+  const isMahasiswa = userRole === 'mahasiswa';
   const isDosenKKN =
     userRole === 'dosen_kkn' ||
     location.pathname.startsWith('/kkn/dosen');
@@ -24,6 +26,7 @@ export default function Header({ onToggleSidebar }: HeaderProps) {
   const isAdmin =
     userRole === 'admin' || location.pathname.startsWith('/admin/master-data');
   const isOperator =
+    !isMahasiswa &&
     !isDosenAM &&
     !isGuruAM &&
     !isDosenKKN &&

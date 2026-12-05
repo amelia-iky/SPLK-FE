@@ -11,11 +11,12 @@ import {
   Download,
   Upload,
   Eye,
-  PencilLine,
+  Pencil,
   Trash2,
   X,
   Check,
 } from 'lucide-react';
+import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
 
 type Pemonev = {
   id: number;
@@ -115,7 +116,6 @@ export default function DaftarPemonev({ periodeId }: Props) {
       return DATA_CONTOH;
     }
   });
-
   const [cari, setCari] = useState('');
   const [pemonevDilihat, setPemonevDilihat] = useState<Pemonev | null>(null);
   const [pemonevEdit, setPemonevEdit] = useState<Pemonev | null>(null);
@@ -124,8 +124,10 @@ export default function DaftarPemonev({ periodeId }: Props) {
   const [nama, setNama] = useState('');
   const [email, setEmail] = useState('');
   const [totalLaporan, setTotalLaporan] = useState('0');
-
   const [error, setError] = useState('');
+  const [pendingDeleteAction, setPendingDeleteAction] = useState<
+    (() => void | Promise<void>) | null
+  >(null);
   const [notice, setNotice] = useState('');
 
   useEffect(() => {
@@ -329,8 +331,10 @@ export default function DaftarPemonev({ periodeId }: Props) {
   };
 
   const hapusPemonev = (item: Pemonev) => {
-    if (!window.confirm(`Hapus data Pemonev ${item.nama}?`)) return;
+    setPendingDeleteAction(() => () => executeHapusPemonev(item));
+  };
 
+  const executeHapusPemonev = (item: Pemonev) => {
     setPemonev((old) => old.filter((row) => row.id !== item.id));
     setNotice('Data Pemonev berhasil dihapus.');
   };
@@ -459,7 +463,7 @@ export default function DaftarPemonev({ periodeId }: Props) {
                         onClick={() => bukaEdit(item)}
                         className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#B8CCFF] text-[#245BD6] transition hover:bg-[#EEF4FF]"
                       >
-                        <PencilLine size={14} />
+                        <Pencil size={14} />
                       </button>
 
                       <button
@@ -565,7 +569,7 @@ export default function DaftarPemonev({ periodeId }: Props) {
             <div className="flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4">
               <div className="flex items-center gap-3">
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
-                  <PencilLine size={17} />
+                  <Pencil size={17} />
                 </div>
 
                 <h2 className="text-[14px] font-semibold text-[#263750]">
@@ -645,7 +649,7 @@ export default function DaftarPemonev({ periodeId }: Props) {
 
               <button
                 type="submit"
-                className="inline-flex h-9 items-center gap-2 rounded-md bg-[#2860E8] px-4 text-[11px] font-semibold text-white transition hover:bg-[#194DBD]"
+                className="inline-flex h-9 items-center rounded-md bg-[#2860E8] px-4 text-[11px] font-semibold text-white transition hover:bg-[#194DBD] justify-center gap-1.5"
               >
                 <Check size={14} />
                 Simpan Perubahan
@@ -664,6 +668,20 @@ export default function DaftarPemonev({ periodeId }: Props) {
           {notice}
         </div>
       )}
+
+      <DeleteConfirmModal
+        isOpen={pendingDeleteAction !== null}
+        title="Konfirmasi Hapus"
+        description="Apakah Anda yakin ingin menghapus data ini?"
+        confirmLabel="Hapus"
+        cancelLabel="Batal"
+        onClose={() => setPendingDeleteAction(null)}
+        onConfirm={() => {
+          const action = pendingDeleteAction;
+          setPendingDeleteAction(null);
+          if (action) void action();
+        }}
+      />
     </div>
   );
 }

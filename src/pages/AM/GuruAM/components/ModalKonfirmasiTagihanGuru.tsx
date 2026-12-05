@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, CheckCircle, Clock } from 'lucide-react';
+import { X, CheckCircle, Clock, Check, CircleHelp } from 'lucide-react';
 import type { MahasiswaGuruAM } from './guruAMData';
 
 interface ModalKonfirmasiTagihanGuruProps {
@@ -89,6 +89,10 @@ export default function ModalKonfirmasiTagihanGuru({
       <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl bg-white shadow-xl">
         {/* HEADER MODAL */}
         <div className="flex items-center justify-between border-b border-[#DCE7F8] px-5 py-4">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+              <CircleHelp size={17} />
+            </div>
           <div>
             <h2 className="text-[15px] font-bold text-[#172943]">
               Konfirmasi Tagihan Luaran Sekolah (Guru Pamong)
@@ -96,6 +100,7 @@ export default function ModalKonfirmasiTagihanGuru({
             <p className="mt-1 text-[11px] text-[#71819B]">
               {student.nama} ({student.nim}) — {activityTitle}
             </p>
+          </div>
           </div>
           <button
             type="button"
@@ -222,8 +227,9 @@ export default function ModalKonfirmasiTagihanGuru({
           <button
             type="button"
             onClick={handleSave}
-            className="flex h-9 items-center gap-2 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+            className="flex h-9 items-center rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4] justify-center gap-1.5"
           >
+            <Check size={14} />
             Simpan Konfirmasi
           </button>
         </div>

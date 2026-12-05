@@ -1,13 +1,5 @@
 import { useMemo, useState } from 'react';
-import {
-  Search,
-  CalendarDays,
-  Eye,
-  X,
-  ChevronLeft,
-  ChevronRight,
-  MapPin,
-} from 'lucide-react';
+import { Search, CalendarDays, Eye, X, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
 
 type BuktiKunjunganProps = {
   periodeId?: number;
@@ -80,7 +72,7 @@ export default function BuktiKunjungan({
       {/* HEADER */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-[20px] font-bold text-[#172943]">
+          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
             Bukti Kunjungan Pembimbing
           </h1>
           <p className="mt-1 text-[12px] leading-relaxed text-[#718096]">
@@ -306,6 +298,10 @@ export default function BuktiKunjungan({
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-[#C7D9F5] px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                  <Eye size={17} />
+                </div>
               <div>
                 <h2 className="text-[14px] font-bold text-[#172943]">
                   Bukti Foto Kunjungan
@@ -313,6 +309,7 @@ export default function BuktiKunjungan({
                 <p className="mt-1 text-[10px] text-[#8492A6]">
                   Dokumentasi kunjungan pembimbing
                 </p>
+              </div>
               </div>
 
               <button

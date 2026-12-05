@@ -1,4 +1,10 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
+} from 'react';
 import {
   Search,
   Plus,
@@ -11,70 +17,21 @@ import {
   RefreshCw,
   Info,
 } from 'lucide-react';
+import { ApiError, akademikService, userService } from '../../../services';
+import DeleteConfirmModal from '../../../components/common/DeleteConfirmModal';
 
-export type DosenJenis =
-  | 'Dosen Pembimbing (Dosbing)'
-  | 'Dosen Penguji (Dosji)';
+export type DosenJenis = 'Dosen Pembimbing (Dosbing)' | 'Dosen Penguji (Dosji)';
 
 export type MasterDosenItem = {
   id: number;
+  userId?: number;
+  nip?: string;
+  idProdi?: number;
   nama: string;
   email: string;
   noHp: string;
   jenis: DosenJenis;
 };
-
-const initialDosenData: MasterDosenItem[] = [
-  {
-    id: 1,
-    nama: 'Dr. I Gede Wirawan, S.Kom., M.T.',
-    email: 'wirawan@undiksha.ac.id',
-    noHp: '081238491029',
-    jenis: 'Dosen Pembimbing (Dosbing)',
-  },
-  {
-    id: 2,
-    nama: 'Prof. Dr. I Wayan Santyasa, M.Si.',
-    email: 'wayan.santyasa@undiksha.ac.id',
-    noHp: '081139401294',
-    jenis: 'Dosen Pembimbing (Dosbing)',
-  },
-  {
-    id: 3,
-    nama: 'Dr. Ketut Sutama, S.T., M.Kom.',
-    email: 'ketut.sutama@undiksha.ac.id',
-    noHp: '081999201948',
-    jenis: 'Dosen Penguji (Dosji)',
-  },
-  {
-    id: 4,
-    nama: 'Dr. I Gede Retraya, S.T., M.T.',
-    email: 'retraya@undiksha.ac.id',
-    noHp: '081338719203',
-    jenis: 'Dosen Penguji (Dosji)',
-  },
-  {
-    id: 5,
-    nama: 'Ni Made Sri Mertarsari, M.Pd.',
-    email: 'sri.mertarsari@undiksha.ac.id',
-    noHp: '081747820194',
-    jenis: 'Dosen Pembimbing (Dosbing)',
-  },
-  {
-    id: 6,
-    nama: 'I Made Ardi Pradnyana, S.T., M.T.',
-    email: 'ardi.pradnyana@undiksha.ac.id',
-    noHp: '081936281940',
-    jenis: 'Dosen Penguji (Dosji)',
-  },
-  {
-    id: 7,
-    nama: 'Luh Putu Eka Damayanthi, S.Pd., M.Pd.',
-    email: 'eka.damayanthi@undiksha.ac.id',
-    noHp: '087860912837',
-    jenis: 'Dosen Pembimbing (Dosbing)',
-  },
-];
 
 const emptyDosenForm = {
   nama: '',
@@ -84,7 +41,10 @@ const emptyDosenForm = {
 };
 
 export default function MasterDosen() {
-  const [data, setData] = useState<MasterDosenItem[]>(initialDosenData);
+  const [data, setData] = useState<MasterDosenItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [defaultProdiId, setDefaultProdiId] = useState<number>(1);
   const [search, setSearch] = useState('');
   const [filterJenis, setFilterJenis] = useState<'Semua' | DosenJenis>('Semua');
   const [page, setPage] = useState(1);
@@ -94,13 +54,67 @@ export default function MasterDosen() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState({ ...emptyDosenForm });
-  const [deletingItem, setDeletingItem] = useState<MasterDosenItem | null>(null);
+  const [deletingItem, setDeletingItem] = useState<MasterDosenItem | null>(
+    null,
+  );
   const [notice, setNotice] = useState<string | null>(null);
 
   const showNotice = (msg: string) => {
     setNotice(msg);
     setTimeout(() => setNotice(null), 3000);
   };
+
+  const fetchDosen = useCallback(async (notifyOnDone = false) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const [dosenRes, prodiRes] = await Promise.all([
+        userService.admin.listDosen({ limit: 100 }),
+        akademikService.listProgramStudi(),
+      ]);
+      if (prodiRes.data.length > 0) {
+        setDefaultProdiId(prodiRes.data[0].id);
+      }
+      setData(
+        dosenRes.data.map((d) => {
+          const fullName = [d.gelar_depan, d.nama, d.gelar_belakang]
+            .filter(Boolean)
+            .join(' ');
+          return {
+            id: d.id,
+            userId: d.id_user,
+            nip: d.nip,
+            idProdi: d.id_prodi,
+            nama: fullName || d.nama,
+            email: d.email,
+            noHp: d.nip || '-',
+            jenis: 'Dosen Pembimbing (Dosbing)',
+          };
+        }),
+      );
+      if (notifyOnDone) {
+        showNotice('Data dosen berhasil disegarkan dari server.');
+      }
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat data dosen dari server.',
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) return fetchDosen(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [fetchDosen]);
 
   const filteredData = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -113,8 +127,7 @@ export default function MasterDosen() {
         item.noHp.toLowerCase().includes(keyword) ||
         item.jenis.toLowerCase().includes(keyword);
 
-      const matchJenis =
-        filterJenis === 'Semua' || item.jenis === filterJenis;
+      const matchJenis = filterJenis === 'Semua' || item.jenis === filterJenis;
 
       return matchSearch && matchJenis;
     });
@@ -145,54 +158,89 @@ export default function MasterDosen() {
     setIsModalOpen(true);
   };
 
-  const handleSave = (e: FormEvent) => {
+  const handleSave = async (e: FormEvent) => {
     e.preventDefault();
 
     if (editingId) {
-      setData((prev) =>
-        prev.map((item) =>
-          item.id === editingId ? { ...item, ...formData } : item
-        )
-      );
-      showNotice(`Data dosen ${formData.nama} berhasil diperbarui.`);
+      const currentItem = data.find((d) => d.id === editingId);
+      try {
+        await userService.admin.updateDosen(editingId, {
+          nip: currentItem?.nip || formData.noHp.trim() || String(editingId),
+          nama: formData.nama.trim(),
+          id_prodi: currentItem?.idProdi || defaultProdiId,
+        });
+        await fetchDosen(false);
+        showNotice(`Data dosen ${formData.nama} berhasil diperbarui.`);
+        setIsModalOpen(false);
+      } catch (err) {
+        setError(
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal memperbarui data dosen.',
+        );
+      }
     } else {
-      const newItem: MasterDosenItem = {
-        id: Date.now(),
-        ...formData,
-      };
-      setData((prev) => [newItem, ...prev]);
-      setPage(1);
-      showNotice(`Dosen baru ${formData.nama} berhasil ditambahkan.`);
+      try {
+        const emailClean = formData.email.trim().toLowerCase();
+        const username = emailClean.split('@')[0] || `dosen_${Date.now()}`;
+        await userService.admin.createDosen({
+          username,
+          email: emailClean,
+          password: 'DosenPassword123!',
+          nip: formData.noHp.trim() || String(Date.now()).slice(-10),
+          nama: formData.nama.trim(),
+          id_prodi: defaultProdiId,
+        });
+        await fetchDosen(false);
+        setPage(1);
+        showNotice(`Dosen baru ${formData.nama} berhasil ditambahkan.`);
+        setIsModalOpen(false);
+      } catch (err) {
+        setError(
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal menambahkan data dosen.',
+        );
+      }
     }
-
-    setIsModalOpen(false);
   };
 
-  const handleDelete = () => {
-    if (!deletingItem) return;
-    setData((prev) => prev.filter((item) => item.id !== deletingItem.id));
-    showNotice(`Data dosen ${deletingItem.nama} berhasil dihapus.`);
-    setDeletingItem(null);
+  const handleDelete = async () => {
+    if (!deletingItem || !deletingItem.userId) return;
+
+    try {
+      await userService.admin.toggleStatus(deletingItem.userId, false);
+      await fetchDosen(false);
+      showNotice(`Akun dosen ${deletingItem.nama} berhasil dinonaktifkan.`);
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menonaktifkan akun dosen.',
+      );
+    } finally {
+      setDeletingItem(null);
+    }
   };
 
   const handleRefresh = () => {
-    setData([...initialDosenData]);
     setSearch('');
     setFilterJenis('Semua');
     setPage(1);
-    showNotice('Data dosen berhasil disegarkan.');
+    void fetchDosen(true);
   };
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 font-sans text-[#24334D] sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* HEADER */}
         <header className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
             Master Data Dosen
           </h1>
           <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
-            Kelola master data dosen pembimbing dan dosen penguji Universitas Pendidikan Ganesha.
+            Kelola master data dosen pembimbing dan dosen penguji Universitas
+            Pendidikan Ganesha.
           </p>
         </header>
 
@@ -204,7 +252,9 @@ export default function MasterDosen() {
               INFORMASI
             </p>
             <p className="mt-1 text-[11px] leading-5 text-[#354660]">
-              Data Dosen digunakan untuk penetapan dosen pembimbing (dosbing) dan dosen penguji (dosji) pada program magang, KKN, serta program asistensi mengajar.
+              Data Dosen digunakan untuk penetapan dosen pembimbing (dosbing)
+              dan dosen penguji (dosji) pada program magang, KKN, serta program
+              asistensi mengajar.
             </p>
           </div>
         </div>
@@ -257,7 +307,9 @@ export default function MasterDosen() {
                   className="h-9 rounded-md border border-[#B8CCFF] bg-white px-2.5 py-1 text-[11px] text-[#273750] outline-none focus:border-[#3569F6]"
                 >
                   <option value="Semua">Semua Jenis</option>
-                  <option value="Dosen Pembimbing (Dosbing)">Dosen Pembimbing</option>
+                  <option value="Dosen Pembimbing (Dosbing)">
+                    Dosen Pembimbing
+                  </option>
                   <option value="Dosen Penguji (Dosji)">Dosen Penguji</option>
                 </select>
               </div>
@@ -265,7 +317,7 @@ export default function MasterDosen() {
               <button
                 type="button"
                 onClick={handleOpenAdd}
-                className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-3 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+                className="items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
               >
                 <Plus size={14} />
                 Tambah Dosen
@@ -339,13 +391,32 @@ export default function MasterDosen() {
                 </tr>
               </thead>
               <tbody>
-                {paginatedData.length === 0 ? (
+                {isLoading ? (
                   <tr>
                     <td
                       colSpan={6}
                       className="px-4 py-12 text-center text-[12px] text-[#8A99B0]"
                     >
-                      Tidak ada data dosen yang sesuai dengan pencarian atau filter.
+                      Memuat data dosen...
+                    </td>
+                  </tr>
+                ) : error ? (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="px-4 py-12 text-center text-[12px] text-red-600"
+                    >
+                      {error}
+                    </td>
+                  </tr>
+                ) : paginatedData.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="px-4 py-12 text-center text-[12px] text-[#8A99B0]"
+                    >
+                      Tidak ada data dosen yang sesuai dengan pencarian atau
+                      filter.
                     </td>
                   </tr>
                 ) : (
@@ -385,7 +456,7 @@ export default function MasterDosen() {
                             type="button"
                             onClick={() => handleOpenEdit(item)}
                             title="Edit dosen"
-                            className="flex h-7 w-7 items-center justify-center rounded-md border border-[#B8CCFF] text-[#3569F6] transition hover:bg-blue-50"
+                            className="flex h-7 w-7 items-center justify-center rounded-md border border-blue-200 text-blue-500 transition hover:bg-blue-50"
                           >
                             <Pencil size={12} />
                           </button>
@@ -445,9 +516,14 @@ export default function MasterDosen() {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
             <div className="w-full max-w-lg rounded-xl border border-[#B8CCFF] bg-white p-6 shadow-2xl">
               <div className="mb-4 flex items-center justify-between border-b border-[#EDF1F7] pb-3">
-                <h3 className="text-[14px] font-bold text-[#172943]">
-                  {editingId ? 'Edit Data Dosen' : 'Tambah Dosen Baru'}
-                </h3>
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    {editingId ? <Pencil size={17} /> : <Plus size={17} />}
+                  </div>
+                  <h3 className="text-[14px] font-bold text-[#172943]">
+                    {editingId ? 'Edit Data Dosen' : 'Tambah Dosen Baru'}
+                  </h3>
+                </div>
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
@@ -476,7 +552,8 @@ export default function MasterDosen() {
 
                 <div>
                   <label className="mb-1 block text-[11px] font-semibold text-[#354760]">
-                    Email Resmi (@undiksha.ac.id) <span className="text-red-500">*</span>
+                    Email Resmi (@undiksha.ac.id){' '}
+                    <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="email"
@@ -540,8 +617,9 @@ export default function MasterDosen() {
                   </button>
                   <button
                     type="submit"
-                    className="h-9 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+                    className="inline-flex h-9 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4] items-center justify-center gap-1.5"
                   >
+                    <Check size={14} />
                     {editingId ? 'Simpan Perubahan' : 'Tambah Dosen'}
                   </button>
                 </div>
@@ -551,46 +629,13 @@ export default function MasterDosen() {
         )}
 
         {/* MODAL KONFIRMASI HAPUS */}
-        {deletingItem && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
-            <div className="w-full max-w-md rounded-xl border border-[#B8CCFF] bg-white p-6 shadow-2xl">
-              <div className="mb-4 flex items-center justify-between border-b border-[#EDF1F7] pb-3">
-                <h3 className="text-[14px] font-bold text-[#172943]">
-                  Konfirmasi Hapus
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setDeletingItem(null)}
-                  className="rounded-md p-1 text-[#8295B0] hover:bg-slate-100 hover:text-[#172943]"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-
-              <p className="text-[12px] text-[#52627A]">
-                Apakah Anda yakin ingin menghapus data dosen{' '}
-                <strong className="text-[#172943]">{deletingItem.nama}</strong>? Tindakan ini tidak dapat dibatalkan.
-              </p>
-
-              <div className="mt-5 flex justify-end gap-2 border-t border-[#EDF1F7] pt-4">
-                <button
-                  type="button"
-                  onClick={() => setDeletingItem(null)}
-                  className="h-9 rounded-md border border-[#DCE5F1] px-4 text-[11px] font-medium text-[#52627A] hover:bg-slate-50"
-                >
-                  Batal
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDelete}
-                  className="h-9 rounded-md bg-red-600 px-4 text-[11px] font-semibold text-white transition hover:bg-red-700"
-                >
-                  Hapus
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        <DeleteConfirmModal
+          isOpen={Boolean(deletingItem)}
+          title="Konfirmasi Hapus"
+          description="Apakah Anda yakin ingin menghapus data ini?"
+          onClose={() => setDeletingItem(null)}
+          onConfirm={handleDelete}
+        />
       </div>
     </div>
   );

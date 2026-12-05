@@ -84,7 +84,7 @@ export default function DetailPeriodeAM() {
 
   return (
     <div className="min-h-screen bg-[#F4F7FC] p-4 sm:p-6">
-      <div className="mx-auto max-w-[1400px]">
+      <div className="w-full">
         {/* HEADER DETAIL */}
         <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
@@ -99,7 +99,7 @@ export default function DetailPeriodeAM() {
 
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-[20px] font-bold text-[#263957]">
+                <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943] text-[#263957]">
                   Detail Periode
                 </h1>
 

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   MapPin,
   CheckCircle2,
@@ -13,15 +14,47 @@ import {
   ArrowUpRight,
   School,
 } from 'lucide-react';
+import { pendaftaranService } from '../../../../services';
 
 export default function TempatAM() {
-  const schoolName = 'SMAN 1 Singaraja';
-  const mapsUrl =
-    'https://www.google.com/maps/search/?api=1&query=SMAN+1+Singaraja+Bali';
+  const [schoolName, setSchoolName] = useState('Belum Ditentukan');
+  const [schoolAddress, setSchoolAddress] = useState('-');
+  const [schoolCity, setSchoolCity] = useState('-');
+  const [schoolContact, setSchoolContact] = useState('-');
+  const [kepsekName, setKepsekName] = useState('-');
+  const [confirmed, setConfirmed] = useState(false);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const res = await pendaftaranService.list({
+          jenis_program: 'asistensi_mengajar',
+          limit: 10,
+        });
+        const first = res.data[0];
+        if (!first) return;
+        const detail = await pendaftaranService.getById(first.id);
+        if (detail.tempat_program) {
+          setSchoolName(detail.tempat_program.nama);
+          setSchoolAddress(detail.tempat_program.alamat || '-');
+          setSchoolCity(detail.tempat_program.kota || '-');
+          setConfirmed(true);
+        }
+        if (detail.pembimbing_lapangan) {
+          setKepsekName(detail.pembimbing_lapangan.nama);
+          setSchoolContact(detail.pembimbing_lapangan.kontak || '-');
+        }
+      } catch {
+        // tetap tampilkan default
+      }
+    })();
+  }, []);
+
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(schoolName)}`;
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* JUDUL HALAMAN */}
         <div className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -53,7 +86,7 @@ export default function TempatAM() {
 
             <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#ECFDF3] px-3 py-1.5 text-[10px] font-semibold text-emerald-600">
               <CheckCircle2 size={12} />
-              Penempatan Terkonfirmasi
+              {confirmed ? 'Penempatan Terkonfirmasi' : 'Belum Ditempatkan'}
             </span>
           </div>
 
@@ -69,31 +102,30 @@ export default function TempatAM() {
                 </div>
 
                 <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
-                  <InfoItem label="Nama Sekolah" value="SMAN 1 Singaraja" />
+                  <InfoItem label="Nama Sekolah" value={schoolName} />
 
-                  <InfoItem label="Kecamatan" value="Buleleng" />
+                  <InfoItem label="Wilayah / Kota" value={schoolCity} />
 
                   <InfoItem
-                    label="Jenjang Pendidikan"
-                    value="Sekolah Menengah Atas"
+                    label="Program"
+                    value="Asistensi Mengajar"
                   />
 
                   <InfoItem
-                    label="Nama Kepala Sekolah"
-                    value="I Wayan Suardana, S.Pd"
-                    detail="NIP: 51050987654321"
+                    label="Guru Pamong / Pendamping"
+                    value={kepsekName}
                     icon={<UserRound size={12} />}
                   />
 
                   <InfoItem
                     label="Telepon / No. HP Sekolah"
-                    value="088102456789"
+                    value={schoolContact}
                     icon={<Phone size={12} />}
                   />
 
                   <InfoItem
                     label="Lokasi Penempatan"
-                    value="Singaraja, Bali"
+                    value={schoolCity}
                     icon={<Navigation size={12} />}
                   />
                 </div>
@@ -109,10 +141,7 @@ export default function TempatAM() {
                       className="mt-0.5 shrink-0 text-[#71819B]"
                     />
                     <p className="text-[11px] leading-relaxed text-[#465670]">
-                      Jl.Pramuka No.4, Banjar Jawa, Kec. Buleleng, Kabupaten
-                      Buleleng, Bali 81119. <br />
-                      Silakan verifikasi alamat lengkap melalui Google Maps atau
-                      pihak sekolah.
+                      {schoolAddress}
                     </p>
                   </div>
                 </div>

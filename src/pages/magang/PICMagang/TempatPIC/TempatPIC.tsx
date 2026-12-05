@@ -1,17 +1,7 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import {
-  Search,
-  RefreshCw,
-  Plus,
-  Pencil,
-  Trash2,
-  ChevronLeft,
-  ChevronRight,
-  MapPin,
-  Info,
-  X,
-  Check,
-} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Search, RefreshCw, Plus, Pencil, Trash2, ChevronLeft, ChevronRight, MapPin, Info, X, Check } from 'lucide-react';
+import { ApiError, tempatService } from '../../../../services';
+import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
 
 type JenisTempat = 'Internal' | 'Eksternal';
 
@@ -27,65 +17,6 @@ type TempatMagangItem = {
   jenis: JenisTempat;
 };
 
-const initialData: TempatMagangItem[] = [
-  {
-    id: 1,
-    nama: 'Perusahaan Dummy 806',
-    unit: 'Divisi Hukum dan Penyelesaian Sengketa',
-    program: 'Ilmu Hukum (S1)',
-    kontak: '081522762999',
-    wilayah: 'Denpasar Timur, Kota Denpasar, Bali',
-    alamatTempat: 'Jalan Dummy Perusahaan No 806',
-    lokasi:
-      'Jl. Prof. Moh. Yamin No.17, Sumerta Kelod, Kec. Denpasar Timur, Kota Denpasar, Bali 80239',
-    jenis: 'Eksternal',
-  },
-  {
-    id: 2,
-    nama: 'UPA Teknologi Informasi dan Komunikasi',
-    unit: 'Pengembangan Sistem Informasi',
-    program: 'Sistem Informasi (S1)',
-    kontak: '0362 22570',
-    wilayah: 'Singaraja, Kabupaten Buleleng, Bali',
-    alamatTempat: 'Jl. Udayana No. 11',
-    lokasi: 'Jl. Udayana No.11, Singaraja, Kabupaten Buleleng, Bali',
-    jenis: 'Internal',
-  },
-  {
-    id: 3,
-    nama: 'Dinas Komunikasi dan Informatika',
-    unit: 'Bidang Aplikasi Informatika',
-    program: 'Sistem Informasi (S1)',
-    kontak: '0361 123456',
-    wilayah: 'Denpasar, Bali',
-    alamatTempat: 'Jl. Melati No. 20',
-    lokasi: 'Jl. Melati No. 20, Denpasar, Bali',
-    jenis: 'Eksternal',
-  },
-  {
-    id: 4,
-    nama: 'PT Bali Digital Solution',
-    unit: 'Web Development',
-    program: 'Manajemen Informatika (D3)',
-    kontak: '081234567890',
-    wilayah: 'Denpasar, Bali',
-    alamatTempat: 'Jl. Gatot Subroto Barat',
-    lokasi: 'Jl. Gatot Subroto Barat, Denpasar, Bali',
-    jenis: 'Eksternal',
-  },
-  {
-    id: 5,
-    nama: 'Laboratorium Komputer',
-    unit: 'Unit Praktikum',
-    program: 'Ilmu Komputer (S1)',
-    kontak: '0362 22570',
-    wilayah: 'Singaraja, Kabupaten Buleleng, Bali',
-    alamatTempat: 'Kampus Tengah Undiksha',
-    lokasi: 'Kampus Tengah Undiksha, Singaraja, Bali',
-    jenis: 'Internal',
-  },
-];
-
 const emptyForm: Omit<TempatMagangItem, 'id'> = {
   nama: '',
   unit: '',
@@ -98,7 +29,8 @@ const emptyForm: Omit<TempatMagangItem, 'id'> = {
 };
 
 export default function TempatMagang() {
-  const [data, setData] = useState<TempatMagangItem[]>(initialData);
+  const [data, setData] = useState<TempatMagangItem[]>([]);
+  const [pendingDeleteAction, setPendingDeleteAction] = useState<(() => void | Promise<void>) | null>(null);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [expandedLocations, setExpandedLocations] = useState<number[]>([]);
@@ -108,6 +40,43 @@ export default function TempatMagang() {
   const [notice, setNotice] = useState('');
 
   const pageSize = 10;
+
+  const loadData = useCallback(async (notifyOnDone = false) => {
+    try {
+      const res = await tempatService.list({
+        jenis_program: 'magang',
+        limit: 100,
+      });
+      setData(
+        res.data.map((t) => ({
+          id: t.id,
+          nama: t.nama,
+          unit: t.bidang || '-',
+          program: '-',
+          kontak: t.kontak || '-',
+          wilayah: t.kota || '-',
+          alamatTempat: t.alamat || '-',
+          lokasi: [t.alamat, t.kota].filter(Boolean).join(', ') || '-',
+          jenis: t.nama.toLowerCase().includes('undiksha')
+            ? 'Internal'
+            : 'Eksternal',
+        })),
+      );
+      if (notifyOnDone) {
+        setNotice('Sinkronisasi berhasil. Data tempat magang dimuat dari server.');
+      }
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat data tempat magang.',
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadData(false);
+  }, [loadData]);
 
   useEffect(() => {
     if (!notice) return;
@@ -165,37 +134,63 @@ export default function TempatMagang() {
     setFormOpen(true);
   }
 
-  function saveData(event: FormEvent<HTMLFormElement>) {
+  async function saveData(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (editingId !== null) {
-      setData((current) =>
-        current.map((item) =>
-          item.id === editingId ? { ...item, ...form } : item,
-        ),
+    try {
+      if (editingId !== null) {
+        await tempatService.admin.update(editingId, {
+          nama: form.nama.trim(),
+          jenis_program: 'magang',
+          alamat: form.alamatTempat.trim() || form.lokasi.trim() || '-',
+          kota: form.wilayah.trim() || undefined,
+          bidang: form.unit.trim() || undefined,
+          kontak: form.kontak.trim() || undefined,
+        });
+        setNotice('Data tempat magang berhasil diperbarui.');
+      } else {
+        await tempatService.admin.create({
+          nama: form.nama.trim(),
+          jenis_program: 'magang',
+          alamat: form.alamatTempat.trim() || form.lokasi.trim() || '-',
+          kota: form.wilayah.trim() || undefined,
+          bidang: form.unit.trim() || undefined,
+          kontak: form.kontak.trim() || undefined,
+        });
+        setPage(1);
+        setNotice('Tempat magang berhasil ditambahkan.');
+      }
+      await loadData(false);
+      setFormOpen(false);
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menyimpan data tempat magang.',
       );
-
-      setNotice('Data tempat magang berhasil diperbarui.');
-    } else {
-      setData((current) => [{ id: Date.now(), ...form }, ...current]);
-
-      setPage(1);
-      setNotice('Tempat magang berhasil ditambahkan.');
     }
-
-    setFormOpen(false);
   }
 
-  function deleteData(id: number) {
-    if (window.confirm('Yakin ingin menghapus tempat magang ini?')) {
-      setData((current) => current.filter((item) => item.id !== id));
+  async function deleteData(id: number) {
+    setPendingDeleteAction(() => () => executeDeleteData(id));
+    return;
+  }
 
+  async function executeDeleteData(id: number) {
+    try {
+      await tempatService.admin.delete(id);
+      await loadData(false);
       setExpandedLocations((current) =>
         current.filter((itemId) => itemId !== id),
       );
-
       setPage(1);
       setNotice('Data tempat magang berhasil dihapus.');
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menghapus tempat magang.',
+      );
     }
   }
 
@@ -210,15 +205,17 @@ export default function TempatMagang() {
   function syncData() {
     setSearch('');
     setPage(1);
-    setNotice('Sinkronisasi berhasil. Data tempat magang telah diperbarui.');
+    void loadData(true);
   }
 
   const inputClass =
     'mt-1.5 h-10 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]';
 
   return (
-    <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+    <div className="px-4 py-6 sm:px-8 sm:py-8">
+      <div className="w-full">
+        <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
+          <div className="w-full">
         <div className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
             Tempat Magang
@@ -279,7 +276,7 @@ export default function TempatMagang() {
               <button
                 type="button"
                 onClick={openAdd}
-                className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-3 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+                className="items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
               >
                 <Plus size={14} />
                 Tambah Tempat Magang
@@ -488,21 +485,21 @@ export default function TempatMagang() {
           </div>
 
           {/* PAGINATION */}
-          <div className="flex flex-col gap-3 border-t border-[#EDF1F7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[9px] text-[#8A99B0]">
+          <div className="flex flex-col gap-3 border-t border-[#E8EEF7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[10px] text-[#8291A8]">
               Menampilkan{' '}
               {filteredData.length === 0 ? 0 : (safePage - 1) * pageSize + 1}–
               {Math.min(safePage * pageSize, filteredData.length)} dari{' '}
               {filteredData.length} tempat Magang
             </p>
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center justify-end gap-1.5">
               <button
                 type="button"
                 disabled={safePage <= 1}
                 onClick={() => setPage((current) => Math.max(1, current - 1))}
                 aria-label="Halaman sebelumnya"
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E1E8F2] text-[#8295B0] disabled:opacity-40"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronLeft size={14} />
               </button>
@@ -513,10 +510,10 @@ export default function TempatMagang() {
                     key={number}
                     type="button"
                     onClick={() => setPage(number)}
-                    className={`h-7 min-w-7 rounded-md border px-2 text-[10px] ${
+                    className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${
                       safePage === number
-                        ? 'border-[#3569F6] bg-[#3569F6] font-semibold text-white'
-                        : 'border-[#E1E8F2] text-[#61718A] hover:bg-blue-50'
+                        ? 'bg-[#3569F6] text-white'
+                        : 'border border-[#DCE5F1] text-[#71819B] hover:bg-[#F4F7FC]'
                     }`}
                   >
                     {number}
@@ -531,7 +528,7 @@ export default function TempatMagang() {
                   setPage((current) => Math.min(totalPages, current + 1))
                 }
                 aria-label="Halaman berikutnya"
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E1E8F2] text-[#8295B0] disabled:opacity-40"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronRight size={14} />
               </button>
@@ -553,11 +550,16 @@ export default function TempatMagang() {
           <div className="max-h-[90vh] w-full max-w-[560px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
             <div className="sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-5 py-4">
               <div>
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    {editingId !== null ? <Pencil size={17} /> : <Plus size={17} />}
+                  </div>
                 <h2 className="text-[14px] font-bold text-[#172943]">
                   {editingId !== null
                     ? 'Edit Tempat Magang'
                     : 'Tambah Tempat Magang'}
                 </h2>
+                </div>
 
                 <p className="mt-1 text-[10px] text-[#8291A8]">
                   {editingId !== null
@@ -738,10 +740,10 @@ export default function TempatMagang() {
 
                 <button
                   type="submit"
-                  className="h-9 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white hover:bg-blue-700"
+                  className="inline-flex h-9 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white hover:bg-[#2857E4] items-center justify-center gap-1.5"
                 >
                   <span className="inline-flex items-center gap-1.5">
-                    <Check size={13} strokeWidth={2.5} />
+                    <Check size={14} strokeWidth={2.5} />
                     {editingId !== null ? 'Simpan Perubahan' : 'Simpan Data'}
                   </span>
                 </button>
@@ -750,6 +752,22 @@ export default function TempatMagang() {
           </div>
         </div>
       )}
+
+      <DeleteConfirmModal
+        isOpen={pendingDeleteAction !== null}
+        title="Konfirmasi Hapus"
+        description="Apakah Anda yakin ingin menghapus data ini?"
+        confirmLabel="Hapus"
+        cancelLabel="Batal"
+        onClose={() => setPendingDeleteAction(null)}
+        onConfirm={() => {
+          const action = pendingDeleteAction;
+          setPendingDeleteAction(null);
+          if (action) void action();
+        }}
+      />
+        </div>
+      </div>
     </div>
   );
 }

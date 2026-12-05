@@ -1,4 +1,10 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
+} from 'react';
 import {
   Search,
   Plus,
@@ -11,9 +17,15 @@ import {
   RefreshCw,
   Info,
 } from 'lucide-react';
+import { ApiError, tempatService, userService } from '../../../services';
+import type { TempatProgram } from '../../../types/api';
+import AdminAutocompleteInput from '../../../components/layout/adminmaster/AdminAutocompleteInput';
+import DeleteConfirmModal from '../../../components/common/DeleteConfirmModal';
 
 export type GuruItem = {
   id: number;
+  userId?: number | null;
+  idTempat?: number;
   nama: string;
   email: string;
   noHp: string;
@@ -21,54 +33,6 @@ export type GuruItem = {
   sekolah: string;
   mataPelajaran: string;
 };
-
-const initialGuruData: GuruItem[] = [
-  {
-    id: 1,
-    nama: 'Dra. Ni Ketut Sekarini, M.Pd.',
-    email: 'sekarini.guru@sman1singaraja.sch.id',
-    noHp: '081238901234',
-    jenis: 'Guru Pamong AM',
-    sekolah: 'SMA Negeri 1 Singaraja',
-    mataPelajaran: 'Bahasa Indonesia',
-  },
-  {
-    id: 2,
-    nama: 'I Gede Mahardika, S.Pd., M.Pd.',
-    email: 'mahardika.guru@sman2singaraja.sch.id',
-    noHp: '081339812739',
-    jenis: 'Guru Pamong AM',
-    sekolah: 'SMA Negeri 2 Singaraja',
-    mataPelajaran: 'Matematika',
-  },
-  {
-    id: 3,
-    nama: 'Ni Made Suartini, S.Pd.',
-    email: 'suartini.guru@smkn1singaraja.sch.id',
-    noHp: '081999382910',
-    jenis: 'Guru Pamong AM',
-    sekolah: 'SMK Negeri 1 Singaraja',
-    mataPelajaran: 'Teknik Komputer & Jaringan',
-  },
-  {
-    id: 4,
-    nama: 'Drs. I Wayan Sudarsana',
-    email: 'sudarsana@smpn1singaraja.sch.id',
-    noHp: '085239129038',
-    jenis: 'Guru Pamong AM',
-    sekolah: 'SMP Negeri 1 Singaraja',
-    mataPelajaran: 'Ilmu Pengetahuan Alam (IPA)',
-  },
-  {
-    id: 5,
-    nama: 'Luh Putu Sri Wahyuni, S.Pd.',
-    email: 'sri.wahyuni@sman4singaraja.sch.id',
-    noHp: '087860129384',
-    jenis: 'Guru Pamong AM',
-    sekolah: 'SMA Negeri 4 Singaraja',
-    mataPelajaran: 'Bahasa Inggris',
-  },
-];
 
 const emptyGuruForm = {
   nama: '',
@@ -80,7 +44,10 @@ const emptyGuruForm = {
 };
 
 export default function MasterGuru() {
-  const [data, setData] = useState<GuruItem[]>(initialGuruData);
+  const [data, setData] = useState<GuruItem[]>([]);
+  const [tempatList, setTempatList] = useState<TempatProgram[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const pageSize = 8;
@@ -88,6 +55,7 @@ export default function MasterGuru() {
   // Modal Form
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [selectedTempatId, setSelectedTempatId] = useState<number | null>(null);
   const [formData, setFormData] = useState({ ...emptyGuruForm });
   const [deletingItem, setDeletingItem] = useState<GuruItem | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -96,6 +64,62 @@ export default function MasterGuru() {
     setNotice(msg);
     setTimeout(() => setNotice(null), 3000);
   };
+
+  const fetchGuru = useCallback(async (notifyOnDone = false) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const [pembimbingResult, tempatResult] = await Promise.allSettled([
+        userService.admin.listPembimbingLapangan({ limit: 100 }),
+        tempatService.list({ jenis_program: 'asistensi_mengajar', limit: 100 }),
+      ]);
+      const tempatData =
+        tempatResult.status === 'fulfilled' ? tempatResult.value.data : [];
+      setTempatList(tempatData);
+      if (pembimbingResult.status === 'rejected') {
+        throw pembimbingResult.reason;
+      }
+      const pembimbingRes = pembimbingResult.value;
+      const tempatMap = new Map(tempatData.map((t) => [t.id, t.nama]));
+
+      setData(
+        pembimbingRes.data
+          .filter((p) => p.jenis === 'guru_pamong')
+          .map((p) => ({
+            id: p.id,
+            userId: p.id_user,
+            idTempat: p.id_tempat_program,
+            nama: p.nama,
+            email: p.email || '-',
+            noHp: p.kontak || '-',
+            jenis: 'Guru Pamong AM',
+            sekolah: p.nama_tempat || tempatMap.get(p.id_tempat_program) || '-',
+            mataPelajaran: p.jabatan || '-',
+          })),
+      );
+      if (notifyOnDone) {
+        showNotice('Data guru pamong berhasil disegarkan dari server.');
+      }
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat data guru pamong dari server.',
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) return fetchGuru(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [fetchGuru]);
 
   const filteredData = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -122,12 +146,14 @@ export default function MasterGuru() {
 
   const handleOpenAdd = () => {
     setEditingId(null);
+    setSelectedTempatId(null);
     setFormData({ ...emptyGuruForm });
     setIsModalOpen(true);
   };
 
   const handleOpenEdit = (item: GuruItem) => {
     setEditingId(item.id);
+    setSelectedTempatId(item.idTempat ?? null);
     setFormData({
       nama: item.nama,
       email: item.email,
@@ -139,53 +165,92 @@ export default function MasterGuru() {
     setIsModalOpen(true);
   };
 
-  const handleSave = (e: FormEvent) => {
+  const handleSave = async (e: FormEvent) => {
     e.preventDefault();
 
-    if (editingId) {
-      setData((prev) =>
-        prev.map((item) =>
-          item.id === editingId ? { ...item, ...formData } : item
-        )
-      );
-      showNotice(`Data guru pamong ${formData.nama} berhasil diperbarui.`);
-    } else {
-      const newItem: GuruItem = {
-        id: Date.now(),
-        ...formData,
-      };
-      setData((prev) => [newItem, ...prev]);
-      setPage(1);
-      showNotice(`Guru pamong baru ${formData.nama} berhasil ditambahkan.`);
-    }
+    const sekolahQuery = formData.sekolah.trim().toLowerCase();
+    const matchedTempat =
+      (selectedTempatId
+        ? tempatList.find((t) => t.id === selectedTempatId)
+        : undefined) ||
+      tempatList.find((t) => t.nama.toLowerCase() === sekolahQuery) ||
+      tempatList.find((t) => t.nama.toLowerCase().includes(sekolahQuery)) ||
+      tempatList[0];
 
-    setIsModalOpen(false);
+    try {
+      if (editingId) {
+        const current = data.find((d) => d.id === editingId);
+        await userService.admin.updatePembimbingLapangan(editingId, {
+          jenis: 'guru_pamong',
+          id_tempat_program: matchedTempat?.id || current?.idTempat || 1,
+          nama: formData.nama.trim(),
+          jabatan: formData.mataPelajaran.trim() || undefined,
+          kontak: formData.noHp.trim() || undefined,
+        });
+        showNotice(`Data guru pamong ${formData.nama} berhasil diperbarui.`);
+      } else {
+        const emailClean = formData.email.trim().toLowerCase();
+        const username = emailClean.split('@')[0] || `guru_${Date.now()}`;
+        await userService.admin.createPembimbingLapangan({
+          username,
+          email: emailClean,
+          password: 'GuruPassword123!',
+          jenis: 'guru_pamong',
+          id_tempat_program: matchedTempat?.id || 1,
+          nama: formData.nama.trim(),
+          jabatan: formData.mataPelajaran.trim() || undefined,
+          kontak: formData.noHp.trim() || undefined,
+        });
+        setPage(1);
+        showNotice(`Guru pamong baru ${formData.nama} berhasil ditambahkan.`);
+      }
+      await fetchGuru(false);
+      setIsModalOpen(false);
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menyimpan data guru pamong.',
+      );
+    }
   };
 
-  const handleDelete = () => {
-    if (!deletingItem) return;
-    setData((prev) => prev.filter((item) => item.id !== deletingItem.id));
-    showNotice(`Data guru pamong ${deletingItem.nama} berhasil dihapus.`);
-    setDeletingItem(null);
+  const handleDelete = async () => {
+    if (!deletingItem || !deletingItem.userId) return;
+    try {
+      await userService.admin.toggleStatus(deletingItem.userId, false);
+      await fetchGuru(false);
+      showNotice(
+        `Akun guru pamong ${deletingItem.nama} berhasil dinonaktifkan.`,
+      );
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menonaktifkan akun guru pamong.',
+      );
+    } finally {
+      setDeletingItem(null);
+    }
   };
 
   const handleRefresh = () => {
-    setData([...initialGuruData]);
     setSearch('');
     setPage(1);
-    showNotice('Data guru pamong berhasil disegarkan.');
+    void fetchGuru(true);
   };
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 font-sans text-[#24334D] sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* HEADER */}
         <header className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
             Pendamping — Guru Pamong AM
           </h1>
           <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
-            Kelola data Guru Pamong sekolah mitra sebagai pembimbing lapangan program Asistensi Mengajar.
+            Kelola data Guru Pamong sekolah mitra sebagai pembimbing lapangan
+            program Asistensi Mengajar.
           </p>
         </header>
 
@@ -197,7 +262,9 @@ export default function MasterGuru() {
               INFORMASI
             </p>
             <p className="mt-1 text-[11px] leading-5 text-[#354660]">
-              Guru Pamong bertindak sebagai mentor dan pembimbing praktik pengajaran langsung di sekolah mitra bagi mahasiswa program Asistensi Mengajar (AM).
+              Guru Pamong bertindak sebagai mentor dan pembimbing praktik
+              pengajaran langsung di sekolah mitra bagi mahasiswa program
+              Asistensi Mengajar (AM).
             </p>
           </div>
         </div>
@@ -242,7 +309,7 @@ export default function MasterGuru() {
               <button
                 type="button"
                 onClick={handleOpenAdd}
-                className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-3 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+                className="items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
               >
                 <Plus size={14} />
                 Tambah Guru Pamong
@@ -315,7 +382,25 @@ export default function MasterGuru() {
                 </tr>
               </thead>
               <tbody>
-                {paginatedData.length === 0 ? (
+                {isLoading ? (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="px-4 py-12 text-center text-[12px] text-[#8A99B0]"
+                    >
+                      Memuat data guru pamong...
+                    </td>
+                  </tr>
+                ) : error ? (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="px-4 py-12 text-center text-[12px] text-red-600"
+                    >
+                      {error}
+                    </td>
+                  </tr>
+                ) : paginatedData.length === 0 ? (
                   <tr>
                     <td
                       colSpan={6}
@@ -351,7 +436,7 @@ export default function MasterGuru() {
                             type="button"
                             onClick={() => handleOpenEdit(item)}
                             title="Edit guru pamong"
-                            className="flex h-7 w-7 items-center justify-center rounded-md border border-[#B8CCFF] text-[#3569F6] transition hover:bg-blue-50"
+                            className="flex h-7 w-7 items-center justify-center rounded-md border border-blue-200 text-blue-500 transition hover:bg-blue-50"
                           >
                             <Pencil size={12} />
                           </button>
@@ -411,9 +496,16 @@ export default function MasterGuru() {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
             <div className="w-full max-w-lg rounded-xl border border-[#B8CCFF] bg-white p-6 shadow-2xl">
               <div className="mb-4 flex items-center justify-between border-b border-[#EDF1F7] pb-3">
-                <h3 className="text-[14px] font-bold text-[#172943]">
-                  {editingId ? 'Edit Data Guru Pamong' : 'Tambah Guru Pamong Baru'}
-                </h3>
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    {editingId ? <Pencil size={17} /> : <Plus size={17} />}
+                  </div>
+                  <h3 className="text-[14px] font-bold text-[#172943]">
+                    {editingId
+                      ? 'Edit Data Guru Pamong'
+                      : 'Tambah Guru Pamong Baru'}
+                  </h3>
+                </div>
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
@@ -444,15 +536,22 @@ export default function MasterGuru() {
                   <label className="mb-1 block text-[11px] font-semibold text-[#354760]">
                     Sekolah Mitra <span className="text-red-500">*</span>
                   </label>
-                  <input
-                    type="text"
+                  <AdminAutocompleteInput
                     required
                     value={formData.sekolah}
-                    onChange={(e) =>
-                      setFormData({ ...formData, sekolah: e.target.value })
-                    }
+                    onChange={(value) => {
+                      setSelectedTempatId(null);
+                      setFormData({ ...formData, sekolah: value });
+                    }}
+                    onSelect={(opt) => {
+                      setSelectedTempatId(Number(opt.id));
+                    }}
+                    options={tempatList.map((t) => ({
+                      id: t.id,
+                      label: t.nama,
+                      subtitle: t.alamat || undefined,
+                    }))}
                     placeholder="Contoh: SMA Negeri 1 Singaraja"
-                    className="h-9 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
                   />
                 </div>
 
@@ -517,8 +616,9 @@ export default function MasterGuru() {
                   </button>
                   <button
                     type="submit"
-                    className="h-9 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+                    className="inline-flex h-9 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4] items-center justify-center gap-1.5"
                   >
+                    <Check size={14} />
                     {editingId ? 'Simpan Perubahan' : 'Tambah Guru Pamong'}
                   </button>
                 </div>
@@ -528,46 +628,13 @@ export default function MasterGuru() {
         )}
 
         {/* MODAL KONFIRMASI HAPUS */}
-        {deletingItem && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
-            <div className="w-full max-w-md rounded-xl border border-[#B8CCFF] bg-white p-6 shadow-2xl">
-              <div className="mb-4 flex items-center justify-between border-b border-[#EDF1F7] pb-3">
-                <h3 className="text-[14px] font-bold text-[#172943]">
-                  Konfirmasi Hapus
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setDeletingItem(null)}
-                  className="rounded-md p-1 text-[#8295B0] hover:bg-slate-100 hover:text-[#172943]"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-
-              <p className="text-[12px] text-[#52627A]">
-                Apakah Anda yakin ingin menghapus data guru pamong{' '}
-                <strong className="text-[#172943]">{deletingItem.nama}</strong> ({deletingItem.sekolah})? Tindakan ini tidak dapat dibatalkan.
-              </p>
-
-              <div className="mt-5 flex justify-end gap-2 border-t border-[#EDF1F7] pt-4">
-                <button
-                  type="button"
-                  onClick={() => setDeletingItem(null)}
-                  className="h-9 rounded-md border border-[#DCE5F1] px-4 text-[11px] font-medium text-[#52627A] hover:bg-slate-50"
-                >
-                  Batal
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDelete}
-                  className="h-9 rounded-md bg-red-600 px-4 text-[11px] font-semibold text-white transition hover:bg-red-700"
-                >
-                  Hapus
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        <DeleteConfirmModal
+          isOpen={Boolean(deletingItem)}
+          title="Konfirmasi Hapus"
+          description="Apakah Anda yakin ingin menghapus data ini?"
+          onClose={() => setDeletingItem(null)}
+          onConfirm={handleDelete}
+        />
       </div>
     </div>
   );

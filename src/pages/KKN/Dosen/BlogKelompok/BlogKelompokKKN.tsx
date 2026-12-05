@@ -70,15 +70,15 @@ export default function BlogKelompokKKN() {
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px] space-y-5">
+      <div className="w-full space-y-5">
         {/* CARD JUDUL DAN DESKRIPSI */}
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-[13px] font-bold text-[#172943]">
+            <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
               Publikasi Kegiatan Kelompok KKN
             </h1>
 
-            <p className="mt-1 text-[11px] leading-5 text-[#71819B]">
+            <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
               Dokumentasi kegiatan dan publikasi mahasiswa KKN di Desa Bakas.
             </p>
           </div>
@@ -304,9 +304,14 @@ export default function BlogKelompokKKN() {
             {/* HEADER MODAL */}
             <div className="flex items-start justify-between border-b border-[#E8EEF7] px-4 py-4 sm:px-5">
               <div>
-                <h2 className="text-[14px] font-bold text-[#172943]">
-                  Detail Publikasi Kegiatan
-                </h2>
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    <Eye size={17} />
+                  </div>
+                  <h2 className="text-[14px] font-bold text-[#172943]">
+                    Detail Publikasi Kegiatan
+                  </h2>
+                </div>
 
                 <p className="mt-1 text-[10px] text-[#8291A8]">
                   Informasi lengkap dokumentasi kegiatan mahasiswa KKN.
@@ -444,7 +449,7 @@ export default function BlogKelompokKKN() {
               <button
                 type="button"
                 onClick={() => setSelectedPost(null)}
-                className="h-8 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-blue-700"
+                className="h-8 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
               >
                 Tutup
               </button>

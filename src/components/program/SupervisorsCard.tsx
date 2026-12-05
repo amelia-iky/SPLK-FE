@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   Users,
   Mail,
@@ -6,35 +8,67 @@ import {
   Award,
   MapPin,
 } from 'lucide-react';
+import { pendaftaranService } from '../../services';
+import type { JenisProgram, PendaftaranDetail } from '../../types/api';
 
 export default function SupervisorsCard() {
+  const location = useLocation();
+  const isKKN = location.pathname.startsWith('/kkn');
+  const jenisProgram: JenisProgram = isKKN ? 'kkn' : 'magang';
+  const [detail, setDetail] = useState<PendaftaranDetail | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const res = await pendaftaranService.list({
+          jenis_program: jenisProgram,
+          limit: 5,
+        });
+        const first = res.data[0];
+        if (!first || !active) return;
+        const det = await pendaftaranService.getById(first.id);
+        if (active) setDetail(det);
+      } catch {
+        // Biarkan nilai kosong jika belum ada penempatan
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [jenisProgram]);
+
   const supervisors = [
     {
       role: 'DOSEN PEMBIMBING',
       roleBadgeClass: 'bg-blue-50 text-blue-600 border-blue-100',
       iconBadge: GraduationCap,
-      name: 'Dr. I Gede Made Karma, M.Kom.',
-      identifier: 'NIP. 198503122008121002',
+      name: detail?.dosen_pembimbing?.nama || 'Belum ditentukan',
+      identifier: detail?.dosen_pembimbing?.nip
+        ? `NIP. ${detail.dosen_pembimbing.nip}`
+        : 'Dosen Pembimbing',
       footerIcon: Mail,
-      footerText: 'made.karma@undiksha.ac.id',
+      footerText: detail?.tempat_program?.nama || '-',
     },
     {
-      role: 'KEPALA DESA',
+      role: isKKN ? 'KEPALA DESA' : 'MENTOR LAPANGAN',
       roleBadgeClass: 'bg-amber-50 text-amber-700 border-amber-200/70',
       iconBadge: MapPin,
-      name: 'Jeong Jaehyun',
-      identifier: 'Kepala Desa Lokasi KKN',
+      name: detail?.pembimbing_lapangan?.nama || 'Belum ditentukan',
+      identifier: detail?.pembimbing_lapangan?.jabatan || (isKKN ? 'Kepala Desa Lokasi KKN' : 'Pembimbing Lapangan'),
       footerIcon: Building2,
-      footerText: 'Desa Amed, Kecamatan Abang, Kabupaten Karangasem, Bali',
+      footerText: detail?.tempat_program?.alamat || detail?.tempat_program?.nama || '-',
     },
     {
       role: 'DOSEN PENGUJI',
       roleBadgeClass: 'bg-purple-50 text-purple-700 border-purple-200/70',
       iconBadge: Award,
-      name: 'Ir. Gede Surya Mahendra, S.Pd., M.Kom.',
-      identifier: 'NIP. 197801152005012001',
+      name: detail?.dosen_penguji?.nama || 'Belum ditentukan',
+      identifier: detail?.dosen_penguji?.nip
+        ? `NIP. ${detail.dosen_penguji.nip}`
+        : 'Dosen Penguji',
       footerIcon: Mail,
-      footerText: 'surya@undiksha.ac.id',
+      footerText: detail?.periode?.nama_periode || '-',
     },
   ];
 

@@ -1,16 +1,6 @@
-import { useMemo, useState, type FormEvent } from 'react';
-import {
-  Search,
-  RefreshCw,
-  Plus,
-  Pencil,
-  Trash2,
-  X,
-  Info,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Search, RefreshCw, Plus, Pencil, Trash2, X, Info, Check, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ApiError, userService } from '../../../../services';
 
 type TipeUser = 'Supervisor' | 'Dosen' | 'Mahasiswa';
 type StatusUser = 'Aktif' | 'Nonaktif';
@@ -25,65 +15,6 @@ type UserItem = {
   namaUser?: string;
 };
 
-const initialData: UserItem[] = [
-  {
-    id: 1,
-    username: 'aku',
-    kodeUser: '69',
-    tipeUser: 'Supervisor',
-    status: 'Aktif',
-    prodi: '-',
-  },
-  {
-    id: 2,
-    username: 'spv_3330@dummy.com',
-    kodeUser: '3330',
-    tipeUser: 'Supervisor',
-    status: 'Aktif',
-    prodi: '-',
-  },
-  {
-    id: 3,
-    username: 'spv_3526@dummy.com',
-    kodeUser: '3526',
-    tipeUser: 'Supervisor',
-    status: 'Aktif',
-    prodi: '-',
-  },
-  {
-    id: 4,
-    username: 'spv_3525@dummy.com',
-    kodeUser: '3525',
-    tipeUser: 'Supervisor',
-    status: 'Nonaktif',
-    prodi: '-',
-  },
-  {
-    id: 5,
-    username: 'spv_883@dummy.com',
-    kodeUser: '883',
-    tipeUser: 'Supervisor',
-    status: 'Aktif',
-    prodi: '-',
-  },
-  {
-    id: 6,
-    username: 'dosen_1001@dummy.com',
-    kodeUser: '1001',
-    tipeUser: 'Dosen',
-    status: 'Aktif',
-    prodi: 'Sistem Informasi',
-  },
-  {
-    id: 7,
-    username: 'mahasiswa_2301@dummy.com',
-    kodeUser: '2301',
-    tipeUser: 'Mahasiswa',
-    status: 'Nonaktif',
-    prodi: 'Sistem Informasi',
-  },
-];
-
 const emptyForm = {
   username: '',
   kodeUser: '',
@@ -95,7 +26,7 @@ const emptyForm = {
 };
 
 export default function DataUser() {
-  const [data, setData] = useState<UserItem[]>(initialData);
+  const [data, setData] = useState<UserItem[]>([]);
   const [search, setSearch] = useState('');
   const [filterTipe, setFilterTipe] = useState('Semua Tipe User');
   const [page, setPage] = useState(1);
@@ -104,6 +35,44 @@ export default function DataUser() {
   const [form, setForm] = useState({ ...emptyForm });
   const [notice, setNotice] = useState('');
   const pageSize = 10;
+
+  const loadData = useCallback(async (notifyOnDone = false) => {
+    try {
+      const res = await userService.admin.listUsers({ limit: 100 });
+      setData(
+        res.data.map((u) => {
+          const tipeUser: TipeUser =
+            u.role === 'mahasiswa'
+              ? 'Mahasiswa'
+              : u.role === 'dosen'
+                ? 'Dosen'
+                : 'Supervisor';
+          return {
+            id: u.id,
+            username: u.email || u.username,
+            kodeUser: String(u.id),
+            tipeUser,
+            status: u.is_active ? 'Aktif' : 'Nonaktif',
+            prodi: '-',
+            namaUser: u.username,
+          };
+        }),
+      );
+      if (notifyOnDone) {
+        setNotice('Data user berhasil disinkronkan dari server.');
+      }
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat data user dari server.',
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadData(false);
+  }, [loadData]);
 
   const filteredData = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -185,36 +154,37 @@ export default function DataUser() {
   }
 
   function deleteData(item: UserItem) {
-    if (!window.confirm(`Yakin ingin menghapus user "${item.username}"?`))
-      return;
-    setData((current) => current.filter((row) => row.id !== item.id));
-    setPage(1);
-    setNotice('Data user berhasil dihapus.');
+    setNotice(
+      `Penghapusan akun "${item.username}" tidak tersedia pada backend; gunakan tombol status Aktif/Nonaktif.`,
+    );
   }
 
-  function toggleStatus(id: number) {
-    setData((current) =>
-      current.map((item) =>
-        item.id === id
-          ? { ...item, status: item.status === 'Aktif' ? 'Nonaktif' : 'Aktif' }
-          : item,
-      ),
-    );
-    setNotice('Status user berhasil diperbarui.');
+  async function toggleStatus(id: number) {
+    const target = data.find((u) => u.id === id);
+    if (!target) return;
+    try {
+      await userService.admin.toggleStatus(id, target.status !== 'Aktif');
+      await loadData(false);
+      setNotice('Status user berhasil diperbarui.');
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memperbarui status user.',
+      );
+    }
   }
 
   function syncData() {
     setSearch('');
     setFilterTipe('Semua Tipe User');
     setPage(1);
-    setNotice(
-      'Sinkronisasi berhasil. Data masih berupa data dummy dan belum terhubung ke backend.',
-    );
+    void loadData(true);
   }
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         <header className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
             User
@@ -283,7 +253,7 @@ export default function DataUser() {
               <button
                 type="button"
                 onClick={openAdd}
-                className="inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-[#3569F6] px-3 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+                className="items-center justify-center whitespace-nowrap bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-[140px] gap-1.5 rounded-md px-4 text-[11px] font-semibold"
               >
                 <Plus size={14} />
                 Tambah Data
@@ -488,6 +458,10 @@ export default function DataUser() {
         >
           <div className="max-h-[94vh] w-full max-w-[700px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
             <div className="sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                  {editingId !== null ? <Pencil size={17} /> : <Plus size={17} />}
+                </div>
               <div>
                 <h2 className="text-[14px] font-bold text-[#172943]">
                   {editingId !== null ? 'Edit Data User' : 'Tambah Data User'}
@@ -495,6 +469,7 @@ export default function DataUser() {
                 <p className="mt-1 text-[10px] text-[#8291A8]">
                   Lengkapi informasi akun pengguna.
                 </p>
+              </div>
               </div>
               <button
                 type="button"
@@ -598,9 +573,9 @@ export default function DataUser() {
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex h-[36px] items-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+                  className="inline-flex h-[36px] items-center rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4] justify-center gap-1.5"
                 >
-                  <Check size={13} strokeWidth={2.5} /> Simpan Data
+                  <Check size={14} strokeWidth={2.5} /> Simpan Data
                 </button>
               </div>
             </form>

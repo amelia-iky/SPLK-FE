@@ -1,18 +1,7 @@
-import { useState } from 'react';
-import {
-  CalendarDays,
-  Building2,
-  ClipboardList,
-  Clock,
-  Plus,
-  Pencil,
-  Trash2,
-  X,
-  CheckCircle2,
-  Info,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { CalendarDays, Building2, ClipboardList, Clock, Plus, Pencil, Trash2, X, Info, ChevronLeft, ChevronRight, Check } from 'lucide-react';
+import { ApiError, jurnalService, pendaftaranService } from '../../../../services';
+import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
 
 interface Journal {
   id: number;
@@ -40,74 +29,9 @@ const formatDate = (value: string) =>
     year: 'numeric',
   });
 
-const initialJournals: Journal[] = [
-  {
-    id: 1,
-    date: 'Selasa, 15 September 2026',
-    dateISO: '2026-09-15',
-    time: '14:10 WITA',
-    title: 'Melakukan Observasi Lingkungan Desa',
-    description:
-      'Melakukan observasi awal lingkungan Desa Bakas untuk mengetahui kondisi wilayah, potensi desa, serta kebutuhan masyarakat yang dapat menjadi dasar penyusunan program kerja KKN.',
-  },
-  {
-    id: 2,
-    date: 'Senin, 14 September 2026',
-    dateISO: '2026-09-14',
-    time: '15:00 WITA',
-    title: 'Koordinasi dengan Perangkat Desa',
-    description:
-      'Melakukan koordinasi dengan perangkat Desa Bakas mengenai rencana kegiatan, jadwal pelaksanaan program kerja, dan kebutuhan administrasi selama pelaksanaan KKN.',
-  },
-  {
-    id: 3,
-    date: 'Jumat, 11 September 2026',
-    dateISO: '2026-09-11',
-    time: '14:30 WITA',
-    title: 'Menyusun Rencana Program Kerja',
-    description:
-      'Menyusun rencana program kerja individu berdasarkan hasil observasi dan identifikasi kebutuhan masyarakat di lokasi KKN.',
-  },
-  {
-    id: 4,
-    date: 'Kamis, 10 September 2026',
-    dateISO: '2026-09-10',
-    time: '14:00 WITA',
-    title: 'Melakukan Pengenalan Wilayah KKN',
-    description:
-      'Mengenali lingkungan sekitar posko, fasilitas umum, dan lokasi kegiatan yang akan digunakan selama pelaksanaan program KKN.',
-  },
-  {
-    id: 5,
-    date: 'Rabu, 9 September 2026',
-    dateISO: '2026-09-09',
-    time: '15:10 WITA',
-    title: 'Persiapan Pelaksanaan KKN',
-    description:
-      'Melakukan persiapan awal pelaksanaan KKN, termasuk pembagian tugas, koordinasi kelompok, dan penyusunan agenda kegiatan bersama anggota kelompok.',
-  },
-  {
-    id: 6,
-    date: 'Selasa, 8 September 2026',
-    dateISO: '2026-09-08',
-    time: '14:20 WITA',
-    title: 'Koordinasi Internal Kelompok',
-    description:
-      'Melakukan diskusi bersama anggota kelompok untuk menyusun pembagian tugas dan rencana kegiatan KKN.',
-  },
-  {
-    id: 7,
-    date: 'Senin, 7 September 2026',
-    dateISO: '2026-09-07',
-    time: '13:30 WITA',
-    title: 'Persiapan Administrasi KKN',
-    description:
-      'Memeriksa kelengkapan administrasi dan menyusun kebutuhan dokumen untuk pelaksanaan kegiatan KKN.',
-  },
-];
-
 export default function JurnalKKN() {
-  const [journals, setJournals] = useState<Journal[]>(initialJournals);
+  const [journals, setJournals] = useState<Journal[]>([]);
+  const [pendaftaranId, setPendaftaranId] = useState<number | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
@@ -120,6 +44,41 @@ export default function JurnalKKN() {
     title: '',
     description: '',
   });
+
+  const loadJournals = useCallback(async () => {
+    try {
+      const daftarRes = await pendaftaranService.list({
+        jenis_program: 'kkn',
+        limit: 10,
+      });
+      const first = daftarRes.data[0];
+      if (!first) return;
+      setPendaftaranId(first.id);
+      const res = await jurnalService.list(first.id, { limit: 100 });
+      setJournals(
+        res.data.map((j) => {
+          const iso = j.tanggal.slice(0, 10);
+          return {
+            id: j.id,
+            date: formatDate(iso),
+            dateISO: iso,
+            time: new Date(j.created_at).toLocaleTimeString('id-ID', {
+              hour: '2-digit',
+              minute: '2-digit',
+            }) + ' WITA',
+            title: j.judul,
+            description: j.isi,
+          };
+        }),
+      );
+    } catch {
+      setJournals([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadJournals();
+  }, [loadJournals]);
 
   const totalPages = Math.ceil(journals.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
@@ -156,70 +115,49 @@ export default function JurnalKKN() {
     setModalOpen(true);
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!formData.title.trim() || !formData.description.trim()) {
+    if (!formData.title.trim() || !formData.description.trim() || !pendaftaranId) {
       return;
     }
 
-    if (editingId !== null) {
-      setJournals((prev) =>
-        prev.map((journal) =>
-          journal.id === editingId
-            ? {
-                ...journal,
-                date: formatDate(formData.date),
-                dateISO: formData.date,
-                title: formData.title.trim(),
-                description: formData.description.trim(),
-              }
-            : journal,
-        ),
+    try {
+      if (editingId !== null) {
+        await jurnalService.update(pendaftaranId, editingId, {
+          tanggal: formData.date,
+          judul: formData.title.trim(),
+          isi: formData.description.trim(),
+          status: 'terkirim',
+        });
+      } else {
+        await jurnalService.create(pendaftaranId, {
+          tanggal: formData.date,
+          judul: formData.title.trim(),
+          isi: formData.description.trim(),
+          status: 'terkirim',
+        });
+        setCurrentPage(1);
+      }
+      await loadJournals();
+      setModalOpen(false);
+      resetForm();
+    } catch (err) {
+      alert(
+        err instanceof ApiError ? err.message : 'Gagal menyimpan jurnal KKN.',
       );
-    } else {
-      const newJournal: Journal = {
-        id: Date.now(),
-        date: formatDate(formData.date),
-        dateISO: formData.date,
-        time:
-          new Date().toLocaleTimeString('id-ID', {
-            hour: '2-digit',
-            minute: '2-digit',
-            timeZone: 'Asia/Makassar',
-          }) + ' WITA',
-        title: formData.title.trim(),
-        description: formData.description.trim(),
-      };
-
-      setJournals((prev) => [newJournal, ...prev]);
-      setCurrentPage(1);
     }
-
-    setModalOpen(false);
-    resetForm();
   };
 
   const handleDelete = () => {
     if (deleteId === null) return;
-
-    const remainingJournals = journals.filter(
-      (journal) => journal.id !== deleteId,
-    );
-
-    setJournals(remainingJournals);
     setDeleteId(null);
-
-    const remainingPages = Math.ceil(remainingJournals.length / itemsPerPage);
-
-    if (currentPage > remainingPages) {
-      setCurrentPage(Math.max(1, remainingPages));
-    }
+    alert('Penghapusan jurnal harian belum tersedia pada endpoint backend.');
   };
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* JUDUL HALAMAN */}
         <div className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -298,7 +236,7 @@ export default function JurnalKKN() {
             <button
               type="button"
               onClick={openAddModal}
-              className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-3.5 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
+              className="items-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-[140px] justify-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
             >
               <Plus size={14} />
               Tambah Jurnal
@@ -543,9 +481,9 @@ export default function JurnalKKN() {
 
                   <button
                     type="submit"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
+                    className="inline-flex h-9 items-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4] justify-center gap-1.5"
                   >
-                    <CheckCircle2 size={14} />
+                    <Check size={14} />
                     Simpan Jurnal
                   </button>
                 </div>
@@ -555,50 +493,14 @@ export default function JurnalKKN() {
         )}
 
         {/* MODAL KONFIRMASI HAPUS */}
-        {deleteId !== null && (
-          <div
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-3 sm:p-5"
-            onMouseDown={(e) => {
-              if (e.target === e.currentTarget) setDeleteId(null);
-            }}
-          >
-            <div className="w-full max-w-sm overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
-              <div className="p-5">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-50 text-red-600">
-                    <Info size={18} />
-                  </div>
-                  <h2 className="text-[14px] font-bold text-[#172943]">
-                    Hapus Jurnal?
-                  </h2>
-                </div>
-
-                <p className="mt-3 text-[10px] leading-5 text-[#71819B]">
-                  Apakah kamu yakin ingin menghapus jurnal ini? Data yang dihapus
-                  tidak dapat ditampilkan kembali.
-                </p>
-
-                <div className="mt-5 flex justify-end gap-2 border-t border-[#E8EEF7] pt-4">
-                  <button
-                    type="button"
-                    onClick={() => setDeleteId(null)}
-                    className="h-8 rounded-md border border-[#DCE5F1] px-3.5 text-[10px] font-semibold text-[#52627A] transition hover:bg-[#F4F7FC]"
-                  >
-                    Batal
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleDelete}
-                    className="inline-flex h-8 items-center rounded-md bg-red-600 px-3.5 text-[10px] font-semibold text-white transition hover:bg-red-700"
-                  >
-                    Ya, Hapus
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+        <DeleteConfirmModal
+          isOpen={deleteId !== null}
+          title="Konfirmasi Hapus"
+          description="Apakah Anda yakin ingin menghapus data ini?"
+          confirmLabel="Hapus"
+          onClose={() => setDeleteId(null)}
+          onConfirm={handleDelete}
+        />
       </div>
     </div>
   );

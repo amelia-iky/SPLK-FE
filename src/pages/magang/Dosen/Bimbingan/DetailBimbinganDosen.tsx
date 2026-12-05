@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -10,10 +10,24 @@ import {
   Check,
   X,
 } from 'lucide-react';
-import {
-  mahasiswaBimbingan,
-  logBimbingan,
-} from '../../OperatorMagang/LogbookBimbingan/dataLogbookBimbingan';
+import { ApiError, logbookService, pendaftaranService } from '../../../../services';
+
+type MahasiswaDetail = {
+  id: number;
+  nama: string;
+  nim: string;
+  pembimbing: string;
+  tempatMagang: string;
+  jurusan: string;
+};
+
+type LogEntry = {
+  id: number;
+  tanggal: string;
+  judul: string;
+  isi: string;
+  file?: string;
+};
 
 function formatTanggal(tanggal: string) {
   const [tahun, bulan, hari] = tanggal.split('-');
@@ -24,12 +38,72 @@ export default function DetailBimbinganDosen() {
   const navigate = useNavigate();
   const { nim } = useParams<{ nim: string }>();
 
+  const [mahasiswa, setMahasiswa] = useState<MahasiswaDetail | null>(null);
+  const [data, setData] = useState<LogEntry[]>([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [sortAsc, setSortAsc] = useState(true);
   const [notification, setNotification] = useState<string | null>(null);
 
-  const mahasiswa = mahasiswaBimbingan.find((item) => item.nim === nim);
-  const data = nim ? (logBimbingan[nim] ?? []) : [];
+  const loadData = useCallback(
+    async (notifyOnDone = false) => {
+      if (!nim) {
+        setLoading(false);
+        return;
+      }
+      try {
+        const listRes = await pendaftaranService.list({
+          jenis_program: 'magang',
+          q: nim,
+          limit: 20,
+        });
+        const match =
+          listRes.data.find((item) => item.nim_mahasiswa === nim) ||
+          listRes.data[0];
+        if (!match) {
+          setMahasiswa(null);
+          setData([]);
+          return;
+        }
+        const [detail, logsRes] = await Promise.all([
+          pendaftaranService.getById(match.id),
+          logbookService.list(match.id, { limit: 100 }),
+        ]);
+        setMahasiswa({
+          id: match.id,
+          nama: detail.mahasiswa.nama,
+          nim: detail.mahasiswa.nim,
+          pembimbing: detail.dosen_pembimbing?.nama || '-',
+          tempatMagang: detail.tempat_program?.nama || '-',
+          jurusan: detail.mahasiswa.prodi || '-',
+        });
+        setData(
+          logsRes.data.map((l) => ({
+            id: l.id,
+            tanggal: l.tanggal.slice(0, 10),
+            judul: l.topik_bimbingan,
+            isi: l.catatan || '-',
+          })),
+        );
+        if (notifyOnDone) {
+          setNotification('Data log bimbingan berhasil disinkronkan.');
+        }
+      } catch (err) {
+        setNotification(
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal memuat detail bimbingan.',
+        );
+      } finally {
+        setLoading(false);
+      }
+    },
+    [nim],
+  );
+
+  useEffect(() => {
+    void loadData(false);
+  }, [loadData]);
 
   const filteredData = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -50,7 +124,7 @@ export default function DetailBimbinganDosen() {
   function syncData() {
     setSearch('');
     setSortAsc(true);
-    setNotification('Data log bimbingan berhasil dimuat ulang.');
+    void loadData(true);
   }
 
   useEffect(() => {
@@ -62,6 +136,16 @@ export default function DetailBimbinganDosen() {
 
     return () => window.clearTimeout(timer);
   }, [notification]);
+
+  if (loading) {
+    return (
+      <div className="min-h-full bg-[#F4F7FC] p-6">
+        <div className="rounded-xl border border-[#B8CCFF] bg-white p-8 text-center text-[13px] text-[#52627A]">
+          Memuat data bimbingan mahasiswa...
+        </div>
+      </div>
+    );
+  }
 
   if (!mahasiswa) {
     return (
@@ -84,7 +168,7 @@ export default function DetailBimbinganDosen() {
 
   return (
     <div className="min-h-full bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1400px]">
+      <div className="w-full">
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-[22px] font-bold text-[#172943]">

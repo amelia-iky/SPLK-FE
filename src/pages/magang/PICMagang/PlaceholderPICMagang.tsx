@@ -25,7 +25,7 @@ function PlaceholderPICMagangView({
 }: PlaceholderViewProps) {
   return (
     <div className="min-h-full bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1500px] space-y-6">
+      <div className="w-full space-y-6">
         {/* Header Sesuai Standar Admin Magang */}
         <header>
           <div className="mb-2 flex items-center gap-2">

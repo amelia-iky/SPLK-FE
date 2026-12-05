@@ -9,10 +9,13 @@ import {
   Check,
   X,
 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ApiError, dokumenService, pendaftaranService } from '../../../../services';
 
 interface DocumentData {
   id: number;
+  remoteId?: number;
+  jenis: string;
   title: string;
   description: string;
   status: 'Belum diunggah' | 'Sudah diunggah';
@@ -21,39 +24,81 @@ interface DocumentData {
   uploadedAt?: string;
 }
 
+const DEFAULT_DOCS: DocumentData[] = [
+  {
+    id: 1,
+    jenis: 'proposal_KKN',
+    title: 'Unggah Proposal',
+    description:
+      'Dokumen proposal mahasiswa untuk pelaksanaan KKN di lokasi tujuan.',
+    status: 'Belum diunggah',
+  },
+  {
+    id: 2,
+    jenis: 'laporan_individu_kkn',
+    title: 'Laporan Individu',
+    description: 'Proposal atau laporan kegiatan individu selama pelaksanaan KKN.',
+    status: 'Belum diunggah',
+  },
+  {
+    id: 3,
+    jenis: 'laporan_kelompok_kkn',
+    title: 'Laporan Kelompok',
+    description:
+      'Dokumen laporan akhir pelaksanaan KKN yang telah disetujui pembimbing lapangan dan dosen pembimbing.',
+    status: 'Belum diunggah',
+  },
+];
+
 export default function DokumenKKN() {
-  const [documents, setDocuments] = useState<DocumentData[]>([
-    {
-      id: 1,
-      title: 'Unggah Proker',
-      description:
-        'Dokumen surat izin dari orang tua/wali mahasiswa untuk pelaksanaan KKN di instansi tujuan.',
-      status: 'Belum diunggah',
-    },
-    {
-      id: 2,
-      title: 'Laporan Individu',
-      description: 'Proposal rencana kegiatan individu selama pelaksanaan KKN.',
-      status: 'Sudah diunggah',
-      fileName: 'Proposal_KKN_Amelia.pdf',
-      fileSize: '3.2 MB',
-      uploadedAt: '12 Okt 2026, 10:45 WITA',
-    },
-    {
-      id: 3,
-      title: 'Laporan Kelompok',
-      description:
-        'Dokumen laporan akhir pelaksanaan KKN yang telah disetujui mentor lapangan dan dosen pembimbing.',
-      status: 'Belum diunggah',
-    },
-  ]);
+  const [documents, setDocuments] = useState<DocumentData[]>(DEFAULT_DOCS);
+  const [pendaftaranId, setPendaftaranId] = useState<number | null>(null);
 
   const [selectedDocument, setSelectedDocument] = useState<number | null>(null);
   const [previewDocument, setPreviewDocument] = useState<number | null>(null);
   const [notice, setNotice] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleUpload = (file?: File) => {
+  const loadDocuments = useCallback(async () => {
+    try {
+      const daftarRes = await pendaftaranService.list({
+        jenis_program: 'kkn',
+        limit: 10,
+      });
+      const first = daftarRes.data[0];
+      if (!first) return;
+      setPendaftaranId(first.id);
+      const docsRes = await dokumenService.listForPendaftaran(first.id);
+      setDocuments(
+        DEFAULT_DOCS.map((slot) => {
+          const matched = docsRes.data.find(
+            (d) =>
+              d.jenis_dokumen.toLowerCase() === slot.jenis.toLowerCase() ||
+              d.jenis_dokumen.toLowerCase() === slot.title.toLowerCase(),
+          );
+          if (!matched) return slot;
+          return {
+            ...slot,
+            remoteId: matched.id,
+            status: 'Sudah diunggah',
+            fileName: matched.nama_file,
+            fileSize: matched.ukuran_bytes
+              ? `${Math.max(1, Math.round(matched.ukuran_bytes / 1024))} KB`
+              : '-',
+            uploadedAt: new Date(matched.created_at).toLocaleString('id-ID'),
+          };
+        }),
+      );
+    } catch {
+      // biarkan slot kosong
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadDocuments();
+  }, [loadDocuments]);
+
+  const handleUpload = async (file?: File) => {
     if (!file || selectedDocument === null) return;
 
     const sizeInMB = file.size / (1024 * 1024);
@@ -77,55 +122,41 @@ export default function DokumenKKN() {
       return;
     }
 
-    setDocuments((current) =>
-      current.map((document) =>
-        document.id === selectedDocument
-          ? {
-              ...document,
-              status: 'Sudah diunggah',
-              fileName: file.name,
-              fileSize:
-                sizeInMB < 1
-                  ? `${Math.max(1, Math.round(file.size / 1024))} KB`
-                  : `${sizeInMB.toFixed(1)} MB`,
-              uploadedAt:
-                new Date().toLocaleString('id-ID', {
-                  day: '2-digit',
-                  month: 'short',
-                  year: 'numeric',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  timeZone: 'Asia/Makassar',
-                }) + ' WITA',
-            }
-          : document,
-      ),
-    );
+    if (!pendaftaranId) {
+      setNotice('Anda belum memiliki pendaftaran KKN aktif.');
+      return;
+    }
 
-    setNotice('Dokumen berhasil ditambahkan.');
-    setSelectedDocument(null);
+    const slot = documents.find((d) => d.id === selectedDocument);
+    if (!slot) return;
 
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
+    try {
+      await dokumenService.uploadForPendaftaran(pendaftaranId, slot.jenis, file);
+      await loadDocuments();
+      setNotice('Dokumen berhasil diunggah ke server.');
+      setSelectedDocument(null);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError ? err.message : 'Gagal mengunggah dokumen.',
+      );
     }
   };
 
-  const handleDelete = (id: number) => {
-    setDocuments((current) =>
-      current.map((document) =>
-        document.id === id
-          ? {
-              ...document,
-              status: 'Belum diunggah',
-              fileName: undefined,
-              fileSize: undefined,
-              uploadedAt: undefined,
-            }
-          : document,
-      ),
-    );
-
-    setNotice('Dokumen berhasil dihapus.');
+  const handleDelete = async (id: number) => {
+    const slot = documents.find((d) => d.id === id);
+    if (!slot?.remoteId) return;
+    try {
+      await dokumenService.delete(slot.remoteId);
+      await loadDocuments();
+      setNotice('Dokumen berhasil dihapus.');
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError ? err.message : 'Gagal menghapus dokumen.',
+      );
+    }
   };
 
   const uploadedCount = documents.filter(
@@ -134,7 +165,7 @@ export default function DokumenKKN() {
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* JUDUL HALAMAN */}
         <div className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -198,7 +229,7 @@ export default function DokumenKKN() {
                 return (
                   <article
                     key={document.id}
-                    className="flex min-w-0 flex-col rounded-lg border border-[#DCE7F8] bg-white p-4 transition hover:border-[#B8CCFF] hover:bg-[#FCFDFF]"
+                    className="flex h-full min-w-0 flex-col rounded-lg border border-[#DCE7F8] bg-white p-4 transition hover:border-[#B8CCFF] hover:bg-[#FCFDFF]"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <h3 className="text-[12px] font-bold text-[#172943]">
@@ -206,11 +237,10 @@ export default function DokumenKKN() {
                       </h3>
 
                       <span
-                        className={`shrink-0 rounded-full px-2.5 py-1 text-[9px] font-semibold ${
-                          uploaded
+                        className={`shrink-0 rounded-full px-2.5 py-1 text-[9px] font-semibold ${uploaded
                             ? 'bg-emerald-50 text-emerald-600'
                             : 'bg-slate-100 text-slate-600'
-                        }`}
+                          }`}
                       >
                         {uploaded ? 'Sudah diunggah' : 'Belum diunggah'}
                       </span>
@@ -260,7 +290,7 @@ export default function DokumenKKN() {
                       </div>
                     )}
 
-                    <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#EDF1F7] pt-3">
+                    <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-[#EDF1F7] pt-4">
                       {uploaded && (
                         <>
                           <button
@@ -274,10 +304,23 @@ export default function DokumenKKN() {
 
                           <button
                             type="button"
-                            onClick={() => {
-                              setNotice(
-                                'File contoh ini hanya tersimpan pada status tampilan. Unggah ulang file untuk mengunduh dokumen aslinya.',
-                              );
+                            onClick={async () => {
+                              if (!document.remoteId || !document.fileName) {
+                                setNotice('File tidak tersedia di server.');
+                                return;
+                              }
+                              try {
+                                await dokumenService.download(
+                                  document.remoteId,
+                                  document.fileName,
+                                );
+                              } catch (err) {
+                                setNotice(
+                                  err instanceof ApiError
+                                    ? err.message
+                                    : 'Gagal mengunduh dokumen.',
+                                );
+                              }
                             }}
                             className="inline-flex h-7 items-center gap-1 rounded-md border border-[#DCE5F1] bg-white px-2.5 text-[10px] font-semibold text-[#52627A] transition hover:bg-[#F4F7FC]"
                           >

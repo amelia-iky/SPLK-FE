@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard,
+  Home,
   MapPin,
   Users,
   Camera,
@@ -19,7 +19,9 @@ interface DosenKKNSidebarProps {
   isOpen?: boolean;
 }
 
-export default function DosenKKNSidebar({ isOpen = true }: DosenKKNSidebarProps) {
+export default function DosenKKNSidebar({
+  isOpen = true,
+}: DosenKKNSidebarProps) {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -32,7 +34,9 @@ export default function DosenKKNSidebar({ isOpen = true }: DosenKKNSidebarProps)
   // Nav Active States
   const isDashboardActive = isCurrentActive('/kkn/dosen/dashboard');
   const isPenempatanActive = isCurrentActive('/kkn/dosen/penempatan');
-  const isDaftarMahasiswaActive = isCurrentActive('/kkn/dosen/daftar-mahasiswa');
+  const isDaftarMahasiswaActive = isCurrentActive(
+    '/kkn/dosen/daftar-mahasiswa',
+  );
   const isBuktiKunjunganActive = isCurrentActive('/kkn/dosen/bukti-kunjungan');
   const isBlogKelompokActive = isCurrentActive('/kkn/dosen/blog-kelompok');
   const isSPDActive = isCurrentActive('/kkn/dosen/spd');
@@ -44,12 +48,15 @@ export default function DosenKKNSidebar({ isOpen = true }: DosenKKNSidebarProps)
 
   // Expand / collapse for Penilaian
   const [isPenilaianExpanded, setIsPenilaianExpanded] = useState<boolean>(true);
+  const [prevPenilaianActive, setPrevPenilaianActive] =
+    useState<boolean>(isAnyPenilaianActive);
 
-  useEffect(() => {
+  if (isAnyPenilaianActive !== prevPenilaianActive) {
+    setPrevPenilaianActive(isAnyPenilaianActive);
     if (isAnyPenilaianActive) {
       setIsPenilaianExpanded(true);
     }
-  }, [isAnyPenilaianActive]);
+  }
 
   const dosenName =
     sessionStorage.getItem('user-name') || 'Dr. I Gede Wirawan, S.Kom., M.T.';
@@ -106,7 +113,9 @@ export default function DosenKKNSidebar({ isOpen = true }: DosenKKNSidebarProps)
 
           {isOpen && (
             <div className="min-w-0">
-              <p className="truncate text-xs font-bold text-white">{dosenName}</p>
+              <p className="truncate text-xs font-bold text-white">
+                {dosenName}
+              </p>
               <p className="truncate text-[11px] text-blue-200">
                 Dosen Pembimbing • KKN
               </p>
@@ -138,9 +147,11 @@ export default function DosenKKNSidebar({ isOpen = true }: DosenKKNSidebarProps)
                 : 'font-normal text-white hover:bg-white/10'
             }`}
           >
-            <LayoutDashboard className="h-4 w-4 shrink-0 text-white" />
+            <Home className="h-4 w-4 shrink-0 text-white" />
             {isOpen && (
-              <span className="min-w-0 flex-1 py-2 leading-[1.5]">Dashboard</span>
+              <span className="min-w-0 flex-1 py-2 leading-[1.5]">
+                Dashboard
+              </span>
             )}
           </button>
 
@@ -159,7 +170,9 @@ export default function DosenKKNSidebar({ isOpen = true }: DosenKKNSidebarProps)
           >
             <MapPin className="h-4 w-4 shrink-0 text-white" />
             {isOpen && (
-              <span className="min-w-0 flex-1 py-2 leading-[1.5]">Penempatan</span>
+              <span className="min-w-0 flex-1 py-2 leading-[1.5]">
+                Penempatan
+              </span>
             )}
           </button>
 

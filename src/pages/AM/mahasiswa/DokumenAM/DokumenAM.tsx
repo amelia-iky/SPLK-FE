@@ -9,10 +9,13 @@ import {
   X,
   Check,
 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ApiError, dokumenService, pendaftaranService } from '../../../../services';
 
 interface DocumentData {
   id: number;
+  remoteId?: number;
+  jenis: string;
   title: string;
   description: string;
   status: 'Belum diunggah' | 'Sudah diunggah';
@@ -22,41 +25,86 @@ interface DocumentData {
   fileUrl?: string;
 }
 
+const DEFAULT_DOCS: DocumentData[] = [
+  {
+    id: 1,
+    jenis: 'proker_am',
+    title: 'Unggah Proker',
+    description:
+      'Unggah dokumen Program Kerja (Proker) yang akan dilaksanakan selama program Asistensi Mengajar di sekolah mitra.',
+    status: 'Belum diunggah',
+  },
+  {
+    id: 2,
+    jenis: 'tagihan_am',
+    title: 'Unggah Tagihan',
+    description:
+      'Unggah dokumen tagihan yang diperlukan untuk keperluan administrasi program Asistensi Mengajar.',
+    status: 'Belum diunggah',
+  },
+  {
+    id: 3,
+    jenis: 'laporan_orientasi_am',
+    title: 'Laporan Aktivitas Orientasi dan Observasi',
+    description:
+      'Laporan pelaksanaan orientasi dan observasi awal di sekolah mitra, meliputi lingkungan sekolah, proses pembelajaran, dan kegiatan pendidikan.',
+    status: 'Belum diunggah',
+  },
+];
+
 export default function DokumenAM() {
-  const [documents, setDocuments] = useState<DocumentData[]>([
-    {
-      id: 1,
-      title: 'Unggah Proker',
-      description:
-        'Unggah dokumen Program Kerja (Proker) yang akan dilaksanakan selama program Asistensi Mengajar di sekolah mitra.',
-      status: 'Belum diunggah',
-    },
-    {
-      id: 2,
-      title: 'Unggah Tagihan',
-      description:
-        'Unggah dokumen tagihan yang diperlukan untuk keperluan administrasi program Asistensi Mengajar.',
-      status: 'Belum diunggah',
-    },
-    {
-      id: 3,
-      title: 'Laporan Aktivitas Orientasi dan Observasi',
-      description:
-        'Laporan pelaksanaan orientasi dan observasi awal di sekolah mitra, meliputi lingkungan sekolah, proses pembelajaran, dan kegiatan pendidikan.',
-      status: 'Belum diunggah',
-    },
-  ]);
+  const [documents, setDocuments] = useState<DocumentData[]>(DEFAULT_DOCS);
+  const [pendaftaranId, setPendaftaranId] = useState<number | null>(null);
 
   const [selectedDocument, setSelectedDocument] = useState<number | null>(null);
   const [previewDocument, setPreviewDocument] = useState<number | null>(null);
   const [notice, setNotice] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const loadDocuments = useCallback(async () => {
+    try {
+      const daftarRes = await pendaftaranService.list({
+        jenis_program: 'asistensi_mengajar',
+        limit: 10,
+      });
+      const first = daftarRes.data[0];
+      if (!first) return;
+      setPendaftaranId(first.id);
+      const docsRes = await dokumenService.listForPendaftaran(first.id);
+      setDocuments(
+        DEFAULT_DOCS.map((slot) => {
+          const matched = docsRes.data.find(
+            (d) =>
+              d.jenis_dokumen.toLowerCase() === slot.jenis.toLowerCase() ||
+              d.jenis_dokumen.toLowerCase() === slot.title.toLowerCase(),
+          );
+          if (!matched) return slot;
+          return {
+            ...slot,
+            remoteId: matched.id,
+            status: 'Sudah diunggah',
+            fileName: matched.nama_file,
+            fileSize: matched.ukuran_bytes
+              ? `${Math.max(1, Math.round(matched.ukuran_bytes / 1024))} KB`
+              : '-',
+            uploadedAt: new Date(matched.created_at).toLocaleString('id-ID'),
+          };
+        }),
+      );
+    } catch {
+      // tetap tampilkan slot kosong
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadDocuments();
+  }, [loadDocuments]);
+
   const uploadedCount = documents.filter(
     (document) => document.status === 'Sudah diunggah',
   ).length;
 
-  const handleUpload = (file?: File) => {
+  const handleUpload = async (file?: File) => {
     if (!file || selectedDocument === null) return;
 
     const sizeInMB = file.size / (1024 * 1024);
@@ -84,76 +132,56 @@ export default function DokumenAM() {
       return;
     }
 
-    const fileUrl = URL.createObjectURL(file);
+    if (!pendaftaranId) {
+      setNotice('Anda belum memiliki pendaftaran Asistensi Mengajar aktif.');
+      return;
+    }
 
-    setDocuments((current) =>
-      current.map((document) => {
-        if (document.id !== selectedDocument) return document;
+    const slot = documents.find((d) => d.id === selectedDocument);
+    if (!slot) return;
 
-        if (document.fileUrl) URL.revokeObjectURL(document.fileUrl);
-
-        return {
-          ...document,
-          status: 'Sudah diunggah',
-          fileName: file.name,
-          fileSize:
-            sizeInMB < 1
-              ? `${Math.max(1, Math.round(file.size / 1024))} KB`
-              : `${sizeInMB.toFixed(1)} MB`,
-          uploadedAt:
-            new Date().toLocaleString('id-ID', {
-              day: '2-digit',
-              month: 'short',
-              year: 'numeric',
-              hour: '2-digit',
-              minute: '2-digit',
-              timeZone: 'Asia/Makassar',
-            }) + ' WITA',
-          fileUrl,
-        };
-      }),
-    );
-
-    setNotice('Dokumen berhasil diunggah.');
-    setSelectedDocument(null);
-
-    if (fileInputRef.current) fileInputRef.current.value = '';
+    try {
+      await dokumenService.uploadForPendaftaran(pendaftaranId, slot.jenis, file);
+      await loadDocuments();
+      setNotice('Dokumen berhasil diunggah ke server.');
+      setSelectedDocument(null);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError ? err.message : 'Gagal mengunggah dokumen.',
+      );
+    }
   };
 
-  const handleDelete = (id: number) => {
+  const handleDelete = async (id: number) => {
     const document = documents.find((item) => item.id === id);
+    if (!document?.remoteId) return;
 
-    if (document?.fileUrl) URL.revokeObjectURL(document.fileUrl);
-
-    setDocuments((current) =>
-      current.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              status: 'Belum diunggah',
-              fileName: undefined,
-              fileSize: undefined,
-              uploadedAt: undefined,
-              fileUrl: undefined,
-            }
-          : item,
-      ),
-    );
-
-    setPreviewDocument(null);
-    setNotice('Dokumen berhasil dihapus.');
+    try {
+      await dokumenService.delete(document.remoteId);
+      await loadDocuments();
+      setPreviewDocument(null);
+      setNotice('Dokumen berhasil dihapus.');
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError ? err.message : 'Gagal menghapus dokumen.',
+      );
+    }
   };
 
-  const handleDownload = (document: DocumentData) => {
-    if (!document.fileUrl || !document.fileName) {
+  const handleDownload = async (document: DocumentData) => {
+    if (!document.remoteId || !document.fileName) {
       setNotice('File tidak tersedia. Silakan unggah ulang dokumen.');
       return;
     }
 
-    const link = window.document.createElement('a');
-    link.href = document.fileUrl;
-    link.download = document.fileName;
-    link.click();
+    try {
+      await dokumenService.download(document.remoteId, document.fileName);
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError ? err.message : 'Gagal mengunduh dokumen.',
+      );
+    }
   };
 
   const handlePreview = (document: DocumentData) => {
@@ -172,7 +200,7 @@ export default function DokumenAM() {
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* JUDUL HALAMAN */}
         <div className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -209,7 +237,7 @@ export default function DokumenAM() {
                 return (
                   <article
                     key={document.id}
-                    className="flex min-w-0 flex-col rounded-[10px] border border-[#B8CCFF] bg-white p-4 shadow-[0_2px_5px_rgba(31,52,80,0.06)] transition-shadow hover:shadow-[0_4px_10px_rgba(31,52,80,0.10)]"
+                    className="flex h-full min-w-0 flex-col rounded-[10px] border border-[#B8CCFF] bg-white p-4 shadow-[0_2px_5px_rgba(31,52,80,0.06)] transition-shadow hover:shadow-[0_4px_10px_rgba(31,52,80,0.10)]"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <h3 className="text-[12px] font-bold text-[#172943]">
@@ -322,7 +350,7 @@ export default function DokumenAM() {
                             setSelectedDocument(document.id);
                             fileInputRef.current?.click();
                           }}
-                          className="flex w-full items-center justify-center gap-1.5 rounded-md border border-[#B8CCFF] bg-[#3569F6] px-3 py-2 text-[10px] font-semibold text-white transition hover:bg-[#2a57d6]"
+                          className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-md border border-[#B8CCFF] bg-[#3569F6] px-3 text-[10px] font-semibold text-white transition hover:bg-[#2a57d6]"
                         >
                           <Upload size={12} />
                           Upload Dokumen

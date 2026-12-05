@@ -1,5 +1,5 @@
+import { useEffect, useState, type ElementType } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { ElementType } from 'react';
 import {
   Users,
   Building2,
@@ -11,10 +11,10 @@ import {
   AlertCircle,
   BriefcaseBusiness,
   UserRound,
-  LayoutDashboard,
 } from 'lucide-react';
 
-import { useAdminMagangData } from '../../../../data/adminMagangStore';
+import { ApiError, dashboardService } from '../../../../services';
+import type { DashboardAdminMagangResponse } from '../../../../types/api';
 
 type StatCardProps = {
   title: string;
@@ -93,57 +93,59 @@ function formatDate(value: string) {
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const data = useAdminMagangData();
+  const [stats, setStats] = useState<DashboardAdminMagangResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  const totalMahasiswa = data.mahasiswa.length;
-  const totalTempat = data.tempatMagang.length;
-  const totalMentor = data.dosen.length;
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const res = await dashboardService.getMagangStats();
+        if (active) {
+          setStats(res);
+          setError('');
+        }
+      } catch (err) {
+        if (active) {
+          setError(
+            err instanceof ApiError
+              ? err.message
+              : 'Gagal memuat statistik dashboard magang.',
+          );
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  const tempatAktif = data.tempatMagang.filter(
-    (item) => item.status.toLowerCase() === 'aktif',
-  ).length;
-
-  const mahasiswaBerlangsung = data.mahasiswa.filter(
-    (item) => item.status?.toLowerCase() === 'berlangsung',
-  ).length;
-
-  const belumMemilikiTempat = data.mahasiswa.filter(
-    (item) => !item.tempatMagang?.trim(),
-  ).length;
-
-  const belumMemilikiMentor = data.mahasiswa.filter(
-    (item) => !item.pembimbing?.trim(),
-  ).length;
-
-  const penilaianSelesai = data.penilaian.filter(
-    (item) => item.status.toLowerCase() === 'selesai',
-  ).length;
-
-  const penilaianBelumSelesai = data.penilaian.filter(
-    (item) => item.status.toLowerCase() !== 'selesai',
-  ).length;
-
-  const completionRate =
-    data.penilaian.length > 0
-      ? Math.round((penilaianSelesai / data.penilaian.length) * 100)
-      : 0;
-
-  const recentActivities = [...data.aktivitas]
-    .sort((a, b) => new Date(b.waktu).getTime() - new Date(a.waktu).getTime())
-    .slice(0, 5);
+  const totalMahasiswa = stats?.total_mahasiswa ?? 0;
+  const totalTempat = stats?.tempat_magang ?? 0;
+  const totalMentor = stats?.total_mentor ?? 0;
+  const tempatAktif = stats?.tempat_aktif ?? 0;
+  const mahasiswaBerlangsung = stats?.sedang_melaksanakan_magang ?? 0;
+  const belumMemilikiTempat = stats?.belum_punya_tempat_magang ?? 0;
+  const belumMemilikiMentor = stats?.belum_punya_mentor ?? 0;
+  const penilaianSelesai = stats?.penilaian_selesai ?? 0;
+  const penilaianBelumSelesai = stats?.penilaian_belum_selesai ?? 0;
+  const completionRate = stats?.progres_penilaian ?? 0;
+  const recentActivities = (stats?.aktivitas_terbaru ?? []).slice(0, 5);
 
   const progressCardClass =
     'flex items-center gap-3 cursor-pointer rounded-xl border border-[#B8CCFF] bg-white p-4 text-left transition hover:border-[#3569F6] hover:shadow-sm';
 
   return (
     <div className="min-h-full bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1500px] space-y-6">
+      <div className="w-full space-y-6">
         {/* Header */}
         <header>
           <div className="mb-2 flex items-center gap-2">
-            <LayoutDashboard size={20} className="text-[#3569F6]" />
             <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943] sm:text-2xl">
-              Dashboard Admin Magang
+              Dashboard Operator Magang
             </h1>
           </div>
 
@@ -151,6 +153,14 @@ export default function Dashboard() {
             Pantau data, progres pelaksanaan, dan aktivitas pengelolaan program
             magang dalam satu halaman.
           </p>
+          {loading && (
+            <p className="mt-2 text-xs text-[#3569F6]">
+              Memuat statistik dashboard dari server...
+            </p>
+          )}
+          {error && (
+            <p className="mt-2 text-xs text-red-600">{error}</p>
+          )}
         </header>
 
         {/* Statistik Utama */}

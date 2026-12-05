@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Search,
   RefreshCw,
@@ -7,6 +7,7 @@ import {
   Check,
   X,
 } from 'lucide-react';
+import { ApiError, userService } from '../../../../services';
 
 type DosenItem = {
   id: number;
@@ -18,62 +19,44 @@ type DosenItem = {
   fakultas: string;
 };
 
-const initialData: DosenItem[] = [
-  {
-    id: 1,
-    nama: 'I Made Candiasa',
-    nip: '196301061988031002',
-    email: 'candiasa@undiksha.ac.id',
-    programStudi: 'Sistem Informasi',
-    jurusan: 'Teknik Informatika',
-    fakultas: 'Fakultas Teknik dan Kejuruan',
-  },
-  {
-    id: 2,
-    nama: 'I Gede Mahendra Darmawiguna',
-    nip: '198202192009121005',
-    email: 'mahendra.darmawiguna@undiksha.ac.id',
-    programStudi: 'Pendidikan Teknik Informatika',
-    jurusan: 'Teknik Informatika',
-    fakultas: 'Fakultas Teknik dan Kejuruan',
-  },
-  {
-    id: 3,
-    nama: 'I Made Ardwi Pradnyana',
-    nip: '198801192015041001',
-    email: 'ardwi.pradnyana@undiksha.ac.id',
-    programStudi: 'Sistem Informasi',
-    jurusan: 'Teknik Informatika',
-    fakultas: 'Fakultas Teknik dan Kejuruan',
-  },
-  {
-    id: 4,
-    nama: 'Gede Aditra Pradnyana',
-    nip: '198707162015041002',
-    email: 'aditra.pradnyana@undiksha.ac.id',
-    programStudi: 'Manajemen Informatika',
-    jurusan: 'Teknik Informatika',
-    fakultas: 'Fakultas Teknik dan Kejuruan',
-  },
-  {
-    id: 5,
-    nama: 'I Gede Partha Sindu',
-    nip: '198501262010121004',
-    email: 'partha.sindu@undiksha.ac.id',
-    programStudi: 'Pendidikan Teknik Informatika',
-    jurusan: 'Teknik Informatika',
-    fakultas: 'Fakultas Teknik dan Kejuruan',
-  },
-];
-
 export default function Dosen() {
-  const [data, setData] = useState<DosenItem[]>(initialData);
+  const [data, setData] = useState<DosenItem[]>([]);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [notice, setNotice] = useState('');
   const [syncing, setSyncing] = useState(false);
 
   const pageSize = 10;
+
+  const loadData = useCallback(async (notifyOnDone = false) => {
+    try {
+      const res = await userService.admin.listDosen({ limit: 100 });
+      setData(
+        res.data.map((d) => ({
+          id: d.id,
+          nama: d.nama_lengkap || d.nama,
+          nip: d.nip,
+          email: d.email,
+          programStudi: d.nama_prodi || '-',
+          jurusan: d.nama_jurusan || '-',
+          fakultas: d.nama_fakultas || '-',
+        })),
+      );
+      if (notifyOnDone) {
+        setNotice('Proses sinkronisasi data dosen dari server selesai.');
+      }
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError ? err.message : 'Gagal memuat data dosen.',
+      );
+    } finally {
+      setSyncing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadData(false);
+  }, [loadData]);
 
   useEffect(() => {
     if (!notice) return;
@@ -119,18 +102,12 @@ export default function Dosen() {
     setSyncing(true);
     setSearch('');
     setPage(1);
-
-    // Simulasi proses sinkronisasi frontend.
-    window.setTimeout(() => {
-      setData((current) => [...current]);
-      setSyncing(false);
-      setNotice('Proses sinkronisasi data dosen selesai.');
-    }, 1000);
+    void loadData(true);
   }
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* JUDUL HALAMAN */}
         <div className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">

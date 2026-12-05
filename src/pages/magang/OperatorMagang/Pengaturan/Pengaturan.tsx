@@ -1,27 +1,5 @@
 import { useState } from 'react';
-import {
-  Mail,
-  LockKeyhole,
-  Bold,
-  Italic,
-  Underline,
-  Strikethrough,
-  AlignLeft,
-  AlignCenter,
-  AlignRight,
-  AlignJustify,
-  List,
-  ListOrdered,
-  Link,
-  Unlink,
-  ChevronDown,
-  Save,
-  Check,
-  X,
-  Eye,
-  EyeOff,
-  Info,
-} from 'lucide-react';
+import { Mail, LockKeyhole, Bold, Italic, Underline, Strikethrough, AlignLeft, AlignCenter, AlignRight, AlignJustify, List, ListOrdered, Link, Unlink, ChevronDown, Check, X, Eye, EyeOff, Info } from 'lucide-react';
 
 export default function Pengaturan() {
   const [usernameEmail, setUsernameEmail] = useState(
@@ -61,7 +39,7 @@ Universitas Pendidikan Ganesha`,
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         <header className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
             Pengaturan Sistem
@@ -308,9 +286,9 @@ Universitas Pendidikan Ganesha`,
           <button
             type="button"
             onClick={handleSave}
-            className="inline-flex h-9 items-center gap-2 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2454D8]"
+            className="inline-flex h-9 items-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2454D8] justify-center gap-1.5"
           >
-            <Save size={12} />
+            <Check size={14} />
             Simpan Perubahan
           </button>
         </div>

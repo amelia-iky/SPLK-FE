@@ -1,292 +1,130 @@
-import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
-  Search,
-  RefreshCw,
-  X,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  ChevronDown,
-  Pencil,
-  Trash2,
-  FileText,
-  Download,
-  ArrowLeft,
-  Upload,
-} from 'lucide-react';
+  useEffect,
+  useMemo,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from 'react';
+import { Search, Upload, Pencil, Trash2, X, Check } from 'lucide-react';
+import { spdService } from '../../../../services';
+import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
 
-type SPDItem = {
+type DosenSPD = {
   id: number;
-  tanggal: string;
-  prodi: string;
-  kelompok: string;
-  sekolah: string;
-  dosen: string;
-  lokasiDosen: string;
-  noSPD: string;
+  nip: string;
+  nama: string;
+  nomorSurat: string;
+  tanggalSurat: string;
 };
 
-type PeriodeItem = {
-  id: number;
-  periode: string;
-  perihal: string;
-  nomorSPDBase: string;
-  status: 'Aktif' | 'Tidak Aktif';
-  diperbarui: string;
-  spd: SPDItem[];
+const formatTanggal = (value: string) => {
+  if (!value) return '-';
+  if (value.includes('s.d.')) return value;
+
+  const tanggal = new Date(`${value}T00:00:00`);
+
+  return Number.isNaN(tanggal.getTime())
+    ? value
+    : tanggal.toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      });
 };
 
-type SPDForm = {
-  tanggal: string;
-  tanggalMulai: string;
-  tanggalSelesai: string;
-  prodi: string;
-  kelompok: string;
-  sekolah: string;
-  dosen: string;
-  lokasiDosen: string;
-  noSPD: string;
-};
+const fieldClass =
+  'h-10 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[12px] text-[#354760] outline-none transition placeholder:text-[#9AA8BA] focus:border-[#3569F6] focus:ring-2 focus:ring-[#3569F6]/10';
 
-const STORAGE_KEY = 'spd-am-data';
-
-const initialData: PeriodeItem[] = [
-  {
-    id: 1,
-    periode: 'AKTIVITAS ORIENTASI DAN OBSERVASI 2026 GANJIL',
-    perihal: 'Perihal 2026 Ganjil',
-    nomorSPDBase: 'xaoixia',
-    status: 'Aktif',
-    diperbarui: '2026-10-13 09:04:34',
-    spd: [
-      {
-        id: 1,
-        tanggal: '2026-10-13 s.d. 2026-10-17',
-        prodi: 'Sistem Informasi',
-        kelompok: 'Kelompok 1',
-        sekolah: 'SMA Negeri 1 Singaraja',
-        dosen: 'Dosen Pendamping 1',
-        lokasiDosen: 'Singaraja',
-        noSPD: 'SPD/AM/001/2026',
-      },
-    ],
-  },
-  {
-    id: 2,
-    periode: 'AKTIVITAS ORIENTASI DAN OBSERVASI 2025 GENAP - PART 2',
-    perihal: 'Pembimbingan 1 (Luring)',
-    nomorSPDBase: 'UN48.15/KU/2025',
-    status: 'Tidak Aktif',
-    diperbarui: '2026-04-28 07:03:40',
-    spd: [],
-  },
-  {
-    id: 3,
-    periode:
-      'AKTIVITAS PENGEMBANGAN DAN IMPLEMENTASI PROGRAM STRATEGIS 2025 GENAP - PART 2',
-    perihal:
-      'Pembimbingan 4 Aktivitas Pengembangan dan Implementasi Program Strategis',
-    nomorSPDBase: 'UN48.15/KU/2025',
-    status: 'Tidak Aktif',
-    diperbarui: '2026-04-28 07:03:40',
-    spd: [],
-  },
-  {
-    id: 4,
-    periode:
-      'AKTIVITAS PENGEMBANGAN DAN IMPLEMENTASI PROGRAM STRATEGIS 2025 GENAP - PART 2',
-    perihal: 'Pembimbingan 7 (Luring)',
-    nomorSPDBase: 'UN48.15/KU/2025',
-    status: 'Tidak Aktif',
-    diperbarui: '2026-04-28 07:03:40',
-    spd: [],
-  },
-  {
-    id: 5,
-    periode:
-      'AKTIVITAS PENGEMBANGAN DAN IMPLEMENTASI PROGRAM STRATEGIS 2025 GENAP - PART 2',
-    perihal: 'Pembimbingan 5 (Luring)',
-    nomorSPDBase: 'UN48.15/KU/2025',
-    status: 'Tidak Aktif',
-    diperbarui: '2026-04-28 07:04:03',
-    spd: [],
-  },
-];
-
-const emptyForm: SPDForm = {
-  tanggal: '',
-  tanggalMulai: '',
-  tanggalSelesai: '',
-  prodi: '',
-  kelompok: '',
-  sekolah: '',
-  dosen: '',
-  lokasiDosen: '',
-  noSPD: '',
-};
-
-const inputClass =
-  'mt-1.5 h-10 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[11px] text-[#354760] outline-none transition focus:border-[#3569F6]';
+const labelClass = 'mb-1.5 block text-[11px] font-semibold text-[#40516A]';
 
 export default function SuratPerjalananDinas() {
-  const [data, setData] = useState<PeriodeItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch (e) {
-      console.error(e);
-    }
-    return initialData;
-  });
+  const [dataDosen, setDataDosen] = useState<DosenSPD[]>([]);
+  const [pendingDeleteAction, setPendingDeleteAction] = useState<
+    (() => void | Promise<void>) | null
+  >(null);
+  const [cari, setCari] = useState('');
+  const [dosenEdit, setDosenEdit] = useState<DosenSPD | null>(null);
 
-  const [search, setSearch] = useState('');
-  const [page, setPage] = useState(1);
-  const [openMenu, setOpenMenu] = useState<number | null>(null);
+  const [nip, setNip] = useState('');
+  const [nama, setNama] = useState('');
+  const [nomorSurat, setNomorSurat] = useState('');
+  const [tanggalMulai, setTanggalMulai] = useState('');
+  const [tanggalSelesai, setTanggalSelesai] = useState('');
 
-  const [modalOpen, setModalOpen] = useState(false);
-  const [modalView, setModalView] = useState<'list' | 'form'>('list');
-  const [selectedPeriodeId, setSelectedPeriodeId] = useState<number | null>(
-    null,
-  );
-
-  const [spdSearch, setSpdSearch] = useState('');
-  const [spdPage, setSpdPage] = useState(1);
-  const [editingSpdId, setEditingSpdId] = useState<number | null>(null);
-  const [form, setForm] = useState<SPDForm>({ ...emptyForm });
-
-  const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
-  const [syncing, setSyncing] = useState(false);
+  const [notice, setNotice] = useState('');
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    } catch (e) {
-      console.error(e);
-    }
-  }, [data]);
+    let active = true;
+    void (async () => {
+      try {
+        const spdRes = await spdService.list({ limit: 100 });
+        if (!active) return;
+        const mapped: DosenSPD[] = spdRes.data.map((s) => ({
+          id: s.id,
+          nip: s.nip_dosen || '-',
+          nama: s.nama_dosen || s.nama_user || '-',
+          nomorSurat: `SPD-${String(s.id).padStart(3, '0')}/UN48.15/AM/${s.tanggal_berangkat.slice(0, 4)}`,
+          tanggalSurat: `${s.tanggal_berangkat.slice(0, 10)} s.d. ${s.tanggal_kembali.slice(0, 10)}`,
+        }));
+        setDataDosen(mapped);
+      } catch {
+        if (active) setDataDosen([]);
+      }
+    })();
 
-  const pageSize = 10;
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  const selectedPeriode = data.find((item) => item.id === selectedPeriodeId);
+  useEffect(() => {
+    if (!notice) return;
 
-  // PENCARIAN PERIODE
-  const filteredData = useMemo(() => {
-    const keyword = search.trim().toLowerCase();
+    const timer = window.setTimeout(() => setNotice(''), 3000);
 
-    return data.filter((item) =>
-      [
-        item.periode,
-        item.perihal,
-        item.nomorSPDBase,
-        item.status,
-        item.diperbarui,
-      ]
-        .join(' ')
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  const dataTampil = useMemo(() => {
+    const keyword = cari.trim().toLowerCase();
+
+    return dataDosen.filter((item) =>
+      `${item.nip} ${item.nama} ${item.nomorSurat} ${item.tanggalSurat}`
         .toLowerCase()
         .includes(keyword),
     );
-  }, [data, search]);
+  }, [dataDosen, cari]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
-
-  const safePage = Math.min(page, totalPages);
-
-  const visibleData = filteredData.slice(
-    (safePage - 1) * pageSize,
-    safePage * pageSize,
-  );
-
-  // PENCARIAN DATA SPD
-  const filteredSPD = useMemo(() => {
-    const keyword = spdSearch.trim().toLowerCase();
-
-    return (selectedPeriode?.spd ?? []).filter((item) =>
-      [
-        item.tanggal,
-        item.prodi,
-        item.kelompok,
-        item.sekolah,
-        item.dosen,
-        item.lokasiDosen,
-        item.noSPD,
-      ]
-        .join(' ')
-        .toLowerCase()
-        .includes(keyword),
+  const bukaEdit = (item: DosenSPD) => {
+    setDosenEdit(item);
+    setNip(item.nip);
+    setNama(item.nama);
+    setNomorSurat(item.nomorSurat);
+    const parts = item.tanggalSurat.split(/\s*s\.d\.\s*|\s*-\s*|\s*sampai\s*/i);
+    setTanggalMulai(parts[0]?.trim() || item.tanggalSurat);
+    setTanggalSelesai(
+      parts[1]?.trim() || parts[0]?.trim() || item.tanggalSurat,
     );
-  }, [selectedPeriode, spdSearch]);
-
-  const totalSPDPages = Math.max(1, Math.ceil(filteredSPD.length / pageSize));
-
-  const safeSPDPage = Math.min(spdPage, totalSPDPages);
-
-  const visibleSPD = filteredSPD.slice(
-    (safeSPDPage - 1) * pageSize,
-    safeSPDPage * pageSize,
-  );
-
-  // NOTIFIKASI
-  function showNotice(message: string) {
-    setNotice(message);
-    window.setTimeout(() => setNotice(''), 3500);
-  }
-
-  // BUKA DAFTAR SPD
-  function openSPDList(item: PeriodeItem) {
-    setSelectedPeriodeId(item.id);
-    setModalView('list');
-    setModalOpen(true);
-    setSpdSearch('');
-    setSpdPage(1);
-    setEditingSpdId(null);
     setError('');
-    setOpenMenu(null);
-  }
+  };
 
-  // BUKA FORM EDIT SPD
-  function openSPDEdit(item: SPDItem) {
-    setEditingSpdId(item.id);
-    const parts = item.tanggal.split(/\s*s\.d\.\s*|\s*-\s*|\s*sampai\s*/i);
-    const tglAwal = parts[0]?.trim() || item.tanggal;
-    const tglAkhir = parts[1]?.trim() || tglAwal;
-    setForm({
-      tanggal: item.tanggal,
-      tanggalMulai: tglAwal,
-      tanggalSelesai: tglAkhir,
-      prodi: item.prodi,
-      kelompok: item.kelompok,
-      sekolah: item.sekolah,
-      dosen: item.dosen,
-      lokasiDosen: item.lokasiDosen,
-      noSPD: item.noSPD,
-    });
-    setError('');
-    setModalView('form');
-  }
-
-  // IMPORT DATA SPD
-  function handleImportSPD(event: ChangeEvent<HTMLInputElement>) {
+  const handleImport = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
     if (!file.name.toLowerCase().endsWith('.csv')) {
-      showNotice('Format file tidak valid. Gunakan file CSV.');
+      setNotice('Format file tidak valid. Gunakan file CSV.');
       event.target.value = '';
       return;
     }
-
-    if (selectedPeriodeId === null) return;
 
     const reader = new FileReader();
     reader.onload = () => {
       const text = String(reader.result ?? '');
       const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
       if (lines.length < 2) {
-        showNotice('File CSV kosong atau tidak memiliki baris data.');
+        setNotice('File CSV kosong atau tidak memiliki baris data.');
         return;
       }
 
@@ -302,473 +140,263 @@ export default function SuratPerjalananDinas() {
       );
 
       const getVal = (vals: string[], ...keys: string[]) => {
-        const idx = headers.findIndex((h) => keys.includes(h));
-        return idx >= 0 ? (vals[idx] ?? '') : '';
+        for (const key of keys) {
+          const idx = headers.findIndex((h) => h.includes(key));
+          if (idx !== -1 && vals[idx]) return vals[idx];
+        }
+        return '';
       };
 
-      const parsed: SPDItem[] = lines
-        .slice(1)
-        .map((line, index) => {
-          const vals = parseLine(line);
-          const tgl =
-            getVal(vals, 'tanggal', 'rentangtanggal', 'tgl', 'waktu') ||
-            '2026-10-15 s.d. 2026-10-19';
-          const prodi =
-            getVal(vals, 'prodi', 'programstudi') || 'Sistem Informasi';
-          const kelompok =
-            getVal(vals, 'kelompok') || `Kelompok ${index + 1}`;
-          const sekolah =
-            getVal(vals, 'sekolah', 'namasekolah') ||
-            'SMA Negeri 1 Singaraja';
-          const dosen =
-            getVal(vals, 'dosen', 'namadosen') || 'Dosen Pendamping';
-          const lokasiDosen =
-            getVal(vals, 'lokasidosen', 'lokasikerjadosen', 'lokasi') ||
-            'Singaraja';
-          const noSPD =
-            getVal(vals, 'nospd', 'nomorspd', 'nomor') ||
-            `SPD/AM/${String(index + 10).padStart(3, '0')}/2026`;
+      const imported: DosenSPD[] = [];
+      let nextId =
+        dataDosen.length > 0 ? Math.max(...dataDosen.map((d) => d.id)) + 1 : 1;
 
-          return {
-            id: Date.now() + index,
-            tanggal: tgl,
-            prodi,
-            kelompok,
-            sekolah,
-            dosen,
-            lokasiDosen,
-            noSPD,
-          };
-        })
-        .filter((item) => item.noSPD || item.dosen);
+      for (let i = 1; i < lines.length; i += 1) {
+        const vals = parseLine(lines[i]);
+        const namaVal = getVal(vals, 'nama', 'namadosen', 'dosen');
+        const nipVal = getVal(vals, 'nip');
+        const nomorSuratVal = getVal(
+          vals,
+          'nomorsurat',
+          'nomorsurattugas',
+          'nomorspd',
+          'nospd',
+          'nomor',
+        );
+        const tanggalVal = getVal(
+          vals,
+          'tanggalsurat',
+          'rentangtanggal',
+          'tanggal',
+        );
 
-      if (parsed.length === 0) {
-        showNotice('Tidak ada data valid yang dapat diimpor dari file CSV.');
+        if (!namaVal) continue;
+
+        imported.push({
+          id: nextId,
+          nip: nipVal || '-',
+          nama: namaVal,
+          nomorSurat: nomorSuratVal || '-',
+          tanggalSurat: tanggalVal || new Date().toISOString().slice(0, 10),
+        });
+        nextId += 1;
+      }
+
+      if (imported.length === 0) {
+        setNotice(
+          'Tidak ada baris valid. Pastikan kolom CSV memuat minimal Nama Dosen.',
+        );
         return;
       }
 
-      setData((current) =>
-        current.map((periode) => {
-          if (periode.id !== selectedPeriodeId) return periode;
-          return {
-            ...periode,
-            spd: [...parsed, ...periode.spd],
-            diperbarui: new Date().toLocaleString('sv-SE').replace('T', ' '),
-          };
-        }),
-      );
-
-      showNotice(`${parsed.length} data SPD berhasil diimpor ke periode ini.`);
-      event.target.value = '';
+      setDataDosen((prev) => [...prev, ...imported]);
+      setNotice(`Berhasil mengimpor ${imported.length} data SPD dosen.`);
     };
-
-    reader.onerror = () => {
-      showNotice('Gagal membaca file CSV.');
-    };
-
     reader.readAsText(file);
-  }
+    event.target.value = '';
+  };
 
-  // KEMBALI KE DAFTAR SPD
-  function backToSPDList() {
-    setModalView('list');
-    setEditingSpdId(null);
-    setForm({ ...emptyForm });
-    setError('');
-  }
-
-  // TUTUP MODAL
-  function closeModal() {
-    setModalOpen(false);
-    setModalView('list');
-    setSelectedPeriodeId(null);
-    setEditingSpdId(null);
-    setForm({ ...emptyForm });
-    setError('');
-    setSpdSearch('');
-  }
-
-  // SIMPAN SPD (HANYA EDIT)
-  function saveSPD(event: FormEvent<HTMLFormElement>) {
+  const simpanData = async (event: FormEvent) => {
     event.preventDefault();
 
-    if (editingSpdId === null || selectedPeriodeId === null) return;
-
-    if (
-      !form.tanggalMulai ||
-      !form.prodi ||
-      !form.kelompok.trim() ||
-      !form.sekolah.trim() ||
-      !form.dosen.trim() ||
-      !form.lokasiDosen.trim() ||
-      !form.noSPD.trim()
-    ) {
-      setError('Semua data SPD wajib diisi.');
+    if (!nip.trim() || !nama.trim() || !nomorSurat.trim() || !tanggalMulai) {
+      setError('Semua field wajib diisi.');
       return;
     }
 
-    if (
-      form.tanggalSelesai &&
-      form.tanggalMulai &&
-      form.tanggalSelesai < form.tanggalMulai
-    ) {
+    if (tanggalSelesai && tanggalSelesai < tanggalMulai) {
       setError('Tanggal selesai tidak boleh sebelum tanggal mulai.');
       return;
     }
 
-    const tanggalStr =
-      form.tanggalSelesai && form.tanggalSelesai !== form.tanggalMulai
-        ? `${form.tanggalMulai} s.d. ${form.tanggalSelesai}`
-        : form.tanggalMulai;
+    const tanggalGabungan = tanggalSelesai
+      ? `${tanggalMulai} s.d. ${tanggalSelesai}`
+      : tanggalMulai;
 
-    const newSPD: SPDItem = {
-      id: editingSpdId,
-      tanggal: tanggalStr,
-      prodi: form.prodi,
-      kelompok: form.kelompok.trim(),
-      sekolah: form.sekolah.trim(),
-      dosen: form.dosen.trim(),
-      lokasiDosen: form.lokasiDosen.trim(),
-      noSPD: form.noSPD.trim(),
-    };
+    if (dosenEdit) {
+      try {
+        await spdService.update(dosenEdit.id, {
+          tanggal_berangkat: tanggalMulai,
+          tanggal_kembali: tanggalSelesai || tanggalMulai,
+        });
+      } catch {
+        // Tetap perbarui state lokal jika data berasal dari impor CSV
+      }
 
-    setData((current) =>
-      current.map((periode) => {
-        if (periode.id !== selectedPeriodeId) return periode;
-        return {
-          ...periode,
-          spd: periode.spd.map((item) =>
-            item.id === editingSpdId ? newSPD : item,
-          ),
-          diperbarui: new Date().toLocaleString('sv-SE').replace('T', ' '),
-        };
-      }),
-    );
+      setDataDosen((old) =>
+        old.map((item) =>
+          item.id === dosenEdit.id
+            ? {
+                ...item,
+                nip: nip.trim(),
+                nama: nama.trim(),
+                nomorSurat: nomorSurat.trim(),
+                tanggalSurat: tanggalGabungan,
+              }
+            : item,
+        ),
+      );
+      setNotice('Data SPD berhasil diperbarui.');
+      setDosenEdit(null);
+    }
+  };
 
-    backToSPDList();
-    showNotice('Data SPD berhasil diperbarui.');
-  }
+  const hapusData = (item: DosenSPD) => {
+    setPendingDeleteAction(() => () => executeHapusData(item));
+  };
 
-  // HAPUS SPD
-  function deleteSPD(id: number) {
-    const confirmed = window.confirm(
-      'Apakah kamu yakin ingin menghapus data SPD ini?',
-    );
+  const executeHapusData = async (item: DosenSPD) => {
+    try {
+      await spdService.delete(item.id);
+    } catch {
+      // Tetap hapus dari state lokal jika data berasal dari impor CSV
+    }
 
-    if (!confirmed || selectedPeriodeId === null) return;
+    setDataDosen((old) => old.filter((data) => data.id !== item.id));
+    setNotice('Data SPD berhasil dihapus.');
+  };
 
-    setData((current) =>
-      current.map((periode) =>
-        periode.id === selectedPeriodeId
-          ? {
-              ...periode,
-              spd: periode.spd.filter((item) => item.id !== id),
-            }
-          : periode,
-      ),
-    );
-
-    showNotice('Data SPD berhasil dihapus.');
-  }
-
-  // HAPUS PERIODE
-  function deletePeriode(item: PeriodeItem) {
-    const confirmed = window.confirm(`Hapus periode "${item.periode}"?`);
-
-    if (!confirmed) return;
-
-    setData((current) => current.filter((periode) => periode.id !== item.id));
-
-    setOpenMenu(null);
-    showNotice('Periode berhasil dihapus.');
-  }
-
-  // REFRESH DATA
-  function handleRefresh() {
-    if (syncing) return;
-
-    setSyncing(true);
-    setSearch('');
-    setPage(1);
-    setOpenMenu(null);
-
-    window.setTimeout(() => {
-      setSyncing(false);
-      showNotice('Data berhasil diperbarui.');
-    }, 1000);
-  }
-
-  // UNDUH DATA SPD DALAM FORMAT CSV
-  function downloadSPDData() {
-    if (!selectedPeriode) return;
-
-    const rows = [
-      [
-        'Tanggal',
-        'Prodi',
-        'Kelompok',
-        'Sekolah',
-        'Dosen',
-        'Lokasi Kerja Dosen',
-        'No SPD',
-      ],
-      ...selectedPeriode.spd.map((item) => [
-        item.tanggal,
-        item.prodi,
-        item.kelompok,
-        item.sekolah,
-        item.dosen,
-        item.lokasiDosen,
-        item.noSPD,
-      ]),
-    ];
-
-    const csv = rows
-      .map((row) =>
-        row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(','),
-      )
-      .join('\n');
-
-    const blob = new Blob(['\uFEFF' + csv], {
-      type: 'text/csv;charset=utf-8;',
-    });
-
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-
-    link.href = url;
-    link.download = `Data-SPD-${selectedPeriode.id}.csv`;
-
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
+  const tutupModal = () => {
+    setDosenEdit(null);
+    setError('');
+  };
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* JUDUL HALAMAN */}
         <div className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
-            Surat Perjalanan Dinas
+            Surat Perjalanan Dinas (SPD)
           </h1>
+
           <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
-            Kelola surat perjalanan dinas untuk kegiatan Asistensi Mengajar.
+            Kelola data dosen dan surat perjalanan dinas dalam periode Asistensi
+            Mengajar.
           </p>
         </div>
 
-        {/* CARD PENCARIAN */}
+        {/* CARD 1: JUDUL & PENCARIAN */}
         <div className="mb-5 rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
           <div className="px-4 pb-3 pt-4 sm:px-5">
             <h2 className="text-[13px] font-bold text-[#172943]">
-              Data Surat Perjalanan Dinas
+              SPD dan Surat Tugas Dosen
             </h2>
+
             <p className="mt-1 text-[11px] text-[#71819B]">
-              Daftar periode dan pengelolaan surat perjalanan dinas.
+              Kelola data dosen dan surat tugas dalam periode Asistensi
+              Mengajar.
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 px-4 pb-4 sm:flex-row sm:items-center sm:px-5">
-            <div className="flex h-9 w-full max-w-[520px] items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3">
+          <div className="flex flex-col gap-3 px-4 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <div className="flex h-9 min-w-0 max-w-[520px] flex-1 items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3">
               <Search size={15} className="shrink-0 text-[#8EA3C0]" />
+
               <input
-                type="search"
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value);
-                  setPage(1);
-                }}
-                placeholder="Cari periode, perihal, atau nomor SPD..."
+                type="text"
+                value={cari}
+                onChange={(event) => setCari(event.target.value)}
+                placeholder="Cari NIP, nama dosen, atau nomor surat..."
+                aria-label="Cari surat tugas dosen"
                 className="w-full bg-transparent text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF]"
               />
             </div>
 
-            <div className="ml-auto flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleRefresh}
-                disabled={syncing}
-                title="Refresh data"
-                aria-label="Refresh data"
-                className="flex h-9 w-9 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF] disabled:opacity-60"
-              >
-                <RefreshCw
-                  size={15}
-                  className={syncing ? 'animate-spin' : ''}
-                />
-              </button>
-            </div>
+            <label className="inline-flex h-9 min-w-[140px] cursor-pointer shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4]">
+              <Upload size={14} />
+              Import Data SPD
+              <input
+                type="file"
+                accept=".csv"
+                onChange={handleImport}
+                className="hidden"
+              />
+            </label>
           </div>
         </div>
 
-        {/* NOTIFIKASI */}
-        {notice && (
-          <div
-            role="status"
-            className="fixed right-5 top-5 z-[80] flex w-[326px] max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-lg"
-          >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-              <Check size={19} />
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <p className="text-[12px] font-semibold text-[#24334D]">
-                Berhasil
-              </p>
-              <p className="mt-1 text-[11px] text-[#71819B]">{notice}</p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setNotice('')}
-              aria-label="Tutup notifikasi"
-            >
-              <X size={16} />
-            </button>
-          </div>
-        )}
-
-        {/* TABEL PERIODE */}
-        <div className="overflow-visible rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
-          <div className="overflow-x-auto hide-scrollbar rounded-[10px]">
-            <table className="w-full min-w-[1050px] border-collapse text-left">
+        {/* CARD 2: TABEL DATA SPD */}
+        <div className="overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[850px] border-collapse text-left">
               <thead>
-                <tr className="border-y border-[#DCE7F8] bg-[#EEF4FF]">
-                  <th className="w-[5%] px-3 py-3 text-center text-[9px] font-bold text-[#52627A]">
-                    NO
+                <tr className="border-y border-[#DCE7F8] bg-[#F7F9FC]">
+                  <th className="px-4 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]">
+                    NIP
                   </th>
-                  <th className="w-[29%] px-3 py-3 text-[9px] font-bold text-[#52627A]">
-                    PERIODE ASISTENSI MENGAJAR
+                  <th className="px-4 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]">
+                    Nama Dosen
                   </th>
-                  <th className="w-[23%] px-3 py-3 text-[9px] font-bold text-[#52627A]">
-                    PERIHAL
+                  <th className="px-4 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]">
+                    Nomor Surat Tugas / SPD
                   </th>
-                  <th className="w-[13%] px-3 py-3 text-[9px] font-bold text-[#52627A]">
-                    NOMOR SPD BASE
+                  <th className="px-4 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]">
+                    Rentang Tanggal Pelaksanaan
                   </th>
-                  <th className="w-[10%] px-3 py-3 text-center text-[9px] font-bold text-[#52627A]">
-                    STATUS
-                  </th>
-                  <th className="w-[13%] px-3 py-3 text-[9px] font-bold text-[#52627A]">
-                    DIPERBARUI
-                  </th>
-                  <th className="w-[7%] px-3 py-3 text-center text-[9px] font-bold text-[#52627A]">
-                    AKSI
+                  <th className="px-4 py-3 text-center text-[9px] font-bold uppercase tracking-wide text-[#52627A]">
+                    Aksi
                   </th>
                 </tr>
               </thead>
 
               <tbody>
-                {visibleData.length > 0 ? (
-                  visibleData.map((item, index) => (
-                    <tr
-                      key={item.id}
-                      className="border-b border-[#EDF1F7] last:border-0 hover:bg-[#FCFDFF]"
-                    >
-                      <td className="px-3 py-4 text-center text-[10px] text-[#465670]">
-                        {(safePage - 1) * pageSize + index + 1}
-                      </td>
+                {dataTampil.map((item) => (
+                  <tr
+                    key={item.id}
+                    className="border-b border-[#EDF1F7] last:border-b-0 transition hover:bg-[#FCFDFF]"
+                  >
+                    <td className="whitespace-nowrap px-4 py-4 text-[10px] text-[#465670]">
+                      {item.nip}
+                    </td>
 
-                      <td className="px-3 py-4 text-[10px] font-semibold leading-5 text-[#273750]">
-                        {item.periode}
-                      </td>
+                    <td className="px-4 py-4 text-[10px] font-semibold leading-4 text-[#273750]">
+                      {item.nama}
+                    </td>
 
-                      <td className="px-3 py-4 text-[10px] leading-5 text-[#465670]">
-                        {item.perihal}
-                      </td>
+                    <td className="whitespace-nowrap px-4 py-4 text-[10px] text-[#465670]">
+                      {item.nomorSurat}
+                    </td>
 
-                      <td className="px-3 py-4 text-[10px] text-[#465670]">
-                        {item.nomorSPDBase}
-                      </td>
+                    <td className="whitespace-nowrap px-4 py-4 text-[10px] text-[#465670]">
+                      {formatTanggal(item.tanggalSurat)}
+                    </td>
 
-                      <td className="px-3 py-4 text-center">
-                        {item.status === 'Aktif' ? (
-                          <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-[9px] font-semibold text-emerald-600">
-                            Aktif
-                          </span>
-                        ) : (
-                          <span className="inline-flex rounded-full bg-red-50 px-2.5 py-1 text-[9px] font-semibold text-red-600">
-                            Tidak Aktif
-                          </span>
-                        )}
-                      </td>
-
-                      <td className="px-3 py-4 text-[10px] text-[#465670]">
-                        {item.diperbarui}
-                      </td>
-
-                      {/* MENU AKSI */}
-                      <td className="relative px-3 py-3 text-center">
+                    <td className="px-4 py-3.5">
+                      <div className="flex items-center justify-center gap-2">
                         <button
                           type="button"
-                          onClick={() =>
-                            setOpenMenu(openMenu === item.id ? null : item.id)
-                          }
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#52627A] hover:bg-[#EEF4FF]"
-                          aria-label="Buka menu aksi"
+                          title="Edit data"
+                          aria-label={`Edit ${item.nama}`}
+                          onClick={() => bukaEdit(item)}
+                          className="flex h-9 w-9 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF]"
                         >
-                          <ChevronDown size={15} />
+                          <Pencil size={15} />
                         </button>
 
-                        {openMenu === item.id && (
-                          <>
-                            <button
-                              type="button"
-                              aria-label="Tutup menu"
-                              className="fixed inset-0 z-30 cursor-default"
-                              onClick={() => setOpenMenu(null)}
-                            />
+                        <button
+                          type="button"
+                          title="Hapus data"
+                          aria-label={`Hapus ${item.nama}`}
+                          onClick={() => hapusData(item)}
+                          className="flex h-9 w-9 items-center justify-center rounded-md border border-[#FFB8B8] bg-white text-[#FF3333] transition hover:bg-red-50"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
 
-                            <div className="absolute right-3 top-11 z-40 w-[175px] rounded-lg border border-[#E1E8F2] bg-white p-1.5 text-left shadow-xl">
-                              <button
-                                type="button"
-                                onClick={() => openSPDList(item)}
-                                className="flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-[10px] text-[#43536B] hover:bg-[#EEF4FF] hover:text-[#3569F6]"
-                              >
-                                <FileText size={14} />
-                                SPD Tersimpan
-                                <span className="ml-auto rounded-full bg-blue-50 px-1.5 py-0.5 text-[9px] text-blue-600">
-                                  {item.spd.length}
-                                </span>
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setOpenMenu(null);
-                                  showNotice(
-                                    'Form edit periode belum tersedia.',
-                                  );
-                                }}
-                                className="flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-[10px] text-[#43536B] hover:bg-[#EEF4FF]"
-                              >
-                                <Pencil size={14} />
-                                Edit
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => deletePeriode(item)}
-                                className="flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-[10px] text-red-500 hover:bg-red-50"
-                              >
-                                <Trash2 size={14} />
-                                Hapus
-                              </button>
-                            </div>
-                          </>
-                        )}
-                      </td>
-                    </tr>
-                  ))
-                ) : (
+                {dataTampil.length === 0 && (
                   <tr>
                     <td
-                      colSpan={7}
+                      colSpan={5}
                       className="px-4 py-12 text-center text-[11px] text-[#91A0B5]"
                     >
-                      Tidak ada data periode yang sesuai.
+                      {cari
+                        ? 'Tidak ada data yang sesuai dengan pencarian.'
+                        : 'Belum ada data surat tugas dosen.'}
                     </td>
                   </tr>
                 )}
@@ -776,548 +404,173 @@ export default function SuratPerjalananDinas() {
             </table>
           </div>
 
-          {/* PAGINATION PERIODE */}
           <div className="flex flex-col gap-3 border-t border-[#E8EEF7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-[10px] text-[#8291A8]">
-              Menampilkan{' '}
-              <span className="font-semibold text-[#52627A]">
-                {filteredData.length > 0 ? (safePage - 1) * pageSize + 1 : 0}–
-                {Math.min(safePage * pageSize, filteredData.length)}
-              </span>{' '}
-              dari{' '}
-              <span className="font-semibold text-[#52627A]">
-                {filteredData.length}
-              </span>{' '}
-              data
+              Menampilkan {dataTampil.length} dari {dataDosen.length} data dosen
             </p>
-
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                disabled={safePage === 1}
-                onClick={() => setPage((current) => Math.max(1, current - 1))}
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] disabled:opacity-40"
-              >
-                <ChevronLeft size={14} />
-              </button>
-
-              {Array.from({ length: totalPages }, (_, index) => index + 1).map(
-                (number) => (
-                  <button
-                    key={number}
-                    type="button"
-                    onClick={() => setPage(number)}
-                    className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold ${
-                      safePage === number
-                        ? 'bg-[#3569F6] text-white'
-                        : 'border border-[#DCE5F1] text-[#71819B] hover:bg-[#F4F7FC]'
-                    }`}
-                  >
-                    {number}
-                  </button>
-                ),
-              )}
-
-              <button
-                type="button"
-                disabled={safePage === totalPages}
-                onClick={() =>
-                  setPage((current) => Math.min(totalPages, current + 1))
-                }
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] disabled:opacity-40"
-              >
-                <ChevronRight size={14} />
-              </button>
-            </div>
           </div>
         </div>
-      </div>
 
-      {/* SATU MODAL: DAFTAR SPD / FORM SPD */}
-      {modalOpen && selectedPeriode && (
-        <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-3 sm:p-5"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) closeModal();
-          }}
-        >
-          <div className="flex max-h-[92vh] w-full max-w-[1050px] flex-col overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl">
-            {/* HEADER MODAL */}
-            <div className="flex shrink-0 items-center justify-between border-b border-[#E8EEF7] bg-white px-5 py-4">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
-                  {modalView === 'list' ? (
-                    <FileText size={18} />
-                  ) : (
-                    <Pencil size={18} />
-                  )}
+        {/* MODAL EDIT SPD */}
+        {dosenEdit && (
+          <div className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-[#14233B]/45 p-4">
+            <form
+              onSubmit={simpanData}
+              className="my-auto w-full max-w-[480px] overflow-hidden rounded-xl border border-[#E2EAF5] bg-white shadow-xl"
+            >
+              <div className="flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    <Pencil size={17} />
+                  </div>
+
+                  <div>
+                    <h2 className="text-[14px] font-semibold text-[#263750]">
+                      Edit Data SPD / Surat Tugas
+                    </h2>
+                    <p className="text-[10px] text-[#8291A8]">
+                      Perbarui informasi dan rentang tanggal pelaksanaan SPD.
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={tutupModal}
+                  aria-label="Tutup modal"
+                  className="rounded-md p-1 text-[#91A0B5] transition hover:bg-[#F1F5FA] hover:text-[#34445E]"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div className="space-y-3.5 p-5">
+                <div>
+                  <label className={labelClass}>
+                    NIP Dosen <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    required
+                    value={nip}
+                    onChange={(event) => setNip(event.target.value)}
+                    placeholder="Masukkan NIP dosen"
+                    className={fieldClass}
+                  />
                 </div>
 
                 <div>
-                  <h2 className="text-[14px] font-bold text-[#172943]">
-                    {modalView === 'list' ? 'Data SPD Tersimpan' : 'Edit Data SPD'}
-                  </h2>
-
-                  <p className="mt-0.5 text-[10px] text-[#8291A8]">
-                    {selectedPeriode.periode}
-                  </p>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={closeModal}
-                aria-label="Tutup modal"
-                className="rounded-md p-1.5 text-[#8291A8] hover:bg-slate-100 hover:text-[#172943]"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            {/* TAMPILAN DAFTAR SPD */}
-            {modalView === 'list' && (
-              <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
-                {/* INFORMASI PERIODE */}
-                <div className="mb-4 rounded-lg border border-[#B8CCFF] bg-[#F8FAFF] p-4">
-                  <p className="text-[11px] font-medium text-[#8291A8]">
-                    Perihal
-                  </p>
-                  <h3 className="mt-1 text-[17px] font-bold text-[#172943]">
-                    {selectedPeriode.perihal}
-                  </h3>
-                  <p className="mt-1 text-[11px] text-[#52627A]">
-                    {selectedPeriode.periode}
-                  </p>
-                </div>
-
-                {/* TOMBOL */}
-                <div className="mb-4 flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={downloadSPDData}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#B8CCFF] bg-white px-3 text-[10px] font-semibold text-[#3569F6] transition hover:bg-[#EEF4FF]"
-                  >
-                    <Download size={14} />
-                    Unduh Data SPD
-                  </button>
-
-                  <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md bg-[#3569F6] px-3.5 text-[10px] font-semibold text-white transition hover:bg-blue-700">
-                    <Upload size={14} />
-                    Import Data SPD
-                    <input
-                      type="file"
-                      accept=".csv"
-                      onChange={handleImportSPD}
-                      className="hidden"
-                    />
+                  <label className={labelClass}>
+                    Nama Dosen <span className="text-red-500">*</span>
                   </label>
+                  <input
+                    required
+                    value={nama}
+                    onChange={(event) => setNama(event.target.value)}
+                    placeholder="Masukkan nama lengkap dosen"
+                    className={fieldClass}
+                  />
                 </div>
 
-                {/* PENCARIAN SPD */}
-                <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex h-9 w-full max-w-[380px] items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3">
-                    <Search size={14} className="text-[#8EA3C0]" />
-                    <input
-                      type="search"
-                      value={spdSearch}
-                      onChange={(event) => {
-                        setSpdSearch(event.target.value);
-                        setSpdPage(1);
-                      }}
-                      placeholder="Cari tanggal, sekolah, dosen, atau nomor SPD..."
-                      className="w-full bg-transparent text-[10px] text-[#34445E] outline-none placeholder:text-[#91A4BF]"
-                    />
-                  </div>
-
-                  <p className="text-[10px] text-[#8291A8]">
-                    Total {selectedPeriode.spd.length} data SPD
-                  </p>
+                <div>
+                  <label className={labelClass}>
+                    Nomor Surat Tugas / SPD{' '}
+                    <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    required
+                    value={nomorSurat}
+                    onChange={(event) => setNomorSurat(event.target.value)}
+                    placeholder="Masukkan nomor surat tugas / SPD"
+                    className={fieldClass}
+                  />
                 </div>
 
-                {/* TABEL SPD */}
-                <div className="overflow-hidden rounded-lg border border-[#B8CCFF]">
-                  <div className="overflow-x-auto hide-scrollbar">
-                    <table className="w-full min-w-[900px] border-collapse text-left">
-                      <thead>
-                        <tr className="border-b border-[#DCE7F8] bg-[#EEF4FF]">
-                          <th className="w-[6%] px-3 py-3 text-center text-[9px] font-bold text-[#52627A]">
-                            NO
-                          </th>
-                          <th className="px-3 py-3 text-[9px] font-bold text-[#52627A]">
-                            TANGGAL
-                          </th>
-                          <th className="px-3 py-3 text-[9px] font-bold text-[#52627A]">
-                            PRODI
-                          </th>
-                          <th className="px-3 py-3 text-[9px] font-bold text-[#52627A]">
-                            KELOMPOK
-                          </th>
-                          <th className="px-3 py-3 text-[9px] font-bold text-[#52627A]">
-                            SEKOLAH
-                          </th>
-                          <th className="px-3 py-3 text-[9px] font-bold text-[#52627A]">
-                            DOSEN
-                          </th>
-                          <th className="px-3 py-3 text-[9px] font-bold text-[#52627A]">
-                            LOKASI KERJA DOSEN
-                          </th>
-                          <th className="px-3 py-3 text-[9px] font-bold text-[#52627A]">
-                            NO SPD
-                          </th>
-                          <th className="px-3 py-3 text-center text-[9px] font-bold text-[#52627A]">
-                            AKSI
-                          </th>
-                        </tr>
-                      </thead>
-
-                      <tbody>
-                        {visibleSPD.length > 0 ? (
-                          visibleSPD.map((item, index) => (
-                            <tr
-                              key={item.id}
-                              className="border-b border-[#EDF1F7] last:border-0 hover:bg-[#FCFDFF]"
-                            >
-                              <td className="px-3 py-3.5 text-center text-[10px] text-[#465670]">
-                                {(safeSPDPage - 1) * pageSize + index + 1}
-                              </td>
-                              <td className="px-3 py-3.5 text-[10px] text-[#465670]">
-                                {item.tanggal}
-                              </td>
-                              <td className="px-3 py-3.5 text-[10px] text-[#465670]">
-                                {item.prodi}
-                              </td>
-                              <td className="px-3 py-3.5 text-[10px] text-[#465670]">
-                                {item.kelompok}
-                              </td>
-                              <td className="px-3 py-3.5 text-[10px] text-[#465670]">
-                                {item.sekolah}
-                              </td>
-                              <td className="px-3 py-3.5 text-[10px] text-[#465670]">
-                                {item.dosen}
-                              </td>
-                              <td className="px-3 py-3.5 text-[10px] text-[#465670]">
-                                {item.lokasiDosen}
-                              </td>
-                              <td className="px-3 py-3.5 text-[10px] text-[#465670]">
-                                {item.noSPD}
-                              </td>
-                              <td className="px-3 py-3.5">
-                                <div className="flex items-center justify-center gap-1.5">
-                                  <button
-                                    type="button"
-                                    onClick={() => openSPDEdit(item)}
-                                    title="Edit SPD"
-                                    className="flex h-7 w-7 items-center justify-center rounded-md border border-[#B8CCFF] text-[#3569F6] hover:bg-[#EEF4FF]"
-                                  >
-                                    <Pencil size={13} />
-                                  </button>
-
-                                  <button
-                                    type="button"
-                                    onClick={() => deleteSPD(item.id)}
-                                    title="Hapus SPD"
-                                    className="flex h-7 w-7 items-center justify-center rounded-md border border-[#FFB8B8] text-red-500 hover:bg-red-50"
-                                  >
-                                    <Trash2 size={13} />
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-                          ))
-                        ) : (
-                          <tr>
-                            <td colSpan={9} className="px-4 py-12 text-center">
-                              <div className="mx-auto flex max-w-[300px] flex-col items-center">
-                                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#EEF4FF] text-[#3569F6]">
-                                  <FileText size={22} />
-                                </div>
-                                <p className="text-[11px] font-semibold text-[#52627A]">
-                                  Belum ada data SPD
-                                </p>
-                                <p className="mt-1 text-[10px] text-[#91A0B5]">
-                                  Tambahkan data SPD untuk periode ini.
-                                </p>
-                              </div>
-                            </td>
-                          </tr>
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  {/* PAGINATION SPD */}
-                  <div className="flex items-center justify-between border-t border-[#E8EEF7] px-3 py-3">
-                    <p className="text-[10px] text-[#8291A8]">
-                      Menampilkan{' '}
-                      {filteredSPD.length > 0
-                        ? (safeSPDPage - 1) * pageSize + 1
-                        : 0}
-                      –{Math.min(safeSPDPage * pageSize, filteredSPD.length)}{' '}
-                      dari {filteredSPD.length} data
-                    </p>
-
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        disabled={safeSPDPage === 1}
-                        onClick={() =>
-                          setSpdPage((current) => Math.max(1, current - 1))
-                        }
-                        className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] disabled:opacity-40"
-                      >
-                        <ChevronLeft size={13} />
-                      </button>
-
-                      <span className="px-2 text-[10px] text-[#52627A]">
-                        {safeSPDPage} / {totalSPDPages}
+                {/* Rentang Tanggal Pelaksanaan SPD */}
+                <div>
+                  <label className={labelClass}>
+                    Rentang Tanggal Pelaksanaan SPD{' '}
+                    <span className="text-red-500">*</span>
+                  </label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <span className="text-[9px] text-[#8291A8]">
+                        Tanggal Mulai
                       </span>
-
-                      <button
-                        type="button"
-                        disabled={safeSPDPage === totalSPDPages}
-                        onClick={() =>
-                          setSpdPage((current) =>
-                            Math.min(totalSPDPages, current + 1),
-                          )
+                      <input
+                        required
+                        type="date"
+                        value={tanggalMulai}
+                        onChange={(event) =>
+                          setTanggalMulai(event.target.value)
                         }
-                        className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] disabled:opacity-40"
-                      >
-                        <ChevronRight size={13} />
-                      </button>
+                        className={fieldClass}
+                      />
+                    </div>
+                    <div>
+                      <span className="text-[9px] text-[#8291A8]">
+                        Tanggal Selesai
+                      </span>
+                      <input
+                        required
+                        type="date"
+                        value={tanggalSelesai}
+                        onChange={(event) =>
+                          setTanggalSelesai(event.target.value)
+                        }
+                        className={fieldClass}
+                      />
                     </div>
                   </div>
                 </div>
+
+                {error && <p className="text-[11px] text-red-600">{error}</p>}
               </div>
-            )}
 
-            {/* FORM SPD DALAM MODAL YANG SAMA */}
-            {modalView === 'form' && (
-              <form
-                onSubmit={saveSPD}
-                className="min-h-0 flex-1 overflow-y-auto"
-              >
-                <div className="px-5 py-5 sm:px-7">
-                  {/* INFORMASI PERIODE */}
-                  <div className="mb-5 rounded-lg border border-[#B8CCFF] bg-[#F8FAFF] px-4 py-3">
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-[#8291A8]">
-                      Periode Asistensi Mengajar
-                    </p>
-                    <p className="mt-1 text-[11px] font-semibold text-[#273750]">
-                      {selectedPeriode.periode}
-                    </p>
-                    <p className="mt-1 text-[10px] text-[#71819B]">
-                      {selectedPeriode.perihal}
-                    </p>
-                  </div>
+              <div className="flex justify-end gap-2 border-t border-[#E8EEF7] bg-[#FBFCFE] px-5 py-3.5">
+                <button
+                  type="button"
+                  onClick={tutupModal}
+                  className="h-9 rounded-md border border-[#DCE5F1] bg-white px-4 text-[11px] font-semibold text-[#52627A] transition hover:bg-[#F5F8FC]"
+                >
+                  Batal
+                </button>
 
-                  <div className="mb-4 border-b border-[#E8EEF7] pb-3">
-                    <h3 className="text-[12px] font-bold text-[#273750]">
-                      Informasi Surat Perjalanan Dinas
-                    </h3>
-                    <p className="mt-1 text-[10px] text-[#8291A8]">
-                      Lengkapi data SPD sesuai informasi perjalanan dinas.
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
-                    {/* PRODI */}
-                    <div>
-                      <label className="text-[10px] font-semibold text-[#43536B]">
-                        Prodi <span className="text-red-500">*</span>
-                      </label>
-                      <select
-                        value={form.prodi}
-                        onChange={(event) =>
-                          setForm((current) => ({
-                            ...current,
-                            prodi: event.target.value,
-                          }))
-                        }
-                        className={inputClass}
-                      >
-                        <option value="">Pilih Prodi</option>
-                        <option>Sistem Informasi</option>
-                        <option>Pendidikan Teknik Informatika</option>
-                        <option>Manajemen Informatika</option>
-                        <option>Pendidikan Matematika</option>
-                      </select>
-                    </div>
-
-                    {/* KELOMPOK */}
-                    <div>
-                      <label className="text-[10px] font-semibold text-[#43536B]">
-                        Kelompok <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        value={form.kelompok}
-                        onChange={(event) =>
-                          setForm((current) => ({
-                            ...current,
-                            kelompok: event.target.value,
-                          }))
-                        }
-                        placeholder="Masukkan kelompok"
-                        className={inputClass}
-                      />
-                    </div>
-
-                    {/* SEKOLAH */}
-                    <div>
-                      <label className="text-[10px] font-semibold text-[#43536B]">
-                        Sekolah <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        value={form.sekolah}
-                        onChange={(event) =>
-                          setForm((current) => ({
-                            ...current,
-                            sekolah: event.target.value,
-                          }))
-                        }
-                        placeholder="Masukkan nama sekolah"
-                        className={inputClass}
-                      />
-                    </div>
-
-                    {/* DOSEN */}
-                    <div>
-                      <label className="text-[10px] font-semibold text-[#43536B]">
-                        Dosen <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        value={form.dosen}
-                        onChange={(event) =>
-                          setForm((current) => ({
-                            ...current,
-                            dosen: event.target.value,
-                          }))
-                        }
-                        placeholder="Masukkan nama dosen"
-                        className={inputClass}
-                      />
-                    </div>
-
-                    {/* LOKASI DOSEN */}
-                    <div>
-                      <label className="text-[10px] font-semibold text-[#43536B]">
-                        Lokasi Kerja Dosen{' '}
-                        <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        value={form.lokasiDosen}
-                        onChange={(event) =>
-                          setForm((current) => ({
-                            ...current,
-                            lokasiDosen: event.target.value,
-                          }))
-                        }
-                        placeholder="Masukkan lokasi kerja dosen"
-                        className={inputClass}
-                      />
-                    </div>
-
-                    {/* NO SPD */}
-                    <div>
-                      <label className="text-[10px] font-semibold text-[#43536B]">
-                        No SPD <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        value={form.noSPD}
-                        onChange={(event) =>
-                          setForm((current) => ({
-                            ...current,
-                            noSPD: event.target.value,
-                          }))
-                        }
-                        placeholder="Masukkan nomor SPD"
-                        className={inputClass}
-                      />
-                    </div>
-
-                    {/* RENTANG TANGGAL */}
-                    <div className="md:col-span-2">
-                      <label className="text-[10px] font-semibold text-[#43536B]">
-                        Rentang Tanggal Pelaksanaan SPD <span className="text-red-500">*</span>
-                      </label>
-                      <div className="mt-1.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        <div>
-                          <span className="text-[9px] text-[#8291A8]">Tanggal Mulai</span>
-                          <input
-                            type="date"
-                            required
-                            value={form.tanggalMulai}
-                            onChange={(event) =>
-                              setForm((current) => ({
-                                ...current,
-                                tanggalMulai: event.target.value,
-                              }))
-                            }
-                            className={inputClass}
-                          />
-                        </div>
-                        <div>
-                          <span className="text-[9px] text-[#8291A8]">Tanggal Selesai</span>
-                          <input
-                            type="date"
-                            required
-                            value={form.tanggalSelesai}
-                            onChange={(event) =>
-                              setForm((current) => ({
-                                ...current,
-                                tanggalSelesai: event.target.value,
-                              }))
-                            }
-                            className={inputClass}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {error && (
-                    <p
-                      role="alert"
-                      className="mt-4 rounded-md border border-red-100 bg-red-50 px-3 py-2 text-[10px] text-red-600"
-                    >
-                      {error}
-                    </p>
-                  )}
-                </div>
-
-                {/* FOOTER FORM */}
-                <div className="sticky bottom-0 flex items-center justify-between border-t border-[#E8EEF7] bg-white px-5 py-4 sm:px-7">
-                  <button
-                    type="button"
-                    onClick={backToSPDList}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#DCE5F1] px-3.5 text-[10px] font-semibold text-[#52627A] hover:bg-[#F4F7FC]"
-                  >
-                    <ArrowLeft size={14} />
-                    Kembali
-                  </button>
-
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={closeModal}
-                      className="h-9 rounded-md border border-[#DCE5F1] px-4 text-[10px] font-semibold text-[#52627A] hover:bg-slate-50"
-                    >
-                      Batal
-                    </button>
-
-                    <button
-                      type="submit"
-                      className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white hover:bg-blue-700"
-                    >
-                      <Check size={14} />
-                      Simpan Perubahan
-                    </button>
-                  </div>
-                </div>
-              </form>
-            )}
+                <button
+                  type="submit"
+                  className="inline-flex h-9 items-center rounded-md bg-[#2860E8] px-4 text-[11px] font-semibold text-white transition hover:bg-[#194DBD] justify-center gap-1.5"
+                >
+                  <Check size={14} />
+                  Simpan Perubahan
+                </button>
+              </div>
+            </form>
           </div>
-        </div>
-      )}
+        )}
+
+        {/* NOTIFIKASI */}
+        {notice && (
+          <div
+            role="status"
+            className="fixed right-5 top-5 z-[150] rounded-lg border border-[#C9D9FF] bg-white px-4 py-3 text-xs text-[#273750] shadow-lg"
+          >
+            {notice}
+          </div>
+        )}
+
+        <DeleteConfirmModal
+          isOpen={pendingDeleteAction !== null}
+          title="Konfirmasi Hapus"
+          description="Apakah Anda yakin ingin menghapus data ini?"
+          confirmLabel="Hapus"
+          cancelLabel="Batal"
+          onClose={() => setPendingDeleteAction(null)}
+          onConfirm={() => {
+            const action = pendingDeleteAction;
+            setPendingDeleteAction(null);
+            if (action) void action();
+          }}
+        />
+      </div>
     </div>
   );
 }

@@ -1,43 +1,111 @@
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Users, ArrowRight } from 'lucide-react';
+import { kknService, pendaftaranService } from '../../services';
+import {
+  DEMO_AM_PARTICIPANTS,
+  DEMO_MAGANG_PARTICIPANTS,
+} from '../../services/dummyStore';
+import type { JenisProgram } from '../../types/api';
+
+interface GroupMemberRow {
+  no: number;
+  name: string;
+  nim: string;
+  prodi: string;
+  phone: string;
+}
 
 export default function GroupMembersTable() {
-  const members = [
-    {
-      no: 1,
-      name: 'Amelia Rizky Yuniar',
-      nim: '2315091020',
-      prodi: 'Sistem Informasi (S1)',
-      phone: '0881026241879',
-    },
-    {
-      no: 2,
-      name: 'Made Jyotisa Yogiswari',
-      nim: '2315091021',
-      prodi: 'Sistem Informasi (S1)',
-      phone: '0881026241878',
-    },
-    {
-      no: 3,
-      name: 'Luh Putu Amaragita Tiarni Wicaya',
-      nim: '2315091022',
-      prodi: 'Sistem Informasi (S1)',
-      phone: '0881026241876',
-    },
-    {
-      no: 4,
-      name: 'Nazwa Kayla Saputra',
-      nim: '2315091023',
-      prodi: 'Sistem Informasi (S1)',
-      phone: '0881026241875',
-    },
-    {
-      no: 5,
-      name: 'I Gusti Ayu Isyana Ariprabha',
-      nim: '2315091024',
-      prodi: 'Sistem Informasi (S1)',
-      phone: '0881026241874',
-    },
-  ];
+  const location = useLocation();
+  const jenisProgram: JenisProgram = location.pathname.startsWith('/kkn')
+    ? 'kkn'
+    : location.pathname.startsWith('/am')
+      ? 'asistensi_mengajar'
+      : 'magang';
+  const [members, setMembers] = useState<GroupMemberRow[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const res = await pendaftaranService.list({
+          jenis_program: jenisProgram,
+          limit: 50,
+        });
+        if (!active) return;
+
+        if (jenisProgram === 'kkn' && res.data[0]) {
+          const detail = await pendaftaranService.getById(res.data[0].id).catch(() => null);
+          if (!active) return;
+          if (detail?.kelompok_kkn?.id) {
+            const klp = await kknService.getKelompok(detail.kelompok_kkn.id);
+            if (!active) return;
+            setMembers(
+              klp.anggota.map((a, idx) => ({
+                no: idx + 1,
+                name: a.nama,
+                nim: a.nim,
+                prodi: a.prodi || '-',
+                phone: a.no_hp || '-',
+              })),
+            );
+            return;
+          }
+        }
+
+        if (jenisProgram === 'magang') {
+          setMembers(
+            DEMO_MAGANG_PARTICIPANTS.map((m, idx) => ({
+              no: idx + 1,
+              name: m.nama,
+              nim: m.nim,
+              prodi: m.prodi,
+              phone: m.no_hp,
+            })),
+          );
+          return;
+        }
+
+        if (jenisProgram === 'asistensi_mengajar') {
+          setMembers(
+            DEMO_AM_PARTICIPANTS.map((m, idx) => ({
+              no: idx + 1,
+              name: m.nama,
+              nim: m.nim,
+              prodi: m.prodi,
+              phone: m.no_hp,
+            })),
+          );
+          return;
+        }
+
+        const details = await Promise.all(
+          res.data.slice(0, 10).map((item) =>
+            pendaftaranService.getById(item.id).catch(() => null),
+          ),
+        );
+        if (!active) return;
+        setMembers(
+          res.data.slice(0, 10).map((item, idx) => {
+            const det = details[idx];
+            return {
+              no: idx + 1,
+              name: det?.mahasiswa.nama || item.nama_mahasiswa,
+              nim: det?.mahasiswa.nim || item.nim_mahasiswa,
+              prodi: det?.mahasiswa.prodi || '-',
+              phone: '-',
+            };
+          }),
+        );
+      } catch {
+        // Biarkan kosong jika gagal memuat
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [jenisProgram]);
 
   return (
     <div className="rounded-xl border border-blue-300 bg-white p-6 shadow-sm">
@@ -53,7 +121,13 @@ export default function GroupMembersTable() {
               Daftar Kelompok
             </h3>
             <p className="text-xs text-slate-400">
-              Daftar anggota kelompok Anda dalam program Magang.
+              Daftar anggota kelompok Anda dalam program{' '}
+              {jenisProgram === 'kkn'
+                ? 'KKN'
+                : jenisProgram === 'asistensi_mengajar'
+                  ? 'Asistensi Mengajar'
+                  : 'Magang'}
+              .
             </p>
           </div>
         </div>
@@ -61,7 +135,7 @@ export default function GroupMembersTable() {
         {/* Total Member Pill */}
         <div>
           <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1 text-xs font-semibold text-blue-600">
-            10 Anggota
+            {members.length} Anggota
           </span>
         </div>
       </div>

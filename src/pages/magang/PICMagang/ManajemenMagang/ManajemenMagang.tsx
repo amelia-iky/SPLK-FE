@@ -1,17 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Search, RefreshCw, Download, Check, Eye, Pencil, Lock, ChevronLeft, ChevronRight, X, ShieldCheck } from 'lucide-react';
 import {
-  Search,
-  RefreshCw,
-  Download,
-  Check,
-  Eye,
-  Pencil,
-  Lock,
-  ChevronLeft,
-  ChevronRight,
-  X,
-  ShieldCheck,
-} from 'lucide-react';
+  ApiError,
+  akademikService,
+  pendaftaranService,
+  periodeService,
+  tempatService,
+  userService,
+} from '../../../../services';
 
 export type MahasiswaMagang = {
   id: number;
@@ -33,112 +29,6 @@ export type MahasiswaMagang = {
   statusPenguji: 'Telah Ditetapkan' | 'Belum Ditentukan' | 'Menunggu Validasi';
 };
 
-const initialData: MahasiswaMagang[] = [
-  {
-    id: 1,
-    nama: 'Amelia Rizky Yuniar',
-    prodi: 'Sistem Informasi',
-    nim: '2251500001',
-    tempat: 'PT Teknologi Nusantara',
-    dosen: 'Dr. I Gede Made Karma',
-    mentor: 'Putu Sri Wahyuni, S.Kom.',
-    penguji: 'Dr. Nyoman Sugihartini',
-    statusTempat: 'Disetujui',
-    statusDosen: 'Telah Ditetapkan',
-    statusMentor: 'Ditetapkan',
-    statusPenguji: 'Telah Ditetapkan',
-    status: 'Lengkap',
-  },
-  {
-    id: 2,
-    nama: 'Gede Arya Pratama',
-    prodi: 'Sistem Informasi',
-    nim: '2251500002',
-    tempat: 'PT Digital Bali Solusindo',
-    dosen: 'Belum ditetapkan',
-    mentor: 'Belum ditetapkan',
-    penguji: 'Belum ditetapkan',
-    statusTempat: 'Menunggu Validasi',
-    statusDosen: 'Belum Ditentukan',
-    statusMentor: 'Belum Ditetapkan',
-    statusPenguji: 'Belum Ditentukan',
-    status: 'Belum Lengkap',
-  },
-  {
-    id: 3,
-    nama: 'Ni Luh Putu Devita',
-    prodi: 'Sistem Informasi',
-    nim: '2251500014',
-    tempat: 'PT Telkom Indonesia (Witel Singaraja)',
-    dosen: 'Dr. I Gede Made Karma',
-    mentor: 'Made Arta, S.T.',
-    penguji: 'Belum ditetapkan',
-    statusTempat: 'Disetujui',
-    statusDosen: 'Telah Ditetapkan',
-    statusMentor: 'Ditetapkan',
-    statusPenguji: 'Belum Ditentukan',
-    status: 'Belum Lengkap',
-  },
-  {
-    id: 4,
-    nama: 'Kadek Aditya Wijaya',
-    prodi: 'Sistem Informasi',
-    nim: '2251500028',
-    tempat: 'Kantor Dinas Kominfo dan Statistik Buleleng',
-    dosen: 'Belum ditetapkan',
-    mentor: 'Belum ditetapkan',
-    penguji: 'Belum ditetapkan',
-    statusTempat: 'Menunggu Validasi',
-    statusDosen: 'Belum Ditentukan',
-    statusMentor: 'Belum Ditetapkan',
-    statusPenguji: 'Belum Ditentukan',
-    status: 'Belum Lengkap',
-  },
-  {
-    id: 5,
-    nama: 'Komang Ayu Triana Dewi',
-    prodi: 'Sistem Informasi',
-    nim: '2251500035',
-    tempat: 'CV Bali Digital Kreatif',
-    dosen: 'Dr. I Gede Made Karma',
-    mentor: 'Komang Ratih, S.Kom.',
-    penguji: 'Dr. Ketut Agustini, S.Si., M.Si.',
-    statusTempat: 'Disetujui',
-    statusDosen: 'Telah Ditetapkan',
-    statusMentor: 'Ditetapkan',
-    statusPenguji: 'Telah Ditetapkan',
-    status: 'Lengkap',
-  },
-  {
-    id: 6,
-    nama: 'I Made Bayu Kusuma',
-    prodi: 'Sistem Informasi',
-    nim: '2251500049',
-    tempat: 'Bank BPD Bali Cabang Singaraja',
-    dosen: 'Belum ditetapkan',
-    mentor: 'Belum ditetapkan',
-    penguji: 'Belum ditetapkan',
-    statusTempat: 'Menunggu Validasi',
-    statusDosen: 'Belum Ditentukan',
-    statusMentor: 'Belum Ditetapkan',
-    statusPenguji: 'Belum Ditentukan',
-    status: 'Belum Lengkap',
-  },
-];
-
-const periodeOptions = [
-  'Magang Reguler S1 Sistem Informasi Ganjil 2026/2027',
-  'Magang Fast Track S1 Sistem Informasi Ganjil 2026/2027',
-  'Magang Reguler Genap 2025/2026',
-];
-
-const prodiOptions = [
-  'Sistem Informasi (S1)',
-  'Ilmu Komputer (S1)',
-  'Teknik Rekayasa Perangkat Lunak (D4)',
-  'Pendidikan Teknik Informatika (S1)',
-];
-
 const inputClass =
   'h-9 rounded-md border border-[#B8CCFF] bg-white px-3 text-[11px] text-[#354760] outline-none transition focus:border-[#3569F6] focus:ring-2 focus:ring-blue-100';
 
@@ -154,17 +44,92 @@ function isDitetapkan(val?: string) {
 }
 
 export default function ManajemenMagang() {
-  const [data, setData] = useState<MahasiswaMagang[]>(initialData);
+  const [data, setData] = useState<MahasiswaMagang[]>([]);
+  const [periodeOptions, setPeriodeOptions] = useState<string[]>([]);
+  const [prodiOptions, setProdiOptions] = useState<string[]>([]);
+  const [tempatOptions, setTempatOptions] = useState<Array<{ id: number; nama: string }>>([]);
+  const [mentorOptions, setMentorOptions] = useState<Array<{ id: number; nama: string }>>([]);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [search, setSearch] = useState('');
-  const [periode, setPeriode] = useState(
-    'Magang Reguler S1 Sistem Informasi Ganjil 2026/2027'
-  );
+  const [periode, setPeriode] = useState('');
   const [prodi, setProdi] = useState('');
   const [appliedProdi, setAppliedProdi] = useState('');
   const [page, setPage] = useState(1);
   const [pageSize] = useState(6);
   const [notice, setNotice] = useState('');
+
+  const loadData = useCallback(async (notifyOnDone = false) => {
+    try {
+      const [daftarRes, periodeRes, prodiRes, tempatRes, mentorRes] =
+        await Promise.all([
+          pendaftaranService.list({ jenis_program: 'magang', limit: 100 }),
+          periodeService.list({ jenis_program: 'magang', limit: 50 }),
+          akademikService.listProgramStudi(),
+          tempatService.list({ jenis_program: 'magang', limit: 100 }).catch(() => null),
+          userService.admin
+            .listPembimbingLapangan({ limit: 100 })
+            .catch(() => null),
+        ]);
+      setPeriodeOptions(periodeRes.data.map((p) => p.nama));
+      setProdiOptions(prodiRes.data.map((p) => p.nama));
+      if (tempatRes) {
+        setTempatOptions(tempatRes.data.map((t) => ({ id: t.id, nama: t.nama })));
+      }
+      if (mentorRes) {
+        setMentorOptions(
+          mentorRes.data
+            .filter((m) => m.jenis === 'mentor')
+            .map((m) => ({ id: m.id, nama: m.nama })),
+        );
+      }
+      const details = await Promise.all(
+        daftarRes.data.map((item) =>
+          pendaftaranService.getById(item.id).catch(() => null),
+        ),
+      );
+      setData(
+        daftarRes.data.map((item, idx) => {
+          const d = details[idx];
+          return {
+            id: item.id,
+            nama: d?.mahasiswa.nama || item.nama_mahasiswa,
+            prodi: d?.mahasiswa.prodi || '-',
+            nim: d?.mahasiswa.nim || item.nim_mahasiswa,
+            tempat: d?.tempat_program?.nama || 'Belum diajukan',
+            dosen: d?.dosen_pembimbing?.nama || 'Belum ditetapkan',
+            mentor: d?.pembimbing_lapangan?.nama || 'Belum ditetapkan',
+            penguji: d?.dosen_penguji?.nama || 'Belum ditetapkan',
+            statusTempat: d?.tempat_program?.nama
+              ? 'Disetujui'
+              : 'Belum Diajukan',
+            statusDosen: d?.dosen_pembimbing?.nama
+              ? 'Telah Ditetapkan'
+              : 'Belum Ditentukan',
+            statusMentor: d?.pembimbing_lapangan?.nama
+              ? 'Ditetapkan'
+              : 'Belum Ditetapkan',
+            statusPenguji: d?.dosen_penguji?.nama
+              ? 'Telah Ditetapkan'
+              : 'Belum Ditentukan',
+            status: d?.kesiapan.siap ? 'Lengkap' : 'Belum Lengkap',
+          };
+        }),
+      );
+      if (notifyOnDone) {
+        setNotice('Data penempatan mahasiswa berhasil disinkronkan dari server.');
+      }
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat data manajemen magang.',
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadData(false);
+  }, [loadData]);
 
   // Modals state
   const [editTarget, setEditTarget] = useState<MahasiswaMagang | null>(null);
@@ -224,7 +189,7 @@ export default function ManajemenMagang() {
   };
 
   const handleSync = () => {
-    setNotice('Data penempatan mahasiswa berhasil disinkronisasi.');
+    void loadData(true);
   };
 
   const handleExport = () => {
@@ -284,7 +249,7 @@ export default function ManajemenMagang() {
   };
 
   // Simpan hasil edit PIC (hanya Tempat & Mentor, Dosen Pembimbing & Penguji tetap dari Admin)
-  const handleSaveEdit = (e: React.FormEvent) => {
+  const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editTarget) return;
 
@@ -293,40 +258,42 @@ export default function ManajemenMagang() {
       return;
     }
 
-    const updatedMentor = editMentor.trim() ? editMentor.trim() : 'Belum ditetapkan';
-    const isMentorSet = isDitetapkan(updatedMentor);
-
-    setData((current) =>
-      current.map((row) => {
-        if (row.id !== editTarget.id) return row;
-
-        const isDosenSet = isDitetapkan(row.dosen);
-        const isPengujiSet = isDitetapkan(row.penguji);
-        const isTempatApproved = editStatusTempat === 'Disetujui';
-
-        const isComplete =
-          isTempatApproved && isDosenSet && isMentorSet && isPengujiSet;
-
-        return {
-          ...row,
-          tempat: editTempat.trim(),
-          statusTempat: editStatusTempat,
-          mentor: updatedMentor,
-          statusMentor: isMentorSet ? 'Ditetapkan' : 'Belum Ditetapkan',
-          status: isComplete ? 'Lengkap' : 'Belum Lengkap',
-        };
-      })
-    );
-
-    setNotice(
-      `Data penempatan untuk mahasiswa ${editTarget.nama} berhasil diperbarui.`
-    );
-    setEditTarget(null);
+    try {
+      const targetTempat = tempatOptions.find(
+        (t) => t.nama.toLowerCase() === editTempat.trim().toLowerCase(),
+      );
+      if (!targetTempat) {
+        setNotice(
+          'Pilih nama tempat magang yang terdaftar di sistem.',
+        );
+        return;
+      }
+      const targetMentor = mentorOptions.find(
+        (m) => m.nama.toLowerCase() === editMentor.trim().toLowerCase(),
+      );
+      await pendaftaranService.admin.setPenempatan(editTarget.id, {
+        id_tempat_program: targetTempat.id,
+        id_pembimbing_lapangan: targetMentor?.id,
+      });
+      await loadData(false);
+      setNotice(
+        `Data penempatan untuk mahasiswa ${editTarget.nama} berhasil diperbarui.`,
+      );
+      setEditTarget(null);
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memperbarui penempatan mahasiswa.',
+      );
+    }
   };
 
   return (
-    <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 font-sans text-[#24334D] sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+    <div className="px-4 py-6 sm:px-8 sm:py-8">
+      <div className="w-full">
+        <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 font-sans text-[#24334D] sm:p-6 lg:p-7">
+          <div className="w-full">
         {/* Header Manajemen Magang PIC */}
         <header className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -728,27 +695,28 @@ export default function ManajemenMagang() {
 
           {/* Footer Pagination */}
           <div className="flex flex-col gap-3 border-t border-[#E8EEF7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[10px] text-[#71819B]">
+            <p className="text-[10px] text-[#8291A8]">
               Menampilkan{' '}
-              <strong className="font-semibold text-[#354760]">
-                {filteredData.length ? (safePage - 1) * pageSize + 1 : 0}-
+              <span className="font-semibold text-[#52627A]">
+                {filteredData.length ? (safePage - 1) * pageSize + 1 : 0}
+                {'–'}
                 {Math.min(safePage * pageSize, filteredData.length)}
-              </strong>{' '}
+              </span>{' '}
               dari{' '}
-              <strong className="font-semibold text-[#354760]">
+              <span className="font-semibold text-[#52627A]">
                 {filteredData.length}
-              </strong>{' '}
+              </span>{' '}
               mahasiswa
             </p>
-            <div className="flex items-center justify-end gap-1">
+            <div className="flex items-center justify-end gap-1.5">
               <button
                 type="button"
                 disabled={safePage === 1}
                 onClick={() => setPage((current) => Math.max(1, current - 1))}
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E1E8F2] text-[#8291A8] hover:bg-blue-50 disabled:opacity-40"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40"
                 aria-label="Halaman sebelumnya"
               >
-                <ChevronLeft size={13} />
+                <ChevronLeft size={14} />
               </button>
               {Array.from({ length: pageCount }, (_, index) => index + 1).map(
                 (pageNumber) => (
@@ -756,10 +724,10 @@ export default function ManajemenMagang() {
                     type="button"
                     key={pageNumber}
                     onClick={() => setPage(pageNumber)}
-                    className={`flex h-7 min-w-7 items-center justify-center rounded-md border px-2 text-[10px] ${
+                    className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${
                       safePage === pageNumber
-                        ? 'border-[#3569F6] bg-[#3569F6] font-semibold text-white'
-                        : 'border-[#E1E8F2] text-[#71819B] hover:bg-blue-50'
+                        ? 'bg-[#3569F6] text-white'
+                        : 'border border-[#DCE5F1] text-[#71819B] hover:bg-[#F4F7FC]'
                     }`}
                   >
                     {pageNumber}
@@ -772,10 +740,10 @@ export default function ManajemenMagang() {
                 onClick={() =>
                   setPage((current) => Math.min(pageCount, current + 1))
                 }
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E1E8F2] text-[#8291A8] hover:bg-blue-50 disabled:opacity-40"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40"
                 aria-label="Halaman berikutnya"
               >
-                <ChevronRight size={13} />
+                <ChevronRight size={14} />
               </button>
             </div>
           </div>
@@ -791,6 +759,10 @@ export default function ManajemenMagang() {
             <div className="w-full max-w-lg overflow-hidden rounded-xl bg-white shadow-2xl">
               {/* Header Modal */}
               <div className="flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    <Pencil size={17} />
+                  </div>
                 <div>
                   <h2 className="text-[15px] font-bold text-[#172943]">
                     Edit Data Penempatan Mahasiswa
@@ -798,6 +770,7 @@ export default function ManajemenMagang() {
                   <p className="mt-1 text-[11px] text-[#71819B]">
                     {editTarget.nama} · NIM: {editTarget.nim} ({editTarget.prodi})
                   </p>
+                </div>
                 </div>
                 <button
                   type="button"
@@ -956,8 +929,9 @@ export default function ManajemenMagang() {
                   </button>
                   <button
                     type="submit"
-                    className="h-9 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white shadow-sm transition hover:bg-[#2457DF]"
+                    className="inline-flex h-9 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white shadow-sm transition hover:bg-[#2457DF] items-center justify-center gap-1.5"
                   >
+                    <Check size={14} />
                     Simpan Perubahan
                   </button>
                 </div>
@@ -973,6 +947,10 @@ export default function ManajemenMagang() {
           <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#14233A]/50 p-4">
             <div className="w-full max-w-md overflow-hidden rounded-xl bg-white shadow-2xl">
               <div className="flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    <Pencil size={17} />
+                  </div>
                 <div>
                   <h2 className="text-[15px] font-bold text-[#172943]">
                     Detail Penetapan Mahasiswa
@@ -980,6 +958,7 @@ export default function ManajemenMagang() {
                   <p className="mt-1 text-[11px] text-[#71819B]">
                     {detailTarget.nama} · NIM: {detailTarget.nim}
                   </p>
+                </div>
                 </div>
                 <button
                   type="button"
@@ -1070,6 +1049,8 @@ export default function ManajemenMagang() {
             </div>
           </div>
         )}
+          </div>
+        </div>
       </div>
     </div>
   );

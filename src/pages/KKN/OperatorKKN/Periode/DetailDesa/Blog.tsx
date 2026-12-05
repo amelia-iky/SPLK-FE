@@ -1,14 +1,5 @@
 import { useMemo, useState } from 'react';
-import {
-  BookOpen,
-  CalendarDays,
-  ChevronLeft,
-  ChevronRight,
-  Search,
-  UserRound,
-  ArrowUpRight,
-  MapPin,
-} from 'lucide-react';
+import { BookOpen, CalendarDays, ChevronLeft, ChevronRight, Search, UserRound, ArrowUpRight, MapPin, Info } from 'lucide-react';
 
 type BlogItem = {
   id: number;
@@ -237,9 +228,14 @@ export default function Blog({ periodeId, desaId, namaDesa }: BlogProps) {
                 <span className="text-[10px] font-bold uppercase tracking-wide text-[#245BD6]">
                   {artikelTerpilih.kategori}
                 </span>
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    <Info size={17} />
+                  </div>
                 <h3 className="mt-1 text-base font-bold leading-snug text-[#172943]">
                   {artikelTerpilih.judul}
                 </h3>
+                </div>
               </div>
 
               <button

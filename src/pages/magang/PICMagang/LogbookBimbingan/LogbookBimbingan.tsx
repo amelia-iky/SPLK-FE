@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Search, RefreshCw, Check, X } from 'lucide-react';
-import { mahasiswaBimbingan } from './dataLogbookBimbingan';
+import { Search, RefreshCw, Check, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import type { MahasiswaBimbingan } from './dataLogbookBimbingan';
+import { ApiError, pendaftaranService } from '../../../../services';
 
 export default function LogbookBimbingan() {
   const navigate = useNavigate();
@@ -11,18 +12,61 @@ export default function LogbookBimbingan() {
       ? '/magang/dosen'
       : '/magang/pic';
 
+  const [rows, setRows] = useState<MahasiswaBimbingan[]>([]);
   const [search, setSearch] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 10;
+
+  const fetchList = useCallback(async (notifyOnDone = false) => {
+    try {
+      const res = await pendaftaranService.list({ jenis_program: 'magang', limit: 100 });
+      const details = await Promise.all(
+        res.data.map(async (item) => {
+          try {
+            return await pendaftaranService.getById(item.id);
+          } catch {
+            return null;
+          }
+        }),
+      );
+      setRows(
+        res.data.map((item, idx) => {
+          const det = details[idx];
+          return {
+            nama: det?.mahasiswa.nama || item.nama_mahasiswa,
+            nim: det?.mahasiswa.nim || item.nim_mahasiswa,
+            pembimbing: det?.dosen_pembimbing?.nama || '-',
+            tempatMagang: det?.tempat_program?.nama || '-',
+            jurusan: det?.mahasiswa.prodi || '-',
+          };
+        }),
+      );
+      if (notifyOnDone) {
+        setNotice('Data logbook bimbingan berhasil dimuat ulang dari server.');
+      }
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat daftar bimbingan dari server.',
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchList(false);
+  }, [fetchList]);
 
   const filteredData = useMemo(() => {
     const keyword = search.trim().toLowerCase();
 
-    return mahasiswaBimbingan.filter((item) =>
+    return rows.filter((item) =>
       `${item.nama} ${item.nim} ${item.pembimbing} ${item.tempatMagang} ${item.jurusan}`
         .toLowerCase()
         .includes(keyword),
     );
-  }, [search]);
+  }, [rows, search]);
 
   useEffect(() => {
     if (!notice) return;
@@ -36,21 +80,30 @@ export default function LogbookBimbingan() {
 
   function resetSearch() {
     setSearch('');
-    setNotice('Data logbook bimbingan berhasil dimuat ulang.');
+    void fetchList(true);
   }
 
+  const totalPages = Math.max(1, Math.ceil(filteredData.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedData = filteredData.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE,
+  );
+
   return (
-    <div className="min-h-full bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1400px]">
-        {/* Header Sesuai Logbook & Bimbingan Magang Admin */}
-        <header className="mb-5">
-          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
-            Logbook & Bimbingan
-          </h1>
-          <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
-            Daftar mahasiswa dan riwayat bimbingan serta logbook selama pelaksanaan magang.
-          </p>
-        </header>
+    <div className="px-4 py-6 sm:px-8 sm:py-8">
+      <div className="w-full">
+        <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
+          <div className="w-full">
+            {/* Header Logbook Bimbingan */}
+            <header className="mb-5">
+              <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
+                Logbook Bimbingan
+              </h1>
+              <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
+                Kelola dan pantau riwayat logbook bimbingan mahasiswa selama pelaksanaan magang.
+              </p>
+            </header>
 
         {/* Card 1: Data Mahasiswa Header & Search */}
         <section className="mb-5 rounded-[10px] border border-[#B8CCFF] bg-white p-4 shadow-[0_2px_5px_rgba(31,52,80,0.04)]">
@@ -119,13 +172,13 @@ export default function LogbookBimbingan() {
               </thead>
 
               <tbody>
-                {filteredData.map((item, index) => (
+                {paginatedData.map((item, index) => (
                   <tr
                     key={item.nim}
                     className="border-b border-[#EDF1F7] last:border-0 transition hover:bg-[#F8FAFF]"
                   >
                     <td className="px-4 py-5 text-[11px] text-[#52627A]">
-                      {index + 1}
+                      {(safePage - 1) * PAGE_SIZE + index + 1}
                     </td>
                     <td className="whitespace-nowrap px-4 py-5 text-[11px] text-[#273750]">
                       {item.nama}
@@ -150,7 +203,7 @@ export default function LogbookBimbingan() {
                         }
                         className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-[#3569F6] px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-[#2454D8]"
                       >
-                        Detail Bimbingan
+                        Detail Logbook Bimbingan
                       </button>
                     </td>
                   </tr>
@@ -170,11 +223,57 @@ export default function LogbookBimbingan() {
             </table>
           </div>
 
-          <div className="flex items-center justify-between border-t border-[#EDF1F7] px-4 py-3">
-            <p className="text-[10px] text-[#8A99B0]">
-              Menampilkan {filteredData.length} dari {mahasiswaBimbingan.length}{' '}
+          <div className="flex flex-col gap-3 border-t border-[#E8EEF7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[10px] text-[#8291A8]">
+              Menampilkan{' '}
+              <span className="font-semibold text-[#52627A]">
+                {filteredData.length > 0 ? (safePage - 1) * PAGE_SIZE + 1 : 0}
+                {'–'}
+                {Math.min(safePage * PAGE_SIZE, filteredData.length)}
+              </span>{' '}
+              dari{' '}
+              <span className="font-semibold text-[#52627A]">
+                {filteredData.length}
+              </span>{' '}
               mahasiswa
             </p>
+
+            <div className="flex items-center justify-end gap-1.5">
+              <button
+                type="button"
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={safePage === 1}
+                aria-label="Halaman sebelumnya"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft size={14} />
+              </button>
+
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((pg) => (
+                <button
+                  key={pg}
+                  type="button"
+                  onClick={() => setCurrentPage(pg)}
+                  className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${
+                    safePage === pg
+                      ? 'bg-[#3569F6] text-white'
+                      : 'border border-[#DCE5F1] text-[#71819B] hover:bg-[#F4F7FC]'
+                  }`}
+                >
+                  {pg}
+                </button>
+              ))}
+
+              <button
+                type="button"
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                disabled={safePage === totalPages}
+                aria-label="Halaman berikutnya"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] transition hover:bg-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronRight size={14} />
+              </button>
+            </div>
           </div>
         </section>
       </div>
@@ -209,6 +308,8 @@ export default function LogbookBimbingan() {
           </button>
         </div>
       )}
+        </div>
+      </div>
     </div>
   );
 }

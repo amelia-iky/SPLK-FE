@@ -1,17 +1,6 @@
-import { useState } from 'react';
-import {
-  Search,
-  Plus,
-  MapPin,
-  BriefcaseBusiness,
-  Users,
-  Building2,
-  CheckCircle2,
-  ChevronDown,
-  X,
-  Pencil,
-  Check,
-} from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Search, Plus, MapPin, BriefcaseBusiness, Users, Building2, CheckCircle2, ChevronDown, X, Pencil, Check } from 'lucide-react';
+import { ApiError, pendaftaranService, tempatService } from '../../../../services';
 
 interface InternshipPlace {
   id: number;
@@ -26,41 +15,9 @@ interface InternshipPlace {
   status?: 'tersedia' | 'menunggu';
 }
 
-const initialPlaces: InternshipPlace[] = [
-  {
-    id: 1,
-    name: 'PT. Teknologi Nusantara',
-    location: 'Denpasar, Bali',
-    field: 'Teknologi Informasi',
-    quota: 10,
-    filled: 5,
-    address: 'Jl. Teknologi No. 10, Denpasar, Bali',
-    status: 'tersedia',
-  },
-  {
-    id: 2,
-    name: 'Dinas Komunikasi dan Informatika',
-    location: 'Singaraja, Bali',
-    field: 'Teknologi Informasi',
-    quota: 10,
-    filled: 8,
-    address: '',
-    status: 'tersedia',
-  },
-  {
-    id: 3,
-    name: 'PT. Bali Digital Solution',
-    location: 'Badung, Bali',
-    field: 'Software Development',
-    quota: 5,
-    filled: 3,
-    address: '',
-    status: 'tersedia',
-  },
-];
-
 export default function TempatMagang() {
-  const [places, setPlaces] = useState<InternshipPlace[]>(initialPlaces);
+  const [places, setPlaces] = useState<InternshipPlace[]>([]);
+  const [pendaftaranId, setPendaftaranId] = useState<number | null>(null);
   const [selectedPlace, setSelectedPlace] = useState<InternshipPlace | null>(
     null,
   );
@@ -76,6 +33,58 @@ export default function TempatMagang() {
     website: '',
     description: '',
   });
+
+  const loadPlaces = useCallback(async () => {
+    try {
+      const [tempatRes, daftarRes] = await Promise.all([
+        tempatService.list({ jenis_program: 'magang', limit: 100 }),
+        pendaftaranService.list({ jenis_program: 'magang', limit: 10 }),
+      ]);
+      const mapped: InternshipPlace[] = tempatRes.data.map((t) => ({
+        id: t.id,
+        name: t.nama,
+        location: t.kota || t.alamat || '-',
+        field: t.bidang || 'Magang',
+        quota: t.kuota || 0,
+        filled: t.terisi || 0,
+        address: t.alamat || '',
+        status: t.is_aktif === false ? 'menunggu' : 'tersedia',
+      }));
+      setPlaces(mapped);
+
+      const isReadOnlyMode =
+        localStorage.getItem('program-readonly') === 'true' ||
+        sessionStorage.getItem('program-readonly') === 'true';
+      const first = isReadOnlyMode
+        ? (daftarRes.data.find((d) => d.status === 'selesai') ?? daftarRes.data[0])
+        : (daftarRes.data.find((d) => d.status !== 'selesai') ?? null);
+      if (first) {
+        setPendaftaranId(first.id);
+        const detail = await pendaftaranService.getById(first.id).catch(() => null);
+        if (detail?.tempat_program) {
+          const found = mapped.find((m) => m.id === detail.tempat_program?.id);
+          setFixedPlace(
+            found || {
+              id: detail.tempat_program.id,
+              name: detail.tempat_program.nama,
+              location: detail.tempat_program.kota || detail.tempat_program.alamat || '-',
+              field: 'Magang',
+              quota: 0,
+              filled: 0,
+              address: detail.tempat_program.alamat || '',
+              status: 'tersedia',
+            },
+          );
+        }
+      }
+    } catch {
+      setPlaces([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadPlaces();
+  }, [loadPlaces]);
 
   // Filter berdasarkan nama, lokasi, dan bidang instansi
   const filteredPlaces = places.filter((place) => {
@@ -124,7 +133,7 @@ export default function TempatMagang() {
     setModal('select');
   };
 
-  const handleAddPlace = () => {
+  const handleAddPlace = async () => {
     if (
       !formData.name.trim() ||
       !formData.address.trim() ||
@@ -137,40 +146,49 @@ export default function TempatMagang() {
       return;
     }
 
-    const newPlace: InternshipPlace = {
-      id: Date.now(),
-      name: formData.name.trim(),
-      location: formData.city.trim(),
-      field: formData.field.trim(),
-      quota: 5,
-      filled: 0,
-      address: formData.address.trim(),
-      website: formData.website.trim(),
-      description: formData.description.trim(),
-      status: 'tersedia',
-    };
-
-    // Tempat baru langsung muncul di urutan paling atas
-    setPlaces((prev) => [newPlace, ...prev]);
-    setSearchTerm('');
-    setModal(null);
-    resetForm();
+    try {
+      await tempatService.create({
+        nama: formData.name.trim(),
+        jenis_program: 'magang',
+        alamat: formData.address.trim(),
+        kota: formData.city.trim(),
+        bidang: formData.field.trim(),
+        kuota: 5,
+      });
+      await loadPlaces();
+      setSearchTerm('');
+      setModal(null);
+      resetForm();
+    } catch (err) {
+      alert(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menambahkan tempat magang.',
+      );
+    }
   };
 
-  const handleFixPlace = () => {
+  const handleFixPlace = async () => {
     if (!selectedPlace) return;
+    if (!pendaftaranId) {
+      alert('Anda belum memiliki pendaftaran magang aktif.');
+      return;
+    }
 
-    const fixed: InternshipPlace = {
-      ...selectedPlace,
-      status: 'menunggu',
-    };
-
-    setFixedPlace(fixed);
-    setPlaces((prev) =>
-      prev.map((place) => (place.id === fixed.id ? fixed : place)),
-    );
-    setSelectedPlace(null);
-    setModal(null);
+    try {
+      await pendaftaranService.setPenempatanMagang(pendaftaranId, {
+        id_tempat_program: selectedPlace.id,
+      });
+      await loadPlaces();
+      setSelectedPlace(null);
+      setModal(null);
+    } catch (err) {
+      alert(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menetapkan tempat magang.',
+      );
+    }
   };
 
   const handleEditPlace = () => {
@@ -352,9 +370,9 @@ export default function TempatMagang() {
           <button
             type="button"
             onClick={isEdit ? handleEditPlace : handleAddPlace}
-            className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
+            className="inline-flex h-9 items-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4] justify-center gap-1.5"
           >
-            <Check size={15} />
+            <Check size={14} />
             Simpan Data
           </button>
         </div>
@@ -364,7 +382,7 @@ export default function TempatMagang() {
 
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="mx-auto max-w-[1200px]">
+      <div className="w-full">
         {/* JUDUL HALAMAN */}
         <div className="mb-5">
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -475,7 +493,7 @@ export default function TempatMagang() {
                   <button
                     type="button"
                     onClick={openAddModal}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-3.5 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
+                    className="items-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-[140px] justify-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
                   >
                     <Plus size={14} />
                     Tambah Tempat Magang
@@ -692,9 +710,9 @@ export default function TempatMagang() {
                 <button
                   type="button"
                   onClick={handleFixPlace}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
+                  className="inline-flex h-9 items-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4] justify-center gap-1.5"
                 >
-                  <Check size={15} />
+                  <Check size={14} />
                   Simpan Data
                 </button>
               </div>
