@@ -1032,7 +1032,7 @@ export default function DetailPeriode() {
 
             <section className='overflow-hidden rounded-[10px] border border-[#DCE7F7] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.04)]'>
               <div className='overflow-x-auto'>
-                <table className='w-full min-w-[900px] border-collapse text-left'>
+                <table className='w-full min-w-225 border-collapse text-left'>
                   <thead>
                     <tr className='border-b border-[#D9E5F7] bg-[#EEF4FF]'>
                       {['DESA', 'PEMBIMBING', 'PENGUJI', 'KOORDINATOR DESA', 'STATUS', 'AKSI'].map(
@@ -1191,7 +1191,7 @@ export default function DetailPeriode() {
               />
             </div>
           ) : (
-            <div className='flex min-h-[300px] flex-col items-center justify-center p-8 text-center'>
+            <div className='flex min-h-75 flex-col items-center justify-center p-8 text-center'>
               <Newspaper size={28} className='text-[#A3B3CA]' />
               <p className='mt-3 text-sm font-semibold text-[#52627A]'>Belum ada data desa</p>
               <p className='mt-1 text-xs text-[#8492A8]'>
@@ -1216,7 +1216,7 @@ export default function DetailPeriode() {
       </section>
 
       {modalDesa && (
-        <div className='fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto bg-[#1B2738]/55 p-3 sm:p-5'>
+        <div className='fixed inset-0 z-90 flex items-center justify-center overflow-y-auto bg-[#1B2738]/55 p-3 sm:p-5'>
           <form
             onSubmit={simpanDesa}
             className='my-auto max-h-[94vh] w-full max-w-212.5 overflow-y-auto rounded-xl bg-white shadow-2xl'
@@ -1351,13 +1351,13 @@ export default function DetailPeriode() {
                       {kolom.map((label) => (
                         <label
                           key={label}
-                          className='flex min-h-[31px] cursor-pointer items-center justify-between gap-2 rounded border border-[#E2E7EF] bg-[#FAFBFD] px-2.5 py-1.5 transition hover:border-[#B8CCFF] hover:bg-[#F5F8FF]'
+                          className='flex min-h-7.75 cursor-pointer items-center justify-between gap-2 rounded border border-[#E2E7EF] bg-[#FAFBFD] px-2.5 py-1.5 transition hover:border-[#B8CCFF] hover:bg-[#F5F8FF]'
                         >
                           <span className='text-[10px] font-medium leading-4 text-[#39475B]'>
                             {label}
                           </span>
 
-                          <span className='relative inline-flex h-[16px] w-[29px] shrink-0 items-center'>
+                          <span className='relative inline-flex h-4 w-7.25 shrink-0 items-center'>
                             <input
                               type='checkbox'
                               checked={Boolean(statusParameter[label])}
@@ -1371,7 +1371,7 @@ export default function DetailPeriode() {
                               className='peer sr-only'
                             />
                             <span className='absolute inset-0 rounded-full bg-[#DDE4ED] transition-colors peer-checked:bg-[#2864F0] peer-focus-visible:ring-2 peer-focus-visible:ring-[#93B4FF] peer-focus-visible:ring-offset-1' />
-                            <span className='absolute left-[2px] h-3 w-3 rounded-full bg-white shadow-sm transition-transform peer-checked:translate-x-[13px]' />
+                            <span className='absolute left-0.5 h-3 w-3 rounded-full bg-white shadow-sm transition-transform peer-checked:translate-x-3.25' />
                           </span>
                         </label>
                       ))}

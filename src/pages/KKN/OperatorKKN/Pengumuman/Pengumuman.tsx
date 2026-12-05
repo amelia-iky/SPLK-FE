@@ -474,7 +474,7 @@ export default function Pengumuman() {
             }
           }}
         >
-          <div className='max-h-[94vh] w-full max-w-[640px] overflow-y-auto rounded-lg border border-[#DCE5F1] bg-white shadow-2xl'>
+          <div className='max-h-[94vh] w-full max-w-160 overflow-y-auto rounded-lg border border-[#DCE5F1] bg-white shadow-2xl'>
             {/* HEADER MODAL */}
             <div className='sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-4 py-3.5 sm:px-5'>
               <div>
@@ -631,7 +631,7 @@ export default function Pengumuman() {
                       }))
                     }
                     dangerouslySetInnerHTML={{ __html: form.isi }}
-                    className='min-h-[135px] px-3 py-2.5 text-[11px] leading-5 text-[#354760] outline-none [&_a]:text-blue-600 [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5'
+                    className='min-h-33.75 px-3 py-2.5 text-[11px] leading-5 text-[#354760] outline-none [&_a]:text-blue-600 [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5'
                   />
                 </div>
               </div>
@@ -771,7 +771,7 @@ export default function Pengumuman() {
             }
           }}
         >
-          <div className='max-h-[90vh] w-full max-w-[640px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
+          <div className='max-h-[90vh] w-full max-w-160 overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
             <div className='flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4'>
               <div>
                 <div className='flex items-center gap-2.5'>

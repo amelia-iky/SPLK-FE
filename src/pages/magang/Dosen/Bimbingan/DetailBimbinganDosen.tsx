@@ -248,7 +248,7 @@ export default function DetailBimbinganDosen() {
                       Tanggal {sortAsc ? '↑' : '↓'}
                     </button>
                   </th>
-                  <th className='w-[250px] px-4 py-4 text-[11px] font-bold text-[#52627A]'>
+                  <th className='w-62.5 px-4 py-4 text-[11px] font-bold text-[#52627A]'>
                     Judul Bimbingan
                   </th>
                   <th className='px-4 py-4 text-[11px] font-bold text-[#52627A]'>Isi Bimbingan</th>

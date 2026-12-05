@@ -323,10 +323,10 @@ export default function DataUser() {
                         className='inline-flex min-w-23 items-center gap-2'
                       >
                         <span
-                          className={`relative inline-flex h-[18px] w-8 shrink-0 items-center rounded-full transition-colors ${item.status === 'Aktif' ? 'bg-[#3569F6]' : 'bg-[#CBD5E1]'}`}
+                          className={`relative inline-flex h-4.5 w-8 shrink-0 items-center rounded-full transition-colors ${item.status === 'Aktif' ? 'bg-[#3569F6]' : 'bg-[#CBD5E1]'}`}
                         >
                           <span
-                            className={`h-[14px] w-3.5 rounded-full bg-white shadow-sm transition-transform ${item.status === 'Aktif' ? 'translate-x-[16px]' : 'translate-x-[2px]'}`}
+                            className={`h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform ${item.status === 'Aktif' ? 'translate-x-4' : 'translate-x-0.5'}`}
                           />
                         </span>
                         <span

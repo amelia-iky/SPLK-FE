@@ -614,7 +614,7 @@ export default function DataMentor() {
                 }
               }}
             >
-              <div className='max-h-[94vh] w-full max-w-[820px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
+              <div className='max-h-[94vh] w-full max-w-205 overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
                 <div className='sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-5 py-4'>
                   <div className='flex items-center gap-2.5'>
                     <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>
@@ -804,7 +804,7 @@ export default function DataMentor() {
                 }
               }}
             >
-              <div className='max-h-[90vh] w-full max-w-[720px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
+              <div className='max-h-[90vh] w-full max-w-180 overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
                 <div className='flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4'>
                   <div className='flex items-center gap-2.5'>
                     <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>

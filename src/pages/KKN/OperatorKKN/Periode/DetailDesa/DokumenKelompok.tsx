@@ -356,7 +356,7 @@ export default function DokumenKelompokDesa({
           onClick={() => setDokumenTerpilih(null)}
         >
           <div
-            className='w-full max-w-[620px] overflow-hidden rounded-xl border border-[#C7D9F5] bg-white shadow-2xl'
+            className='w-full max-w-155 overflow-hidden rounded-xl border border-[#C7D9F5] bg-white shadow-2xl'
             onClick={(event) => event.stopPropagation()}
           >
             {/* HEADER MODAL */}

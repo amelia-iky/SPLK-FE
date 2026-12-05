@@ -450,7 +450,7 @@ export default function TambahPeriode() {
               if (event.target === event.currentTarget) setModalAgenda(false);
             }}
           >
-            <div className='w-full max-w-[620px] rounded-lg bg-white shadow-xl'>
+            <div className='w-full max-w-155 rounded-lg bg-white shadow-xl'>
               <div className='flex items-center justify-between border-b border-[#E3ECFA] px-5 py-4'>
                 <div className='flex items-center gap-2.5'>
                   <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>

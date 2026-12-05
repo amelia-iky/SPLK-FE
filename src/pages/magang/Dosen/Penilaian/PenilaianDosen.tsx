@@ -431,7 +431,7 @@ export default function PenilaianDosen() {
               <div
                 role='status'
                 aria-live='polite'
-                className='fixed right-5 top-20 z-100 flex w-[340px] max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]'
+                className='fixed right-5 top-20 z-100 flex w-85 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]'
               >
                 <span className='mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600'>
                   <Check size={19} strokeWidth={2} />
@@ -573,21 +573,21 @@ export default function PenilaianDosen() {
             {/* Card 2: Tabel Penilaian Utama */}
             <section className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>
               <div className='w-full overflow-x-auto'>
-                <table className='w-full min-w-[1300px] border-collapse text-left'>
+                <table className='w-full min-w-325 border-collapse text-left'>
                   <thead>
                     <tr className='bg-[#F1F5FB] text-[10px] font-bold uppercase tracking-wide text-[#586A83]'>
                       <th className='w-14 px-3 py-3 text-center'>No.</th>
                       <th className='min-w-38.75 px-3 py-3'>Nama</th>
-                      <th className='min-w-[100px] px-3 py-3'>NIM</th>
+                      <th className='min-w-25 px-3 py-3'>NIM</th>
                       <th className='min-w-35 px-3 py-3'>Prodi</th>
                       <th className='min-w-37.5 px-3 py-3'>Tempat Magang</th>
-                      <th className='min-w-[95px] px-3 py-3'>Jenis</th>
+                      <th className='min-w-23.75 px-3 py-3'>Jenis</th>
                       <th className='w-20 px-3 py-3 text-center'>Blog</th>
                       <th className='w-24 px-3 py-3 text-center'>Jurnal</th>
                       <th className='w-24 px-3 py-3 text-center'>Laporan</th>
-                      <th className='min-w-[135px] px-3 py-3 text-center'>Nilai Pembimbing</th>
+                      <th className='min-w-33.75 px-3 py-3 text-center'>Nilai Pembimbing</th>
                       <th className='min-w-31.25 px-3 py-3 text-center'>Nilai Penguji</th>
-                      <th className='min-w-[290px] px-3 py-3 text-center'>Aksi Penilaian Dosen</th>
+                      <th className='min-w-72.5 px-3 py-3 text-center'>Aksi Penilaian Dosen</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -734,7 +734,7 @@ export default function PenilaianDosen() {
                                       ? 'Pembimbing: Sudah Dinilai (klik untuk ubah)'
                                       : 'Buka form penilaian sebagai Dosen Pembimbing'
                                   }
-                                  className={`inline-flex h-8 min-w-[132px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-[10px] font-semibold transition ${
+                                  className={`inline-flex h-8 min-w-33 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-[10px] font-semibold transition ${
                                     isPembimbingDone
                                       ? 'border border-emerald-500 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
                                       : 'bg-[#3569F6] text-white hover:bg-[#2554D8]'
@@ -753,7 +753,7 @@ export default function PenilaianDosen() {
                                       ? 'Penguji: Sudah Dinilai (klik untuk ubah)'
                                       : 'Buka form penilaian sebagai Dosen Penguji'
                                   }
-                                  className={`inline-flex h-8 min-w-[132px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-[10px] font-semibold transition ${
+                                  className={`inline-flex h-8 min-w-33 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-[10px] font-semibold transition ${
                                     isPengujiDone
                                       ? 'border border-emerald-500 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
                                       : 'border border-[#B8CCFF] bg-white text-[#3569F6] hover:bg-[#EEF4FF]'
@@ -1491,10 +1491,10 @@ export default function PenilaianDosen() {
                                 <span className='text-slate-400 italic'>-</span>
                               )}
                             </td>
-                            <td className='max-w-[200px] truncate p-2.5 text-[11px] text-slate-600'>
+                            <td className='max-w-50 truncate p-2.5 text-[11px] text-slate-600'>
                               {s.penilaianPembimbing.catatan || '-'}
                             </td>
-                            <td className='max-w-[200px] truncate p-2.5 text-[11px] text-slate-600'>
+                            <td className='max-w-50 truncate p-2.5 text-[11px] text-slate-600'>
                               {s.penilaianPenguji.catatan || '-'}
                             </td>
                           </tr>

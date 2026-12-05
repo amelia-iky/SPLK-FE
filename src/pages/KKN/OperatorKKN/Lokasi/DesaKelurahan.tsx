@@ -356,7 +356,7 @@ export default function DesaKelurahan() {
       )}
 
       {/* KARTU PENCARIAN */}
-      <div className='mb-5 rounded-xl border border-[#B8CCFF] bg-white px-[22px] py-[18px] shadow-[0_2px_5px_rgba(30,64,175,0.06)]'>
+      <div className='mb-5 rounded-xl border border-[#B8CCFF] bg-white px-5.5 py-4.5 shadow-[0_2px_5px_rgba(30,64,175,0.06)]'>
         <h2 className='text-[14px] font-semibold text-[#183B67]'>Data Desa/Kelurahan</h2>
 
         <p className='mt-1 text-[12px] text-[#8294B1]'>
@@ -364,7 +364,7 @@ export default function DesaKelurahan() {
         </p>
 
         <div className='mt-3 flex flex-wrap items-center justify-between gap-3'>
-          <div className='relative w-full max-w-[562px]'>
+          <div className='relative w-full max-w-140.5'>
             <Search size={16} className='absolute left-3 top-1/2 -translate-y-1/2 text-[#8CA2C2]' />
 
             <input
@@ -406,7 +406,7 @@ export default function DesaKelurahan() {
         <div className='overflow-x-auto'>
           <table className='w-full min-w-212.5 table-fixed border-collapse text-left'>
             <thead>
-              <tr className='h-[41px] bg-[#EEF4FF]'>
+              <tr className='h-10.25 bg-[#EEF4FF]'>
                 <th className='w-[8%] border-b border-[#DCE7FA] px-4 text-center text-[10px] font-semibold uppercase text-[#526783]'>
                   No.
                 </th>
@@ -430,7 +430,7 @@ export default function DesaKelurahan() {
                 visibleData.map((item, index) => (
                   <tr
                     key={item.id}
-                    className='h-[69px] border-b border-[#E8EFFA] transition-colors hover:bg-[#F8FAFE]'
+                    className='h-17.25 border-b border-[#E8EFFA] transition-colors hover:bg-[#F8FAFE]'
                   >
                     <td className='px-4 text-center text-[11px] text-[#526783]'>
                       {(currentPage - 1) * itemsPerPage + index + 1}
@@ -467,7 +467,7 @@ export default function DesaKelurahan() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={5} className='h-[100px] text-center text-[12px] text-[#8294B1]'>
+                  <td colSpan={5} className='h-25 text-center text-[12px] text-[#8294B1]'>
                     Data desa/kelurahan tidak ditemukan.
                   </td>
                 </tr>
@@ -477,7 +477,7 @@ export default function DesaKelurahan() {
         </div>
 
         {/* PAGINATION */}
-        <div className='flex min-h-[62px] items-center justify-between gap-3 px-5'>
+        <div className='flex min-h-15.5 items-center justify-between gap-3 px-5'>
           <p className='text-[11px] text-[#8294B1]'>
             Menampilkan {filteredData.length === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1} -{' '}
             {Math.min(currentPage * itemsPerPage, filteredData.length)} dari {filteredData.length}{' '}
@@ -659,7 +659,7 @@ export default function DesaKelurahan() {
 
                         <ChevronDown
                           size={14}
-                          className='pointer-events-none absolute right-3 top-[22px] text-[#8294B1]'
+                          className='pointer-events-none absolute right-3 top-5.5 text-[#8294B1]'
                         />
                       </div>
                     </div>
@@ -690,7 +690,7 @@ export default function DesaKelurahan() {
 
                         <ChevronDown
                           size={14}
-                          className='pointer-events-none absolute right-3 top-[22px] text-[#8294B1]'
+                          className='pointer-events-none absolute right-3 top-5.5 text-[#8294B1]'
                         />
                       </div>
                     </div>

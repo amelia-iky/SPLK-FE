@@ -205,7 +205,7 @@ export default function PenilaianAM() {
 
             {/* SEARCH & JUMLAH DATA */}
             <div className='mt-3.5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
-              <div className='flex h-9 w-full max-w-[460px] items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3'>
+              <div className='flex h-9 w-full max-w-115 items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3'>
                 <Search size={15} className='shrink-0 text-[#8EA3C0]' />
                 <input
                   type='text'
@@ -245,7 +245,7 @@ export default function PenilaianAM() {
 
           {/* TABEL */}
           <div className='overflow-x-auto hide-scrollbar'>
-            <table className='w-full min-w-[820px] table-fixed border-collapse text-left'>
+            <table className='w-full min-w-205 table-fixed border-collapse text-left'>
               <colgroup>
                 <col className='w-[6%]' />
                 <col className='w-[14%]' />
@@ -310,7 +310,7 @@ export default function PenilaianAM() {
                     </td>
 
                     <td className='px-3 py-4 text-center'>
-                      <span className='inline-flex min-w-[40px] items-center justify-center rounded-full bg-[#EEF4FF] px-2.5 py-1 text-[10px] font-bold text-[#3569F6]'>
+                      <span className='inline-flex min-w-10 items-center justify-center rounded-full bg-[#EEF4FF] px-2.5 py-1 text-[10px] font-bold text-[#3569F6]'>
                         {row.nilaiAkhir}
                       </span>
                     </td>

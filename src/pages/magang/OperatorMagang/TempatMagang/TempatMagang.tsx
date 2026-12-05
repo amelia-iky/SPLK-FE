@@ -363,7 +363,7 @@ export default function TempatMagang() {
                         <td className='px-3 py-4 text-[10px] text-[#465670]'>
                           {(safePage - 1) * pageSize + index + 1}
                         </td>
-                        <td className='max-w-[160px] px-3 py-4 text-[10px] font-semibold leading-4 text-[#273750]'>
+                        <td className='max-w-40 px-3 py-4 text-[10px] font-semibold leading-4 text-[#273750]'>
                           {item.nama}
                         </td>
                         <td className='max-w-37.5 px-3 py-4 text-[10px] leading-4 text-[#465670]'>

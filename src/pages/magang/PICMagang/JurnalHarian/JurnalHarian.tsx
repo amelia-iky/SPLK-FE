@@ -189,10 +189,10 @@ export default function JurnalHarian() {
             {/* Tabel Data Jurnal Harian */}
             <section className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.04)]'>
               <div className='overflow-x-auto'>
-                <table className='w-full min-w-[900px] border-collapse text-left'>
+                <table className='w-full min-w-225 border-collapse text-left'>
                   <thead>
                     <tr className='border-b border-[#D9E5F7] bg-[#EEF4FF]'>
-                      <th className='w-[60px] px-4 py-4 text-[10px] font-bold uppercase text-[#52627A]'>
+                      <th className='w-15 px-4 py-4 text-[10px] font-bold uppercase text-[#52627A]'>
                         No.
                       </th>
 
@@ -241,7 +241,7 @@ export default function JurnalHarian() {
 
                         <td className='px-4 py-4 text-[11px] text-[#52627A]'>{item.nim}</td>
 
-                        <td className='max-w-[200px] px-4 py-4 text-[11px] leading-5 text-[#34445E]'>
+                        <td className='max-w-50 px-4 py-4 text-[11px] leading-5 text-[#34445E]'>
                           {item.prodi}
                         </td>
 

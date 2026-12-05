@@ -281,11 +281,11 @@ export default function DaftarMahasiswaKKN() {
                     STATUS KEANGGOTAAN
                   </th>
 
-                  <th className='w-[120px] px-4 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
+                  <th className='w-30 px-4 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
                     LAPORAN
                   </th>
 
-                  <th className='w-[120px] px-4 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
+                  <th className='w-30 px-4 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
                     JURNAL
                   </th>
                 </tr>
@@ -472,7 +472,7 @@ export default function DaftarMahasiswaKKN() {
           <div
             role='dialog'
             aria-modal='true'
-            className='max-h-[94vh] w-full max-w-[640px] overflow-y-auto rounded-lg border border-[#DCE5F1] bg-white shadow-2xl'
+            className='max-h-[94vh] w-full max-w-160 overflow-y-auto rounded-lg border border-[#DCE5F1] bg-white shadow-2xl'
           >
             {/* HEADER MODAL */}
             <div className='sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-4 py-3.5 sm:px-5'>
@@ -576,7 +576,7 @@ export default function DaftarMahasiswaKKN() {
           <div
             role='dialog'
             aria-modal='true'
-            className='max-h-[94vh] w-full max-w-[640px] overflow-y-auto rounded-lg border border-[#DCE5F1] bg-white shadow-2xl'
+            className='max-h-[94vh] w-full max-w-160 overflow-y-auto rounded-lg border border-[#DCE5F1] bg-white shadow-2xl'
           >
             {/* HEADER MODAL */}
             <div className='sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-4 py-3.5 sm:px-5'>

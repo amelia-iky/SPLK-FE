@@ -167,7 +167,7 @@ export default function BuktiKunjungan({ namaDesa = 'Desa Sembiran' }: BuktiKunj
                     </td>
 
                     <td className='px-4 py-5'>
-                      <p className='max-w-[230px] text-[11px] leading-[1.8] text-[#34445E]'>
+                      <p className='max-w-57.5 text-[11px] leading-[1.8] text-[#34445E]'>
                         {item.keterangan}
                       </p>
                     </td>
@@ -270,7 +270,7 @@ export default function BuktiKunjungan({ namaDesa = 'Desa Sembiran' }: BuktiKunj
           onClick={() => setBuktiTerpilih(null)}
         >
           <div
-            className='w-full max-w-[620px] overflow-hidden rounded-xl border border-[#C7D9F5] bg-white shadow-2xl'
+            className='w-full max-w-155 overflow-hidden rounded-xl border border-[#C7D9F5] bg-white shadow-2xl'
             onClick={(event) => event.stopPropagation()}
           >
             <div className='flex items-center justify-between border-b border-[#C7D9F5] px-5 py-4'>
@@ -301,7 +301,7 @@ export default function BuktiKunjungan({ namaDesa = 'Desa Sembiran' }: BuktiKunj
                 <img
                   src={buktiTerpilih.foto}
                   alt='Dokumentasi kunjungan'
-                  className='max-h-[360px] w-full object-contain'
+                  className='max-h-90 w-full object-contain'
                 />
               </div>
 

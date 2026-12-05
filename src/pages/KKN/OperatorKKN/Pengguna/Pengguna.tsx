@@ -439,7 +439,7 @@ export default function DaftarPengguna() {
             }
           }}
         >
-          <div className='max-h-[94vh] w-full max-w-[620px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
+          <div className='max-h-[94vh] w-full max-w-155 overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
             {/* HEADER MODAL */}
             <div className='flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4'>
               <div>
@@ -580,7 +580,7 @@ export default function DaftarPengguna() {
                     type='button'
                     onClick={() => setShowPassword((current) => !current)}
                     aria-label={showPassword ? 'Sembunyikan password' : 'Lihat password'}
-                    className='absolute right-3 top-[13px] text-[#91A3BC] transition hover:text-[#52627A]'
+                    className='absolute right-3 top-3.25 text-[#91A3BC] transition hover:text-[#52627A]'
                   >
                     {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                   </button>
@@ -631,7 +631,7 @@ export default function DaftarPengguna() {
                         ? 'Sembunyikan konfirmasi password'
                         : 'Lihat konfirmasi password'
                     }
-                    className='absolute right-3 top-[13px] text-[#91A3BC] transition hover:text-[#52627A]'
+                    className='absolute right-3 top-3.25 text-[#91A3BC] transition hover:text-[#52627A]'
                   >
                     {showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                   </button>

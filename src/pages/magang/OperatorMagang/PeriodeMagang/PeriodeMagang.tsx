@@ -466,7 +466,7 @@ export default function PeriodeMagang({ program: propProgram }: PeriodeMagangPro
 
         <div className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.04)]'>
           <div className='overflow-x-auto'>
-            <table className='w-full min-w-[980px] border-collapse text-left'>
+            <table className='w-full min-w-245 border-collapse text-left'>
               <thead>
                 <tr className='border-b border-[#E8EEF7] bg-[#F9FBFE]'>
                   {[
@@ -494,7 +494,7 @@ export default function PeriodeMagang({ program: propProgram }: PeriodeMagangPro
                     className='border-b border-[#EDF1F7] last:border-b-0 hover:bg-[#FCFDFF]'
                   >
                     <td className='px-4 py-4'>
-                      <p className='max-w-47.5 text-[10px] font-bold leading-[15px] text-[#273750]'>
+                      <p className='max-w-47.5 text-[10px] font-bold leading-3.75 text-[#273750]'>
                         {item.nama}
                       </p>
                       <p className='mt-1 text-[10px] font-semibold text-[#3C4D68]'>
@@ -547,10 +547,10 @@ export default function PeriodeMagang({ program: propProgram }: PeriodeMagangPro
                         aria-label={`Ubah status ${item.nama}`}
                       >
                         <span
-                          className={`relative h-[17px] w-[31px] rounded-full ${item.aktif ? 'bg-[#3569F6]' : 'bg-[#CBD5E1]'}`}
+                          className={`relative h-4.25 w-7.75 rounded-full ${item.aktif ? 'bg-[#3569F6]' : 'bg-[#CBD5E1]'}`}
                         >
                           <span
-                            className={`absolute top-[2px] h-[13px] w-[13px] rounded-full bg-white shadow-sm ${item.aktif ? 'left-[16px]' : 'left-[2px]'}`}
+                            className={`absolute top-0.5 h-3.25 w-3.25 rounded-full bg-white shadow-sm ${item.aktif ? 'left-4' : 'left-0.5'}`}
                           />
                         </span>
                         <span

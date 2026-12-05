@@ -274,7 +274,7 @@ export default function BlogKelompokKKN() {
             }
           }}
         >
-          <div className='max-h-[90vh] w-full max-w-[640px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
+          <div className='max-h-[90vh] w-full max-w-160 overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
             {/* HEADER MODAL */}
             <div className='flex items-start justify-between border-b border-[#E8EEF7] px-4 py-4 sm:px-5'>
               <div>

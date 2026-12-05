@@ -263,7 +263,7 @@ export default function DokumenDosen() {
             {/* Card 2: table */}
             <section className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.04)]'>
               <div className='overflow-x-auto'>
-                <table className='w-full min-w-[900px] table-fixed border-collapse text-left'>
+                <table className='w-full min-w-225 table-fixed border-collapse text-left'>
                   <colgroup>
                     <col className='w-[5%]' />
                     <col className='w-[19%]' />
@@ -319,7 +319,7 @@ export default function DokumenDosen() {
                           {item.tempatMagang}
                         </td>
                         <td className='px-3 py-3 text-center align-middle'>
-                          <span className='inline-flex min-w-[60px] items-center justify-center whitespace-nowrap rounded-full border border-[#C9DCFF] bg-[#F0F6FF] px-2.5 py-1.5 text-[9px] font-medium leading-none text-[#3569F6]'>
+                          <span className='inline-flex min-w-15 items-center justify-center whitespace-nowrap rounded-full border border-[#C9DCFF] bg-[#F0F6FF] px-2.5 py-1.5 text-[9px] font-medium leading-none text-[#3569F6]'>
                             {item.jumlahDokumen} Dokumen
                           </span>
                         </td>
@@ -402,7 +402,7 @@ export default function DokumenDosen() {
                 if (event.target === event.currentTarget) closeDetailModal();
               }}
             >
-              <div className='w-full max-w-[1100px] overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
+              <div className='w-full max-w-275 overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
                 <div className='flex flex-wrap items-start justify-between gap-3 border-b border-[#E8EEF7] px-5 py-4'>
                   <div className='flex items-center gap-2.5'>
                     <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>
@@ -421,7 +421,7 @@ export default function DokumenDosen() {
 
                 <div className='p-3 sm:p-5'>
                   <div className='overflow-x-auto rounded-lg border border-[#DCE5F1]'>
-                    <table className='w-full min-w-[900px] border-collapse text-left'>
+                    <table className='w-full min-w-225 border-collapse text-left'>
                       <thead>
                         <tr className='bg-[#EEF4FF]'>
                           {[
@@ -453,7 +453,7 @@ export default function DokumenDosen() {
                             <td className='max-w-37.5 px-3 py-4 text-[12px] font-medium leading-5 text-[#273750] sm:px-4'>
                               {document.jenis}
                             </td>
-                            <td className='max-w-[250px] wrap-break-word px-3 py-4 text-[12px] leading-5 text-[#40536F] sm:px-4'>
+                            <td className='max-w-62.5 wrap-break-word px-3 py-4 text-[12px] leading-5 text-[#40536F] sm:px-4'>
                               {document.uploaded ? (
                                 document.nama
                               ) : (

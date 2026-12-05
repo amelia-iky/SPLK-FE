@@ -171,7 +171,7 @@ export default function PeriodeKKN() {
 
         <section className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-sm'>
           <div className='overflow-x-auto'>
-            <table className='w-full min-w-[780px] border-collapse text-left'>
+            <table className='w-full min-w-195 border-collapse text-left'>
               <thead>
                 <tr className='border-b border-[#D9E5F7] bg-[#EEF4FF]'>
                   {[

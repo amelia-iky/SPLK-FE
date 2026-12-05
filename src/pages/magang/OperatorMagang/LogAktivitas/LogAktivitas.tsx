@@ -189,7 +189,7 @@ export default function LogAktivitas() {
           {/* SEARCH KIRI, FILTER TANGGAL KANAN */}
           <div className='flex w-full flex-col gap-4 xl:flex-row xl:items-center xl:justify-between'>
             {/* SEARCH */}
-            <div className='flex h-10 w-full min-w-0 items-center gap-2 rounded-lg border border-[#B8CCFF] bg-[#F4F8FF] px-3 xl:max-w-[380px]'>
+            <div className='flex h-10 w-full min-w-0 items-center gap-2 rounded-lg border border-[#B8CCFF] bg-[#F4F8FF] px-3 xl:max-w-95'>
               <Search size={16} className='shrink-0 text-[#8EA3C0]' />
 
               <input
@@ -204,7 +204,7 @@ export default function LogAktivitas() {
             {/* FILTER TANGGAL KANAN */}
             <div className='flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-end xl:w-auto'>
               {/* TANGGAL MULAI */}
-              <div className='flex h-10 w-full items-center gap-2 rounded-lg border border-[#DCE5F1] bg-white px-3 sm:w-[185px]'>
+              <div className='flex h-10 w-full items-center gap-2 rounded-lg border border-[#DCE5F1] bg-white px-3 sm:w-46.25'>
                 <CalendarDays size={15} className='shrink-0 text-[#8295B0]' />
 
                 <input
@@ -218,7 +218,7 @@ export default function LogAktivitas() {
               </div>
 
               {/* TANGGAL SELESAI */}
-              <div className='flex h-10 w-full items-center gap-2 rounded-lg border border-[#DCE5F1] bg-white px-3 sm:w-[185px]'>
+              <div className='flex h-10 w-full items-center gap-2 rounded-lg border border-[#DCE5F1] bg-white px-3 sm:w-46.25'>
                 <CalendarDays size={15} className='shrink-0 text-[#8295B0]' />
 
                 <input
@@ -256,7 +256,7 @@ export default function LogAktivitas() {
                     No.
                   </th>
 
-                  <th className='w-[230px] px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
+                  <th className='w-57.5 px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
                     User
                   </th>
 
@@ -264,7 +264,7 @@ export default function LogAktivitas() {
                     Role
                   </th>
 
-                  <th className='w-[160px] px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
+                  <th className='w-40 px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
                     Waktu
                   </th>
 
@@ -276,7 +276,7 @@ export default function LogAktivitas() {
                     Agent
                   </th>
 
-                  <th className='w-[120px] px-5 py-4 text-center text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
+                  <th className='w-30 px-5 py-4 text-center text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
                     Aksi
                   </th>
                 </tr>
@@ -375,7 +375,7 @@ export default function LogAktivitas() {
       {/* MODAL DETAIL */}
       {selectedLog && (
         <div
-          className='fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-[#172943]/40 px-3 py-6 backdrop-blur-[2px] sm:px-5 sm:py-10'
+          className='fixed inset-0 z-90 flex items-start justify-center overflow-y-auto bg-[#172943]/40 px-3 py-6 backdrop-blur-[2px] sm:px-5 sm:py-10'
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
               setSelectedLog(null);
@@ -386,7 +386,7 @@ export default function LogAktivitas() {
             role='dialog'
             aria-modal='true'
             aria-labelledby='detail-log-title'
-            className='my-auto w-full max-w-[780px] overflow-hidden rounded-xl border border-[#E1E8F2] bg-white shadow-[0_16px_48px_rgba(15,23,42,0.18)]'
+            className='my-auto w-full max-w-195 overflow-hidden rounded-xl border border-[#E1E8F2] bg-white shadow-[0_16px_48px_rgba(15,23,42,0.18)]'
           >
             {/* HEADER MODAL */}
             <div className='flex items-center justify-between border-b border-[#E8EDF5] px-5 py-4 sm:px-6'>

@@ -1294,7 +1294,7 @@ function DosenAutocomplete({
       {open && value.trim().length >= 1 && (
         <div
           role='listbox'
-          className='absolute left-0 right-0 top-full z-[90] mt-1 max-h-48 overflow-y-auto rounded-md border border-[#B8CCFF] bg-white py-1 shadow-lg'
+          className='absolute left-0 right-0 top-full z-90 mt-1 max-h-48 overflow-y-auto rounded-md border border-[#B8CCFF] bg-white py-1 shadow-lg'
         >
           {filtered.length > 0 ? (
             filtered.map((option, idx) => (

@@ -248,7 +248,7 @@ export default function DetailLogbookBimbingan() {
                           Tanggal {sortAsc ? '↑' : '↓'}
                         </button>
                       </th>
-                      <th className='w-[250px] px-4 py-4 text-[11px] font-bold text-[#52627A]'>
+                      <th className='w-62.5 px-4 py-4 text-[11px] font-bold text-[#52627A]'>
                         Judul Bimbingan
                       </th>
                       <th className='px-4 py-4 text-[11px] font-bold text-[#52627A]'>
@@ -275,7 +275,7 @@ export default function DetailLogbookBimbingan() {
                         <td className='px-4 py-5 align-top text-[11px] font-semibold leading-5 text-[#273750]'>
                           {item.judul}
                         </td>
-                        <td className='min-w-[300px] px-4 py-5 align-top text-[11px] leading-[1.8] text-[#52627A]'>
+                        <td className='min-w-75 px-4 py-5 align-top text-[11px] leading-[1.8] text-[#52627A]'>
                           {item.isi}
                         </td>
                         <td className='px-4 py-5 align-top'>

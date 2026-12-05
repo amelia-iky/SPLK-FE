@@ -296,7 +296,7 @@ export default function PenilaianKelompokBimbingan() {
           </div>
 
           <div className='overflow-x-auto hide-scrollbar'>
-            <table className='w-full min-w-[980px] border-collapse text-left'>
+            <table className='w-full min-w-245 border-collapse text-left'>
               <thead>
                 <tr className='border-y border-[#DCE7F8] bg-[#EEF4FF]'>
                   <th className='w-12 px-3.5 py-3 text-center text-[9px] font-bold text-[#52627A]'>

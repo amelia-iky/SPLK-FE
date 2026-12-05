@@ -240,7 +240,7 @@ export default function DokumenAM() {
                       </span>
                     </div>
 
-                    <p className='mt-2 min-h-[65px] text-[10px] leading-5 text-[#71819B]'>
+                    <p className='mt-2 min-h-16.25 text-[10px] leading-5 text-[#71819B]'>
                       {document.description}
                     </p>
 
@@ -260,7 +260,7 @@ export default function DokumenAM() {
                         </div>
                       </div>
                     ) : (
-                      <div className='mt-3 flex min-h-[100px] flex-col items-center justify-center rounded-lg border border-dashed border-[#B8CCFF] bg-[#F8FAFF] px-3 py-4 text-center'>
+                      <div className='mt-3 flex min-h-25 flex-col items-center justify-center rounded-lg border border-dashed border-[#B8CCFF] bg-[#F8FAFF] px-3 py-4 text-center'>
                         <Upload size={19} className='text-[#8EA3C0]' />
                         <p className='mt-2 text-[10px] text-[#71819B]'>Berkas belum tersedia</p>
                         <p className='mt-1 text-[9px] text-[#91A4BF]'>

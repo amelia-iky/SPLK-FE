@@ -174,9 +174,7 @@ export default function SettingProker() {
     <div className='space-y-5'>
       {/* JUDUL HALAMAN */}
       <div>
-        <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943] text-[#263957]'>
-          Setting Proker
-        </h1>
+        <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943]'>Setting Proker</h1>
         <p className='mt-1 text-[11px] text-[#8291A8]'>
           Kelola pengaturan periode pembukaan dan penutupan program kerja mahasiswa.
         </p>
@@ -219,7 +217,7 @@ export default function SettingProker() {
       {/* CARD TABEL */}
       <div className='overflow-hidden rounded-xl border border-[#B8CCFF] bg-white shadow-sm'>
         <div className='overflow-x-auto'>
-          <table className='w-full min-w-[900px] border-collapse text-left'>
+          <table className='w-full min-w-225 border-collapse text-left'>
             <thead>
               <tr className='bg-[#F4F7FC]'>
                 <th className='w-16.25 whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-center text-[9px] font-bold uppercase text-[#71819B]'>
@@ -331,7 +329,7 @@ export default function SettingProker() {
       {/* MODAL TAMBAH / EDIT */}
       {modalForm && (
         <div className='fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#17243B]/40 p-4'>
-          <div className='my-auto w-full max-w-[440px] overflow-hidden rounded-xl bg-white shadow-xl'>
+          <div className='my-auto w-full max-w-110 overflow-hidden rounded-xl bg-white shadow-xl'>
             <div className='flex items-center justify-between border-b border-[#E3EAF5] px-5 py-3.5'>
               <div className='flex items-center gap-2.5'>
                 <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>

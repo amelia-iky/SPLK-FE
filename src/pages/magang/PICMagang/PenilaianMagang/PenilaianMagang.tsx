@@ -310,7 +310,7 @@ export default function PenilaianMagang() {
 
             {/* Header Sesuai Standar Penilaian Magang Admin */}
             <header className='mb-5'>
-              <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943] tracking-tight text-[#17243A]'>
+              <h1 className='text-[22px] font-bold text-[#172943] tracking-tight'>
                 Penilaian Magang
               </h1>
               <p className='mt-1 text-sm text-[#687D9C]'>
@@ -407,7 +407,7 @@ export default function PenilaianMagang() {
             {/* Card 2: Tabel Penilaian 13 Kolom */}
             <section className='mb-4 overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_3px_7px_rgba(31,52,80,0.08)]'>
               <div className='w-full overflow-x-auto'>
-                <table className='w-full min-w-[1280px] border-collapse text-left'>
+                <table className='w-full min-w-7xl border-collapse text-left'>
                   <thead>
                     <tr className='bg-[#F1F5FB] text-[10px] font-bold uppercase tracking-wide text-[#586A83]'>
                       <th className='w-16 px-3 py-3 text-center'>No.</th>
@@ -415,13 +415,13 @@ export default function PenilaianMagang() {
                       <th className='min-w-26.25 px-3 py-3'>NIM</th>
                       <th className='min-w-36.25 px-3 py-3'>Prodi</th>
                       <th className='min-w-38.75 px-3 py-3'>Tempat Magang</th>
-                      <th className='min-w-[100px] px-3 py-3'>Jenis Magang</th>
+                      <th className='min-w-25 px-3 py-3'>Jenis Magang</th>
                       <th className='w-20 px-3 py-3 text-center'>Blog</th>
                       <th className='w-28 px-3 py-3 text-center'>Jurnal Harian</th>
                       <th className='w-24 px-3 py-3 text-center'>Laporan Akhir</th>
                       <th className='min-w-31.25 px-3 py-3 text-center'>Nilai Pembimbing</th>
-                      <th className='min-w-[115px] px-3 py-3 text-center'>Nilai Mentor</th>
-                      <th className='min-w-[115px] px-3 py-3 text-center'>Nilai Penguji</th>
+                      <th className='min-w-28.75 px-3 py-3 text-center'>Nilai Mentor</th>
+                      <th className='min-w-28.75 px-3 py-3 text-center'>Nilai Penguji</th>
                       <th className='min-w-26.25 px-3 py-3 text-center'>Nilai Akhir</th>
                     </tr>
                   </thead>
@@ -1037,7 +1037,7 @@ function Grade({
       type='button'
       onClick={onEdit}
       title='Klik untuk mengubah nilai'
-      className={`inline-flex min-w-[48px] justify-center rounded px-1.5 py-1 text-[9px] font-semibold transition hover:scale-105 ${
+      className={`inline-flex min-w-12 justify-center rounded px-1.5 py-1 text-[9px] font-semibold transition hover:scale-105 ${
         final
           ? 'border border-emerald-200 bg-emerald-50 text-emerald-700'
           : 'text-[#526783] hover:bg-blue-50'

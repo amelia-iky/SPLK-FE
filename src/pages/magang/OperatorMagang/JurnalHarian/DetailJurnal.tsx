@@ -248,10 +248,10 @@ export default function DetailJurnal() {
             <table className='w-full min-w-212.5 border-collapse text-left'>
               <thead>
                 <tr className='border-b border-[#D9E5F7] bg-[#EEF4FF]'>
-                  <th className='w-[60px] px-4 py-4 text-[10px] font-bold uppercase text-[#52627A]'>
+                  <th className='w-15 px-4 py-4 text-[10px] font-bold uppercase text-[#52627A]'>
                     No.
                   </th>
-                  <th className='w-[135px] px-4 py-4'>
+                  <th className='w-33.75 px-4 py-4'>
                     <button
                       type='button'
                       onClick={() => setSortAsc((current) => !current)}

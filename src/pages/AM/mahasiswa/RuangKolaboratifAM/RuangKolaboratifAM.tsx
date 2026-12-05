@@ -183,7 +183,7 @@ export default function RuangKolaboratifAM() {
 
             <div className='flex-1 space-y-5'>
               {messages.length === 0 ? (
-                <div className='flex h-full min-h-[300px] flex-col items-center justify-center'>
+                <div className='flex h-full min-h-75 flex-col items-center justify-center'>
                   <div className='mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#EEF4FF] text-[#3569F6]'>
                     <MessageSquare size={22} />
                   </div>

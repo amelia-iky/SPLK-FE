@@ -271,7 +271,7 @@ Universitas Pendidikan Ganesha`
             Batas Input Jurnal <span className='text-red-500'>*</span>
           </label>
 
-          <div className='relative w-full max-w-[290px]'>
+          <div className='relative w-full max-w-72.5'>
             <select
               id='batasJurnal'
               value={batasJurnal}

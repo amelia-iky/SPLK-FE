@@ -247,7 +247,7 @@ export default function DetailLogbookBimbinganDosen() {
                           Tanggal {sortAsc ? '↑' : '↓'}
                         </button>
                       </th>
-                      <th className='w-[250px] px-4 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
+                      <th className='w-62.5 px-4 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
                         Topik Bimbingan
                       </th>
                       <th className='px-4 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>

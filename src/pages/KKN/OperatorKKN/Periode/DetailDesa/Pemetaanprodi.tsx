@@ -201,7 +201,7 @@ export default function Pemetaanprodi({ periodeId, desaId, namaDesa }: PemetaanP
                   <td className='px-5 py-4 text-center text-[#64748B]'>{index + 1}</td>
                   <td className='px-5 py-4 font-semibold'>{item.prodi}</td>
                   <td className='px-5 py-3'>
-                    <div className='max-w-[230px] leading-5'>
+                    <div className='max-w-57.5 leading-5'>
                       <p>{item.jurusan}</p>
                       <p className='text-[11px] text-[#71819B]'>{item.fakultas}</p>
                     </div>

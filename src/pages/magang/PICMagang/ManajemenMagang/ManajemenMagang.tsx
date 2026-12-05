@@ -432,7 +432,7 @@ export default function ManajemenMagang() {
 
               {/* Tabel Data Penempatan PIC Magang */}
               <div className='overflow-x-auto'>
-                <table className='w-full min-w-[1380px] border-collapse text-left'>
+                <table className='w-full min-w-345 border-collapse text-left'>
                   <thead>
                     <tr className='border-b border-[#E8EEF7] bg-[#EEF4FF]'>
                       <th className='w-10 px-3 py-3'>
@@ -502,7 +502,7 @@ export default function ManajemenMagang() {
                             </td>
 
                             {/* Mahasiswa */}
-                            <td className='max-w-[185px] px-3 py-3.5'>
+                            <td className='max-w-46.25 px-3 py-3.5'>
                               <p className='text-[10px] font-semibold leading-4 text-[#273750]'>
                                 {item.nama}
                               </p>
