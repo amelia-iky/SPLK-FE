@@ -53,6 +53,7 @@ export default function LogbookBimbingan() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void fetchList(false);
   }, [fetchList]);
 

@@ -97,6 +97,7 @@ export default function DataDosen() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadData(false);
   }, [loadData]);
 
@@ -250,7 +251,7 @@ export default function DataDosen() {
 
         <section className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.04)]'>
           <div className='overflow-x-auto'>
-            <table className='w-full min-w-[1450px] border-collapse text-left'>
+            <table className='w-full min-w-362.5 border-collapse text-left'>
               <thead>
                 <tr className='border-b border-[#D9E5F7] bg-[#EEF4FF]'>
                   {[

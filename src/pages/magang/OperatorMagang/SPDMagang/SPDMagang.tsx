@@ -98,6 +98,7 @@ export default function SPDMagang() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void fetchSPD(false);
   }, [fetchSPD]);
 
@@ -526,10 +527,10 @@ export default function SPDMagang() {
 
       {/* MODAL EDIT SPD */}
       {editingItem && (
-        <div className='fixed inset-0 z-[120] flex items-center justify-center bg-[#14233B]/45 p-4'>
+        <div className='fixed inset-0 z-120 flex items-center justify-center bg-[#14233B]/45 p-4'>
           <form
             onSubmit={simpanEdit}
-            className='my-auto w-full max-w-[500px] overflow-hidden rounded-xl border border-[#E2EAF5] bg-white shadow-2xl'
+            className='my-auto w-full max-w-125 overflow-hidden rounded-xl border border-[#E2EAF5] bg-white shadow-2xl'
           >
             <div className='flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4'>
               <div className='flex items-center gap-2.5'>

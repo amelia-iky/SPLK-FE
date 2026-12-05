@@ -40,6 +40,7 @@ export default function DataProdi() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadProdi(false);
   }, [loadProdi]);
 

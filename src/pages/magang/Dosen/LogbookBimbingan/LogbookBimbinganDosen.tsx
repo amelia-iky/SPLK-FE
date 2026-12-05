@@ -55,6 +55,7 @@ export default function LogbookBimbinganDosen() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void fetchList(false);
   }, [fetchList]);
 

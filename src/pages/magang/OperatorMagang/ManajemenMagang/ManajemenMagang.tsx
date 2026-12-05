@@ -190,8 +190,10 @@ export default function ManajemenMagang() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void fetchManajemen(false);
   }, [fetchManajemen]);
+
   const [showAttributes, setShowAttributes] = useState(false);
   const [actionTarget, setActionTarget] = useState<MahasiswaMagang | null>(null);
   const [actionType, setActionType] = useState<'tempat' | 'dosen' | 'penguji' | 'detail' | null>(
@@ -516,7 +518,7 @@ export default function ManajemenMagang() {
             </div>
           </div>
           <div className='overflow-x-auto'>
-            <table className='w-full min-w-[1450px] border-collapse text-left'>
+            <table className='w-full min-w-362.5 border-collapse text-left'>
               <thead>
                 <tr className='border-b border-[#E8EEF7] bg-[#EEF4FF]'>
                   <th className='w-10 px-3 py-3'>
@@ -567,7 +569,7 @@ export default function ManajemenMagang() {
                       <td className='px-3 py-3.5 text-[10px] text-[#465670]'>
                         {(safePage - 1) * pageSize + index + 1}
                       </td>
-                      <td className='max-w-[175px] px-3 py-3.5'>
+                      <td className='max-w-43.75 px-3 py-3.5'>
                         <p className='text-[10px] font-semibold leading-4 text-[#273750]'>
                           {item.nama}
                         </p>

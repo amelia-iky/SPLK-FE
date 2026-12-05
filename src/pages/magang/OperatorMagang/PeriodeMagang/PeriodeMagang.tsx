@@ -186,6 +186,7 @@ export default function PeriodeMagang({ program: propProgram }: PeriodeMagangPro
   );
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void fetchPeriode(false);
   }, [fetchPeriode]);
 

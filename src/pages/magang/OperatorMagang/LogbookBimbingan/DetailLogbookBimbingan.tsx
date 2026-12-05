@@ -82,6 +82,7 @@ export default function DetailLogbookBimbingan() {
   );
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadDetail(false);
   }, [loadDetail]);
 

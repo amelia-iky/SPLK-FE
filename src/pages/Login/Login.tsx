@@ -1,11 +1,11 @@
+import { Eye, EyeOff } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Eye, EyeOff } from 'lucide-react';
 import { ApiError, authService, userService } from '../../services';
 import type { BackendRole, MeResponse } from '../../types/api';
 
 function resolveSessionFromJabatan(
-  jabatan?: string,
+  jabatan?: string
 ): { userRole: string; redirectTo: string; operatorProgram?: 'magang' | 'kkn' | 'am' } | null {
   const j = (jabatan || '').trim().toLowerCase();
   if (!j) return null;
@@ -43,7 +43,7 @@ function resolveSessionFromJabatan(
 function resolveFrontendSession(
   roles: BackendRole[],
   identifier: string,
-  jabatan?: string,
+  jabatan?: string
 ): { userRole: string; redirectTo: string; operatorProgram?: 'magang' | 'kkn' | 'am' } {
   const primaryRole = roles[0];
 
@@ -143,7 +143,7 @@ export default function Login() {
       const resolved = resolveFrontendSession(
         me?.roles ?? loginRes.user.roles,
         loginRes.user.username || normalizedEmail,
-        jabatan,
+        jabatan
       );
 
       localStorage.removeItem('user-role');
@@ -182,11 +182,11 @@ export default function Login() {
 
   return (
     <main
-      className="flex min-h-screen items-center justify-center px-4 py-6"
+      className='flex min-h-screen items-center justify-center px-4 py-6'
       style={{ backgroundColor: '#EBF3FF' }}
     >
       <section
-        className="flex w-full overflow-hidden max-md:flex-col"
+        className='flex w-full overflow-hidden max-md:flex-col'
         style={{
           maxWidth: '1150px',
           minHeight: '675px',
@@ -196,27 +196,27 @@ export default function Login() {
       >
         {/* KOLOM KIRI */}
         <aside
-          className="flex w-1/2 flex-col items-center px-11 py-10 text-white max-md:w-full max-md:px-6"
+          className='flex w-1/2 flex-col items-center px-11 py-10 text-white max-md:w-full max-md:px-6'
           style={{ backgroundColor: '#245AA5' }}
         >
-          <div className="mb-6 flex justify-center">
+          <div className='mb-6 flex justify-center'>
             <img
-              src="/logo-undiksha.png"
-              alt="Logo Undiksha"
-              className="object-contain"
+              src='/logo-undiksha.png'
+              alt='Logo Undiksha'
+              className='object-contain'
               style={{ width: '105px', height: '105px' }}
             />
           </div>
 
           <h1
-            className="mb-4 text-center font-bold text-white"
+            className='mb-4 text-center font-bold text-white'
             style={{ fontSize: '24px', lineHeight: '1.3' }}
           >
             Visi Undiksha
           </h1>
 
           <p
-            className="mb-8 text-center text-white"
+            className='mb-8 text-center text-white'
             style={{ fontSize: '18px', lineHeight: '1.65' }}
           >
             Menjadi Universitas Unggul Pada Tahun 2045
@@ -225,50 +225,49 @@ export default function Login() {
           </p>
 
           <h2
-            className="mb-4 text-center font-bold text-white"
+            className='mb-4 text-center font-bold text-white'
             style={{ fontSize: '24px', lineHeight: '1.3' }}
           >
             Misi Undiksha
           </h2>
 
           <ol
-            className="list-decimal pl-5 text-white"
+            className='list-decimal pl-5 text-white'
             style={{ fontSize: '14.5px', lineHeight: '1.55' }}
           >
-            <li className="mb-2">
-              Menyelenggarakan pendidikan yang bermartabat untuk menghasilkan
-              sumber daya manusia yang kompetitif, kolaboratif, dan berkarakter.
+            <li className='mb-2'>
+              Menyelenggarakan pendidikan yang bermartabat untuk menghasilkan sumber daya manusia
+              yang kompetitif, kolaboratif, dan berkarakter.
             </li>
-            <li className="mb-2">
-              Menyelenggarakan penelitian yang kompetitif, kolaboratif, dan
-              inovatif untuk pengembangan dan penerapan ilmu pengetahuan dan
-              teknologi.
+            <li className='mb-2'>
+              Menyelenggarakan penelitian yang kompetitif, kolaboratif, dan inovatif untuk
+              pengembangan dan penerapan ilmu pengetahuan dan teknologi.
             </li>
-            <li className="mb-2">
-              Menyelenggarakan pengabdian kepada masyarakat yang kompetitif,
-              kolaboratif, akomodatif, dan inovatif.
+            <li className='mb-2'>
+              Menyelenggarakan pengabdian kepada masyarakat yang kompetitif, kolaboratif,
+              akomodatif, dan inovatif.
             </li>
             <li>
-              Menyelenggarakan tata kelola kelembagaan yang berkualitas secara
-              terpadu, transparan, akuntabel, adil, dan bertanggung jawab.
+              Menyelenggarakan tata kelola kelembagaan yang berkualitas secara terpadu, transparan,
+              akuntabel, adil, dan bertanggung jawab.
             </li>
           </ol>
         </aside>
 
         {/* KOLOM KANAN */}
-        <section className="flex w-1/2 items-center justify-center bg-white px-10 py-10 max-md:w-full max-md:px-6">
-          <div className="w-full" style={{ maxWidth: '400px' }}>
-            <div className="mb-6 flex justify-center">
+        <section className='flex w-1/2 items-center justify-center bg-white px-10 py-10 max-md:w-full max-md:px-6'>
+          <div className='w-full' style={{ maxWidth: '400px' }}>
+            <div className='mb-6 flex justify-center'>
               <img
-                src="/logo-eganesha.png"
-                alt="Logo E-Ganesha"
-                className="object-contain"
+                src='/logo-eganesha.png'
+                alt='Logo E-Ganesha'
+                className='object-contain'
                 style={{ maxHeight: '80px', maxWidth: '180px' }}
               />
             </div>
 
             <h2
-              className="mb-2 text-center font-bold"
+              className='mb-2 text-center font-bold'
               style={{
                 fontSize: '27px',
                 color: '#101D3A',
@@ -278,17 +277,14 @@ export default function Login() {
               Login E-Ganesha
             </h2>
 
-            <p
-              className="mb-7 text-center"
-              style={{ fontSize: '15px', color: '#596782' }}
-            >
+            <p className='mb-7 text-center' style={{ fontSize: '15px', color: '#596782' }}>
               Silakan masukkan kredensial Anda
             </p>
 
             {error && (
               <div
-                role="alert"
-                className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-600"
+                role='alert'
+                className='mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-600'
                 style={{ fontSize: '14px' }}
               >
                 {error}
@@ -297,18 +293,16 @@ export default function Login() {
 
             <form onSubmit={handleLogin}>
               {/* USERNAME */}
-              <div className="mb-4">
+              <div className='mb-4'>
                 <div
                   className={`rounded-lg border px-4 pb-2 pt-2 transition-all ${
-                    email.length > 0
-                      ? 'border-[#93B8F5] bg-[#E8F0FD]'
-                      : 'border-[#C8D5E8] bg-white'
+                    email.length > 0 ? 'border-[#93B8F5] bg-[#E8F0FD]' : 'border-[#C8D5E8] bg-white'
                   } focus-within:border-[#4D8AF0] focus-within:ring-2 focus-within:ring-[#C2D9FF]`}
                   style={{ minHeight: '63px' }}
                 >
                   <label
-                    htmlFor="email"
-                    className="mb-0.5 block"
+                    htmlFor='email'
+                    className='mb-0.5 block'
                     style={{
                       fontSize: '11px',
                       color: '#68758D',
@@ -319,14 +313,14 @@ export default function Login() {
                   </label>
 
                   <input
-                    id="email"
-                    name="email"
-                    type="text"
-                    autoComplete="username"
+                    id='email'
+                    name='email'
+                    type='text'
+                    autoComplete='username'
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
                     required
-                    className="block w-full bg-transparent outline-none"
+                    className='block w-full bg-transparent outline-none'
                     style={{
                       fontSize: '14px',
                       color: '#111827',
@@ -337,7 +331,7 @@ export default function Login() {
               </div>
 
               {/* PASSWORD */}
-              <div className="mb-3">
+              <div className='mb-3'>
                 <div
                   className={`flex items-center rounded-lg border px-4 pb-2 pt-2 transition-all ${
                     password.length > 0
@@ -346,10 +340,10 @@ export default function Login() {
                   } focus-within:border-[#4D8AF0] focus-within:ring-2 focus-within:ring-[#C2D9FF]`}
                   style={{ minHeight: '63px' }}
                 >
-                  <div className="min-w-0 flex-1">
+                  <div className='min-w-0 flex-1'>
                     <label
-                      htmlFor="password"
-                      className="mb-0.5 block"
+                      htmlFor='password'
+                      className='mb-0.5 block'
                       style={{
                         fontSize: '11px',
                         color: '#68758D',
@@ -360,14 +354,14 @@ export default function Login() {
                     </label>
 
                     <input
-                      id="password"
-                      name="password"
+                      id='password'
+                      name='password'
                       type={showPassword ? 'text' : 'password'}
-                      autoComplete="current-password"
+                      autoComplete='current-password'
                       value={password}
                       onChange={(event) => setPassword(event.target.value)}
                       required
-                      className="block w-full bg-transparent outline-none"
+                      className='block w-full bg-transparent outline-none'
                       style={{
                         fontSize: '14px',
                         color: '#111827',
@@ -377,12 +371,10 @@ export default function Login() {
                   </div>
 
                   <button
-                    type="button"
+                    type='button'
                     onClick={() => setShowPassword((previous) => !previous)}
-                    aria-label={
-                      showPassword ? 'Sembunyikan password' : 'Lihat password'
-                    }
-                    className="ml-2 flex-shrink-0 p-1"
+                    aria-label={showPassword ? 'Sembunyikan password' : 'Lihat password'}
+                    className='ml-2 shrink-0 p-1'
                     style={{ color: '#68758D' }}
                   >
                     {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -391,15 +383,13 @@ export default function Login() {
               </div>
 
               {/* LUPA PASSWORD */}
-              <div className="mb-5 flex justify-end">
+              <div className='mb-5 flex justify-end'>
                 <button
-                  type="button"
+                  type='button'
                   onClick={() =>
-                    setError(
-                      'Fitur lupa password belum tersedia. Silakan hubungi administrator.',
-                    )
+                    setError('Fitur lupa password belum tersedia. Silakan hubungi administrator.')
                   }
-                  className="hover:underline"
+                  className='hover:underline'
                   style={{ fontSize: '13px', color: '#1760C5' }}
                 >
                   Lupa Password?
@@ -408,9 +398,9 @@ export default function Login() {
 
               {/* TOMBOL LOGIN */}
               <button
-                type="submit"
+                type='submit'
                 disabled={isLoading}
-                className="w-full font-semibold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+                className='w-full font-semibold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-60'
                 style={{
                   backgroundColor: '#1957B7',
                   borderRadius: '8px',
@@ -429,11 +419,11 @@ export default function Login() {
               </button>
             </form>
 
-            <div className="mt-7 flex justify-center">
+            <div className='mt-7 flex justify-center'>
               <img
-                src="/logo-BLE.png"
-                alt="Balai Besar Sertifikasi Elektronik"
-                className="object-contain"
+                src='/logo-BLE.png'
+                alt='Balai Besar Sertifikasi Elektronik'
+                className='object-contain'
                 style={{ width: '140px', height: '48px' }}
               />
             </div>

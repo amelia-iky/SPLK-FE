@@ -129,6 +129,7 @@ export default function PendampingMagang() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadMentors();
   }, [loadMentors]);
 

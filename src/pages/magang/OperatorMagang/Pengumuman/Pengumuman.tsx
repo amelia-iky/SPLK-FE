@@ -102,6 +102,7 @@ export default function Pengumuman() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void fetchPengumuman(false);
   }, [fetchPengumuman]);
 

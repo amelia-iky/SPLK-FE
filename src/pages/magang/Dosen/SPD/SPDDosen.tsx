@@ -443,7 +443,7 @@ export default function SPDDosen() {
 
             {/* MODAL EDIT SPD */}
             {dosenEdit && (
-              <div className='fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-[#14233B]/45 p-4'>
+              <div className='fixed inset-0 z-120 flex items-center justify-center overflow-y-auto bg-[#14233B]/45 p-4'>
                 <form
                   onSubmit={simpanData}
                   className='my-auto w-full max-w-120 overflow-hidden rounded-xl border border-[#E2EAF5] bg-white shadow-xl'
@@ -571,7 +571,7 @@ export default function SPDDosen() {
             {notice && (
               <div
                 role='status'
-                className='fixed right-5 top-5 z-[150] rounded-lg border border-[#C9D9FF] bg-white px-4 py-3 text-xs text-[#273750] shadow-lg'
+                className='fixed right-5 top-5 z-150 rounded-lg border border-[#C9D9FF] bg-white px-4 py-3 text-xs text-[#273750] shadow-lg'
               >
                 {notice}
               </div>
