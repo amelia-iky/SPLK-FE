@@ -380,7 +380,7 @@ export default function LinkVicon() {
         {/* Card 2: Card Tabel */}
         <section className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>
           <div className='overflow-x-auto'>
-            <table className='w-full min-w-[920px] border-collapse text-left'>
+            <table className='w-full min-w-230 border-collapse text-left'>
               <thead>
                 <tr className='border-y border-[#DCE7F8] bg-[#EEF4FF] text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
                   <th className='w-12.5 px-3 py-3'>NO.</th>

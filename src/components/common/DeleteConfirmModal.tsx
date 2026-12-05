@@ -62,7 +62,7 @@ export default function DeleteConfirmModal({
             type='button'
             disabled={isLoading}
             onClick={onClose}
-            className='h-9 min-w-[96px] rounded-md border border-[#DCE5F1] bg-white px-4 text-[12px] font-medium text-[#52627A] transition hover:bg-[#F7F9FC] disabled:cursor-not-allowed disabled:opacity-60'
+            className='h-9 min-w-24 rounded-md border border-[#DCE5F1] bg-white px-4 text-[12px] font-medium text-[#52627A] transition hover:bg-[#F7F9FC] disabled:cursor-not-allowed disabled:opacity-60'
           >
             {cancelLabel}
           </button>
@@ -71,7 +71,7 @@ export default function DeleteConfirmModal({
             type='button'
             disabled={isLoading}
             onClick={onConfirm}
-            className='inline-flex h-9 min-w-[96px] items-center justify-center gap-1.5 rounded-md bg-[#E05252] px-4 text-[12px] font-semibold text-white transition hover:bg-[#C94040] disabled:cursor-not-allowed disabled:opacity-60'
+            className='inline-flex h-9 min-w-24 items-center justify-center gap-1.5 rounded-md bg-[#E05252] px-4 text-[12px] font-semibold text-white transition hover:bg-[#C94040] disabled:cursor-not-allowed disabled:opacity-60'
           >
             {isLoading ? 'Menghapus...' : confirmLabel}
           </button>
