@@ -294,7 +294,7 @@ export default function SPDDosen() {
                   />
                 </div>
 
-                <label className='inline-flex h-9 min-w-[140px] cursor-pointer shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4]'>
+                <label className='inline-flex h-9 min-w-35 cursor-pointer shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4]'>
                   <Upload size={14} />
                   Import Data SPD
                   <input type='file' accept='.csv' onChange={handleImport} className='hidden' />
@@ -305,7 +305,7 @@ export default function SPDDosen() {
             {/* CARD 2: TABEL DATA SPD */}
             <div className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>
               <div className='overflow-x-auto'>
-                <table className='w-full min-w-[850px] border-collapse text-left'>
+                <table className='w-full min-w-212.5 border-collapse text-left'>
                   <thead>
                     <tr className='border-y border-[#DCE7F8] bg-[#F7F9FC]'>
                       <th className='px-4 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>

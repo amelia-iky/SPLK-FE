@@ -1049,7 +1049,7 @@ export default function ManajemenMagang() {
 
         {/* Modal set atribut untuk penetapan massal mahasiswa terpilih */}
         {showAttributes && (
-          <div className='fixed inset-0 z-[70] flex items-center justify-center bg-[#14233A]/45 p-4'>
+          <div className='fixed inset-0 z-70 flex items-center justify-center bg-[#14233A]/45 p-4'>
             <div className='w-full max-w-3xl overflow-visible rounded-xl bg-white shadow-2xl'>
               <div className='flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4'>
                 <div className='flex items-center gap-2.5'>

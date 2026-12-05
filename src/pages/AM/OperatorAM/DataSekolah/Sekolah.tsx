@@ -421,7 +421,7 @@ export default function Sekolah() {
               <button
                 type='button'
                 onClick={openAdd}
-                className='items-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-[140px] justify-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold'
+                className='items-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-35 justify-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold'
               >
                 <Plus size={15} />
                 Tambah Data
@@ -445,7 +445,7 @@ export default function Sekolah() {
         {notice && (
           <div
             role='status'
-            className='fixed right-5 top-5 z-[70] flex w-81.5 max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-lg'
+            className='fixed right-5 top-5 z-70 flex w-81.5 max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-lg'
           >
             <div className='flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600'>
               <Check size={19} />
@@ -471,7 +471,7 @@ export default function Sekolah() {
         {/* TABEL */}
         <div className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>
           <div className='overflow-x-auto'>
-            <table className='w-full min-w-[1050px] border-collapse text-left'>
+            <table className='w-full min-w-262.5 border-collapse text-left'>
               <thead>
                 <tr className='border-y border-[#DCE7F8] bg-[#EEF4FF]'>
                   <th className='w-[5%] px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
@@ -1004,7 +1004,7 @@ function DetailRow({ icon, label, value }: { icon: ReactNode; label: string; val
         {label}
       </div>
 
-      <p className='break-words text-[10px] text-[#354760]'>{value.trim() || '-'}</p>
+      <p className='wrap-break-words text-[10px] text-[#354760]'>{value.trim() || '-'}</p>
     </div>
   );
 }
@@ -1126,7 +1126,7 @@ function WilayahCombobox({
       </div>
       {hint && <p className='mt-1 text-[10px] text-red-600'>{hint}</p>}
       {open && !locked && (
-        <div className='absolute left-0 right-0 top-full z-[80] mt-1 max-h-[190px] overflow-y-auto rounded-md border border-[#DCE5F1] bg-white py-1 shadow-lg'>
+        <div className='absolute left-0 right-0 top-full z-80 mt-1 max-h-47.5 overflow-y-auto rounded-md border border-[#DCE5F1] bg-white py-1 shadow-lg'>
           {loading ? (
             <p className='px-3 py-2 text-[11px] text-[#8291A8]'>Memuat data...</p>
           ) : filtered.length === 0 ? (

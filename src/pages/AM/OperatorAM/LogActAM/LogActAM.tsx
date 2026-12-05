@@ -191,7 +191,7 @@ export default function LogActivity() {
         {notice && (
           <div
             role='status'
-            className='fixed right-5 top-5 z-[80] flex w-81.5 max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-lg'
+            className='fixed right-5 top-5 z-80 flex w-81.5 max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-lg'
           >
             <div className='flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600'>
               <Check size={19} />
@@ -220,7 +220,7 @@ export default function LogActivity() {
 
           {/* TABEL */}
           <div className='overflow-x-auto hide-scrollbar'>
-            <table className='w-full min-w-[1050px] border-collapse text-left'>
+            <table className='w-full min-w-262.5 border-collapse text-left'>
               <thead>
                 <tr className='border-y border-[#DCE7F8] bg-[#EEF4FF]'>
                   <th className='w-[5%] px-3 py-3 text-center text-[9px] font-bold text-[#52627A]'>
@@ -290,7 +290,7 @@ export default function LogActivity() {
                 ) : (
                   <tr>
                     <td colSpan={7} className='px-4 py-12 text-center'>
-                      <div className='mx-auto flex max-w-[300px] flex-col items-center'>
+                      <div className='mx-auto flex max-w-75 flex-col items-center'>
                         <div className='mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#EEF4FF] text-[#3569F6]'>
                           <Activity size={22} />
                         </div>

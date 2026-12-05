@@ -1,5 +1,5 @@
+import { Download, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Search, Download } from 'lucide-react';
 
 type SekolahItem = {
   id: number;
@@ -72,15 +72,13 @@ export default function DataSekolahAM() {
       ]
         .join(' ')
         .toLowerCase()
-        .includes(keyword),
+        .includes(keyword)
     );
   }, [data, search]);
 
   const unduhCSV = (namaFile: string, header: string[], rows: string[][]) => {
     const isiCSV = [header, ...rows]
-      .map((row) =>
-        row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(','),
-      )
+      .map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(','))
       .join('\n');
 
     const blob = new Blob(['\uFEFF' + isiCSV], {
@@ -135,58 +133,54 @@ export default function DataSekolahAM() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className='space-y-5'>
       {/* JUDUL HALAMAN */}
       <div>
-        <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943] text-[#263957]">Data Sekolah</h1>
-        <p className="mt-1 text-[11px] text-[#8291A8]">
-          Kelola data sekolah yang menjadi lokasi pelaksanaan Asistensi
-          Mengajar.
+        <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943] text-[#263957]'>
+          Data Sekolah
+        </h1>
+        <p className='mt-1 text-[11px] text-[#8291A8]'>
+          Kelola data sekolah yang menjadi lokasi pelaksanaan Asistensi Mengajar.
         </p>
       </div>
 
       {/* CARD PENCARIAN DAN UNDUHAN */}
-      <div className="rounded-xl border border-[#B8CCFF] bg-white p-5 shadow-sm">
-        <div className="mb-4">
-          <h2 className="text-[13px] font-bold text-[#263957]">
-            Data Daftar Sekolah
-          </h2>
-          <p className="mt-1 text-[10px] text-[#8291A8]">
+      <div className='rounded-xl border border-[#B8CCFF] bg-white p-5 shadow-sm'>
+        <div className='mb-4'>
+          <h2 className='text-[13px] font-bold text-[#263957]'>Data Daftar Sekolah</h2>
+          <p className='mt-1 text-[10px] text-[#8291A8]'>
             Cari dan unduh informasi sekolah beserta data guru.
           </p>
         </div>
 
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className='flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between'>
           {/* SEARCH */}
-          <div className="relative w-full lg:max-w-[400px]">
-            <Search
-              size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8EA3C0]"
-            />
+          <div className='relative w-full lg:max-w-[400px]'>
+            <Search size={16} className='absolute left-3 top-1/2 -translate-y-1/2 text-[#8EA3C0]' />
             <input
-              type="text"
+              type='text'
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Cari nama sekolah, kecamatan, atau kabupaten..."
-              className="h-10 w-full rounded-md border border-[#B8CCFF] bg-[#E7F0FC] pl-10 pr-3 text-[11px] text-[#34445E] outline-none transition placeholder:text-[#91A4BF] focus:border-[#3569F6] focus:bg-white"
+              placeholder='Cari nama sekolah, kecamatan, atau kabupaten...'
+              className='h-10 w-full rounded-md border border-[#B8CCFF] bg-[#E7F0FC] pl-10 pr-3 text-[11px] text-[#34445E] outline-none transition placeholder:text-[#91A4BF] focus:border-[#3569F6] focus:bg-white'
             />
           </div>
 
           {/* TOMBOL UNDUH */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className='flex flex-wrap items-center gap-2'>
             <button
-              type="button"
+              type='button'
               onClick={unduhDataSekolah}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2856D9]"
+              className='inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2856D9]'
             >
               <Download size={14} />
               Unduh Data Sekolah
             </button>
 
             <button
-              type="button"
+              type='button'
               onClick={unduhDataGuru}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2856D9]"
+              className='inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2856D9]'
             >
               <Download size={14} />
               Unduh Data Guru
@@ -196,11 +190,11 @@ export default function DataSekolahAM() {
       </div>
 
       {/* CARD TABEL */}
-      <div className="overflow-hidden rounded-xl border border-[#B8CCFF] bg-white shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[850px] border-collapse text-left">
+      <div className='overflow-hidden rounded-xl border border-[#B8CCFF] bg-white shadow-sm'>
+        <div className='overflow-x-auto'>
+          <table className='w-full min-w-212.5 border-collapse text-left'>
             <thead>
-              <tr className="bg-[#F4F7FC]">
+              <tr className='bg-[#F4F7FC]'>
                 {[
                   'No',
                   'Nama Sekolah',
@@ -211,7 +205,7 @@ export default function DataSekolahAM() {
                 ].map((heading) => (
                   <th
                     key={heading}
-                    className="whitespace-nowrap border-b border-[#E3EAF5] px-5 py-3 text-[9px] font-bold uppercase text-[#71819B]"
+                    className='whitespace-nowrap border-b border-[#E3EAF5] px-5 py-3 text-[9px] font-bold uppercase text-[#71819B]'
                   >
                     {heading}
                   </th>
@@ -224,43 +218,32 @@ export default function DataSekolahAM() {
                 dataFilter.map((item, index) => (
                   <tr
                     key={item.id}
-                    className="border-b border-[#EDF1F7] transition hover:bg-[#F9FBFF]"
+                    className='border-b border-[#EDF1F7] transition hover:bg-[#F9FBFF]'
                   >
-                    <td className="px-5 py-4 text-[10px] text-[#8291A8]">
-                      {index + 1}
-                    </td>
+                    <td className='px-5 py-4 text-[10px] text-[#8291A8]'>{index + 1}</td>
 
-                    <td className="px-5 py-4 text-[10px] font-semibold text-[#263957]">
+                    <td className='px-5 py-4 text-[10px] font-semibold text-[#263957]'>
                       {item.namaSekolah}
                     </td>
 
-                    <td className="px-5 py-4 text-[10px] text-[#52627A]">
-                      {item.kecamatan}
+                    <td className='px-5 py-4 text-[10px] text-[#52627A]'>{item.kecamatan}</td>
+
+                    <td className='px-5 py-4 text-[10px] text-[#52627A]'>{item.kabupaten}</td>
+
+                    <td className='px-5 py-4 text-[10px] text-[#52627A]'>
+                      {item.kepalaSekolah || <span className='text-[#C08A3E]'>Belum tersedia</span>}
                     </td>
 
-                    <td className="px-5 py-4 text-[10px] text-[#52627A]">
-                      {item.kabupaten}
-                    </td>
-
-                    <td className="px-5 py-4 text-[10px] text-[#52627A]">
-                      {item.kepalaSekolah || (
-                        <span className="text-[#C08A3E]">Belum tersedia</span>
-                      )}
-                    </td>
-
-                    <td className="px-5 py-4 text-[10px] text-[#52627A]">
+                    <td className='px-5 py-4 text-[10px] text-[#52627A]'>
                       {item.wakilKepalaSekolah || (
-                        <span className="text-[#C08A3E]">Belum tersedia</span>
+                        <span className='text-[#C08A3E]'>Belum tersedia</span>
                       )}
                     </td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td
-                    colSpan={6}
-                    className="px-5 py-12 text-center text-[11px] text-[#8291A8]"
-                  >
+                  <td colSpan={6} className='px-5 py-12 text-center text-[11px] text-[#8291A8]'>
                     Data sekolah tidak ditemukan.
                   </td>
                 </tr>

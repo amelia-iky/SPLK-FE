@@ -1300,7 +1300,7 @@ export default function DetailPeriode() {
       )}
 
       {editStatus && (
-        <div className='fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-[#1B2738]/55 p-3 backdrop-blur-[1px] sm:p-5'>
+        <div className='fixed inset-0 z-80 flex items-center justify-center overflow-y-auto bg-[#1B2738]/55 p-3 backdrop-blur-[1px] sm:p-5'>
           <section
             role='dialog'
             aria-modal='true'

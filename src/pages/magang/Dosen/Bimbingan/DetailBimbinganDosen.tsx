@@ -238,7 +238,7 @@ export default function DetailBimbinganDosen() {
             <table className='w-full min-w-[1000px] border-collapse text-left'>
               <thead>
                 <tr className='border-b border-[#D9E5F7] bg-[#EEF4FF]'>
-                  <th className='w-[65px] px-4 py-4 text-[11px] font-bold text-[#52627A]'>No</th>
+                  <th className='w-16.25 px-4 py-4 text-[11px] font-bold text-[#52627A]'>No</th>
                   <th className='w-[150px] px-4 py-4'>
                     <button
                       type='button'

@@ -676,7 +676,7 @@ export default function PenilaianMagang() {
             {/* MODAL 1: Rekap Nilai                                      */}
             {/* ========================================================= */}
             {rekapModalOpen && (
-              <div className='fixed inset-0 z-[70] flex items-center justify-center bg-[#14233A]/50 p-4'>
+              <div className='fixed inset-0 z-70 flex items-center justify-center bg-[#14233A]/50 p-4'>
                 <div className='w-full max-w-4xl overflow-hidden rounded-xl bg-white shadow-2xl'>
                   <div className='flex items-center justify-between border-b border-[#E8EEF6] px-5 py-4'>
                     <div className='flex items-center gap-2.5'>
@@ -771,7 +771,7 @@ export default function PenilaianMagang() {
             {/* MODAL 2: Form Input / Edit Nilai                         */}
             {/* ========================================================= */}
             {editModalStudent && (
-              <div className='fixed inset-0 z-[70] flex items-center justify-center bg-[#14233A]/50 p-4'>
+              <div className='fixed inset-0 z-70 flex items-center justify-center bg-[#14233A]/50 p-4'>
                 <div className='w-full max-w-md overflow-hidden rounded-xl bg-white shadow-2xl'>
                   <div className='flex items-center justify-between border-b border-[#E8EEF6] px-5 py-4'>
                     <div className='flex items-center gap-2.5'>
@@ -901,7 +901,7 @@ export default function PenilaianMagang() {
             {/* MODAL 3: Detail Blog / Jurnal / Laporan                  */}
             {/* ========================================================= */}
             {viewDetailModal && (
-              <div className='fixed inset-0 z-[70] flex items-center justify-center bg-[#14233A]/50 p-4'>
+              <div className='fixed inset-0 z-70 flex items-center justify-center bg-[#14233A]/50 p-4'>
                 <div className='w-full max-w-md overflow-hidden rounded-xl bg-white shadow-2xl'>
                   <div className='flex items-center justify-between border-b border-[#E8EEF6] px-5 py-4'>
                     <div className='flex items-center gap-2'>

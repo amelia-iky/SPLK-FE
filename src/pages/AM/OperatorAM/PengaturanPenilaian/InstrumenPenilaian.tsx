@@ -307,7 +307,7 @@ export default function InstrumenPenilaian() {
               <button
                 type='button'
                 onClick={bukaModalTambah}
-                className='items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2856D9] inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold'
+                className='items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2856D9] inline-flex h-9 min-w-35 gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold'
               >
                 <Plus size={14} />
                 Tambah Data
@@ -322,7 +322,7 @@ export default function InstrumenPenilaian() {
             <table className='w-full min-w-[1000px] border-collapse text-left'>
               <thead>
                 <tr className='border-y border-[#DCE7F8] bg-[#EEF4FF]'>
-                  <th className='w-[65px] whitespace-nowrap px-3 py-3 text-center text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
+                  <th className='w-16.25 whitespace-nowrap px-3 py-3 text-center text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
                     No
                   </th>
                   <th className='whitespace-nowrap px-3 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>

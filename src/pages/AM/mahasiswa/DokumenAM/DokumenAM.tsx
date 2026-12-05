@@ -357,7 +357,7 @@ export default function DokumenAM() {
       {notice && (
         <div
           role='status'
-          className='fixed right-5 top-5 z-[80] flex w-81.5 max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-lg'
+          className='fixed right-5 top-5 z-80 flex w-81.5 max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-lg'
         >
           <div className='flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600'>
             <Check size={19} />

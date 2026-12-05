@@ -86,8 +86,10 @@ export default function PengumumanAM() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadData();
   }, [loadData]);
+
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showTargetOptions, setShowTargetOptions] = useState(false);
 
@@ -291,7 +293,7 @@ export default function PengumumanAM() {
             <button
               type='button'
               onClick={openAddModal}
-              className='items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] sm:ml-auto inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold'
+              className='items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] sm:ml-auto inline-flex h-9 min-w-35 gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold'
             >
               <Plus size={15} />
               Tambah Pengumuman
@@ -302,7 +304,7 @@ export default function PengumumanAM() {
         {/* CARD TABEL */}
         <div className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>
           <div className='overflow-x-auto'>
-            <table className='w-full min-w-[900px] border-collapse text-left'>
+            <table className='w-full min-w-225 border-collapse text-left'>
               <thead>
                 <tr className='border-b border-[#DCE7F8] bg-[#EEF4FF] text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
                   <th className='w-14 px-4 py-3 text-center'>No</th>
@@ -324,7 +326,7 @@ export default function PengumumanAM() {
                       <td className='px-4 py-3.5 text-center'>{index + 1}</td>
 
                       <td className='px-4 py-3.5'>
-                        <p className='max-w-[300px] font-semibold text-[#273750]'>{item.judul}</p>
+                        <p className='max-w-75 font-semibold text-[#273750]'>{item.judul}</p>
                       </td>
 
                       <td className='px-4 py-3.5'>
@@ -576,7 +578,7 @@ export default function PengumumanAM() {
                         title='Jenis font'
                         defaultValue='Arial'
                         onChange={(event) => executeEditorCommand('fontName', event.target.value)}
-                        className='h-7 max-w-[115px] rounded-md border border-[#DCE7F8] bg-white px-2 text-[10px] text-[#52627A] outline-none'
+                        className='h-7 max-w-28.75 rounded-md border border-[#DCE7F8] bg-white px-2 text-[10px] text-[#52627A] outline-none'
                       >
                         <option value='Arial'>Arial</option>
                         <option value='Times New Roman'>Times New Roman</option>
@@ -589,7 +591,7 @@ export default function PengumumanAM() {
                         title='Ukuran font'
                         defaultValue='3'
                         onChange={(event) => executeEditorCommand('fontSize', event.target.value)}
-                        className='h-7 w-[65px] rounded-md border border-[#DCE7F8] bg-white px-2 text-[10px] text-[#52627A] outline-none'
+                        className='h-7 w-16.25 rounded-md border border-[#DCE7F8] bg-white px-2 text-[10px] text-[#52627A] outline-none'
                       >
                         <option value='1'>10 px</option>
                         <option value='2'>13 px</option>
@@ -699,7 +701,7 @@ export default function PengumumanAM() {
                       suppressContentEditableWarning
                       onInput={handleEditorInput}
                       onBlur={handleEditorInput}
-                      className='min-h-[230px] max-h-[400px] overflow-y-auto px-4 py-3 text-[12px] leading-6 text-[#34445E] outline-none [&_ol]:ml-5 [&_ol]:list-decimal [&_ul]:ml-5 [&_ul]:list-disc'
+                      className='min-h-57.5 max-h-100 overflow-y-auto px-4 py-3 text-[12px] leading-6 text-[#34445E] outline-none [&_ol]:ml-5 [&_ol]:list-decimal [&_ul]:ml-5 [&_ul]:list-disc'
                       data-placeholder='Tulis isi pengumuman di sini...'
                     />
                   </div>

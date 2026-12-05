@@ -294,7 +294,7 @@ export default function UnduhInstrumenAM() {
                 {visibleInstruments.length === 0 && (
                   <tr>
                     <td colSpan={5} className='px-4 py-12 text-center'>
-                      <div className='mx-auto flex max-w-[300px] flex-col items-center'>
+                      <div className='mx-auto flex max-w-75 flex-col items-center'>
                         <div className='mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#EEF4FF] text-[#3569F6]'>
                           <FileText size={22} />
                         </div>

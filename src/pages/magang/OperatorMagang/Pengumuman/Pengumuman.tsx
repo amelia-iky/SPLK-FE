@@ -277,7 +277,7 @@ export default function Pengumuman() {
               <button
                 type='button'
                 onClick={bukaTambah}
-                className='items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold'
+                className='items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-35 gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold'
               >
                 <Plus size={14} />
                 Tambah Pengumuman
@@ -297,7 +297,7 @@ export default function Pengumuman() {
 
         <section className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.04)]'>
           <div className='overflow-x-auto'>
-            <table className='w-full min-w-[850px] border-collapse text-left'>
+            <table className='w-full min-w-212.5 border-collapse text-left'>
               <thead>
                 <tr className='border-b border-[#D7E4FA] bg-[#EEF4FF]'>
                   {['NO.', 'JUDUL PENGUMUMAN', 'LAMPIRAN', 'STATUS', 'AKSI'].map((heading) => (

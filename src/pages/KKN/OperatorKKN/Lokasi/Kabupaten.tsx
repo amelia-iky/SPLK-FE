@@ -131,7 +131,7 @@ export default function Kabupaten() {
       {notice && (
         <div
           role='status'
-          className='fixed right-5 top-5 z-[70] flex w-81.5 max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-lg'
+          className='fixed right-5 top-5 z-70 flex w-81.5 max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-lg'
         >
           <div className='flex h-9 w-9 items-center justify-center rounded-full bg-emerald-50 text-emerald-600'>
             <Check size={19} />
@@ -177,7 +177,7 @@ export default function Kabupaten() {
           <button
             type='button'
             onClick={openAdd}
-            className='shrink-0 items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2456DC] inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold'
+            className='shrink-0 items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2456DC] inline-flex h-9 min-w-35 gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold'
           >
             <Plus size={15} />
             Tambah Kabupaten

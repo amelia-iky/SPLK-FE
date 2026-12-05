@@ -235,7 +235,7 @@ export default function DetailLogbookBimbinganDosen() {
                 <table className='w-full min-w-[950px] border-collapse text-left'>
                   <thead>
                     <tr className='border-y border-[#DCE7F8] bg-[#F7F9FC]'>
-                      <th className='w-[65px] px-4 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
+                      <th className='w-16.25 px-4 py-3 text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
                         No
                       </th>
                       <th className='w-[150px] px-4 py-3'>

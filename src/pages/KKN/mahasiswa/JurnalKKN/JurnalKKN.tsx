@@ -1,7 +1,19 @@
+import {
+  Building2,
+  CalendarDays,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardList,
+  Clock,
+  Pencil,
+  Plus,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { CalendarDays, Building2, ClipboardList, Clock, Plus, Pencil, Trash2, X, Info, ChevronLeft, ChevronRight, Check } from 'lucide-react';
-import { ApiError, jurnalService, pendaftaranService } from '../../../../services';
 import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
+import { ApiError, jurnalService, pendaftaranService } from '../../../../services';
 
 interface Journal {
   id: number;
@@ -62,14 +74,15 @@ export default function JurnalKKN() {
             id: j.id,
             date: formatDate(iso),
             dateISO: iso,
-            time: new Date(j.created_at).toLocaleTimeString('id-ID', {
-              hour: '2-digit',
-              minute: '2-digit',
-            }) + ' WITA',
+            time:
+              new Date(j.created_at).toLocaleTimeString('id-ID', {
+                hour: '2-digit',
+                minute: '2-digit',
+              }) + ' WITA',
             title: j.judul,
             description: j.isi,
           };
-        }),
+        })
       );
     } catch {
       setJournals([]);
@@ -85,10 +98,7 @@ export default function JurnalKKN() {
 
   const sortedJournals = [...journals].sort((a, b) => b.id - a.id);
 
-  const paginatedJournals = sortedJournals.slice(
-    startIndex,
-    startIndex + itemsPerPage,
-  );
+  const paginatedJournals = sortedJournals.slice(startIndex, startIndex + itemsPerPage);
 
   const resetForm = () => {
     setFormData({
@@ -143,9 +153,7 @@ export default function JurnalKKN() {
       setModalOpen(false);
       resetForm();
     } catch (err) {
-      alert(
-        err instanceof ApiError ? err.message : 'Gagal menyimpan jurnal KKN.',
-      );
+      alert(err instanceof ApiError ? err.message : 'Gagal menyimpan jurnal KKN.');
     }
   };
 
@@ -156,65 +164,53 @@ export default function JurnalKKN() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
-      <div className="w-full">
+    <div className='min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7'>
+      <div className='w-full'>
         {/* JUDUL HALAMAN */}
-        <div className="mb-5">
-          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
+        <div className='mb-5'>
+          <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943]'>
             Jurnal Harian KKN
           </h1>
-          <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
+          <p className='mt-2 text-[12px] leading-5 text-[#71819B]'>
             Catat kegiatan Anda selama pelaksanaan Kuliah Kerja Nyata (KKN).
           </p>
         </div>
 
         {/* INFORMASI KKN */}
-        <div className="mb-5 overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
-          <div className="grid grid-cols-1 divide-y divide-[#EDF1F7] sm:grid-cols-2 sm:divide-y-0 sm:divide-x xl:grid-cols-4">
-            <div className="p-4 sm:p-5">
-              <div className="flex items-center gap-2 text-[#71819B]">
-                <Building2 size={15} className="text-[#3569F6]" />
-                <span className="text-[10px] font-semibold text-[#8291A8]">
-                  Tempat KKN
-                </span>
+        <div className='mb-5 overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>
+          <div className='grid grid-cols-1 divide-y divide-[#EDF1F7] sm:grid-cols-2 sm:divide-y-0 sm:divide-x xl:grid-cols-4'>
+            <div className='p-4 sm:p-5'>
+              <div className='flex items-center gap-2 text-[#71819B]'>
+                <Building2 size={15} className='text-[#3569F6]' />
+                <span className='text-[10px] font-semibold text-[#8291A8]'>Tempat KKN</span>
               </div>
-              <p className="mt-1.5 text-[12px] font-bold text-[#172943]">
-                Desa Bakas
-              </p>
+              <p className='mt-1.5 text-[12px] font-bold text-[#172943]'>Desa Bakas</p>
             </div>
 
-            <div className="p-4 sm:p-5">
-              <div className="flex items-center gap-2 text-[#71819B]">
-                <CalendarDays size={15} className="text-[#3569F6]" />
-                <span className="text-[10px] font-semibold text-[#8291A8]">
-                  Periode KKN
-                </span>
+            <div className='p-4 sm:p-5'>
+              <div className='flex items-center gap-2 text-[#71819B]'>
+                <CalendarDays size={15} className='text-[#3569F6]' />
+                <span className='text-[10px] font-semibold text-[#8291A8]'>Periode KKN</span>
               </div>
-              <p className="mt-1.5 text-[12px] font-bold text-[#172943]">
-                Periode Pelaksanaan KKN
-              </p>
+              <p className='mt-1.5 text-[12px] font-bold text-[#172943]'>Periode Pelaksanaan KKN</p>
             </div>
 
-            <div className="p-4 sm:p-5">
-              <div className="flex items-center gap-2 text-[#71819B]">
-                <ClipboardList size={15} className="text-[#3569F6]" />
-                <span className="text-[10px] font-semibold text-[#8291A8]">
-                  Total Jurnal
-                </span>
+            <div className='p-4 sm:p-5'>
+              <div className='flex items-center gap-2 text-[#71819B]'>
+                <ClipboardList size={15} className='text-[#3569F6]' />
+                <span className='text-[10px] font-semibold text-[#8291A8]'>Total Jurnal</span>
               </div>
-              <p className="mt-1.5 text-[12px] font-bold text-[#172943]">
+              <p className='mt-1.5 text-[12px] font-bold text-[#172943]'>
                 {journals.length} Entri Terkirim
               </p>
             </div>
 
-            <div className="p-4 sm:p-5">
-              <div className="flex items-center gap-2 text-[#71819B]">
-                <Clock size={15} className="text-[#3569F6]" />
-                <span className="text-[10px] font-semibold text-[#8291A8]">
-                  Status Hari Ini
-                </span>
+            <div className='p-4 sm:p-5'>
+              <div className='flex items-center gap-2 text-[#71819B]'>
+                <Clock size={15} className='text-[#3569F6]' />
+                <span className='text-[10px] font-semibold text-[#8291A8]'>Status Hari Ini</span>
               </div>
-              <span className="mt-1.5 inline-flex rounded-full bg-amber-50 px-2.5 py-1 text-[9px] font-semibold text-amber-600">
+              <span className='mt-1.5 inline-flex rounded-full bg-amber-50 px-2.5 py-1 text-[9px] font-semibold text-amber-600'>
                 Belum Diisi
               </span>
             </div>
@@ -222,75 +218,67 @@ export default function JurnalKKN() {
         </div>
 
         {/* RIWAYAT JURNAL */}
-        <div className="overflow-visible rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
-          <div className="flex flex-col gap-3 border-b border-[#E8EEF7] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div className='overflow-visible rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>
+          <div className='flex flex-col gap-3 border-b border-[#E8EEF7] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5'>
             <div>
-              <h2 className="text-[13px] font-bold text-[#172943]">
-                Riwayat Jurnal
-              </h2>
-              <p className="mt-0.5 text-[11px] text-[#71819B]">
+              <h2 className='text-[13px] font-bold text-[#172943]'>Riwayat Jurnal</h2>
+              <p className='mt-0.5 text-[11px] text-[#71819B]'>
                 Daftar kegiatan KKN yang telah Anda catat.
               </p>
             </div>
 
             <button
-              type="button"
+              type='button'
               onClick={openAddModal}
-              className="items-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-[140px] justify-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
+              className='items-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-35 justify-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold'
             >
               <Plus size={14} />
               Tambah Jurnal
             </button>
           </div>
 
-          <div className="space-y-3 p-4 sm:p-5">
+          <div className='space-y-3 p-4 sm:p-5'>
             {paginatedJournals.map((journal, index) => (
               <article
                 key={journal.id}
-                className="rounded-lg border border-[#DCE7F8] bg-white p-4 transition hover:border-[#B8CCFF] hover:bg-[#FCFDFF]"
+                className='rounded-lg border border-[#DCE7F8] bg-white p-4 transition hover:border-[#B8CCFF] hover:bg-[#FCFDFF]'
               >
-                <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
+                <div className='flex flex-col justify-between gap-2 sm:flex-row sm:items-start'>
                   <div>
-                    <p className="text-[10px] font-medium text-[#71819B]">
+                    <p className='text-[10px] font-medium text-[#71819B]'>
                       {journal.date}
-                      <span className="mx-1.5 text-[#B8CCFF]">•</span>
-                      <span className="text-[#8EA3C0]">
-                        Diisi pukul {journal.time}
-                      </span>
+                      <span className='mx-1.5 text-[#B8CCFF]'>•</span>
+                      <span className='text-[#8EA3C0]'>Diisi pukul {journal.time}</span>
                     </p>
 
-                    <h3 className="mt-1.5 text-[12px] font-bold text-[#172943]">
-                      {journal.title}
-                    </h3>
+                    <h3 className='mt-1.5 text-[12px] font-bold text-[#172943]'>{journal.title}</h3>
 
-                    <p className="mt-0.5 text-[10px] text-[#71819B]">
+                    <p className='mt-0.5 text-[10px] text-[#71819B]'>
                       Desa Bakas • Program Kuliah Kerja Nyata
                     </p>
                   </div>
 
-                  <span className="inline-flex w-fit rounded-full bg-[#EEF4FF] px-2.5 py-1 text-[9px] font-semibold text-[#3569F6]">
+                  <span className='inline-flex w-fit rounded-full bg-[#EEF4FF] px-2.5 py-1 text-[9px] font-semibold text-[#3569F6]'>
                     Entri ke-{startIndex + index + 1}
                   </span>
                 </div>
 
-                <p className="mt-3 text-[10px] leading-5 text-[#465670]">
-                  {journal.description}
-                </p>
+                <p className='mt-3 text-[10px] leading-5 text-[#465670]'>{journal.description}</p>
 
-                <div className="mt-3 flex gap-2 border-t border-[#EDF1F7] pt-3">
+                <div className='mt-3 flex gap-2 border-t border-[#EDF1F7] pt-3'>
                   <button
-                    type="button"
+                    type='button'
                     onClick={() => openEditModal(journal)}
-                    className="inline-flex h-7 items-center gap-1 rounded-md border border-[#B8CCFF] bg-white px-2.5 text-[10px] font-semibold text-[#3569F6] transition hover:bg-[#EEF4FF]"
+                    className='inline-flex h-7 items-center gap-1 rounded-md border border-[#B8CCFF] bg-white px-2.5 text-[10px] font-semibold text-[#3569F6] transition hover:bg-[#EEF4FF]'
                   >
                     <Pencil size={11} />
                     Edit
                   </button>
 
                   <button
-                    type="button"
+                    type='button'
                     onClick={() => setDeleteId(journal.id)}
-                    className="inline-flex h-7 items-center gap-1 rounded-md border border-red-200 bg-white px-2.5 text-[10px] font-semibold text-red-500 transition hover:bg-red-50"
+                    className='inline-flex h-7 items-center gap-1 rounded-md border border-red-200 bg-white px-2.5 text-[10px] font-semibold text-red-500 transition hover:bg-red-50'
                   >
                     <Trash2 size={11} />
                     Hapus
@@ -300,14 +288,12 @@ export default function JurnalKKN() {
             ))}
 
             {journals.length === 0 && (
-              <div className="py-12 text-center">
-                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#EEF4FF] text-[#3569F6]">
+              <div className='py-12 text-center'>
+                <div className='mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#EEF4FF] text-[#3569F6]'>
                   <ClipboardList size={22} />
                 </div>
-                <p className="text-[11px] font-semibold text-[#52627A]">
-                  Belum ada jurnal harian
-                </p>
-                <p className="mt-1 text-[10px] text-[#91A0B5]">
+                <p className='text-[11px] font-semibold text-[#52627A]'>Belum ada jurnal harian</p>
+                <p className='mt-1 text-[10px] text-[#91A0B5]'>
                   Klik Tambah Jurnal untuk mencatat kegiatan KKN.
                 </p>
               </div>
@@ -315,56 +301,48 @@ export default function JurnalKKN() {
           </div>
 
           {/* PAGINATION */}
-          <div className="flex flex-col gap-3 border-t border-[#E8EEF7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[10px] text-[#8291A8]">
+          <div className='flex flex-col gap-3 border-t border-[#E8EEF7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between'>
+            <p className='text-[10px] text-[#8291A8]'>
               Menampilkan{' '}
-              <span className="font-semibold text-[#52627A]">
+              <span className='font-semibold text-[#52627A]'>
                 {journals.length === 0 ? 0 : startIndex + 1}–
                 {Math.min(startIndex + itemsPerPage, journals.length)}
               </span>{' '}
-              dari{' '}
-              <span className="font-semibold text-[#52627A]">
-                {journals.length}
-              </span>{' '}
-              jurnal
+              dari <span className='font-semibold text-[#52627A]'>{journals.length}</span> jurnal
             </p>
 
-            <div className="flex items-center gap-1.5">
+            <div className='flex items-center gap-1.5'>
               <button
-                type="button"
+                type='button'
                 onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
                 disabled={currentPage === 1}
-                aria-label="Halaman sebelumnya"
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] disabled:opacity-40"
+                aria-label='Halaman sebelumnya'
+                className='flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] disabled:opacity-40'
               >
                 <ChevronLeft size={14} />
               </button>
 
-              {Array.from({ length: totalPages }, (_, index) => index + 1).map(
-                (page) => (
-                  <button
-                    key={page}
-                    type="button"
-                    onClick={() => setCurrentPage(page)}
-                    className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold ${
-                      currentPage === page
-                        ? 'bg-[#3569F6] text-white'
-                        : 'border border-[#DCE5F1] text-[#71819B] hover:bg-[#F4F7FC]'
-                    }`}
-                  >
-                    {page}
-                  </button>
-                ),
-              )}
+              {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
+                <button
+                  key={page}
+                  type='button'
+                  onClick={() => setCurrentPage(page)}
+                  className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold ${
+                    currentPage === page
+                      ? 'bg-[#3569F6] text-white'
+                      : 'border border-[#DCE5F1] text-[#71819B] hover:bg-[#F4F7FC]'
+                  }`}
+                >
+                  {page}
+                </button>
+              ))}
 
               <button
-                type="button"
-                onClick={() =>
-                  setCurrentPage((page) => Math.min(totalPages, page + 1))
-                }
+                type='button'
+                onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
                 disabled={currentPage >= totalPages || totalPages === 0}
-                aria-label="Halaman berikutnya"
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] disabled:opacity-40"
+                aria-label='Halaman berikutnya'
+                className='flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#71819B] disabled:opacity-40'
               >
                 <ChevronRight size={14} />
               </button>
@@ -375,7 +353,7 @@ export default function JurnalKKN() {
         {/* MODAL TAMBAH / EDIT */}
         {modalOpen && (
           <div
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-3 sm:p-5"
+            className='fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-3 sm:p-5'
             onMouseDown={(e) => {
               if (e.target === e.currentTarget) {
                 setModalOpen(false);
@@ -384,71 +362,67 @@ export default function JurnalKKN() {
             }}
           >
             <div
-              className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl"
+              className='flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'
               onClick={(event) => event.stopPropagation()}
             >
-              <div className="flex shrink-0 items-center justify-between border-b border-[#E8EEF7] bg-white px-5 py-4">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+              <div className='flex shrink-0 items-center justify-between border-b border-[#E8EEF7] bg-white px-5 py-4'>
+                <div className='flex items-center gap-2.5'>
+                  <div className='flex h-9 w-9 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>
                     <ClipboardList size={18} />
                   </div>
                   <div>
-                    <h2 className="text-[14px] font-bold text-[#172943]">
+                    <h2 className='text-[14px] font-bold text-[#172943]'>
                       {editingId !== null ? 'Edit Jurnal' : 'Tambah Jurnal'}
                     </h2>
-                    <p className="mt-0.5 text-[10px] text-[#8291A8]">
+                    <p className='mt-0.5 text-[10px] text-[#8291A8]'>
                       Lengkapi kegiatan KKN yang Anda lakukan.
                     </p>
                   </div>
                 </div>
 
                 <button
-                  type="button"
+                  type='button'
                   onClick={() => {
                     setModalOpen(false);
                     resetForm();
                   }}
-                  className="rounded-md p-1.5 text-[#8291A8] hover:bg-[#F4F7FC] hover:text-[#172943]"
-                  aria-label="Tutup modal"
+                  className='rounded-md p-1.5 text-[#8291A8] hover:bg-[#F4F7FC] hover:text-[#172943]'
+                  aria-label='Tutup modal'
                 >
                   <X size={18} />
                 </button>
               </div>
 
-              <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-                <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
+              <form onSubmit={handleSubmit} className='flex min-h-0 flex-1 flex-col'>
+                <div className='min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6'>
                   <div>
-                    <label className="mb-1.5 block text-[10px] font-semibold text-[#52627A]">
+                    <label className='mb-1.5 block text-[10px] font-semibold text-[#52627A]'>
                       Tanggal Kegiatan
                     </label>
                     <input
                       required
-                      type="date"
+                      type='date'
                       value={formData.date}
-                      onChange={(e) =>
-                        setFormData({ ...formData, date: e.target.value })
-                      }
-                      className="h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[11px] text-[#34445E] outline-none transition focus:border-[#3569F6]"
+                      onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                      className='h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[11px] text-[#34445E] outline-none transition focus:border-[#3569F6]'
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-[10px] font-semibold text-[#52627A]">
+                    <label className='mb-1.5 block text-[10px] font-semibold text-[#52627A]'>
                       Judul Kegiatan
                     </label>
                     <input
                       required
                       value={formData.title}
-                      onChange={(e) =>
-                        setFormData({ ...formData, title: e.target.value })
-                      }
-                      placeholder="Contoh: Melakukan observasi lingkungan desa"
-                      className="h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF] transition focus:border-[#3569F6]"
+                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                      placeholder='Contoh: Melakukan observasi lingkungan desa'
+                      className='h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF] transition focus:border-[#3569F6]'
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-[10px] font-semibold text-[#52627A]">
+                    <label className='mb-1.5 block text-[10px] font-semibold text-[#52627A]'>
                       Deskripsi Kegiatan
                     </label>
                     <textarea
@@ -461,27 +435,27 @@ export default function JurnalKKN() {
                           description: e.target.value,
                         })
                       }
-                      placeholder="Jelaskan kegiatan KKN yang dilakukan..."
-                      className="w-full resize-none rounded-md border border-[#B8CCFF] bg-white p-3 text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF] transition focus:border-[#3569F6]"
+                      placeholder='Jelaskan kegiatan KKN yang dilakukan...'
+                      className='w-full resize-none rounded-md border border-[#B8CCFF] bg-white p-3 text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF] transition focus:border-[#3569F6]'
                     />
                   </div>
                 </div>
 
-                <div className="flex shrink-0 justify-end gap-2 border-t border-[#E8EEF7] bg-white px-5 py-4">
+                <div className='flex shrink-0 justify-end gap-2 border-t border-[#E8EEF7] bg-white px-5 py-4'>
                   <button
-                    type="button"
+                    type='button'
                     onClick={() => {
                       setModalOpen(false);
                       resetForm();
                     }}
-                    className="h-9 rounded-md border border-[#DCE5F1] px-4 text-[10px] font-semibold text-[#52627A] transition hover:bg-[#F4F7FC]"
+                    className='h-9 rounded-md border border-[#DCE5F1] px-4 text-[10px] font-semibold text-[#52627A] transition hover:bg-[#F4F7FC]'
                   >
                     Batal
                   </button>
 
                   <button
-                    type="submit"
-                    className="inline-flex h-9 items-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4] justify-center gap-1.5"
+                    type='submit'
+                    className='inline-flex h-9 items-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4] justify-center gap-1.5'
                   >
                     <Check size={14} />
                     Simpan Jurnal
@@ -495,9 +469,9 @@ export default function JurnalKKN() {
         {/* MODAL KONFIRMASI HAPUS */}
         <DeleteConfirmModal
           isOpen={deleteId !== null}
-          title="Konfirmasi Hapus"
-          description="Apakah Anda yakin ingin menghapus data ini?"
-          confirmLabel="Hapus"
+          title='Konfirmasi Hapus'
+          description='Apakah Anda yakin ingin menghapus data ini?'
+          confirmLabel='Hapus'
           onClose={() => setDeleteId(null)}
           onConfirm={handleDelete}
         />

@@ -369,7 +369,7 @@ export default function DaftarPemonev({ periodeId }: Props) {
       {/* TABEL PEMONEV */}
       <div className='overflow-hidden rounded-lg border border-[#DCE7F7] bg-white'>
         <div className='overflow-x-auto'>
-          <table className='w-full min-w-[750px] border-collapse text-left'>
+          <table className='w-full min-w-187.5 border-collapse text-left'>
             <thead>
               <tr className='bg-[#EEF4FF] text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
                 {['NIP', 'NAMA LENGKAP', 'EMAIL', 'TOTAL LAPORAN', 'AKSI'].map((label) => (

@@ -374,7 +374,7 @@ export default function DataMentor() {
                   <button
                     type='button'
                     onClick={openAdd}
-                    className='items-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-[140px] justify-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold'
+                    className='items-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-35 justify-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold'
                   >
                     <Plus size={14} />
                     Tambah Data Mentor

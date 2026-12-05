@@ -262,7 +262,7 @@ export default function RunningText() {
               <button
                 type='button'
                 onClick={openAdd}
-                className='flex-1 items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] sm:flex-none inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold'
+                className='flex-1 items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] sm:flex-none inline-flex h-9 min-w-35 gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold'
               >
                 <Plus size={15} />
                 Tambah Running Text
@@ -285,7 +285,7 @@ export default function RunningText() {
         {notice && (
           <div
             role='status'
-            className='fixed right-5 top-5 z-[70] flex w-81.5 max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-lg'
+            className='fixed right-5 top-5 z-70 flex w-81.5 max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-lg'
           >
             <div className='flex h-9 w-9 items-center justify-center rounded-full bg-emerald-50 text-emerald-600'>
               <Check size={19} />
@@ -307,7 +307,7 @@ export default function RunningText() {
         <div className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>
           {/* TABEL */}
           <div className='overflow-x-auto'>
-            <table className='w-full min-w-[850px] border-collapse text-left'>
+            <table className='w-full min-w-212.5 border-collapse text-left'>
               <thead>
                 <tr className='border-y border-[#DCE7F8] bg-[#EEF4FF]'>
                   <th className='w-[19%] px-4 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>

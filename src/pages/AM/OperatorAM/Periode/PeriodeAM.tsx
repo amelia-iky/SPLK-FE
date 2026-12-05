@@ -275,7 +275,7 @@ export default function PeriodeAM() {
         {/* CARD TABEL */}
         <div className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>
           <div className='overflow-x-auto hide-scrollbar'>
-            <table className='w-full min-w-[1050px] border-collapse text-left'>
+            <table className='w-full min-w-262.5 border-collapse text-left'>
               <thead>
                 <tr className='border-y border-[#DCE7F8] bg-[#EEF4FF]'>
                   <th className='w-[55px] px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>

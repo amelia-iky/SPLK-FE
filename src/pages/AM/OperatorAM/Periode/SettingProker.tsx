@@ -1,6 +1,6 @@
+import { Check, FileText, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { useMemo, useState, type FormEvent } from 'react';
 import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
-import { Search, Plus, Pencil, Trash2, X, FileText, Check } from 'lucide-react';
 
 type StatusProker = 'Aktif' | 'Tidak Aktif';
 
@@ -99,7 +99,7 @@ export default function SettingProker() {
       ]
         .join(' ')
         .toLowerCase()
-        .includes(keyword),
+        .includes(keyword)
     );
   }, [search, dataProker]);
 
@@ -129,9 +129,7 @@ export default function SettingProker() {
     event.preventDefault();
 
     if (form.tanggalTutup < form.tanggalBuka) {
-      alert(
-        'Tanggal Proker ditutup tidak boleh lebih awal dari tanggal dibuka.',
-      );
+      alert('Tanggal Proker ditutup tidak boleh lebih awal dari tanggal dibuka.');
       return;
     }
 
@@ -146,10 +144,8 @@ export default function SettingProker() {
     } else {
       setDataProker((prev) =>
         prev.map((item) =>
-          item.id === selectedId
-            ? { ...item, ...form, diperbarui: tanggalSekarang() }
-            : item,
-        ),
+          item.id === selectedId ? { ...item, ...form, diperbarui: tanggalSekarang() } : item
+        )
       );
     }
 
@@ -175,48 +171,44 @@ export default function SettingProker() {
     'inline-flex h-9 items-center justify-center gap-2 rounded-md px-4 text-[10px] font-semibold transition';
 
   return (
-    <div className="space-y-5">
+    <div className='space-y-5'>
       {/* JUDUL HALAMAN */}
       <div>
-        <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943] text-[#263957]">Setting Proker</h1>
-        <p className="mt-1 text-[11px] text-[#8291A8]">
-          Kelola pengaturan periode pembukaan dan penutupan program kerja
-          mahasiswa.
+        <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943] text-[#263957]'>
+          Setting Proker
+        </h1>
+        <p className='mt-1 text-[11px] text-[#8291A8]'>
+          Kelola pengaturan periode pembukaan dan penutupan program kerja mahasiswa.
         </p>
       </div>
 
       {/* CARD PENCARIAN */}
-      <div className="rounded-xl border border-[#B8CCFF] bg-white p-5 shadow-sm">
-        <div className="mb-4">
-          <h2 className="text-[13px] font-bold text-[#263957]">
-            Pengaturan Program Kerja
-          </h2>
-          <p className="mt-1 text-[10px] text-[#8291A8]">
+      <div className='rounded-xl border border-[#B8CCFF] bg-white p-5 shadow-sm'>
+        <div className='mb-4'>
+          <h2 className='text-[13px] font-bold text-[#263957]'>Pengaturan Program Kerja</h2>
+          <p className='mt-1 text-[10px] text-[#8291A8]'>
             Cari dan kelola jadwal program kerja Asistensi Mengajar.
           </p>
         </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
           {/* SEARCH */}
-          <div className="relative w-full sm:max-w-[420px]">
-            <Search
-              size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8EA3C0]"
-            />
+          <div className='relative w-full sm:max-w-[420px]'>
+            <Search size={16} className='absolute left-3 top-1/2 -translate-y-1/2 text-[#8EA3C0]' />
             <input
-              type="text"
+              type='text'
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Cari nama atau status proker..."
-              className="h-10 w-full rounded-md border border-[#B8CCFF] bg-[#E7F0FC] pl-10 pr-3 text-[11px] text-[#34445E] outline-none transition placeholder:text-[#91A4BF] focus:border-[#3569F6] focus:bg-white"
+              placeholder='Cari nama atau status proker...'
+              className='h-10 w-full rounded-md border border-[#B8CCFF] bg-[#E7F0FC] pl-10 pr-3 text-[11px] text-[#34445E] outline-none transition placeholder:text-[#91A4BF] focus:border-[#3569F6] focus:bg-white'
             />
           </div>
 
           {/* TOMBOL TAMBAH DATA */}
           <button
-            type="button"
+            type='button'
             onClick={bukaModalTambah}
-            className="shrink-0 items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2856D9] inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
+            className='shrink-0 items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2856D9] inline-flex h-9 min-w-35 gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold'
           >
             <Plus size={14} />
             Tambah Data
@@ -225,30 +217,30 @@ export default function SettingProker() {
       </div>
 
       {/* CARD TABEL */}
-      <div className="overflow-hidden rounded-xl border border-[#B8CCFF] bg-white shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[900px] border-collapse text-left">
+      <div className='overflow-hidden rounded-xl border border-[#B8CCFF] bg-white shadow-sm'>
+        <div className='overflow-x-auto'>
+          <table className='w-full min-w-[900px] border-collapse text-left'>
             <thead>
-              <tr className="bg-[#F4F7FC]">
-                <th className="w-[65px] whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-center text-[9px] font-bold uppercase text-[#71819B]">
+              <tr className='bg-[#F4F7FC]'>
+                <th className='w-16.25 whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-center text-[9px] font-bold uppercase text-[#71819B]'>
                   No
                 </th>
-                <th className="whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-[9px] font-bold uppercase text-[#71819B]">
+                <th className='whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-[9px] font-bold uppercase text-[#71819B]'>
                   Nama Proker
                 </th>
-                <th className="whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-[9px] font-bold uppercase text-[#71819B]">
+                <th className='whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-[9px] font-bold uppercase text-[#71819B]'>
                   Proker Dibuka
                 </th>
-                <th className="whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-[9px] font-bold uppercase text-[#71819B]">
+                <th className='whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-[9px] font-bold uppercase text-[#71819B]'>
                   Proker Ditutup
                 </th>
-                <th className="whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-[9px] font-bold uppercase text-[#71819B]">
+                <th className='whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-[9px] font-bold uppercase text-[#71819B]'>
                   Status
                 </th>
-                <th className="whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-[9px] font-bold uppercase text-[#71819B]">
+                <th className='whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-[9px] font-bold uppercase text-[#71819B]'>
                   Diperbarui
                 </th>
-                <th className="w-[110px] whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-center text-[9px] font-bold uppercase text-[#71819B]">
+                <th className='w-[110px] whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-center text-[9px] font-bold uppercase text-[#71819B]'>
                   Aksi
                 </th>
               </tr>
@@ -259,25 +251,25 @@ export default function SettingProker() {
                 dataFilter.map((item, index) => (
                   <tr
                     key={item.id}
-                    className="border-b border-[#EDF1F7] transition hover:bg-[#F9FBFF]"
+                    className='border-b border-[#EDF1F7] transition hover:bg-[#F9FBFF]'
                   >
-                    <td className="whitespace-nowrap px-4 py-4 text-center text-[10px] text-[#8291A8]">
+                    <td className='whitespace-nowrap px-4 py-4 text-center text-[10px] text-[#8291A8]'>
                       {index + 1}
                     </td>
 
-                    <td className="whitespace-nowrap px-4 py-4 text-[10px] font-semibold text-[#263957]">
+                    <td className='whitespace-nowrap px-4 py-4 text-[10px] font-semibold text-[#263957]'>
                       {item.nama}
                     </td>
 
-                    <td className="whitespace-nowrap px-4 py-4 text-[10px] text-[#52627A]">
+                    <td className='whitespace-nowrap px-4 py-4 text-[10px] text-[#52627A]'>
                       {formatTanggal(item.tanggalBuka)}
                     </td>
 
-                    <td className="whitespace-nowrap px-4 py-4 text-[10px] text-[#52627A]">
+                    <td className='whitespace-nowrap px-4 py-4 text-[10px] text-[#52627A]'>
                       {formatTanggal(item.tanggalTutup)}
                     </td>
 
-                    <td className="whitespace-nowrap px-4 py-4 text-[10px]">
+                    <td className='whitespace-nowrap px-4 py-4 text-[10px]'>
                       <span
                         className={`inline-flex rounded-full px-2.5 py-1 text-[9px] font-semibold ${
                           item.status === 'Aktif'
@@ -289,26 +281,26 @@ export default function SettingProker() {
                       </span>
                     </td>
 
-                    <td className="whitespace-nowrap px-4 py-4 text-[10px] text-[#52627A]">
+                    <td className='whitespace-nowrap px-4 py-4 text-[10px] text-[#52627A]'>
                       {item.diperbarui}
                     </td>
 
-                    <td className="px-4 py-4">
-                      <div className="flex items-center justify-center gap-2">
+                    <td className='px-4 py-4'>
+                      <div className='flex items-center justify-center gap-2'>
                         <button
-                          type="button"
+                          type='button'
                           onClick={() => bukaModalEdit(item)}
-                          title="Edit"
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#B8CCFF] text-[#3569F6] transition hover:bg-[#EEF4FF]"
+                          title='Edit'
+                          className='inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#B8CCFF] text-[#3569F6] transition hover:bg-[#EEF4FF]'
                         >
                           <Pencil size={13} />
                         </button>
 
                         <button
-                          type="button"
+                          type='button'
                           onClick={() => setHapusTarget(item)}
-                          title="Hapus"
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#F5CACA] text-[#E05252] transition hover:bg-[#FFF1F1]"
+                          title='Hapus'
+                          className='inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#F5CACA] text-[#E05252] transition hover:bg-[#FFF1F1]'
                         >
                           <Trash2 size={13} />
                         </button>
@@ -318,11 +310,8 @@ export default function SettingProker() {
                 ))
               ) : (
                 <tr>
-                  <td
-                    colSpan={7}
-                    className="px-5 py-12 text-center text-[11px] text-[#8291A8]"
-                  >
-                    <FileText size={24} className="mx-auto mb-2 opacity-50" />
+                  <td colSpan={7} className='px-5 py-12 text-center text-[11px] text-[#8291A8]'>
+                    <FileText size={24} className='mx-auto mb-2 opacity-50' />
                     Data proker tidak ditemukan.
                   </td>
                 </tr>
@@ -332,8 +321,8 @@ export default function SettingProker() {
         </div>
 
         {/* INFORMASI JUMLAH DATA */}
-        <div className="border-t border-[#EDF1F7] px-4 py-3">
-          <p className="text-[10px] text-[#8291A8]">
+        <div className='border-t border-[#EDF1F7] px-4 py-3'>
+          <p className='text-[10px] text-[#8291A8]'>
             Menampilkan {dataFilter.length} dari {dataProker.length} data proker
           </p>
         </div>
@@ -341,46 +330,42 @@ export default function SettingProker() {
 
       {/* MODAL TAMBAH / EDIT */}
       {modalForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#17243B]/40 p-4">
-          <div className="my-auto w-full max-w-[440px] overflow-hidden rounded-xl bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#E3EAF5] px-5 py-3.5">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+        <div className='fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#17243B]/40 p-4'>
+          <div className='my-auto w-full max-w-[440px] overflow-hidden rounded-xl bg-white shadow-xl'>
+            <div className='flex items-center justify-between border-b border-[#E3EAF5] px-5 py-3.5'>
+              <div className='flex items-center gap-2.5'>
+                <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>
                   {mode === 'tambah' ? <Plus size={17} /> : <Pencil size={17} />}
                 </div>
-              <div>
-                <h2 className="text-[14px] font-bold text-[#263957]">
-                  {mode === 'tambah'
-                    ? 'Tambah Data Proker'
-                    : 'Edit Data Proker'}
-                </h2>
-                <p className="mt-1 text-[10px] text-[#8291A8]">
-                  Lengkapi informasi pengaturan program kerja.
-                </p>
-              </div>
+                <div>
+                  <h2 className='text-[14px] font-bold text-[#263957]'>
+                    {mode === 'tambah' ? 'Tambah Data Proker' : 'Edit Data Proker'}
+                  </h2>
+                  <p className='mt-1 text-[10px] text-[#8291A8]'>
+                    Lengkapi informasi pengaturan program kerja.
+                  </p>
+                </div>
               </div>
 
               <button
-                type="button"
+                type='button'
                 onClick={() => setModalForm(false)}
-                className="rounded-md p-1.5 text-[#8291A8] hover:bg-[#F1F4F8]"
+                className='rounded-md p-1.5 text-[#8291A8] hover:bg-[#F1F4F8]'
               >
                 <X size={17} />
               </button>
             </div>
 
             <form onSubmit={simpanProker}>
-              <div className="space-y-3.5 px-5 py-4">
+              <div className='space-y-3.5 px-5 py-4'>
                 <div>
                   <label className={labelClass}>Nama Proker</label>
                   <input
-                    type="text"
+                    type='text'
                     required
                     value={form.nama}
-                    onChange={(event) =>
-                      setForm({ ...form, nama: event.target.value })
-                    }
-                    placeholder="Masukkan nama program kerja"
+                    onChange={(event) => setForm({ ...form, nama: event.target.value })}
+                    placeholder='Masukkan nama program kerja'
                     className={inputClass}
                   />
                 </div>
@@ -388,12 +373,10 @@ export default function SettingProker() {
                 <div>
                   <label className={labelClass}>Proker Dibuka</label>
                   <input
-                    type="date"
+                    type='date'
                     required
                     value={form.tanggalBuka}
-                    onChange={(event) =>
-                      setForm({ ...form, tanggalBuka: event.target.value })
-                    }
+                    onChange={(event) => setForm({ ...form, tanggalBuka: event.target.value })}
                     className={inputClass}
                   />
                 </div>
@@ -401,13 +384,11 @@ export default function SettingProker() {
                 <div>
                   <label className={labelClass}>Proker Ditutup</label>
                   <input
-                    type="date"
+                    type='date'
                     required
                     min={form.tanggalBuka || undefined}
                     value={form.tanggalTutup}
-                    onChange={(event) =>
-                      setForm({ ...form, tanggalTutup: event.target.value })
-                    }
+                    onChange={(event) => setForm({ ...form, tanggalTutup: event.target.value })}
                     className={inputClass}
                   />
                 </div>
@@ -424,15 +405,15 @@ export default function SettingProker() {
                     }
                     className={inputClass}
                   >
-                    <option value="Aktif">Aktif</option>
-                    <option value="Tidak Aktif">Tidak Aktif</option>
+                    <option value='Aktif'>Aktif</option>
+                    <option value='Tidak Aktif'>Tidak Aktif</option>
                   </select>
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2 border-t border-[#E3EAF5] bg-[#FAFBFD] px-5 py-3">
+              <div className='flex justify-end gap-2 border-t border-[#E3EAF5] bg-[#FAFBFD] px-5 py-3'>
                 <button
-                  type="button"
+                  type='button'
                   onClick={() => setModalForm(false)}
                   className={`${tombolModal} border border-[#DCE4F0] text-[#64748B] hover:bg-white`}
                 >
@@ -440,7 +421,7 @@ export default function SettingProker() {
                 </button>
 
                 <button
-                  type="submit"
+                  type='submit'
                   className={`${tombolModal} bg-[#3569F6] text-white hover:bg-[#2856D9]`}
                 >
                   <Check size={14} />
@@ -455,9 +436,9 @@ export default function SettingProker() {
       {/* MODAL KONFIRMASI HAPUS */}
       <DeleteConfirmModal
         isOpen={Boolean(hapusTarget)}
-        title="Konfirmasi Hapus"
-        description="Apakah Anda yakin ingin menghapus data ini?"
-        confirmLabel="Ya, Hapus"
+        title='Konfirmasi Hapus'
+        description='Apakah Anda yakin ingin menghapus data ini?'
+        confirmLabel='Ya, Hapus'
         onClose={() => setHapusTarget(null)}
         onConfirm={hapusProker}
       />

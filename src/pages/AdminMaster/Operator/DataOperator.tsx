@@ -273,7 +273,7 @@ export default function DataOperator() {
           <div
             role='status'
             aria-live='polite'
-            className='fixed right-5 top-5 z-[70] flex w-81.5 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]'
+            className='fixed right-5 top-5 z-70 flex w-81.5 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]'
           >
             <div className='mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600'>
               <Check size={19} strokeWidth={2} />
@@ -296,7 +296,7 @@ export default function DataOperator() {
         {/* TABEL DATA OPERATOR (KOLOM: NAMA, EMAIL, STATUS, JENIS, AKSI) */}
         <section className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.04)]'>
           <div className='overflow-x-auto'>
-            <table className='w-full w-175 border-collapse text-left'>
+            <table className='w-full border-collapse text-left'>
               <thead>
                 <tr className='border-b border-[#D9E5F7] bg-[#EEF4FF]'>
                   <th className='px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>

@@ -252,7 +252,7 @@ export default function LogAktivitas() {
             <table className='w-full min-w-[1000px] border-collapse text-left'>
               <thead>
                 <tr className='border-b border-[#D9E5F7] bg-[#EEF4FF]'>
-                  <th className='w-[65px] px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
+                  <th className='w-16.25 px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
                     No.
                   </th>
 

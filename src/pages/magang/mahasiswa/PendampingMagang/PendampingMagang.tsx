@@ -286,7 +286,7 @@ export default function PendampingMagang() {
         {showSuccess && (
           <div
             role='status'
-            className='fixed right-5 top-5 z-[80] flex w-81.5 max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-lg'
+            className='fixed right-5 top-5 z-80 flex w-81.5 max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-lg'
           >
             <div className='flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600'>
               <CheckCircle2 size={19} />
@@ -371,7 +371,7 @@ export default function PendampingMagang() {
             <button
               type='button'
               onClick={openAddModal}
-              className='items-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-[140px] justify-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold'
+              className='items-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-35 justify-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold'
             >
               <Plus size={14} />
               Tambah Mentor

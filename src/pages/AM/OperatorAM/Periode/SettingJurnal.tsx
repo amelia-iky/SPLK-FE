@@ -1,6 +1,6 @@
+import { CalendarPlus, Check, FileText, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { useMemo, useState, type FormEvent } from 'react';
 import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
-import { Search, Plus, Pencil, Trash2, X, CalendarPlus, FileText, Check } from 'lucide-react';
 
 type StatusJurnal = 'Aktif' | 'Tidak Aktif';
 
@@ -110,7 +110,7 @@ export default function SettingJurnal() {
       ]
         .join(' ')
         .toLowerCase()
-        .includes(keyword),
+        .includes(keyword)
     );
   }, [search, dataJurnal]);
 
@@ -140,9 +140,7 @@ export default function SettingJurnal() {
     event.preventDefault();
 
     if (form.tanggalTutup < form.tanggalBuka) {
-      alert(
-        'Tanggal jurnal ditutup tidak boleh lebih awal dari tanggal dibuka.',
-      );
+      alert('Tanggal jurnal ditutup tidak boleh lebih awal dari tanggal dibuka.');
       return;
     }
 
@@ -157,10 +155,8 @@ export default function SettingJurnal() {
     } else {
       setDataJurnal((prev) =>
         prev.map((item) =>
-          item.id === selectedId
-            ? { ...item, ...form, diperbarui: tanggalSekarang() }
-            : item,
-        ),
+          item.id === selectedId ? { ...item, ...form, diperbarui: tanggalSekarang() } : item
+        )
       );
     }
 
@@ -190,9 +186,7 @@ export default function SettingJurnal() {
     const tanggalSelesai = new Date(`${tanggalGenerateTutup}T00:00:00`);
 
     const durasiHari =
-      Math.floor(
-        (tanggalSelesai.getTime() - tanggalMulai.getTime()) / 86400000,
-      ) + 1;
+      Math.floor((tanggalSelesai.getTime() - tanggalMulai.getTime()) / 86400000) + 1;
 
     const jumlahMinggu = Math.ceil(durasiHari / 7);
 
@@ -240,55 +234,54 @@ export default function SettingJurnal() {
     'inline-flex h-9 items-center justify-center gap-2 rounded-md px-4 text-[10px] font-semibold transition';
 
   return (
-    <div className="space-y-5">
+    <div className='space-y-5'>
       {/* JUDUL HALAMAN */}
       <div>
-        <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943] text-[#263957]">Setting Jurnal</h1>
-        <p className="mt-1 text-[11px] text-[#8291A8]">
+        <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943] text-[#263957]'>
+          Setting Jurnal
+        </h1>
+        <p className='mt-1 text-[11px] text-[#8291A8]'>
           Kelola pengaturan periode dan jadwal jurnal mingguan.
         </p>
       </div>
 
       {/* CARD PENCARIAN */}
-      <div className="rounded-xl border border-[#B8CCFF] bg-white p-5 shadow-sm">
-        <div className="mb-4">
-          <h2 className="text-[13px] font-bold text-[#263957]">
+      <div className='rounded-xl border border-[#B8CCFF] bg-white p-5 shadow-sm'>
+        <div className='mb-4'>
+          <h2 className='text-[13px] font-bold text-[#263957]'>
             Pengaturan Jurnal Asistensi Mengajar
           </h2>
-          <p className="mt-1 text-[10px] text-[#8291A8]">
+          <p className='mt-1 text-[10px] text-[#8291A8]'>
             Cari dan kelola jadwal pembukaan serta penutupan jurnal mahasiswa.
           </p>
         </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative w-full sm:max-w-[420px]">
-            <Search
-              size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8EA3C0]"
-            />
+        <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+          <div className='relative w-full sm:max-w-[420px]'>
+            <Search size={16} className='absolute left-3 top-1/2 -translate-y-1/2 text-[#8EA3C0]' />
             <input
-              type="text"
+              type='text'
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Cari nama atau status jurnal..."
-              className="h-10 w-full rounded-md border border-[#B8CCFF] bg-[#E7F0FC] pl-10 pr-3 text-[11px] text-[#34445E] outline-none transition placeholder:text-[#91A4BF] focus:border-[#3569F6] focus:bg-white"
+              placeholder='Cari nama atau status jurnal...'
+              className='h-10 w-full rounded-md border border-[#B8CCFF] bg-[#E7F0FC] pl-10 pr-3 text-[11px] text-[#34445E] outline-none transition placeholder:text-[#91A4BF] focus:border-[#3569F6] focus:bg-white'
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className='flex flex-wrap items-center gap-2'>
             <button
-              type="button"
+              type='button'
               onClick={bukaModalTambah}
-              className="shrink-0 items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2856D9] inline-flex h-9 min-w-[140px] gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold"
+              className='shrink-0 items-center justify-center bg-[#3569F6] text-white transition hover:bg-[#2856D9] inline-flex h-9 min-w-35 gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold'
             >
               <Plus size={14} />
               Tambah Data
             </button>
 
             <button
-              type="button"
+              type='button'
               onClick={() => setModalGenerate(true)}
-              className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border border-[#B8CCFF] bg-white px-4 text-[10px] font-semibold text-[#3569F6] transition hover:bg-[#EEF4FF]"
+              className='inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border border-[#B8CCFF] bg-white px-4 text-[10px] font-semibold text-[#3569F6] transition hover:bg-[#EEF4FF]'
             >
               <CalendarPlus size={14} />
               Generate Jurnal Mingguan
@@ -298,30 +291,30 @@ export default function SettingJurnal() {
       </div>
 
       {/* CARD TABEL */}
-      <div className="overflow-hidden rounded-xl border border-[#B8CCFF] bg-white shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[900px] border-collapse text-left">
+      <div className='overflow-hidden rounded-xl border border-[#B8CCFF] bg-white shadow-sm'>
+        <div className='overflow-x-auto'>
+          <table className='w-full min-w-[900px] border-collapse text-left'>
             <thead>
-              <tr className="bg-[#F4F7FC]">
-                <th className="w-[65px] whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-center text-[9px] font-bold uppercase text-[#71819B]">
+              <tr className='bg-[#F4F7FC]'>
+                <th className='w-16.25 whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-center text-[9px] font-bold uppercase text-[#71819B]'>
                   No
                 </th>
-                <th className="whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-[9px] font-bold uppercase text-[#71819B]">
+                <th className='whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-[9px] font-bold uppercase text-[#71819B]'>
                   Nama Jurnal
                 </th>
-                <th className="whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-[9px] font-bold uppercase text-[#71819B]">
+                <th className='whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-[9px] font-bold uppercase text-[#71819B]'>
                   Jurnal Dibuka
                 </th>
-                <th className="whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-[9px] font-bold uppercase text-[#71819B]">
+                <th className='whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-[9px] font-bold uppercase text-[#71819B]'>
                   Jurnal Ditutup
                 </th>
-                <th className="whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-[9px] font-bold uppercase text-[#71819B]">
+                <th className='whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-[9px] font-bold uppercase text-[#71819B]'>
                   Status
                 </th>
-                <th className="whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-[9px] font-bold uppercase text-[#71819B]">
+                <th className='whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-[9px] font-bold uppercase text-[#71819B]'>
                   Diperbarui
                 </th>
-                <th className="w-[110px] whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-center text-[9px] font-bold uppercase text-[#71819B]">
+                <th className='w-[110px] whitespace-nowrap border-b border-[#E3EAF5] px-4 py-3 text-center text-[9px] font-bold uppercase text-[#71819B]'>
                   Aksi
                 </th>
               </tr>
@@ -332,25 +325,25 @@ export default function SettingJurnal() {
                 dataFilter.map((item, index) => (
                   <tr
                     key={item.id}
-                    className="border-b border-[#EDF1F7] transition hover:bg-[#F9FBFF]"
+                    className='border-b border-[#EDF1F7] transition hover:bg-[#F9FBFF]'
                   >
-                    <td className="whitespace-nowrap px-4 py-4 text-center text-[10px] text-[#8291A8]">
+                    <td className='whitespace-nowrap px-4 py-4 text-center text-[10px] text-[#8291A8]'>
                       {index + 1}
                     </td>
 
-                    <td className="whitespace-nowrap px-4 py-4 text-[10px] font-semibold text-[#263957]">
+                    <td className='whitespace-nowrap px-4 py-4 text-[10px] font-semibold text-[#263957]'>
                       {item.nama}
                     </td>
 
-                    <td className="whitespace-nowrap px-4 py-4 text-[10px] text-[#52627A]">
+                    <td className='whitespace-nowrap px-4 py-4 text-[10px] text-[#52627A]'>
                       {formatTanggal(item.tanggalBuka)}
                     </td>
 
-                    <td className="whitespace-nowrap px-4 py-4 text-[10px] text-[#52627A]">
+                    <td className='whitespace-nowrap px-4 py-4 text-[10px] text-[#52627A]'>
                       {formatTanggal(item.tanggalTutup)}
                     </td>
 
-                    <td className="whitespace-nowrap px-4 py-4 text-[10px]">
+                    <td className='whitespace-nowrap px-4 py-4 text-[10px]'>
                       <span
                         className={`inline-flex rounded-full px-2.5 py-1 text-[9px] font-semibold ${
                           item.status === 'Aktif'
@@ -362,26 +355,26 @@ export default function SettingJurnal() {
                       </span>
                     </td>
 
-                    <td className="whitespace-nowrap px-4 py-4 text-[10px] text-[#52627A]">
+                    <td className='whitespace-nowrap px-4 py-4 text-[10px] text-[#52627A]'>
                       {item.diperbarui}
                     </td>
 
-                    <td className="px-4 py-4">
-                      <div className="flex items-center justify-center gap-2">
+                    <td className='px-4 py-4'>
+                      <div className='flex items-center justify-center gap-2'>
                         <button
-                          type="button"
+                          type='button'
                           onClick={() => bukaModalEdit(item)}
-                          title="Edit"
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#B8CCFF] text-[#3569F6] transition hover:bg-[#EEF4FF]"
+                          title='Edit'
+                          className='inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#B8CCFF] text-[#3569F6] transition hover:bg-[#EEF4FF]'
                         >
                           <Pencil size={13} />
                         </button>
 
                         <button
-                          type="button"
+                          type='button'
                           onClick={() => setHapusTarget(item)}
-                          title="Hapus"
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#F5CACA] text-[#E05252] transition hover:bg-[#FFF1F1]"
+                          title='Hapus'
+                          className='inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#F5CACA] text-[#E05252] transition hover:bg-[#FFF1F1]'
                         >
                           <Trash2 size={13} />
                         </button>
@@ -391,11 +384,8 @@ export default function SettingJurnal() {
                 ))
               ) : (
                 <tr>
-                  <td
-                    colSpan={7}
-                    className="px-5 py-12 text-center text-[11px] text-[#8291A8]"
-                  >
-                    <FileText size={24} className="mx-auto mb-2 opacity-50" />
+                  <td colSpan={7} className='px-5 py-12 text-center text-[11px] text-[#8291A8]'>
+                    <FileText size={24} className='mx-auto mb-2 opacity-50' />
                     Data jurnal tidak ditemukan.
                   </td>
                 </tr>
@@ -405,8 +395,8 @@ export default function SettingJurnal() {
         </div>
 
         {/* INFORMASI JUMLAH DATA */}
-        <div className="border-t border-[#EDF1F7] px-4 py-3">
-          <p className="text-[10px] text-[#8291A8]">
+        <div className='border-t border-[#EDF1F7] px-4 py-3'>
+          <p className='text-[10px] text-[#8291A8]'>
             Menampilkan {dataFilter.length} dari {dataJurnal.length} data jurnal
           </p>
         </div>
@@ -414,46 +404,42 @@ export default function SettingJurnal() {
 
       {/* MODAL TAMBAH / EDIT */}
       {modalForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#17243B]/40 p-4">
-          <div className="my-auto w-full max-w-[440px] overflow-hidden rounded-xl bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#E3EAF5] px-5 py-3.5">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+        <div className='fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#17243B]/40 p-4'>
+          <div className='my-auto w-full max-w-[440px] overflow-hidden rounded-xl bg-white shadow-xl'>
+            <div className='flex items-center justify-between border-b border-[#E3EAF5] px-5 py-3.5'>
+              <div className='flex items-center gap-2.5'>
+                <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>
                   {mode === 'tambah' ? <Plus size={17} /> : <Pencil size={17} />}
                 </div>
-              <div>
-                <h2 className="text-[14px] font-bold text-[#263957]">
-                  {mode === 'tambah'
-                    ? 'Tambah Data Jurnal'
-                    : 'Edit Data Jurnal'}
-                </h2>
-                <p className="mt-1 text-[10px] text-[#8291A8]">
-                  Lengkapi informasi pengaturan jurnal.
-                </p>
-              </div>
+                <div>
+                  <h2 className='text-[14px] font-bold text-[#263957]'>
+                    {mode === 'tambah' ? 'Tambah Data Jurnal' : 'Edit Data Jurnal'}
+                  </h2>
+                  <p className='mt-1 text-[10px] text-[#8291A8]'>
+                    Lengkapi informasi pengaturan jurnal.
+                  </p>
+                </div>
               </div>
 
               <button
-                type="button"
+                type='button'
                 onClick={() => setModalForm(false)}
-                className="rounded-md p-1.5 text-[#8291A8] hover:bg-[#F1F4F8]"
+                className='rounded-md p-1.5 text-[#8291A8] hover:bg-[#F1F4F8]'
               >
                 <X size={17} />
               </button>
             </div>
 
             <form onSubmit={simpanJurnal}>
-              <div className="space-y-3.5 px-5 py-4">
+              <div className='space-y-3.5 px-5 py-4'>
                 <div>
                   <label className={labelClass}>Nama Jurnal</label>
                   <input
-                    type="text"
+                    type='text'
                     required
                     value={form.nama}
-                    onChange={(event) =>
-                      setForm({ ...form, nama: event.target.value })
-                    }
-                    placeholder="Contoh: Jurnal Minggu 1"
+                    onChange={(event) => setForm({ ...form, nama: event.target.value })}
+                    placeholder='Contoh: Jurnal Minggu 1'
                     className={inputClass}
                   />
                 </div>
@@ -461,12 +447,10 @@ export default function SettingJurnal() {
                 <div>
                   <label className={labelClass}>Jurnal Dibuka</label>
                   <input
-                    type="date"
+                    type='date'
                     required
                     value={form.tanggalBuka}
-                    onChange={(event) =>
-                      setForm({ ...form, tanggalBuka: event.target.value })
-                    }
+                    onChange={(event) => setForm({ ...form, tanggalBuka: event.target.value })}
                     className={inputClass}
                   />
                 </div>
@@ -474,13 +458,11 @@ export default function SettingJurnal() {
                 <div>
                   <label className={labelClass}>Jurnal Ditutup</label>
                   <input
-                    type="date"
+                    type='date'
                     required
                     min={form.tanggalBuka || undefined}
                     value={form.tanggalTutup}
-                    onChange={(event) =>
-                      setForm({ ...form, tanggalTutup: event.target.value })
-                    }
+                    onChange={(event) => setForm({ ...form, tanggalTutup: event.target.value })}
                     className={inputClass}
                   />
                 </div>
@@ -497,15 +479,15 @@ export default function SettingJurnal() {
                     }
                     className={inputClass}
                   >
-                    <option value="Aktif">Aktif</option>
-                    <option value="Tidak Aktif">Tidak Aktif</option>
+                    <option value='Aktif'>Aktif</option>
+                    <option value='Tidak Aktif'>Tidak Aktif</option>
                   </select>
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2 border-t border-[#E3EAF5] bg-[#FAFBFD] px-5 py-3">
+              <div className='flex justify-end gap-2 border-t border-[#E3EAF5] bg-[#FAFBFD] px-5 py-3'>
                 <button
-                  type="button"
+                  type='button'
                   onClick={() => setModalForm(false)}
                   className={`${tombolModal} border border-[#DCE4F0] text-[#64748B] hover:bg-white`}
                 >
@@ -513,7 +495,7 @@ export default function SettingJurnal() {
                 </button>
 
                 <button
-                  type="submit"
+                  type='submit'
                   className={`${tombolModal} bg-[#3569F6] text-white hover:bg-[#2856D9]`}
                 >
                   <Check size={14} />
@@ -527,51 +509,47 @@ export default function SettingJurnal() {
 
       {/* MODAL GENERATE JURNAL MINGGUAN */}
       {modalGenerate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#17243B]/40 p-4">
-          <div className="my-auto w-full max-w-[440px] overflow-hidden rounded-xl bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#E3EAF5] px-5 py-3.5">
+        <div className='fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#17243B]/40 p-4'>
+          <div className='my-auto w-full max-w-[440px] overflow-hidden rounded-xl bg-white shadow-xl'>
+            <div className='flex items-center justify-between border-b border-[#E3EAF5] px-5 py-3.5'>
               <div>
-                <div className="mb-1 flex items-center gap-2">
-                  <CalendarPlus size={16} className="text-[#3569F6]" />
-                  <h2 className="text-[14px] font-bold text-[#263957]">
-                    Generate Jurnal Mingguan
-                  </h2>
+                <div className='mb-1 flex items-center gap-2'>
+                  <CalendarPlus size={16} className='text-[#3569F6]' />
+                  <h2 className='text-[14px] font-bold text-[#263957]'>Generate Jurnal Mingguan</h2>
                 </div>
-                <p className="text-[10px] text-[#8291A8]">
+                <p className='text-[10px] text-[#8291A8]'>
                   Atur rentang tanggal untuk membuat jurnal mingguan.
                 </p>
               </div>
 
               <button
-                type="button"
+                type='button'
                 onClick={() => setModalGenerate(false)}
-                className="rounded-md p-1.5 text-[#8291A8] hover:bg-[#F1F4F8]"
+                className='rounded-md p-1.5 text-[#8291A8] hover:bg-[#F1F4F8]'
               >
                 <X size={17} />
               </button>
             </div>
 
             <form onSubmit={generateJurnal}>
-              <div className="space-y-3.5 px-5 py-4">
-                <div className="rounded-md border border-[#B8CCFF] bg-[#F4F7FC] p-3">
-                  <p className="text-[11px] font-semibold text-[#3569F6]">
+              <div className='space-y-3.5 px-5 py-4'>
+                <div className='rounded-md border border-[#B8CCFF] bg-[#F4F7FC] p-3'>
+                  <p className='text-[11px] font-semibold text-[#3569F6]'>
                     Pilih Rentang Tanggal Jurnal (Buka - Tutup)
                   </p>
-                  <p className="mt-1 text-[10px] leading-relaxed text-[#8291A8]">
-                    Rentang tanggal akan dibagi menjadi beberapa jurnal dengan
-                    periode maksimal tujuh hari.
+                  <p className='mt-1 text-[10px] leading-relaxed text-[#8291A8]'>
+                    Rentang tanggal akan dibagi menjadi beberapa jurnal dengan periode maksimal
+                    tujuh hari.
                   </p>
                 </div>
 
                 <div>
                   <label className={labelClass}>Tanggal Jurnal Dibuka</label>
                   <input
-                    type="date"
+                    type='date'
                     required
                     value={tanggalGenerateBuka}
-                    onChange={(event) =>
-                      setTanggalGenerateBuka(event.target.value)
-                    }
+                    onChange={(event) => setTanggalGenerateBuka(event.target.value)}
                     className={inputClass}
                   />
                 </div>
@@ -579,21 +557,19 @@ export default function SettingJurnal() {
                 <div>
                   <label className={labelClass}>Tanggal Jurnal Ditutup</label>
                   <input
-                    type="date"
+                    type='date'
                     required
                     min={tanggalGenerateBuka || undefined}
                     value={tanggalGenerateTutup}
-                    onChange={(event) =>
-                      setTanggalGenerateTutup(event.target.value)
-                    }
+                    onChange={(event) => setTanggalGenerateTutup(event.target.value)}
                     className={inputClass}
                   />
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2 border-t border-[#E3EAF5] bg-[#FAFBFD] px-5 py-3">
+              <div className='flex justify-end gap-2 border-t border-[#E3EAF5] bg-[#FAFBFD] px-5 py-3'>
                 <button
-                  type="button"
+                  type='button'
                   onClick={() => setModalGenerate(false)}
                   className={`${tombolModal} border border-[#DCE4F0] text-[#64748B] hover:bg-white`}
                 >
@@ -601,7 +577,7 @@ export default function SettingJurnal() {
                 </button>
 
                 <button
-                  type="submit"
+                  type='submit'
                   className={`${tombolModal} bg-[#3569F6] text-white hover:bg-[#2856D9]`}
                 >
                   <CalendarPlus size={13} />
@@ -616,9 +592,9 @@ export default function SettingJurnal() {
       {/* MODAL KONFIRMASI HAPUS */}
       <DeleteConfirmModal
         isOpen={Boolean(hapusTarget)}
-        title="Konfirmasi Hapus"
-        description="Apakah Anda yakin ingin menghapus data ini?"
-        confirmLabel="Ya, Hapus"
+        title='Konfirmasi Hapus'
+        description='Apakah Anda yakin ingin menghapus data ini?'
+        confirmLabel='Ya, Hapus'
         onClose={() => setHapusTarget(null)}
         onConfirm={hapusJurnal}
       />

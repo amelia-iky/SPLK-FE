@@ -329,7 +329,7 @@ export default function BlogKKN() {
         {notice && (
           <div
             role='status'
-            className='fixed right-5 top-5 z-[80] flex w-81.5 max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-lg'
+            className='fixed right-5 top-5 z-80 flex w-81.5 max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-lg'
           >
             <div className='flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600'>
               <Check size={19} />
@@ -413,7 +413,7 @@ export default function BlogKKN() {
             <button
               type='button'
               onClick={openAddModal}
-              className='inline-flex h-9 min-w-[140px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4]'
+              className='inline-flex h-9 min-w-35 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4]'
             >
               <Plus size={14} />
               Tambah Blog
@@ -541,7 +541,7 @@ export default function BlogKKN() {
                 {displayedPosts.length === 0 && (
                   <tr>
                     <td colSpan={6} className='px-4 py-12 text-center'>
-                      <div className='mx-auto flex max-w-[300px] flex-col items-center'>
+                      <div className='mx-auto flex max-w-75 flex-col items-center'>
                         <div className='mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#EEF4FF] text-[#3569F6]'>
                           <BookOpen size={22} />
                         </div>

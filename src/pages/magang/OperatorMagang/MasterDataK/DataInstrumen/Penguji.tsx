@@ -220,7 +220,7 @@ export default function Penguji() {
               <button
                 type='button'
                 onClick={openAdd}
-                className='items-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-[140px] justify-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold'
+                className='items-center bg-[#3569F6] text-white transition hover:bg-[#2857E4] inline-flex h-9 min-w-35 justify-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold'
               >
                 <Plus size={15} />
                 Tambah Data
@@ -244,7 +244,7 @@ export default function Penguji() {
             <table className='w-full min-w-[720px] border-collapse text-left'>
               <thead>
                 <tr className='border-b border-[#D9E5F7] bg-[#EEF4FF]'>
-                  <th className='w-[65px] px-4 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
+                  <th className='w-16.25 px-4 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
                     No.
                   </th>
                   <th className='px-4 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
