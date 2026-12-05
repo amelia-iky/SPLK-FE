@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
+import { Footer } from '../footer';
 import Header from '../header';
 import AdminMasterSidebar from './AdminMasterSidebar';
 
@@ -18,7 +19,7 @@ export default function AdminMasterLayout() {
       )}
 
       <div
-        className={`fixed inset-y-0 left-0 z-30 shrink-0 overflow-hidden transition-all duration-300 lg:relative lg:inset-auto lg:z-auto lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0  z-30 shrink-0 overflow-hidden transition-all duration-300 lg:relative lg:inset-auto lg:z-auto lg:translate-x-0 ${
           sidebarOpen ? 'w-61.25 translate-x-0' : '-translate-x-full lg:w-19'
         }`}
       >
@@ -31,6 +32,8 @@ export default function AdminMasterLayout() {
         <main className='hide-scrollbar flex-1 overflow-y-auto'>
           <Outlet />
         </main>
+
+        <Footer />
       </div>
     </div>
   );
