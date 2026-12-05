@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { matchPath, useLocation, useNavigate } from 'react-router-dom';
 
 import { ChevronDown, ChevronRight, UserRound } from 'lucide-react';
 
@@ -27,9 +27,9 @@ export type MenuItem = {
 // ROUTE MENU MAGANG (OPERATOR)
 // ==========================================
 
-const menuPathsMagang: Record<string, string> = {
+const menuPathsMagang: Record<string, string | string[]> = {
   Dashboard: '/operator/magang/dashboard',
-  Periode: '/operator/magang/periode',
+  Periode: ['/operator/magang/periode', '/operator/magang/periode/:id'],
   Tempat: '/operator/magang/tempat-magang',
   Pengumuman: '/operator/magang/pengumuman',
   'Surat perjalanan Dinas': '/operator/magang/spd',
@@ -47,9 +47,20 @@ const menuPathsMagang: Record<string, string> = {
 // ROUTE MENU KKN (OPERATOR)
 // ==========================================
 
-const menuPathsKKN: Record<string, string> = {
+const menuPathsKKN: Record<string, string | string[]> = {
   Dashboard: '/operator/kkn/dashboard',
-  Periode: '/operator/kkn/periode',
+  Periode: [
+    '/operator/kkn/periode',
+    '/operator/kkn/periode/tambah',
+    '/operator/kkn/periode/:id',
+    '/operator/kkn/periode/:id/desa/:id',
+    '/operator/kkn/periode/:id/desa/:id/pemetaan-prodi',
+    '/operator/kkn/periode/:id/desa/:id/peserta',
+    '/operator/kkn/periode/:id/desa/:id/blog',
+    '/operator/kkn/periode/:id/desa/:id/dokumen-kelompok',
+    '/operator/kkn/periode/:id/desa/:id/bukti-kunjungan',
+    '/operator/kkn/periode/:id/desa/:id/nilai',
+  ],
   'Surat Perjalanan Dinas': '/operator/kkn/spd',
   'Surat perjalanan Dinas': '/operator/kkn/spd',
   SPD: '/operator/kkn/spd',
@@ -117,7 +128,7 @@ export default function SidebarAdmin({
         : (menuMagangAdmin as MenuItem[]);
 
   // PILIH ROUTE BERDASARKAN PROGRAM
-  const menuPaths =
+  const menuPaths: Record<string, string | string[]> =
     program === 'kkn' ? menuPathsKKN : program === 'am' ? menuPathsAM : menuPathsMagang;
 
   // RESET SCROLL SAAT PROGRAM BERUBAH
@@ -129,11 +140,10 @@ export default function SidebarAdmin({
 
   // CEK MENU AKTIF
   const isMenuActive = (label: string) => {
-    const path = menuPaths[label];
-    if (!path) return false;
+    const rawPath = menuPaths[label];
+    if (!rawPath) return false;
 
     const currentPath = location.pathname.replace(/\/+$/, '') || '/';
-    const targetPath = path.replace(/\/+$/, '') || '/';
 
     if (
       label === 'Master Sekolah' &&
@@ -145,16 +155,28 @@ export default function SidebarAdmin({
       return true;
     }
 
-    if (currentPath === targetPath) return true;
+    const targets = Array.isArray(rawPath) ? rawPath : [rawPath];
 
-    // Backward compatibility match (/admin/... vs /operator/...)
-    const altTarget = targetPath.replace(/^\/operator\//, '/admin/');
-    if (currentPath === altTarget) return true;
+    return targets.some((target) => {
+      const targetPath = target.replace(/\/+$/, '') || '/';
 
-    const opCurrent = currentPath.replace(/^\/admin\//, '/operator/');
-    if (opCurrent === targetPath) return true;
+      if (matchPath({ path: targetPath, end: true }, currentPath)) {
+        return true;
+      }
 
-    return false;
+      // Backward compatibility match (/admin/... vs /operator/...)
+      const altTarget = targetPath.replace(/^\/operator\//, '/admin/');
+      if (matchPath({ path: altTarget, end: true }, currentPath)) {
+        return true;
+      }
+
+      const opCurrent = currentPath.replace(/^\/admin\//, '/operator/');
+      if (matchPath({ path: targetPath, end: true }, opCurrent)) {
+        return true;
+      }
+
+      return false;
+    });
   };
 
   // CEK ANAK MENU AKTIF
@@ -202,10 +224,11 @@ export default function SidebarAdmin({
   const openMenu = (label: string) => {
     onMenuChange?.(label);
 
-    const path = menuPaths[label];
+    const rawPath = menuPaths[label];
+    const targetPath = Array.isArray(rawPath) ? rawPath[0] : rawPath;
 
-    if (path) {
-      navigate(path);
+    if (targetPath) {
+      navigate(targetPath);
     }
   };
 

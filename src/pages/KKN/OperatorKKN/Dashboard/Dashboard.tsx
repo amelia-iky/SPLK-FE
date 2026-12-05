@@ -24,15 +24,15 @@ type StatCardProps = {
   to: string;
 };
 
-type MahasiswaKKN = {
-  id: number;
-  nama: string;
-  nim: string;
-  kelompok: string;
-  lokasi: string;
-  pembimbing: string;
-  status: string;
-};
+// type MahasiswaKKN = {
+//   id: number;
+//   nama: string;
+//   nim: string;
+//   kelompok: string;
+//   lokasi: string;
+//   pembimbing: string;
+//   status: string;
+// };
 
 type LokasiKKN = {
   id: number;
@@ -40,10 +40,10 @@ type LokasiKKN = {
   status: string;
 };
 
-type DosenKKN = {
-  id: number;
-  nama: string;
-};
+// type DosenKKN = {
+//   id: number;
+//   nama: string;
+// };
 
 type AktivitasKKN = {
   id: number;
@@ -53,80 +53,80 @@ type AktivitasKKN = {
   waktu: string;
 };
 
-const mahasiswaKKN: MahasiswaKKN[] = [
-  {
-    id: 1,
-    nama: 'Amelia Rizky Yuniar',
-    nim: '2115101024',
-    kelompok: 'KKN-01',
-    lokasi: 'Desa Sambangan',
-    pembimbing: 'I Made Arya, S.Kom., M.T.',
-    status: 'Berlangsung',
-  },
-  {
-    id: 2,
-    nama: 'Gede Arya Wicaksana',
-    nim: '2115101035',
-    kelompok: 'KKN-01',
-    lokasi: 'Desa Sambangan',
-    pembimbing: 'I Made Arya, S.Kom., M.T.',
-    status: 'Berlangsung',
-  },
-  {
-    id: 3,
-    nama: 'Kadek Dwi Pradnyana',
-    nim: '2115101012',
-    kelompok: '',
-    lokasi: '',
-    pembimbing: '',
-    status: 'Menunggu Penempatan',
-  },
-  {
-    id: 4,
-    nama: 'Ni Putu Ayu Maharani',
-    nim: '2115051044',
-    kelompok: 'KKN-02',
-    lokasi: 'Desa Panji',
-    pembimbing: '',
-    status: 'Berlangsung',
-  },
-  {
-    id: 5,
-    nama: 'I Wayan Sudarma Putra',
-    nim: '2115091018',
-    kelompok: 'KKN-03',
-    lokasi: 'Desa Baktiseraga',
-    pembimbing: 'Ni Luh Putu, S.Si., M.Si.',
-    status: 'Berlangsung',
-  },
-  {
-    id: 6,
-    nama: 'Made Devi Lestari',
-    nim: '2115011005',
-    kelompok: '',
-    lokasi: '',
-    pembimbing: '',
-    status: 'Menunggu Penempatan',
-  },
-  {
-    id: 7,
-    nama: 'Ketut Bagus Dananjaya',
-    nim: '2115101088',
-    kelompok: 'KKN-02',
-    lokasi: 'Desa Panji',
-    pembimbing: 'I Made Arya, S.Kom., M.T.',
-    status: 'Berlangsung',
-  },
-  {
-    id: 8,
-    nama: 'Luh Putu Dian Anggraeni',
-    nim: '2115041029',
-    kelompok: 'KKN-04',
-    lokasi: 'Desa Penglatan',
-    pembimbing: 'Ni Luh Putu, S.Si., M.Si.',
-    status: 'Berlangsung',
-  },
-];
+// const mahasiswaKKN: MahasiswaKKN[] = [
+//   {
+//     id: 1,
+//     nama: 'Amelia Rizky Yuniar',
+//     nim: '2115101024',
+//     kelompok: 'KKN-01',
+//     lokasi: 'Desa Sambangan',
+//     pembimbing: 'I Made Arya, S.Kom., M.T.',
+//     status: 'Berlangsung',
+//   },
+//   {
+//     id: 2,
+//     nama: 'Gede Arya Wicaksana',
+//     nim: '2115101035',
+//     kelompok: 'KKN-01',
+//     lokasi: 'Desa Sambangan',
+//     pembimbing: 'I Made Arya, S.Kom., M.T.',
+//     status: 'Berlangsung',
+//   },
+//   {
+//     id: 3,
+//     nama: 'Kadek Dwi Pradnyana',
+//     nim: '2115101012',
+//     kelompok: '',
+//     lokasi: '',
+//     pembimbing: '',
+//     status: 'Menunggu Penempatan',
+//   },
+//   {
+//     id: 4,
+//     nama: 'Ni Putu Ayu Maharani',
+//     nim: '2115051044',
+//     kelompok: 'KKN-02',
+//     lokasi: 'Desa Panji',
+//     pembimbing: '',
+//     status: 'Berlangsung',
+//   },
+//   {
+//     id: 5,
+//     nama: 'I Wayan Sudarma Putra',
+//     nim: '2115091018',
+//     kelompok: 'KKN-03',
+//     lokasi: 'Desa Baktiseraga',
+//     pembimbing: 'Ni Luh Putu, S.Si., M.Si.',
+//     status: 'Berlangsung',
+//   },
+//   {
+//     id: 6,
+//     nama: 'Made Devi Lestari',
+//     nim: '2115011005',
+//     kelompok: '',
+//     lokasi: '',
+//     pembimbing: '',
+//     status: 'Menunggu Penempatan',
+//   },
+//   {
+//     id: 7,
+//     nama: 'Ketut Bagus Dananjaya',
+//     nim: '2115101088',
+//     kelompok: 'KKN-02',
+//     lokasi: 'Desa Panji',
+//     pembimbing: 'I Made Arya, S.Kom., M.T.',
+//     status: 'Berlangsung',
+//   },
+//   {
+//     id: 8,
+//     nama: 'Luh Putu Dian Anggraeni',
+//     nim: '2115041029',
+//     kelompok: 'KKN-04',
+//     lokasi: 'Desa Penglatan',
+//     pembimbing: 'Ni Luh Putu, S.Si., M.Si.',
+//     status: 'Berlangsung',
+//   },
+// ];
 
 const lokasiKKN: LokasiKKN[] = [
   { id: 1, nama: 'Desa Sambangan', status: 'Aktif' },
@@ -136,49 +136,49 @@ const lokasiKKN: LokasiKKN[] = [
   { id: 5, nama: 'Desa Anturan', status: 'Nonaktif' },
 ];
 
-const dosenKKN: DosenKKN[] = [
-  { id: 1, nama: 'I Made Arya, S.Kom., M.T.' },
-  { id: 2, nama: 'Ni Luh Putu, S.Si., M.Si.' },
-  { id: 3, nama: 'I Wayan Sujana, S.Pd., M.Pd.' },
-];
+// const dosenKKN: DosenKKN[] = [
+//   { id: 1, nama: 'I Made Arya, S.Kom., M.T.' },
+//   { id: 2, nama: 'Ni Luh Putu, S.Si., M.Si.' },
+//   { id: 3, nama: 'I Wayan Sujana, S.Pd., M.Pd.' },
+// ];
 
-const aktivitasKKN: AktivitasKKN[] = [
-  {
-    id: 1,
-    judul: 'Penempatan mahasiswa KKN',
-    deskripsi: 'Mahasiswa ditempatkan pada kelompok KKN-01 di Desa Sambangan.',
-    pengguna: 'Admin KKN',
-    waktu: '2026-10-28T08:00:00',
-  },
-  {
-    id: 2,
-    judul: 'Pembaruan data lokasi KKN',
-    deskripsi: 'Informasi lokasi KKN Desa Panji berhasil diperbarui.',
-    pengguna: 'Admin KKN',
-    waktu: '2026-10-27T14:30:00',
-  },
-  {
-    id: 3,
-    judul: 'Penetapan dosen pembimbing',
-    deskripsi: 'Dosen pembimbing ditetapkan untuk kelompok KKN-02.',
-    pengguna: 'Admin KKN',
-    waktu: '2026-10-27T10:15:00',
-  },
-  {
-    id: 4,
-    judul: 'Pemeriksaan dokumen KKN',
-    deskripsi: 'Dokumen administrasi mahasiswa menunggu pemeriksaan.',
-    pengguna: 'Admin KKN',
-    waktu: '2026-10-26T09:20:00',
-  },
-  {
-    id: 5,
-    judul: 'Pembaruan data mahasiswa',
-    deskripsi: 'Data mahasiswa KKN berhasil diperbarui.',
-    pengguna: 'Admin KKN',
-    waktu: '2026-10-25T13:00:00',
-  },
-];
+// const aktivitasKKN: AktivitasKKN[] = [
+//   {
+//     id: 1,
+//     judul: 'Penempatan mahasiswa KKN',
+//     deskripsi: 'Mahasiswa ditempatkan pada kelompok KKN-01 di Desa Sambangan.',
+//     pengguna: 'Admin KKN',
+//     waktu: '2026-10-28T08:00:00',
+//   },
+//   {
+//     id: 2,
+//     judul: 'Pembaruan data lokasi KKN',
+//     deskripsi: 'Informasi lokasi KKN Desa Panji berhasil diperbarui.',
+//     pengguna: 'Admin KKN',
+//     waktu: '2026-10-27T14:30:00',
+//   },
+//   {
+//     id: 3,
+//     judul: 'Penetapan dosen pembimbing',
+//     deskripsi: 'Dosen pembimbing ditetapkan untuk kelompok KKN-02.',
+//     pengguna: 'Admin KKN',
+//     waktu: '2026-10-27T10:15:00',
+//   },
+//   {
+//     id: 4,
+//     judul: 'Pemeriksaan dokumen KKN',
+//     deskripsi: 'Dokumen administrasi mahasiswa menunggu pemeriksaan.',
+//     pengguna: 'Admin KKN',
+//     waktu: '2026-10-26T09:20:00',
+//   },
+//   {
+//     id: 5,
+//     judul: 'Pembaruan data mahasiswa',
+//     deskripsi: 'Data mahasiswa KKN berhasil diperbarui.',
+//     pengguna: 'Admin KKN',
+//     waktu: '2026-10-25T13:00:00',
+//   },
+// ];
 
 function StatCard({ title, value, description, icon: Icon, color, to }: StatCardProps) {
   const navigate = useNavigate();
@@ -338,7 +338,7 @@ export default function Dashboard() {
               description={`${lokasiAktif} lokasi berstatus aktif`}
               icon={MapPin}
               color='#7C3AED'
-              to='/admin/kkn/lokasi-kkn'
+              to='/operator/kkn/lokasi-kkn/kabupaten'
             />
 
             <StatCard

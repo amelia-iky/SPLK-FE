@@ -67,6 +67,7 @@ export default function PeriodeKKN() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void fetchPeriode(false);
   }, [fetchPeriode]);
 
