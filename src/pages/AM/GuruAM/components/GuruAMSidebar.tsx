@@ -9,6 +9,7 @@ import {
   Briefcase,
   History,
   UserRound,
+  Video,
 } from 'lucide-react';
 
 interface GuruAMSidebarProps {
@@ -30,32 +31,39 @@ export default function GuruAMSidebar({ isOpen = true }: GuruAMSidebarProps) {
 
   // 2. AKTIVITAS BIMBINGAN (SUBMENUS)
   const isOrientasiActive = isCurrentActive(
-    '/am/guru/aktivitas-orientasi-observasi'
+    '/am/guru/aktivitas-orientasi-observasi',
   );
   const isImplementasiActive = isCurrentActive(
-    '/am/guru/aktivitas-pengembangan-implementasi'
+    '/am/guru/aktivitas-pengembangan-implementasi',
   );
   const isAktivitasBimbinganActive = isCurrentActive(
-    '/am/guru/aktivitas-bimbingan'
+    '/am/guru/aktivitas-bimbingan',
   );
   const isAnyAktivitasActive =
     isOrientasiActive || isImplementasiActive || isAktivitasBimbinganActive;
 
   // 3. RIWAYAT BIMBINGAN (SEJAJAR DENGAN MENU INDUK)
   const isRiwayatBimbinganActive = isCurrentActive(
-    '/am/guru/riwayat-bimbingan'
+    '/am/guru/riwayat-bimbingan',
   );
+
+  // 4. LINK VICON
+  const isLinkViconActive = isCurrentActive('/am/guru/link-vicon');
 
   // EXPAND / COLLAPSE STATE UNTUK AKTIVITAS BIMBINGAN
   const [isAktivitasExpanded, setIsAktivitasExpanded] = useState<boolean>(true);
 
   // Auto-expand jika salah satu child aktif
   useEffect(() => {
-    if (isAnyAktivitasActive) {
-      setIsAktivitasExpanded(true);
-    }
+    if (!isAnyAktivitasActive) return;
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) setIsAktivitasExpanded(true);
+    });
+    return () => {
+      active = false;
+    };
   }, [isAnyAktivitasActive]);
-
   const guruName =
     sessionStorage.getItem('user-name') || 'Dra. Ni Ketut Sekarini, M.Pd.';
 
@@ -84,9 +92,7 @@ export default function GuruAMSidebar({ isOpen = true }: GuruAMSidebarProps) {
             <h1 className="truncate text-xs font-bold tracking-wide text-white">
               Sistem Pembelajaran
             </h1>
-            <p className="truncate text-xs text-blue-100">
-              Luar Kampus
-            </p>
+            <p className="truncate text-xs text-blue-100">Luar Kampus</p>
           </div>
         )}
       </div>
@@ -249,6 +255,27 @@ export default function GuruAMSidebar({ isOpen = true }: GuruAMSidebarProps) {
             {isOpen && (
               <span className="min-w-0 flex-1 py-2 leading-[1.5]">
                 Riwayat Bimbingan
+              </span>
+            )}
+          </button>
+
+          {/* 4. LINK VICON */}
+          <button
+            type="button"
+            title={!isOpen ? 'Link Vicon' : undefined}
+            onClick={() => navigate('/am/guru/link-vicon')}
+            className={`group flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-xs transition-colors ${
+              !isOpen ? 'justify-center' : ''
+            } ${
+              isLinkViconActive
+                ? 'bg-[#7297C6] font-medium text-white shadow-sm'
+                : 'font-normal text-white hover:bg-white/10'
+            }`}
+          >
+            <Video className="h-4 w-4 shrink-0 text-white" />
+            {isOpen && (
+              <span className="min-w-0 flex-1 py-2 leading-[1.5]">
+                Link Vicon
               </span>
             )}
           </button>

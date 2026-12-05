@@ -120,6 +120,7 @@ import AktivitasBimbinganGuruAM from './pages/AM/GuruAM/AktivitasBimbingan/Aktiv
 import AktivitasOrientasiObservasiGuruAM from './pages/AM/GuruAM/AktivitasBimbingan/AktivitasOrientasiObservasi';
 import AktivitasPengembanganImplementasiGuruAM from './pages/AM/GuruAM/AktivitasBimbingan/AktivitasPengembanganImplementasi';
 import RiwayatBimbinganGuruAM from './pages/AM/GuruAM/RiwayatBimbingan/RiwayatBimbingan';
+import LinkVicongur from './pages/AM/GuruAM/LinkVicong/LinkVicong.tsx';
 
 // ======================================================
 // MAHASISWA - KKN
@@ -1011,6 +1012,7 @@ function AppContent() {
             path="riwayat-bimbingan"
             element={<RiwayatBimbinganGuruAM />}
           />
+          <Route path="link-vicon" element={<LinkVicongur />} />
           <Route
             path="*"
             element={<Navigate to="/am/guru/dashboard" replace />}
