@@ -521,7 +521,7 @@ export default function TempatMagang() {
                 }
               }}
             >
-              <div className='max-h-[90vh] w-full max-w-[560px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
+              <div className='max-h-[90vh] w-full max-w-140 overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
                 <div className='sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-5 py-4'>
                   <div>
                     <div className='flex items-center gap-2.5'>

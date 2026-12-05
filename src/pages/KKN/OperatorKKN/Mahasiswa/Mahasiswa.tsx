@@ -581,7 +581,7 @@ export default function DataMahasiswa() {
             }
           }}
         >
-          <div className='max-h-[92vh] w-full max-w-[560px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
+          <div className='max-h-[92vh] w-full max-w-140 overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
             {/* HEADER */}
             <div className='flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4'>
               <div>

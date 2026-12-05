@@ -883,7 +883,7 @@ export default function AksiPeriode({
             if (event.target === event.currentTarget) setEditPeriodeModal(false);
           }}
         >
-          <div className='w-full max-w-[560px] overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
+          <div className='w-full max-w-140 overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
             <header className='flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4'>
               <h2 className='text-[15px] font-bold text-[#172943]'>Ubah Periode KKN</h2>
               <button

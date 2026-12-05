@@ -229,7 +229,7 @@ export default function LokasiInstrumen() {
 
         <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
           {/* SEARCH */}
-          <div className='relative w-full sm:max-w-[420px]'>
+          <div className='relative w-full sm:max-w-105'>
             <Search size={16} className='absolute left-3 top-1/2 -translate-y-1/2 text-[#8EA3C0]' />
 
             <input

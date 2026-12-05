@@ -119,16 +119,16 @@ export default function DataProdi() {
             <table className='w-full min-w-187.5 border-collapse text-left'>
               <thead>
                 <tr className='border-b border-[#D9E5F7] bg-[#EEF4FF]'>
-                  <th className='w-[80px] px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
+                  <th className='w-20 px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
                     No.
                   </th>
                   <th className='px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
                     Nama Prodi
                   </th>
-                  <th className='w-[180px] px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
+                  <th className='w-45 px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
                     Kode Prodi
                   </th>
-                  <th className='w-[280px] px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
+                  <th className='w-70 px-5 py-4 text-[10px] font-bold uppercase tracking-wide text-[#52627A]'>
                     Nama Jurusan
                   </th>
                 </tr>
@@ -177,7 +177,7 @@ export default function DataProdi() {
         <div
           role='status'
           aria-live='polite'
-          className='fixed right-5 top-5 z-[100] flex w-81.5 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]'
+          className='fixed right-5 top-5 z-100 flex w-81.5 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]'
         >
           <span className='mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600'>
             <Check size={19} />

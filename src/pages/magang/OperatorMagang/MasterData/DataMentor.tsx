@@ -493,7 +493,7 @@ export default function DataMentor() {
         <div
           role='status'
           aria-live='polite'
-          className='fixed right-5 top-5 z-[100] flex w-81.5 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]'
+          className='fixed right-5 top-5 z-100 flex w-81.5 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]'
         >
           <span className='mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600'>
             <Check size={19} strokeWidth={2} />
@@ -520,7 +520,7 @@ export default function DataMentor() {
             if (event.target === event.currentTarget) setModalOpen(false);
           }}
         >
-          <div className='max-h-[94vh] w-full max-w-[760px] overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
+          <div className='max-h-[94vh] w-full max-w-190 overflow-y-auto rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
             <div className='sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-5 py-4'>
               <div className='flex items-center gap-2.5'>
                 <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>
@@ -563,13 +563,13 @@ export default function DataMentor() {
                 <button
                   type='button'
                   onClick={() => setModalOpen(false)}
-                  className='inline-flex h-[36px] items-center justify-center rounded-md border border-[#D6E0EF] bg-white px-4 text-[11px] font-medium text-[#52627A] transition hover:bg-slate-50'
+                  className='inline-flex h-9 items-center justify-center rounded-md border border-[#D6E0EF] bg-white px-4 text-[11px] font-medium text-[#52627A] transition hover:bg-slate-50'
                 >
                   Batal
                 </button>
                 <button
                   type='submit'
-                  className='inline-flex h-[36px] items-center rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4] justify-center gap-1.5'
+                  className='inline-flex h-9 items-center rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4] justify-center gap-1.5'
                 >
                   <Check size={14} strokeWidth={2.5} />
                   Simpan Data

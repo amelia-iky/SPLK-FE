@@ -269,7 +269,7 @@ export default function Pembimbing() {
                     className='border-b border-[#EDF1F7] last:border-b-0 transition hover:bg-[#F8FAFF]'
                   >
                     <td className='px-4 py-4 text-[11px] text-[#61718A]'>{index + 1}</td>
-                    <td className='min-w-[280px] px-4 py-4'>
+                    <td className='min-w-70 px-4 py-4'>
                       <p className='text-[11px] font-semibold leading-5 text-[#273750]'>
                         {item.nama}
                       </p>
@@ -466,7 +466,7 @@ export default function Pembimbing() {
         <div
           role='status'
           aria-live='polite'
-          className='fixed right-5 top-5 z-[100] flex w-81.5 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]'
+          className='fixed right-5 top-5 z-100 flex w-81.5 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]'
         >
           <span className='mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600'>
             <Check size={19} />

@@ -582,7 +582,7 @@ export default function DokumenDosen() {
           {notice && (
             <div
               role='status'
-              className='fixed right-5 top-5 z-[100] flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3 text-[11px] text-[#354760] shadow-lg'
+              className='fixed right-5 top-5 z-100 flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3 text-[11px] text-[#354760] shadow-lg'
             >
               <span className='flex h-8 w-8 items-center justify-center rounded-full bg-emerald-50 text-emerald-600'>
                 ✓

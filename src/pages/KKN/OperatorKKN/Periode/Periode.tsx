@@ -315,7 +315,7 @@ export default function PeriodeKKN() {
       {notice && (
         <div
           role='status'
-          className='fixed right-5 top-5 z-[100] rounded-xl border border-emerald-200 bg-white px-4 py-3 text-[12px] text-[#273750] shadow-lg'
+          className='fixed right-5 top-5 z-100 rounded-xl border border-emerald-200 bg-white px-4 py-3 text-[12px] text-[#273750] shadow-lg'
         >
           {notice}
         </div>

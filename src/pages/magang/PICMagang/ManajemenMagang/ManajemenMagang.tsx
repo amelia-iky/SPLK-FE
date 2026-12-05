@@ -283,7 +283,7 @@ export default function ManajemenMagang() {
               <div
                 role='status'
                 aria-live='polite'
-                className='fixed right-5 top-20 z-[100] flex w-81.5 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]'
+                className='fixed right-5 top-20 z-100 flex w-81.5 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]'
               >
                 <span className='mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600'>
                   <Check size={19} strokeWidth={2} />
@@ -447,7 +447,7 @@ export default function ManajemenMagang() {
                       <th className='w-12 px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
                         NO.
                       </th>
-                      <th className='min-w-[180px] px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
+                      <th className='min-w-45 px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
                         MAHASISWA
                       </th>
                       <th className='w-28 px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
@@ -554,7 +554,7 @@ export default function ManajemenMagang() {
                             </td>
 
                             {/* Dosen Penguji (Read-only penetapan Admin) */}
-                            <td className='max-w-[190px] px-3 py-3.5'>
+                            <td className='max-w-47.5 px-3 py-3.5'>
                               <p
                                 className={`text-[10px] font-medium leading-4 ${
                                   pengujiAssigned ? 'text-[#273750]' : 'italic text-[#91A4BF]'
@@ -575,7 +575,7 @@ export default function ManajemenMagang() {
                             </td>
 
                             {/* Mentor Lapangan */}
-                            <td className='max-w-[190px] px-3 py-3.5'>
+                            <td className='max-w-47.5 px-3 py-3.5'>
                               <p
                                 className={`text-[10px] font-medium leading-4 ${
                                   mentorAssigned ? 'text-[#273750]' : 'italic text-[#91A4BF]'

@@ -340,7 +340,7 @@ export default function ManajemenMagang() {
           <div
             role='status'
             aria-live='polite'
-            className='fixed right-5 top-20 z-[100] flex w-81.5 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]'
+            className='fixed right-5 top-20 z-100 flex w-81.5 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]'
           >
             <span className='mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600'>
               <Check size={19} strokeWidth={2} />
@@ -574,7 +574,7 @@ export default function ManajemenMagang() {
                         <p className='mt-0.5 text-[9px] text-[#8291A8]'>{item.prodi}</p>
                       </td>
                       <td className='px-3 py-3.5 text-[10px] text-[#465670]'>{item.nim}</td>
-                      <td className='max-w-[190px] px-3 py-3.5'>
+                      <td className='max-w-47.5 px-3 py-3.5'>
                         <p className='text-[10px] leading-4 text-[#465670]'>{item.tempat}</p>
                         <span
                           className={`mt-1 inline-flex rounded-full px-2 py-1 text-[9px] font-medium ${
@@ -633,7 +633,7 @@ export default function ManajemenMagang() {
                           </button>
                         )}
                       </td>
-                      <td className='max-w-[190px] px-3 py-3.5'>
+                      <td className='max-w-47.5 px-3 py-3.5'>
                         <p className='text-[10px] leading-4 text-[#465670]'>
                           {item.dosen || 'Belum ditentukan'}
                         </p>
@@ -709,7 +709,7 @@ export default function ManajemenMagang() {
                           {item.statusPenguji === 'Telah Ditetapkan' ? 'Ubah' : 'Tetapkan'}
                         </button>
                       </td>
-                      <td className='max-w-[190px] px-3 py-3.5'>
+                      <td className='max-w-47.5 px-3 py-3.5'>
                         <p className='text-[10px] leading-4 text-[#465670]'>
                           {item.mentor || 'Belum dipilih'}
                         </p>

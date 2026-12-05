@@ -416,7 +416,7 @@ export default function PembimbingAM() {
       {/* MODAL EDIT */}
       {modalOpen && dataEdit && (
         <div className='fixed inset-0 z-50 flex items-center justify-center bg-[#172B4D]/40 p-4'>
-          <div className='max-h-[90vh] w-full max-w-[560px] overflow-y-auto rounded-xl bg-white shadow-xl'>
+          <div className='max-h-[90vh] w-full max-w-140 overflow-y-auto rounded-xl bg-white shadow-xl'>
             <div className='flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4'>
               <div className='flex items-center gap-2.5'>
                 <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>

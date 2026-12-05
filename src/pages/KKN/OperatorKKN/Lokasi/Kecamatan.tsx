@@ -371,7 +371,7 @@ export default function Kecamatan() {
       {/* MODAL TAMBAH DAN EDIT */}
       {showModal && (
         <div className='fixed inset-0 z-50 flex items-center justify-center bg-[#10233F]/40 px-4 py-6'>
-          <div className='w-full max-w-[560px] overflow-hidden rounded-xl bg-white shadow-xl'>
+          <div className='w-full max-w-140 overflow-hidden rounded-xl bg-white shadow-xl'>
             {/* HEADER MODAL */}
             <div className='flex items-start justify-between border-b border-[#E8EEF6] px-[22px] py-[18px]'>
               <div>

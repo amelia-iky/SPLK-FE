@@ -371,7 +371,7 @@ export default function TempatMagang() {
                         </td>
                         <td className='px-3 py-4 text-[10px] text-[#465670]'>{item.program}</td>
                         <td className='px-3 py-4 text-[10px] text-[#465670]'>{item.kontak}</td>
-                        <td className='max-w-[180px] px-3 py-4'>
+                        <td className='max-w-45 px-3 py-4'>
                           <div className='flex items-start gap-1.5'>
                             <MapPin size={12} className='mt-0.5 shrink-0 text-[#8295B0]' />
                             <div>

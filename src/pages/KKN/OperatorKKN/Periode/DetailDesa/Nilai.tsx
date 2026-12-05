@@ -488,7 +488,7 @@ export default function Nilai({ desaId, namaDesa = 'Desa Sembiran' }: NilaiMahas
       {/* MODAL NILAI TEMAN SEJAWAT */}
       {mahasiswaTerpilih && (
         <div
-          className='fixed inset-0 z-[100] flex items-center justify-center bg-[#0F172A]/50 p-3 backdrop-blur-[2px] sm:p-5'
+          className='fixed inset-0 z-100 flex items-center justify-center bg-[#0F172A]/50 p-3 backdrop-blur-[2px] sm:p-5'
           onClick={() => setMahasiswaTerpilih(null)}
         >
           <div

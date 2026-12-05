@@ -1005,7 +1005,7 @@ export default function DetailPeriode() {
             </div>
 
             <section className='mb-5 flex flex-col gap-3 rounded-[10px] border border-[#DCE7F7] bg-white p-4 shadow-[0_2px_5px_rgba(31,52,80,0.04)] sm:flex-row sm:items-center sm:justify-between'>
-              <div className='relative w-full min-w-0 sm:max-w-[560px] sm:flex-1'>
+              <div className='relative w-full min-w-0 sm:max-w-140 sm:flex-1'>
                 <Search
                   size={16}
                   className='pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#8EA3C0]'
@@ -1451,7 +1451,7 @@ export default function DetailPeriode() {
       {notice && (
         <div
           role='status'
-          className='fixed right-5 top-5 z-[100] rounded-lg border border-emerald-200 bg-white px-4 py-3 text-xs text-[#273750] shadow-lg'
+          className='fixed right-5 top-5 z-100 rounded-lg border border-emerald-200 bg-white px-4 py-3 text-xs text-[#273750] shadow-lg'
         >
           {notice}
         </div>

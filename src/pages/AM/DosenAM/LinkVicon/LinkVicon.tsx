@@ -383,7 +383,7 @@ export default function LinkVicon() {
             <table className='w-full min-w-[920px] border-collapse text-left'>
               <thead>
                 <tr className='border-y border-[#DCE7F8] bg-[#EEF4FF] text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
-                  <th className='w-[50px] px-3 py-3'>NO.</th>
+                  <th className='w-12.5 px-3 py-3'>NO.</th>
                   <th className='px-3 py-3'>NAMA KEGIATAN</th>
                   <th className='w-[140px] px-3 py-3'>TANGGAL PELAKSANAAN</th>
                   <th className='px-3 py-3'>LINK VICON</th>
@@ -401,7 +401,7 @@ export default function LinkVicon() {
                     <td className='px-3 py-3'>{startIndex + idx + 1}</td>
                     <td className='px-3 py-3 font-semibold text-[#273750]'>{item.namaKegiatan}</td>
                     <td className='whitespace-nowrap px-3 py-3'>{formatTanggal(item.tanggal)}</td>
-                    <td className='max-w-[220px] truncate px-3 py-3'>
+                    <td className='max-w-55 truncate px-3 py-3'>
                       <a
                         href={item.linkVicon}
                         target='_blank'
@@ -412,7 +412,7 @@ export default function LinkVicon() {
                         <ExternalLink size={11} className='shrink-0' />
                       </a>
                     </td>
-                    <td className='max-w-[220px] truncate px-3 py-3'>
+                    <td className='max-w-55 truncate px-3 py-3'>
                       {item.linkRekaman ? (
                         <a
                           href={item.linkRekaman}
@@ -537,7 +537,7 @@ export default function LinkVicon() {
             if (e.target === e.currentTarget) setFormModalOpen(false);
           }}
         >
-          <div className='w-full max-w-[580px] overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
+          <div className='w-full max-w-145 overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
             <header className='flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4'>
               <h2 className='text-[15px] font-bold text-[#172943]'>
                 {editingId !== null ? 'Edit Link Vicon' : 'Tambah Link Vicon'}
@@ -734,7 +734,7 @@ export default function LinkVicon() {
             if (e.target === e.currentTarget) setDetailItem(null);
           }}
         >
-          <div className='w-full max-w-[560px] overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
+          <div className='w-full max-w-140 overflow-hidden rounded-xl border border-[#DCE5F1] bg-white shadow-2xl'>
             <header className='flex items-center justify-between border-b border-[#E8EEF7] px-5 py-4'>
               <div>
                 <h2 className='text-[15px] font-bold text-[#172943]'>Detail Link Vicon</h2>
@@ -887,7 +887,7 @@ export default function LinkVicon() {
         <div
           role='status'
           aria-live='polite'
-          className='fixed right-5 top-5 z-[100] rounded-lg border border-emerald-200 bg-white px-4 py-3 text-xs font-medium text-[#273750] shadow-lg'
+          className='fixed right-5 top-5 z-100 rounded-lg border border-emerald-200 bg-white px-4 py-3 text-xs font-medium text-[#273750] shadow-lg'
         >
           {notice}
         </div>

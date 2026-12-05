@@ -196,9 +196,7 @@ export default function RiwayatSPD() {
                           {rowNumber}
                         </td>
                         <td className='px-4 py-3.5'>
-                          <p className='max-w-[280px] font-semibold text-[#172943]'>
-                            {item.perihal}
-                          </p>
+                          <p className='max-w-70 font-semibold text-[#172943]'>{item.perihal}</p>
                         </td>
                         <td className='px-4 py-3.5 text-[#71819B] max-w-xs'>{item.periode}</td>
                         <td className='px-4 py-3.5 text-center font-bold text-[#3569F6]'>

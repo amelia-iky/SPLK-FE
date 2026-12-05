@@ -301,7 +301,7 @@ export default function BuktiKunjunganKKN() {
             <div
               role='dialog'
               aria-modal='true'
-              className='max-h-[94vh] w-full max-w-[560px] overflow-y-auto rounded-lg border border-[#DCE5F1] bg-white shadow-2xl'
+              className='max-h-[94vh] w-full max-w-140 overflow-y-auto rounded-lg border border-[#DCE5F1] bg-white shadow-2xl'
             >
               <div className='sticky top-0 z-10 flex items-start justify-between border-b border-[#E8EEF7] bg-white px-4 py-3.5 sm:px-5'>
                 <div className='flex items-center gap-2.5'>

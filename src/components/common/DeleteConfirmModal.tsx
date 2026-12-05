@@ -46,7 +46,7 @@ export default function DeleteConfirmModal({
         }
       }}
     >
-      <div className='w-full max-w-[420px] rounded-xl border border-[#DCE5F1] bg-white p-5 shadow-2xl'>
+      <div className='w-full max-w-105 rounded-xl border border-[#DCE5F1] bg-white p-5 shadow-2xl'>
         <div className='flex items-center gap-2.5 border-b border-[#E8EEF7] pb-3.5'>
           <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#FFF1F1] text-[#E05252]'>
             <Trash2 size={17} />

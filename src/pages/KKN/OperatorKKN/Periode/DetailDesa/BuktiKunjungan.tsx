@@ -266,7 +266,7 @@ export default function BuktiKunjungan({ namaDesa = 'Desa Sembiran' }: BuktiKunj
       {/* MODAL PREVIEW FOTO */}
       {buktiTerpilih && (
         <div
-          className='fixed inset-0 z-[100] flex items-center justify-center bg-[#0F172A]/50 p-4 backdrop-blur-[2px]'
+          className='fixed inset-0 z-100 flex items-center justify-center bg-[#0F172A]/50 p-4 backdrop-blur-[2px]'
           onClick={() => setBuktiTerpilih(null)}
         >
           <div

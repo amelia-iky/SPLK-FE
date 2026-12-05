@@ -211,7 +211,7 @@ export default function Pengumuman() {
         <div
           role='status'
           aria-live='polite'
-          className='fixed right-5 top-20 z-[100] flex w-81.5 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]'
+          className='fixed right-5 top-20 z-100 flex w-81.5 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]'
         >
           <span className='mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600'>
             <Check size={19} strokeWidth={2} />
@@ -342,7 +342,7 @@ export default function Pengumuman() {
                         <p className='max-w-[240px] text-[10px] font-bold leading-4 text-[#273750]'>
                           {item.judul}
                         </p>
-                        <p className='mt-1 line-clamp-2 max-w-[280px] text-[9px] leading-4 text-[#8291A8]'>
+                        <p className='mt-1 line-clamp-2 max-w-70 text-[9px] leading-4 text-[#8291A8]'>
                           {item.isi}
                         </p>
                       </td>
@@ -456,7 +456,7 @@ export default function Pengumuman() {
             if (event.target === event.currentTarget) setViewItem(null);
           }}
         >
-          <div className='max-h-[90vh] w-full max-w-[560px] overflow-y-auto rounded-xl border border-[#B8CCFF] bg-white shadow-2xl'>
+          <div className='max-h-[90vh] w-full max-w-140 overflow-y-auto rounded-xl border border-[#B8CCFF] bg-white shadow-2xl'>
             <div className='flex items-start justify-between border-b border-[#E8EEF7] px-5 py-4'>
               <div className='flex items-center gap-2.5'>
                 <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>

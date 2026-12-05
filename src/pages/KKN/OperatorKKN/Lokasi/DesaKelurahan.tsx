@@ -524,7 +524,7 @@ export default function DesaKelurahan() {
       {/* MODAL TAMBAH / EDIT DESA */}
       {showModal && (
         <div className='fixed inset-0 z-50 flex items-center justify-center bg-[#10233F]/50 px-4 py-4'>
-          <div className='flex max-h-[90vh] w-full max-w-[760px] flex-col overflow-hidden rounded-xl bg-white shadow-2xl'>
+          <div className='flex max-h-[90vh] w-full max-w-190 flex-col overflow-hidden rounded-xl bg-white shadow-2xl'>
             {/* MODAL HEADER */}
             <div className='flex shrink-0 items-start justify-between border-b border-[#E8EEF6] px-5 py-3'>
               <div className='flex items-start gap-3'>
@@ -618,7 +618,7 @@ export default function DesaKelurahan() {
                         placeholder='Masukkan alamat lengkap kantor desa / posko utama'
                         required
                         rows={2}
-                        className='mt-1.5 min-h-[36px] w-full resize-none rounded-md border border-[#DCE5F1] bg-white px-3 py-2 text-[11px] text-[#354760] outline-none placeholder:text-[#9AAAC0] focus:border-[#3569F6]'
+                        className='mt-1.5 min-h-9 w-full resize-none rounded-md border border-[#DCE5F1] bg-white px-3 py-2 text-[11px] text-[#354760] outline-none placeholder:text-[#9AAAC0] focus:border-[#3569F6]'
                       />
                     </div>
                   </div>
@@ -910,7 +910,7 @@ export default function DesaKelurahan() {
       {/* MODAL KONFIRMASI RESET PEMETAAN */}
       {showResetModal && (
         <div className='fixed inset-0 z-[60] flex items-center justify-center bg-[#10233F]/55 px-4'>
-          <div className='w-full max-w-[420px] rounded-xl bg-white p-6 shadow-2xl'>
+          <div className='w-full max-w-105 rounded-xl bg-white p-6 shadow-2xl'>
             <div className='mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#FFF4E5] text-[#E69A36]'>
               <RotateCcw size={25} />
             </div>
