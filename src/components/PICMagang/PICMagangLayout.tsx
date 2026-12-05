@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
+import { Footer } from '../layout/footer';
 import Header from '../layout/header';
 import PICMagangSidebar from './PICMagangSidebar';
 
@@ -35,6 +36,8 @@ export default function PICMagangLayout() {
           <Outlet />
         </main>
       </div>
+
+      <Footer />
     </div>
   );
 }
