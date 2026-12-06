@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Header from '../layout/header';
 import DosenSidebar from './DosenSidebar';
+import { Footer } from '../layout/footer';
 
 export default function DosenLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -34,6 +35,7 @@ export default function DosenLayout() {
         <main className="hide-scrollbar flex-1 overflow-y-auto">
           <Outlet />
         </main>
+        <Footer />
       </div>
     </div>
   );
