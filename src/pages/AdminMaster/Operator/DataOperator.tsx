@@ -1,5 +1,20 @@
-import { Check, ChevronLeft, ChevronRight, Info, Pencil, RefreshCw, Search, X } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Info,
+  Pencil,
+  RefreshCw,
+  Search,
+  X,
+} from 'lucide-react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
+} from 'react';
 import { ApiError, userService } from '../../../services';
 
 export type OperatorJenis = 'AM' | 'KKN' | 'Magang';
@@ -21,14 +36,20 @@ export default function DataOperator() {
   const [error, setError] = useState<string | null>(null);
 
   const [search, setSearch] = useState('');
-  const [filterJenis, setFilterJenis] = useState<'Semua' | OperatorJenis>('Semua');
-  const [filterStatus, setFilterStatus] = useState<'Semua' | OperatorStatus>('Semua');
+  const [filterJenis, setFilterJenis] = useState<'Semua' | OperatorJenis>(
+    'Semua',
+  );
+  const [filterStatus, setFilterStatus] = useState<'Semua' | OperatorStatus>(
+    'Semua',
+  );
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
   // Modal Edit
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [selectedOperator, setSelectedOperator] = useState<OperatorItem | null>(null);
+  const [selectedOperator, setSelectedOperator] = useState<OperatorItem | null>(
+    null,
+  );
   const [editForm, setEditForm] = useState<{
     nama: string;
     email: string;
@@ -61,7 +82,9 @@ export default function DataOperator() {
             : jLower.includes('am') || jLower.includes('asistensi')
               ? 'AM'
               : 'Magang';
-          const fullName = [p.gelar_depan, p.nama, p.gelar_belakang].filter(Boolean).join(' ');
+          const fullName = [p.gelar_depan, p.nama, p.gelar_belakang]
+            .filter(Boolean)
+            .join(' ');
           return {
             id: p.id,
             userId: p.id_user,
@@ -71,13 +94,17 @@ export default function DataOperator() {
             status: p.is_active ? 'Aktif' : 'Tidak Aktif',
             jenis,
           };
-        })
+        }),
       );
       if (notifyOnDone) {
         showNotice('Data operator berhasil disegarkan dari server.');
       }
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Gagal memuat data operator dari server.');
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat data operator dari server.',
+      );
     } finally {
       setIsLoading(false);
     }
@@ -103,9 +130,11 @@ export default function DataOperator() {
         item.email.toLowerCase().includes(keyword) ||
         item.jenis.toLowerCase().includes(keyword);
 
-      const matchesJenis = filterJenis === 'Semua' || item.jenis === filterJenis;
+      const matchesJenis =
+        filterJenis === 'Semua' || item.jenis === filterJenis;
 
-      const matchesStatus = filterStatus === 'Semua' || item.status === filterStatus;
+      const matchesStatus =
+        filterStatus === 'Semua' || item.status === filterStatus;
 
       return matchesSearch && matchesJenis && matchesStatus;
     });
@@ -140,15 +169,25 @@ export default function DataOperator() {
         nama: editForm.nama.trim(),
         jabatan: `Operator ${editForm.jenis}`,
       });
-      if (selectedOperator.userId && editForm.status !== selectedOperator.status) {
-        await userService.admin.toggleStatus(selectedOperator.userId, editForm.status === 'Aktif');
+      if (
+        selectedOperator.userId &&
+        editForm.status !== selectedOperator.status
+      ) {
+        await userService.admin.toggleStatus(
+          selectedOperator.userId,
+          editForm.status === 'Aktif',
+        );
       }
       await fetchOperators(false);
       setIsEditModalOpen(false);
       setSelectedOperator(null);
       showNotice(`Perubahan data operator ${editForm.nama} berhasil disimpan.`);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Gagal menyimpan perubahan data operator.');
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menyimpan perubahan data operator.',
+      );
     }
   };
 
@@ -161,107 +200,114 @@ export default function DataOperator() {
   };
 
   return (
-    <div className='min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 font-sans text-[#24334D] sm:p-6 lg:p-7'>
-      <div className='w-full'>
+    <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 font-sans text-[#24334D] sm:p-6 lg:p-7">
+      <div className="w-full p-7">
         {/* HEADER */}
-        <header className='mb-5'>
-          <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943]'>Data Operator</h1>
-          <p className='mt-2 text-[12px] leading-5 text-[#71819B]'>
-            Kelola data operator dari tiga program pembelajaran luar kampus (Asistensi Mengajar,
-            KKN, dan Magang).
+        <header className="mb-5">
+          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
+            Data Operator
+          </h1>
+          <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
+            Kelola data operator dari tiga program pembelajaran luar kampus
+            (Asistensi Mengajar, KKN, dan Magang).
           </p>
         </header>
 
         {/* INFO BANNER */}
-        <div className='mb-6 flex items-start gap-3 rounded-[10px] border border-[#B8CCFF] bg-[#EEF4FF] p-4'>
-          <Info size={17} className='mt-0.5 shrink-0 text-[#3569F6]' />
+        <div className="mb-6 flex items-start gap-3 rounded-[10px] border border-[#B8CCFF] bg-[#EEF4FF] p-4">
+          <Info size={17} className="mt-0.5 shrink-0 text-[#3569F6]" />
           <div>
-            <p className='text-[10px] font-bold tracking-wide text-[#3569F6]'>INFORMASI</p>
-            <p className='mt-1 text-[11px] leading-5 text-[#354660]'>
-              Data Operator mencakup seluruh penanggung jawab program AM, KKN, dan Magang. Kolom
-              Jenis menunjukkan program yang dikelola, dan Operator dapat diedit melalui tombol pada
-              kolom Aksi.
+            <p className="text-[10px] font-bold tracking-wide text-[#3569F6]">
+              INFORMASI
+            </p>
+            <p className="mt-1 text-[11px] leading-5 text-[#354660]">
+              Data Operator mencakup seluruh penanggung jawab program AM, KKN,
+              dan Magang. Kolom Jenis menunjukkan program yang dikelola, dan
+              Operator dapat diedit melalui tombol pada kolom Aksi.
             </p>
           </div>
         </div>
 
         {/* CARD PENCARIAN & FILTER */}
-        <section className='mb-6 rounded-[10px] border border-[#B8CCFF] bg-white p-4 shadow-[0_3px_7px_rgba(31,52,80,0.08)]'>
-          <div className='mb-3 flex flex-col justify-between gap-3 sm:flex-row sm:items-center'>
+        <section className="mb-6 rounded-[10px] border border-[#B8CCFF] bg-white p-4 shadow-[0_3px_7px_rgba(31,52,80,0.08)]">
+          <div className="mb-3 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div>
-              <h2 className='text-[13px] font-bold text-[#172943]'>Daftar Operator Program MBKM</h2>
-              <p className='mt-1 text-[10px] text-[#8291A8]'>
-                Pengelolaan akun operator program Asistensi Mengajar, KKN, dan Magang.
+              <h2 className="text-[13px] font-bold text-[#172943]">
+                Daftar Operator Program MBKM
+              </h2>
+              <p className="mt-1 text-[10px] text-[#8291A8]">
+                Pengelolaan akun operator program Asistensi Mengajar, KKN, dan
+                Magang.
               </p>
             </div>
           </div>
 
-          <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
-            <div className='flex h-9 min-w-0 max-w-130 flex-1 items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3'>
-              <Search size={15} className='shrink-0 text-[#8EA3C0]' />
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex h-9 min-w-0 max-w-130 flex-1 items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3">
+              <Search size={15} className="shrink-0 text-[#8EA3C0]" />
               <input
-                type='text'
+                type="text"
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value);
                   setCurrentPage(1);
                 }}
-                placeholder='Cari berdasarkan nama, email, atau jenis program...'
-                className='w-full bg-transparent text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF]'
+                placeholder="Cari berdasarkan nama, email, atau jenis program..."
+                className="w-full bg-transparent text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF]"
               />
               {search && (
                 <button
-                  type='button'
+                  type="button"
                   onClick={() => setSearch('')}
-                  className='text-[#8EA3C0] hover:text-[#52627A]'
+                  className="text-[#8EA3C0] hover:text-[#52627A]"
                 >
                   <X size={13} />
                 </button>
               )}
             </div>
 
-            <div className='flex flex-wrap items-center gap-2'>
+            <div className="flex flex-wrap items-center gap-2">
               {/* Filter Jenis */}
-              <div className='flex items-center gap-1.5 text-[11px] text-[#52627A]'>
-                <span className='font-semibold'>Jenis:</span>
+              <div className="flex items-center gap-1.5 text-[11px] text-[#52627A]">
+                <span className="font-semibold">Jenis:</span>
                 <select
                   value={filterJenis}
                   onChange={(e) => {
                     setFilterJenis(e.target.value as 'Semua' | OperatorJenis);
                     setCurrentPage(1);
                   }}
-                  className='h-9 rounded-md border border-[#B8CCFF] bg-white px-2.5 py-1 text-[11px] text-[#273750] outline-none focus:border-[#3569F6]'
+                  className="h-9 rounded-md border border-[#B8CCFF] bg-white px-2.5 py-1 text-[11px] text-[#273750] outline-none focus:border-[#3569F6]"
                 >
-                  <option value='Semua'>Semua Jenis</option>
-                  <option value='AM'>AM</option>
-                  <option value='KKN'>KKN</option>
-                  <option value='Magang'>Magang</option>
+                  <option value="Semua">Semua Jenis</option>
+                  <option value="AM">AM</option>
+                  <option value="KKN">KKN</option>
+                  <option value="Magang">Magang</option>
                 </select>
               </div>
 
               {/* Filter Status */}
-              <div className='flex items-center gap-1.5 text-[11px] text-[#52627A]'>
-                <span className='font-semibold'>Status:</span>
+              <div className="flex items-center gap-1.5 text-[11px] text-[#52627A]">
+                <span className="font-semibold">Status:</span>
                 <select
                   value={filterStatus}
                   onChange={(e) => {
                     setFilterStatus(e.target.value as 'Semua' | OperatorStatus);
                     setCurrentPage(1);
                   }}
-                  className='h-9 rounded-md border border-[#B8CCFF] bg-white px-2.5 text-[11px] text-[#273750] outline-none focus:border-[#3569F6]'
+                  className="h-9 rounded-md border border-[#B8CCFF] bg-white px-2.5 text-[11px] text-[#273750] outline-none focus:border-[#3569F6]"
                 >
-                  <option value='Semua'>Semua Status</option>
-                  <option value='Aktif'>Aktif</option>
-                  <option value='Tidak Aktif'>Tidak Aktif</option>
+                  <option value="Semua">Semua Status</option>
+                  <option value="Aktif">Aktif</option>
+                  <option value="Tidak Aktif">Tidak Aktif</option>
                 </select>
               </div>
 
               <button
-                type='button'
+                type="button"
                 onClick={handleReset}
-                title='Refresh data'
-                aria-label='Refresh data'
-                className='flex h-9 w-9 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF]'
+                title="Refresh data"
+                aria-label="Refresh data"
+                className="flex h-9 w-9 items-center justify-center rounded-md border border-[#B8CCFF] bg-white text-[#3569F6] transition hover:bg-[#EEF4FF]"
               >
                 <RefreshCw size={14} />
               </button>
@@ -272,22 +318,26 @@ export default function DataOperator() {
         {/* NOTIFIKASI TOAST */}
         {notice && (
           <div
-            role='status'
-            aria-live='polite'
-            className='fixed right-5 top-5 z-70 flex w-81.5 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]'
+            role="status"
+            aria-live="polite"
+            className="fixed right-5 top-5 z-70 flex w-81.5 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]"
           >
-            <div className='mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600'>
+            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
               <Check size={19} strokeWidth={2} />
             </div>
-            <div className='min-w-0 flex-1 pr-1'>
-              <p className='text-[12px] font-semibold text-[#24334D]'>Berhasil</p>
-              <p className='mt-1 text-[11px] leading-4 text-[#71819B]'>{notice}</p>
+            <div className="min-w-0 flex-1 pr-1">
+              <p className="text-[12px] font-semibold text-[#24334D]">
+                Berhasil
+              </p>
+              <p className="mt-1 text-[11px] leading-4 text-[#71819B]">
+                {notice}
+              </p>
             </div>
             <button
-              type='button'
+              type="button"
               onClick={() => setNotice(null)}
-              aria-label='Tutup notifikasi'
-              className='shrink-0 rounded p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600'
+              aria-label="Tutup notifikasi"
+              className="shrink-0 rounded p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
             >
               <X size={16} />
             </button>
@@ -295,27 +345,27 @@ export default function DataOperator() {
         )}
 
         {/* TABEL DATA OPERATOR (KOLOM: NAMA, EMAIL, STATUS, JENIS, AKSI) */}
-        <section className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.04)]'>
-          <div className='overflow-x-auto'>
-            <table className='w-full border-collapse text-left'>
+        <section className="overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.04)]">
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left">
               <thead>
-                <tr className='border-b border-[#D9E5F7] bg-[#EEF4FF]'>
-                  <th className='px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
+                <tr className="border-b border-[#D9E5F7] bg-[#EEF4FF]">
+                  <th className="px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]">
                     NO.
                   </th>
-                  <th className='px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
+                  <th className="px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]">
                     NAMA
                   </th>
-                  <th className='px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
+                  <th className="px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]">
                     EMAIL
                   </th>
-                  <th className='px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
+                  <th className="px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]">
                     STATUS
                   </th>
-                  <th className='px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
+                  <th className="px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]">
                     JENIS
                   </th>
-                  <th className='w-20 px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
+                  <th className="w-20 px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]">
                     AKSI
                   </th>
                 </tr>
@@ -323,20 +373,30 @@ export default function DataOperator() {
               <tbody>
                 {isLoading ? (
                   <tr>
-                    <td colSpan={6} className='px-4 py-10 text-center text-[11px] text-[#8A99B0]'>
+                    <td
+                      colSpan={6}
+                      className="px-4 py-10 text-center text-[11px] text-[#8A99B0]"
+                    >
                       Memuat data operator...
                     </td>
                   </tr>
                 ) : error ? (
                   <tr>
-                    <td colSpan={6} className='px-4 py-10 text-center text-[11px] text-red-600'>
+                    <td
+                      colSpan={6}
+                      className="px-4 py-10 text-center text-[11px] text-red-600"
+                    >
                       {error}
                     </td>
                   </tr>
                 ) : paginatedData.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className='px-4 py-10 text-center text-[11px] text-[#8A99B0]'>
-                      Tidak ada data operator yang sesuai dengan pencarian atau filter.
+                    <td
+                      colSpan={6}
+                      className="px-4 py-10 text-center text-[11px] text-[#8A99B0]"
+                    >
+                      Tidak ada data operator yang sesuai dengan pencarian atau
+                      filter.
                     </td>
                   </tr>
                 ) : (
@@ -346,23 +406,29 @@ export default function DataOperator() {
                     return (
                       <tr
                         key={item.id}
-                        className='border-b border-[#EDF1F7] text-[10px] text-[#465670] last:border-b-0 hover:bg-[#FCFDFF]'
+                        className="border-b border-[#EDF1F7] text-[10px] text-[#465670] last:border-b-0 hover:bg-[#FCFDFF]"
                       >
-                        <td className='px-3 py-3'>{(safePage - 1) * itemsPerPage + index + 1}</td>
-                        <td className='px-3 py-3 font-semibold text-[#273750]'>{item.nama}</td>
-                        <td className='px-3 py-3 text-[#3569F6]'>{item.email}</td>
-                        <td className='px-3 py-3 text-center'>
+                        <td className="px-3 py-3">
+                          {(safePage - 1) * itemsPerPage + index + 1}
+                        </td>
+                        <td className="px-3 py-3 font-semibold text-[#273750]">
+                          {item.nama}
+                        </td>
+                        <td className="px-3 py-3 text-[#3569F6]">
+                          {item.email}
+                        </td>
+                        <td className="px-3 py-3 text-center">
                           {isAktif ? (
-                            <span className='inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[9px] font-semibold text-emerald-700'>
+                            <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[9px] font-semibold text-emerald-700">
                               Aktif
                             </span>
                           ) : (
-                            <span className='inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-[9px] font-semibold text-rose-600'>
+                            <span className="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-[9px] font-semibold text-rose-600">
                               Tidak Aktif
                             </span>
                           )}
                         </td>
-                        <td className='px-3 py-3 text-center'>
+                        <td className="px-3 py-3 text-center">
                           <span
                             className={`inline-block rounded px-2 py-0.5 text-[9px] font-semibold ${
                               item.jenis === 'AM'
@@ -375,14 +441,14 @@ export default function DataOperator() {
                             {item.jenis}
                           </span>
                         </td>
-                        <td className='px-3 py-3'>
-                          <div className='flex items-center justify-center'>
+                        <td className="px-3 py-3">
+                          <div className="flex items-center justify-center">
                             <button
-                              type='button'
+                              type="button"
                               onClick={() => handleEditClick(item)}
                               title={`Edit ${item.nama}`}
                               aria-label={`Edit ${item.nama}`}
-                              className='flex h-7 w-7 items-center justify-center rounded-md border border-blue-200 bg-white text-blue-500 transition hover:bg-blue-50'
+                              className="flex h-7 w-7 items-center justify-center rounded-md border border-blue-200 bg-white text-blue-500 transition hover:bg-blue-50"
                             >
                               <Pencil size={13} />
                             </button>
@@ -397,45 +463,49 @@ export default function DataOperator() {
           </div>
 
           {/* FOOTER PAGINATION */}
-          <div className='flex flex-col gap-3 border-t border-[#EDF1F7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between'>
-            <p className='text-[10px] text-[#71819B]'>
+          <div className="flex flex-col gap-3 border-t border-[#EDF1F7] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[10px] text-[#71819B]">
               {filteredData.length === 0
                 ? 'Menampilkan 0 data'
                 : `Menampilkan ${(safePage - 1) * itemsPerPage + 1}–${Math.min(safePage * itemsPerPage, filteredData.length)} dari ${filteredData.length} data`}
             </p>
 
-            <div className='flex items-center gap-1.5'>
+            <div className="flex items-center gap-1.5">
               <button
-                type='button'
+                type="button"
                 disabled={safePage <= 1}
                 onClick={() => setCurrentPage((c) => Math.max(1, c - 1))}
-                aria-label='Halaman sebelumnya'
-                className='flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#52627A] transition hover:bg-[#F4F7FC] disabled:opacity-40'
+                aria-label="Halaman sebelumnya"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#DCE5F1] text-[#52627A] transition hover:bg-[#F4F7FC] disabled:opacity-40"
               >
                 <ChevronLeft size={14} />
               </button>
 
-              {Array.from({ length: totalPages }, (_, index) => index + 1).map((pageNum) => (
-                <button
-                  key={pageNum}
-                  type='button'
-                  onClick={() => setCurrentPage(pageNum)}
-                  className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${
-                    pageNum === safePage
-                      ? 'bg-[#3569F6] text-white'
-                      : 'border border-[#DCE5F1] text-[#52627A] hover:bg-[#F4F7FC]'
-                  }`}
-                >
-                  {pageNum}
-                </button>
-              ))}
+              {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+                (pageNum) => (
+                  <button
+                    key={pageNum}
+                    type="button"
+                    onClick={() => setCurrentPage(pageNum)}
+                    className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${
+                      pageNum === safePage
+                        ? 'bg-[#3569F6] text-white'
+                        : 'border border-[#DCE5F1] text-[#52627A] hover:bg-[#F4F7FC]'
+                    }`}
+                  >
+                    {pageNum}
+                  </button>
+                ),
+              )}
 
               <button
-                type='button'
+                type="button"
                 disabled={safePage >= totalPages}
-                onClick={() => setCurrentPage((c) => Math.min(totalPages, c + 1))}
-                aria-label='Halaman selanjutnya'
-                className='flex h-7 w-7 items-center justify-center rounded-md border border-[#E1E8F2] text-[#8295B0] disabled:opacity-40 hover:bg-slate-50'
+                onClick={() =>
+                  setCurrentPage((c) => Math.min(totalPages, c + 1))
+                }
+                aria-label="Halaman selanjutnya"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E1E8F2] text-[#8295B0] disabled:opacity-40 hover:bg-slate-50"
               >
                 <ChevronRight size={14} />
               </button>
@@ -445,44 +515,48 @@ export default function DataOperator() {
 
         {/* MODAL EDIT DATA OPERATOR */}
         {isEditModalOpen && (
-          <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs'>
-            <div className='w-full max-w-lg rounded-xl border border-[#B8CCFF] bg-white p-6 shadow-2xl'>
-              <div className='mb-4 flex items-center justify-between border-b border-[#EDF1F7] pb-3'>
-                <div className='flex items-center gap-2.5'>
-                  <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]'>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
+            <div className="w-full max-w-lg rounded-xl border border-[#B8CCFF] bg-white p-6 shadow-2xl">
+              <div className="mb-4 flex items-center justify-between border-b border-[#EDF1F7] pb-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
                     <Pencil size={17} />
                   </div>
-                  <h3 className='text-[14px] font-bold text-[#172943]'>Edit Data Operator</h3>
+                  <h3 className="text-[14px] font-bold text-[#172943]">
+                    Edit Data Operator
+                  </h3>
                 </div>
                 <button
-                  type='button'
+                  type="button"
                   onClick={() => setIsEditModalOpen(false)}
-                  className='rounded-md p-1 text-[#8295B0] hover:bg-slate-100 hover:text-[#172943]'
+                  className="rounded-md p-1 text-[#8295B0] hover:bg-slate-100 hover:text-[#172943]"
                 >
                   <X size={18} />
                 </button>
               </div>
 
-              <form onSubmit={handleSaveEdit} className='space-y-4'>
+              <form onSubmit={handleSaveEdit} className="space-y-4">
                 <div>
-                  <label className='mb-1 block text-[11px] font-semibold text-[#354760]'>
-                    Nama Operator <span className='text-red-500'>*</span>
+                  <label className="mb-1 block text-[11px] font-semibold text-[#354760]">
+                    Nama Operator <span className="text-red-500">*</span>
                   </label>
                   <input
-                    type='text'
+                    type="text"
                     required
                     value={editForm.nama}
-                    onChange={(e) => setEditForm((prev) => ({ ...prev, nama: e.target.value }))}
-                    className='h-9 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]'
+                    onChange={(e) =>
+                      setEditForm((prev) => ({ ...prev, nama: e.target.value }))
+                    }
+                    className="h-9 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
                   />
                 </div>
 
                 <div>
-                  <label className='mb-1 block text-[11px] font-semibold text-[#40516A]'>
-                    Email Operator <span className='text-red-500'>*</span>
+                  <label className="mb-1 block text-[11px] font-semibold text-[#40516A]">
+                    Email Operator <span className="text-red-500">*</span>
                   </label>
                   <input
-                    type='email'
+                    type="email"
                     required
                     value={editForm.email}
                     onChange={(e) =>
@@ -491,13 +565,13 @@ export default function DataOperator() {
                         email: e.target.value,
                       }))
                     }
-                    className='h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[12px] text-[#34445E] outline-none focus:border-[#3569F6]'
+                    className="h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[12px] text-[#34445E] outline-none focus:border-[#3569F6]"
                   />
                 </div>
 
-                <div className='grid grid-cols-2 gap-3'>
+                <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className='mb-1 block text-[11px] font-semibold text-[#40516A]'>
+                    <label className="mb-1 block text-[11px] font-semibold text-[#40516A]">
                       Status
                     </label>
                     <select
@@ -508,15 +582,15 @@ export default function DataOperator() {
                           status: e.target.value as OperatorStatus,
                         }))
                       }
-                      className='h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[12px] text-[#34445E] outline-none focus:border-[#3569F6]'
+                      className="h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[12px] text-[#34445E] outline-none focus:border-[#3569F6]"
                     >
-                      <option value='Aktif'>Aktif</option>
-                      <option value='Tidak Aktif'>Tidak Aktif</option>
+                      <option value="Aktif">Aktif</option>
+                      <option value="Tidak Aktif">Tidak Aktif</option>
                     </select>
                   </div>
 
                   <div>
-                    <label className='mb-1 block text-[11px] font-semibold text-[#40516A]'>
+                    <label className="mb-1 block text-[11px] font-semibold text-[#40516A]">
                       Jenis Program
                     </label>
                     <select
@@ -527,26 +601,26 @@ export default function DataOperator() {
                           jenis: e.target.value as OperatorJenis,
                         }))
                       }
-                      className='h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[12px] text-[#34445E] outline-none focus:border-[#3569F6]'
+                      className="h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[12px] text-[#34445E] outline-none focus:border-[#3569F6]"
                     >
-                      <option value='AM'>AM</option>
-                      <option value='KKN'>KKN</option>
-                      <option value='Magang'>Magang</option>
+                      <option value="AM">AM</option>
+                      <option value="KKN">KKN</option>
+                      <option value="Magang">Magang</option>
                     </select>
                   </div>
                 </div>
 
-                <footer className='flex justify-end gap-2 border-t border-[#E8EEF7] pt-3'>
+                <footer className="flex justify-end gap-2 border-t border-[#E8EEF7] pt-3">
                   <button
-                    type='button'
+                    type="button"
                     onClick={() => setIsEditModalOpen(false)}
-                    className='h-9 rounded-md border border-[#DCE5F1] bg-white px-4 text-[11px] font-semibold text-[#52627A] hover:bg-slate-50'
+                    className="h-9 rounded-md border border-[#DCE5F1] bg-white px-4 text-[11px] font-semibold text-[#52627A] hover:bg-slate-50"
                   >
                     Batal
                   </button>
                   <button
-                    type='submit'
-                    className='inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4]'
+                    type="submit"
+                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4]"
                   >
                     <Check size={14} />
                     Simpan Perubahan
