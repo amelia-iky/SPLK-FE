@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Header from '../../../../components/layout/header';
 import DosenKKNSidebar from './DosenKKNSidebar';
+import { Footer } from '../../../../components/layout/footer';
 
 export default function DosenKKNLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -36,6 +37,8 @@ export default function DosenKKNLayout() {
             <Outlet />
           </div>
         </main>
+
+        <Footer />
       </div>
     </div>
   );

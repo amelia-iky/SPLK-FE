@@ -1,21 +1,21 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import { Footer } from '../layout/footer';
 import Header from '../layout/header';
 import PICMagangSidebar from './PICMagangSidebar';
+import { Footer } from '../layout/footer';
 
 export default function PICMagangLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   return (
-    <div className='flex h-screen w-full overflow-hidden bg-[#F8FAFC]'>
+    <div className="flex h-screen w-full overflow-hidden bg-[#F8FAFC]">
       {/* Backdrop untuk mobile saat sidebar dibuka */}
       {sidebarOpen && (
         <button
-          type='button'
-          aria-label='Tutup sidebar'
+          type="button"
+          aria-label="Tutup sidebar"
           onClick={() => setSidebarOpen(false)}
-          className='fixed inset-0 z-20 cursor-default bg-slate-900/50 lg:hidden'
+          className="fixed inset-0 z-20 cursor-default bg-slate-900/50 lg:hidden"
         />
       )}
 
@@ -29,15 +29,15 @@ export default function PICMagangLayout() {
       </div>
 
       {/* Main Content Area */}
-      <div className='flex min-w-0 flex-1 flex-col overflow-hidden'>
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Header onToggleSidebar={() => setSidebarOpen((prev) => !prev)} />
 
-        <main className='hide-scrollbar flex-1 overflow-y-auto'>
+        <main className="hide-scrollbar flex-1 overflow-y-auto">
           <Outlet />
         </main>
-      </div>
 
-      <Footer />
+        <Footer />
+      </div>
     </div>
   );
 }

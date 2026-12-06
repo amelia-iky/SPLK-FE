@@ -7,14 +7,14 @@ export default function DosenLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   return (
-    <div className='flex h-screen w-full overflow-hidden bg-[#F4F7FC]'>
+    <div className="flex h-screen w-full overflow-hidden bg-[#F4F7FC]">
       {/* Backdrop untuk mobile saat sidebar dibuka */}
       {sidebarOpen && (
         <button
-          type='button'
-          aria-label='Tutup sidebar'
+          type="button"
+          aria-label="Tutup sidebar"
           onClick={() => setSidebarOpen(false)}
-          className='fixed inset-0 z-20 cursor-default bg-slate-900/50 lg:hidden'
+          className="fixed inset-0 z-20 cursor-default bg-slate-900/50 lg:hidden"
         />
       )}
 
@@ -28,10 +28,10 @@ export default function DosenLayout() {
       </div>
 
       {/* Main Content Area */}
-      <div className='flex min-w-0 flex-1 flex-col overflow-hidden'>
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Header onToggleSidebar={() => setSidebarOpen((prev) => !prev)} />
 
-        <main className='hide-scrollbar flex-1 overflow-y-auto'>
+        <main className="hide-scrollbar flex-1 overflow-y-auto">
           <Outlet />
         </main>
       </div>
