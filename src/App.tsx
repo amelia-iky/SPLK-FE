@@ -410,6 +410,8 @@ function MahasiswaLayout({ children }: { children: React.ReactNode }) {
         <main className="hide-scrollbar flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8">
           <div className="w-full">{children}</div>
         </main>
+
+        <Footer />
       </div>
     </div>
   );
