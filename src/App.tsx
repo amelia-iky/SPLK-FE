@@ -247,6 +247,7 @@ import DetailPeriodeAM from './pages/AM/OperatorAM/Periode/DetailPeriodeAM.tsx';
 import PeriodeAM from './pages/AM/OperatorAM/Periode/PeriodeAM';
 import PrasyaratAM from './pages/AM/OperatorAM/PrasyaratAM/PrasyaratAM';
 import SuratPerjalanan from './pages/AM/OperatorAM/SuratPerjalanan/SuratPerjalanan';
+import { Footer } from './components/layout/footer.tsx';
 
 // ======================================================
 // ROUTE PENDUKUNG HALAMAN DESA KKN
@@ -362,6 +363,8 @@ function AdminLayout({ program }: AdminLayoutProps) {
             <Outlet />
           </div>
         </main>
+
+        <Footer />
       </div>
     </div>
   );
