@@ -4,16 +4,25 @@ import {
   ChevronRight,
   ClipboardCheck,
   ClipboardList,
+  FileCheck,
   MessageCircle,
   Minus,
   Plus,
   Receipt,
   Search,
   UserCheck,
+  X,
 } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { jurnalService, pendaftaranService, penilaianService } from '../../../../services';
-import { INITIAL_STUDENTS_GURU_AM, type MahasiswaGuruAM } from '../components/guruAMData';
+import {
+  jurnalService,
+  pendaftaranService,
+  penilaianService,
+} from '../../../../services';
+import {
+  INITIAL_STUDENTS_GURU_AM,
+  type MahasiswaGuruAM,
+} from '../components/guruAMData';
 import ModalDiskusiGuru from '../components/ModalDiskusiGuru';
 import ModalJurnalGuru from '../components/ModalJurnalGuru';
 import ModalKonfirmasiTagihanGuru from '../components/ModalKonfirmasiTagihanGuru';
@@ -22,7 +31,9 @@ import ModalProkerGuru from '../components/ModalProkerGuru';
 
 export default function AktivitasOrientasiObservasi() {
   const [students, setStudents] = useState<MahasiswaGuruAM[]>([]);
-  const [pendaftaranIdByNim, setPendaftaranIdByNim] = useState<Record<string, number>>({});
+  const [pendaftaranIdByNim, setPendaftaranIdByNim] = useState<
+    Record<string, number>
+  >({});
   const [searchTerm, setSearchTerm] = useState('');
 
   const loadStudents = useCallback(async () => {
@@ -34,7 +45,7 @@ export default function AktivitasOrientasiObservasi() {
       const idMap: Record<string, number> = {};
       const rows = await Promise.all(
         res.data.map(async (item) => {
-          const [detail, jurnals, nilai] = await Promise.all([
+          const [detail, , nilai] = await Promise.all([
             pendaftaranService.getById(item.id).catch(() => null),
             jurnalService.list(item.id, { limit: 50 }).catch(() => null),
             penilaianService.getNilai(item.id).catch(() => null),
@@ -42,18 +53,28 @@ export default function AktivitasOrientasiObservasi() {
           const nim = detail?.mahasiswa.nim || item.nim_mahasiswa;
           idMap[nim] = item.id;
           const nilaiItems = Array.isArray(nilai?.items) ? nilai.items : [];
-          const dosenScores = nilaiItems.filter((n) => n.role_penilai === 'dosen_pembimbing');
-          const pamongScores = nilaiItems.filter((n) => n.role_penilai === 'pembimbing_lapangan');
+          const dosenScores = nilaiItems.filter(
+            (n) => n.role_penilai === 'dosen_pembimbing',
+          );
+          const pamongScores = nilaiItems.filter(
+            (n) => n.role_penilai === 'pembimbing_lapangan',
+          );
           const avgDosen =
             dosenScores.length > 0
               ? Number(
-                  (dosenScores.reduce((a, b) => a + b.nilai, 0) / dosenScores.length).toFixed(1)
+                  (
+                    dosenScores.reduce((a, b) => a + b.nilai, 0) /
+                    dosenScores.length
+                  ).toFixed(1),
                 )
               : undefined;
           const avgPamong =
             pamongScores.length > 0
               ? Number(
-                  (pamongScores.reduce((a, b) => a + b.nilai, 0) / pamongScores.length).toFixed(1)
+                  (
+                    pamongScores.reduce((a, b) => a + b.nilai, 0) /
+                    pamongScores.length
+                  ).toFixed(1),
                 )
               : undefined;
           return {
@@ -63,38 +84,57 @@ export default function AktivitasOrientasiObservasi() {
             sekolah: detail?.tempat_program?.nama || '-',
             kelompok: 'Kelompok 34',
             pembimbing: detail?.dosen_pembimbing?.nama || '-',
-            guruPamong: detail?.pembimbing_lapangan?.nama || 'Dra. Ni Ketut Sekarini, M.Pd.',
+            guruPamong:
+              detail?.pembimbing_lapangan?.nama ||
+              'Dra. Ni Ketut Sekarini, M.Pd.',
             kontak: '-',
             statusTagihan: 'Belum Lengkap',
-            statusPenilaian: avgPamong != null ? 'Sudah Dinilai' : 'Belum Dinilai',
+            statusPenilaian:
+              avgPamong != null ? 'Sudah Dinilai' : 'Belum Dinilai',
             nilaiDosen: avgDosen,
             nilaiPamong: avgPamong,
             nilaiAkhir: nilai?.nilai_akhir ?? undefined,
           } as MahasiswaGuruAM;
-        })
+        }),
       );
       setPendaftaranIdByNim(idMap);
       const existingNims = new Set(rows.map((r) => r.nim));
-      setStudents([...rows, ...INITIAL_STUDENTS_GURU_AM.filter((s) => !existingNims.has(s.nim))]);
+      setStudents([
+        ...rows,
+        ...INITIAL_STUDENTS_GURU_AM.filter((s) => !existingNims.has(s.nim)),
+      ]);
     } catch {
       setStudents(INITIAL_STUDENTS_GURU_AM);
     }
   }, []);
 
   useEffect(() => {
-    void loadStudents();
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) {
+        return loadStudents();
+      }
+      return undefined;
+    });
+    return () => {
+      active = false;
+    };
   }, [loadStudents]);
+
   const [limit, setLimit] = useState<number | 'all'>(10);
   const [currentPage, setCurrentPage] = useState(1);
   const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({});
 
   // Modal states
-  const [activeStudent, setActiveStudent] = useState<MahasiswaGuruAM | null>(null);
+  const [activeStudent, setActiveStudent] = useState<MahasiswaGuruAM | null>(
+    null,
+  );
   const [isPenilaianOpen, setIsPenilaianOpen] = useState(false);
   const [isJurnalOpen, setIsJurnalOpen] = useState(false);
   const [isProkerOpen, setIsProkerOpen] = useState(false);
   const [isDiskusiOpen, setIsDiskusiOpen] = useState(false);
   const [isTagihanOpen, setIsTagihanOpen] = useState(false);
+  const [isPrasyaratOpen, setIsPrasyaratOpen] = useState(false);
 
   const toggleRow = (nim: string) => {
     setExpandedRows((prev) => ({
@@ -109,12 +149,14 @@ export default function AktivitasOrientasiObservasi() {
         s.nama.toLowerCase().includes(searchTerm.toLowerCase()) ||
         s.nim.includes(searchTerm) ||
         s.prodi.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        s.sekolah.toLowerCase().includes(searchTerm.toLowerCase())
+        s.sekolah.toLowerCase().includes(searchTerm.toLowerCase()),
     );
   }, [students, searchTerm]);
 
   const totalPages =
-    limit === 'all' ? 1 : Math.max(1, Math.ceil(filteredStudents.length / (limit as number)));
+    limit === 'all'
+      ? 1
+      : Math.max(1, Math.ceil(filteredStudents.length / (limit as number)));
 
   const paginatedStudents = useMemo(() => {
     if (limit === 'all') return filteredStudents;
@@ -147,74 +189,84 @@ export default function AktivitasOrientasiObservasi() {
           ? {
               ...s,
               nilaiPamong: nilaiPamong,
-              nilaiAkhir: Number((nilaiPamong * 0.5 + (s.nilaiDosen || 0) * 0.5).toFixed(1)),
+              nilaiAkhir: Number(
+                (nilaiPamong * 0.5 + (s.nilaiDosen || 0) * 0.5).toFixed(1),
+              ),
               statusPenilaian: 'Sudah Dinilai',
             }
-          : s
-      )
+          : s,
+      ),
     );
   };
 
-  const handleUpdateTagihan = (nim: string, status: 'Lengkap' | 'Belum Lengkap') => {
-    setStudents((prev) => prev.map((s) => (s.nim === nim ? { ...s, statusTagihan: status } : s)));
+  const handleUpdateTagihan = (
+    nim: string,
+    status: 'Lengkap' | 'Belum Lengkap',
+  ) => {
+    setStudents((prev) =>
+      prev.map((s) => (s.nim === nim ? { ...s, statusTagihan: status } : s)),
+    );
   };
 
   return (
-    <div className='min-h-screen bg-[#F4F7FC] p-4 sm:p-6 lg:p-7'>
-      <div className='w-full'>
+    <div className="min-h-screen bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
+      <div className="w-full">
         {/* JUDUL HALAMAN (Di Luar Card) */}
-        <div className='mb-5'>
-          <div className='flex items-center gap-2'>
-            <h1 className='text-[22px] font-bold tracking-[-0.4px] text-[#172943]'>
+        <div className="mb-5">
+          <div className="flex items-center gap-2">
+            <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
               Aktivitas Orientasi dan Observasi
             </h1>
           </div>
-          <p className='mt-2 text-[12px] leading-5 text-[#71819B]'>
-            Pengelolaan aktivitas pembimbingan orientasi dan observasi mahasiswa Asistensi Mengajar
-            oleh Guru Pamong di sekolah sasaran.
+          <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
+            Pengelolaan aktivitas pembimbingan orientasi dan observasi mahasiswa
+            Asistensi Mengajar oleh Guru Pamong di sekolah sasaran.
           </p>
         </div>
 
         {/* CARD PENCARIAN DAN SUBJUDUL */}
-        <div className='mb-5 rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>
-          {/* HEADER CARD */}
-          <div className='px-4 pb-3 pt-4 sm:px-5'>
-            <h2 className='text-[13px] font-bold text-[#172943]'>Pencarian Mahasiswa Bimbingan</h2>
-            <p className='mt-1 text-[11px] text-[#71819B]'>
-              Cari dan filter data mahasiswa orientasi berdasarkan NIM, nama, atau program studi.
+        <div className="mb-5 rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
+          <div className="px-4 pb-3 pt-4 sm:px-5">
+            <h2 className="text-[13px] font-bold text-[#172943]">
+              Pencarian Mahasiswa Bimbingan
+            </h2>
+            <p className="mt-1 text-[11px] text-[#71819B]">
+              Cari dan filter data mahasiswa orientasi berdasarkan NIM, nama,
+              atau program studi.
             </p>
           </div>
 
-          {/* SEARCH DAN KONTROL */}
-          <div className='flex flex-col gap-3 px-4 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-5'>
-            <div className='flex h-9 w-full max-w-130 min-w-0 items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3'>
-              <Search size={15} className='shrink-0 text-[#8EA3C0]' />
+          <div className="flex flex-col gap-3 px-4 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <div className="flex h-9 w-full max-w-130 min-w-0 items-center gap-2 rounded-md border border-[#B8CCFF] bg-[#E7F0FC] px-3">
+              <Search size={15} className="shrink-0 text-[#8EA3C0]" />
               <input
-                type='text'
+                type="text"
                 value={searchTerm}
                 onChange={(e) => {
                   setSearchTerm(e.target.value);
                   setCurrentPage(1);
                 }}
-                placeholder='Cari NIM, nama mahasiswa, atau prodi...'
-                className='w-full bg-transparent text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF]'
+                placeholder="Cari NIM, nama mahasiswa, atau prodi..."
+                className="w-full bg-transparent text-[11px] text-[#34445E] outline-none placeholder:text-[#91A4BF]"
               />
             </div>
 
-            <div className='flex items-center gap-2 text-[11px] text-[#71819B] sm:ml-auto'>
+            <div className="flex items-center gap-2 text-[11px] text-[#71819B] sm:ml-auto">
               <span>Tampilkan:</span>
               <select
                 value={limit}
                 onChange={(e) => {
-                  setLimit(e.target.value === 'all' ? 'all' : Number(e.target.value));
+                  setLimit(
+                    e.target.value === 'all' ? 'all' : Number(e.target.value),
+                  );
                   setCurrentPage(1);
                 }}
-                className='h-8 rounded-md border border-[#B8CCFF] bg-white px-2.5 text-[11px] font-medium text-[#34445E] outline-none'
+                className="h-8 rounded-md border border-[#B8CCFF] bg-white px-2.5 text-[11px] font-medium text-[#34445E] outline-none"
               >
                 <option value={10}>10</option>
                 <option value={25}>25</option>
                 <option value={50}>50</option>
-                <option value='all'>Semua</option>
+                <option value="all">Semua</option>
               </select>
               <span>data</span>
             </div>
@@ -222,18 +274,18 @@ export default function AktivitasOrientasiObservasi() {
         </div>
 
         {/* CARD TABEL */}
-        <div className='overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>
-          <div className='overflow-x-auto'>
-            <table className='w-full min-w-237.5 border-collapse text-left'>
+        <div className="overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-237.5 border-collapse text-left">
               <thead>
-                <tr className='border-b border-[#DCE7F8] bg-[#EEF4FF] text-[9px] font-bold uppercase tracking-wide text-[#52627A]'>
-                  <th className='w-12 px-3 py-3 text-center'>Detail</th>
-                  <th className='w-12 px-3 py-3 text-center'>No</th>
-                  <th className='w-28 px-4 py-3'>NIM</th>
-                  <th className='w-48 px-4 py-3'>Nama Mahasiswa</th>
-                  <th className='px-4 py-3'>Program Studi</th>
-                  <th className='px-4 py-3'>Sekolah Mitra</th>
-                  <th className='w-44 px-4 py-3 text-center'>Aksi Pamong</th>
+                <tr className="border-b border-[#DCE7F8] bg-[#EEF4FF] text-[9px] font-bold uppercase tracking-wide text-[#52627A]">
+                  <th className="w-12 px-3 py-3 text-center">Detail</th>
+                  <th className="w-12 px-3 py-3 text-center">No</th>
+                  <th className="w-28 px-4 py-3">NIM</th>
+                  <th className="w-48 px-4 py-3">Nama Mahasiswa</th>
+                  <th className="px-4 py-3">Program Studi</th>
+                  <th className="px-4 py-3">Sekolah Mitra</th>
+                  <th className="w-48 px-4 py-3 text-center">Aksi Pamong</th>
                 </tr>
               </thead>
               <tbody>
@@ -241,97 +293,124 @@ export default function AktivitasOrientasiObservasi() {
                   paginatedStudents.map((student, idx) => {
                     const isExpanded = !!expandedRows[student.nim];
                     const rowNumber =
-                      limit === 'all' ? idx + 1 : (currentPage - 1) * (limit as number) + idx + 1;
+                      limit === 'all'
+                        ? idx + 1
+                        : (currentPage - 1) * (limit as number) + idx + 1;
 
                     return (
                       <React.Fragment key={student.nim}>
-                        <tr className='border-t border-[#DCE7F8] text-[10px] text-[#465670] transition hover:bg-[#FAFBFF]'>
-                          <td className='px-3 py-3 text-center'>
+                        <tr className="border-t border-[#DCE7F8] text-[10px] text-[#465670] transition hover:bg-[#FAFBFF]">
+                          <td className="px-3 py-3 text-center">
                             <button
-                              type='button'
+                              type="button"
                               onClick={() => toggleRow(student.nim)}
                               className={`inline-flex h-6 w-6 items-center justify-center rounded-md border text-[11px] font-bold transition ${
                                 isExpanded
                                   ? 'border-rose-200 bg-rose-50 text-rose-600'
                                   : 'border-[#B8CCFF] bg-[#E7F0FC] text-[#3569F6] hover:bg-blue-100'
                               }`}
-                              title={isExpanded ? 'Tutup rincian' : 'Buka rincian'}
+                              title={
+                                isExpanded ? 'Tutup rincian' : 'Buka rincian'
+                              }
                             >
-                              {isExpanded ? <Minus size={13} /> : <Plus size={13} />}
+                              {isExpanded ? (
+                                <Minus size={13} />
+                              ) : (
+                                <Plus size={13} />
+                              )}
                             </button>
                           </td>
-                          <td className='px-3 py-3 text-center font-medium text-[#71819B]'>
+                          <td className="px-3 py-3 text-center font-medium text-[#71819B]">
                             {rowNumber}
                           </td>
-                          <td className='px-4 py-3 font-semibold text-[#3569F6] whitespace-nowrap'>
+                          <td className="px-4 py-3 font-semibold text-[#3569F6] whitespace-nowrap">
                             {student.nim}
                           </td>
-                          <td className='px-4 py-3 font-semibold text-[#172943]'>{student.nama}</td>
-                          <td className='px-4 py-3 text-[#71819B]'>{student.prodi}</td>
-                          <td className='px-4 py-3 text-[#172943]'>{student.sekolah}</td>
-                          <td className='px-4 py-3 text-center'>
-                            <div className='flex items-center justify-center gap-1.5'>
+                          <td className="px-4 py-3 font-semibold text-[#172943]">
+                            {student.nama}
+                          </td>
+                          <td className="px-4 py-3 text-[#71819B]">
+                            {student.prodi}
+                          </td>
+                          <td className="px-4 py-3 text-[#172943]">
+                            {student.sekolah}
+                          </td>
+                          <td className="px-4 py-3 text-center">
+                            <div className="flex items-center justify-center gap-1.5">
                               {/* 1. Jurnal */}
                               <button
-                                type='button'
+                                type="button"
                                 onClick={() => {
                                   setActiveStudent(student);
                                   setIsJurnalOpen(true);
                                 }}
-                                className='flex h-7 w-7 items-center justify-center rounded-md border border-[#B8CCFF] bg-[#E7F0FC] text-[#3569F6] transition hover:bg-blue-100'
-                                title='Lihat Jurnal Harian'
+                                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#B8CCFF] bg-[#E7F0FC] text-[#3569F6] transition hover:bg-blue-100"
+                                title="Lihat Jurnal Harian"
                               >
                                 <BookOpen size={14} />
                               </button>
 
                               {/* 2. Proker */}
                               <button
-                                type='button'
+                                type="button"
                                 onClick={() => {
                                   setActiveStudent(student);
                                   setIsProkerOpen(true);
                                 }}
-                                className='flex h-7 w-7 items-center justify-center rounded-md border border-[#B8CCFF] bg-[#E7F0FC] text-indigo-600 transition hover:bg-indigo-100'
-                                title='Program Kerja'
+                                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#B8CCFF] bg-[#E7F0FC] text-indigo-600 transition hover:bg-indigo-100"
+                                title="Program Kerja"
                               >
                                 <ClipboardList size={14} />
                               </button>
 
                               {/* 3. Diskusi Daring */}
                               <button
-                                type='button'
+                                type="button"
                                 onClick={() => {
                                   setActiveStudent(student);
                                   setIsDiskusiOpen(true);
                                 }}
-                                className='flex h-7 w-7 items-center justify-center rounded-md border border-[#B8CCFF] bg-[#E7F0FC] text-emerald-600 transition hover:bg-emerald-100'
-                                title='Diskusi Daring'
+                                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#B8CCFF] bg-[#E7F0FC] text-emerald-600 transition hover:bg-emerald-100"
+                                title="Diskusi Daring"
                               >
                                 <MessageCircle size={14} />
                               </button>
 
                               {/* 4. Konfirmasi Tagihan */}
                               <button
-                                type='button'
+                                type="button"
                                 onClick={() => {
                                   setActiveStudent(student);
                                   setIsTagihanOpen(true);
                                 }}
-                                className='flex h-7 w-7 items-center justify-center rounded-md border border-[#B8CCFF] bg-[#E7F0FC] text-amber-600 transition hover:bg-amber-100'
-                                title='Konfirmasi Tagihan Luaran'
+                                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#B8CCFF] bg-[#E7F0FC] text-amber-600 transition hover:bg-amber-100"
+                                title="Konfirmasi Tagihan Luaran"
                               >
                                 <Receipt size={14} />
                               </button>
 
-                              {/* 5. Penilaian */}
+                              {/* 5. Berkas / Prasyarat */}
                               <button
-                                type='button'
+                                type="button"
+                                onClick={() => {
+                                  setActiveStudent(student);
+                                  setIsPrasyaratOpen(true);
+                                }}
+                                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#B8CCFF] bg-[#E7F0FC] text-sky-600 transition hover:bg-sky-100"
+                                title="Berkas & Prasyarat"
+                              >
+                                <FileCheck size={14} />
+                              </button>
+
+                              {/* 6. Penilaian */}
+                              <button
+                                type="button"
                                 onClick={() => {
                                   setActiveStudent(student);
                                   setIsPenilaianOpen(true);
                                 }}
-                                className='flex h-7 w-7 items-center justify-center rounded-md bg-[#3569F6] text-white transition hover:bg-[#2857E4] shadow-sm'
-                                title='Input atau Ubah Nilai Guru Pamong'
+                                className="flex h-7 w-7 items-center justify-center rounded-md bg-[#3569F6] text-white transition hover:bg-[#2857E4] shadow-sm"
+                                title="Input atau Ubah Nilai Guru Pamong"
                               >
                                 <ClipboardCheck size={14} />
                               </button>
@@ -341,64 +420,77 @@ export default function AktivitasOrientasiObservasi() {
 
                         {/* Expandable Detail Sub-Row */}
                         {isExpanded && (
-                          <tr className='border-t border-[#DCE7F8] bg-[#F8FAFD]'>
-                            <td colSpan={7} className='px-5 py-4'>
-                              <div className='rounded-md border border-[#B8CCFF] bg-white p-4 shadow-sm'>
-                                <div className='mb-2.5 flex items-center justify-between border-b border-[#DCE7F8] pb-2'>
-                                  <span className='flex items-center gap-1.5 text-[11px] font-bold text-[#172943]'>
-                                    <UserCheck size={14} className='text-[#3569F6]' />
+                          <tr className="border-t border-[#DCE7F8] bg-[#F8FAFD]">
+                            <td colSpan={7} className="px-5 py-4">
+                              <div className="rounded-md border border-[#B8CCFF] bg-white p-4 shadow-sm">
+                                <div className="mb-2.5 flex items-center justify-between border-b border-[#DCE7F8] pb-2">
+                                  <span className="flex items-center gap-1.5 text-[11px] font-bold text-[#172943]">
+                                    <UserCheck
+                                      size={14}
+                                      className="text-[#3569F6]"
+                                    />
                                     Rincian Mahasiswa & Penugasan
                                   </span>
-                                  <span className='text-[10px] text-[#71819B]'>
+                                  <span className="text-[10px] text-[#71819B]">
                                     Kelompok Bimbingan AM
                                   </span>
                                 </div>
-                                <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 text-[11px]'>
+                                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 text-[11px]">
                                   <div>
-                                    <span className='block text-[10px] text-[#71819B]'>NIM:</span>
-                                    <span className='font-semibold text-[#172943]'>
+                                    <span className="block text-[10px] text-[#71819B]">
+                                      NIM:
+                                    </span>
+                                    <span className="font-semibold text-[#172943]">
                                       {student.nim}
                                     </span>
                                   </div>
                                   <div>
-                                    <span className='block text-[10px] text-[#71819B]'>
+                                    <span className="block text-[10px] text-[#71819B]">
                                       Nama Mahasiswa:
                                     </span>
-                                    <span className='font-semibold text-[#172943]'>
+                                    <span className="font-semibold text-[#172943]">
                                       {student.nama}
                                     </span>
                                   </div>
                                   <div>
-                                    <span className='block text-[10px] text-[#71819B]'>
+                                    <span className="block text-[10px] text-[#71819B]">
                                       Program Studi:
                                     </span>
-                                    <span className='text-[#465670]'>{student.prodi}</span>
+                                    <span className="text-[#465670]">
+                                      {student.prodi}
+                                    </span>
                                   </div>
                                   <div>
-                                    <span className='block text-[10px] text-[#71819B]'>
+                                    <span className="block text-[10px] text-[#71819B]">
                                       Sekolah Mitra:
                                     </span>
-                                    <span className='text-[#465670]'>{student.sekolah}</span>
+                                    <span className="text-[#465670]">
+                                      {student.sekolah}
+                                    </span>
                                   </div>
                                   <div>
-                                    <span className='block text-[10px] text-[#71819B]'>
+                                    <span className="block text-[10px] text-[#71819B]">
                                       Kelompok:
                                     </span>
-                                    <span className='font-semibold text-[#3569F6]'>
+                                    <span className="font-semibold text-[#3569F6]">
                                       {student.kelompok}
                                     </span>
                                   </div>
                                   <div>
-                                    <span className='block text-[10px] text-[#71819B]'>
+                                    <span className="block text-[10px] text-[#71819B]">
                                       Dosen Pembimbing AM:
                                     </span>
-                                    <span className='text-[#465670]'>{student.pembimbing}</span>
+                                    <span className="text-[#465670]">
+                                      {student.pembimbing}
+                                    </span>
                                   </div>
                                   <div>
-                                    <span className='block text-[10px] text-[#71819B]'>
+                                    <span className="block text-[10px] text-[#71819B]">
                                       Guru Pamong Sekolah:
                                     </span>
-                                    <span className='text-[#465670]'>{student.guruPamong}</span>
+                                    <span className="text-[#465670]">
+                                      {student.guruPamong}
+                                    </span>
                                   </div>
                                 </div>
                               </div>
@@ -410,7 +502,10 @@ export default function AktivitasOrientasiObservasi() {
                   })
                 ) : (
                   <tr>
-                    <td colSpan={7} className='px-4 py-12 text-center text-[11px] text-[#71819B]'>
+                    <td
+                      colSpan={7}
+                      className="px-4 py-12 text-center text-[11px] text-[#71819B]"
+                    >
                       Tidak ada data mahasiswa ditemukan.
                     </td>
                   </tr>
@@ -420,37 +515,45 @@ export default function AktivitasOrientasiObservasi() {
           </div>
 
           {/* Pagination Bar */}
-          <div className='flex flex-col items-center justify-between gap-3 border-t border-[#DCE7F8] px-4 py-3 sm:flex-row text-[11px] text-[#71819B]'>
+          <div className="flex flex-col items-center justify-between gap-3 border-t border-[#DCE7F8] px-4 py-3 sm:flex-row text-[11px] text-[#71819B]">
             <div>
               Menampilkan{' '}
-              <span className='font-semibold text-[#172943]'>
+              <span className="font-semibold text-[#172943]">
                 {filteredStudents.length === 0
                   ? 0
-                  : (currentPage - 1) * (limit === 'all' ? filteredStudents.length : limit) + 1}
+                  : (currentPage - 1) *
+                      (limit === 'all' ? filteredStudents.length : limit) +
+                    1}
               </span>{' '}
               sampai{' '}
-              <span className='font-semibold text-[#172943]'>
+              <span className="font-semibold text-[#172943]">
                 {limit === 'all'
                   ? filteredStudents.length
-                  : Math.min(currentPage * (limit as number), filteredStudents.length)}
+                  : Math.min(
+                      currentPage * (limit as number),
+                      filteredStudents.length,
+                    )}
               </span>{' '}
-              dari <span className='font-semibold text-[#172943]'>{filteredStudents.length}</span>{' '}
+              dari{' '}
+              <span className="font-semibold text-[#172943]">
+                {filteredStudents.length}
+              </span>{' '}
               data
             </div>
 
-            <div className='flex items-center gap-1'>
+            <div className="flex items-center gap-1">
               <button
-                type='button'
+                type="button"
                 disabled={currentPage <= 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className='flex h-7 w-7 items-center justify-center rounded-md border border-[#B8CCFF] text-[#52627A] disabled:opacity-40 hover:bg-[#EEF4FF] transition'
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#B8CCFF] text-[#52627A] disabled:opacity-40 hover:bg-[#EEF4FF] transition"
               >
                 <ChevronLeft size={13} />
               </button>
               {Array.from({ length: totalPages }).map((_, i) => (
                 <button
                   key={i}
-                  type='button'
+                  type="button"
                   onClick={() => setCurrentPage(i + 1)}
                   className={`flex h-7 w-7 items-center justify-center rounded-md text-[11px] font-semibold transition ${
                     currentPage === i + 1
@@ -462,10 +565,12 @@ export default function AktivitasOrientasiObservasi() {
                 </button>
               ))}
               <button
-                type='button'
+                type="button"
                 disabled={currentPage >= totalPages}
-                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                className='flex h-7 w-7 items-center justify-center rounded-md border border-[#B8CCFF] text-[#52627A] disabled:opacity-40 hover:bg-[#EEF4FF] transition'
+                onClick={() =>
+                  setCurrentPage((p) => Math.min(totalPages, p + 1))
+                }
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#B8CCFF] text-[#52627A] disabled:opacity-40 hover:bg-[#EEF4FF] transition"
               >
                 <ChevronRight size={13} />
               </button>
@@ -492,7 +597,7 @@ export default function AktivitasOrientasiObservasi() {
           setActiveStudent(null);
         }}
         student={activeStudent}
-        activityTitle='Aktivitas Orientasi dan Observasi'
+        activityTitle="Aktivitas Orientasi dan Observasi"
       />
 
       <ModalProkerGuru
@@ -502,7 +607,7 @@ export default function AktivitasOrientasiObservasi() {
           setActiveStudent(null);
         }}
         student={activeStudent}
-        activityTitle='Aktivitas Orientasi dan Observasi'
+        activityTitle="Aktivitas Orientasi dan Observasi"
       />
 
       <ModalDiskusiGuru
@@ -512,7 +617,7 @@ export default function AktivitasOrientasiObservasi() {
           setActiveStudent(null);
         }}
         student={activeStudent}
-        activityTitle='Aktivitas Orientasi dan Observasi'
+        activityTitle="Aktivitas Orientasi dan Observasi"
       />
 
       <ModalKonfirmasiTagihanGuru
@@ -522,9 +627,76 @@ export default function AktivitasOrientasiObservasi() {
           setActiveStudent(null);
         }}
         student={activeStudent}
-        activityTitle='Aktivitas Orientasi dan Observasi'
+        activityTitle="Aktivitas Orientasi dan Observasi"
         onUpdateStatus={handleUpdateTagihan}
       />
+
+      {isPrasyaratOpen && activeStudent && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div className="w-full max-w-lg overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-[#DCE7F8] bg-[#EEF4FF] px-5 py-3.5">
+              <div>
+                <h3 className="text-[13px] font-bold text-[#172943]">
+                  Berkas & Prasyarat Mahasiswa
+                </h3>
+                <p className="text-[11px] text-[#71819B]">
+                  {activeStudent.nama} ({activeStudent.nim})
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsPrasyaratOpen(false);
+                  setActiveStudent(null);
+                }}
+                className="rounded-md p-1 text-[#52627A] hover:bg-white/70"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="space-y-3 p-5 text-[11px] text-[#465670]">
+              <div className="rounded-md border border-[#DCE7F8] bg-[#F8FAFD] p-3">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-[#172943]">
+                    Surat Pengantar & Prasyarat Orientasi Sekolah
+                  </span>
+                  <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700">
+                    Terverifikasi
+                  </span>
+                </div>
+                <p className="mt-1 text-[10px] text-[#71819B]">
+                  Sekolah Mitra: {activeStudent.sekolah}
+                </p>
+              </div>
+              <div className="rounded-md border border-[#DCE7F8] bg-[#F8FAFD] p-3">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-[#172943]">
+                    Lembar Observasi Lingkungan & Pembelajaran
+                  </span>
+                  <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-semibold text-[#3569F6]">
+                    {activeStudent.statusTagihan}
+                  </span>
+                </div>
+                <p className="mt-1 text-[10px] text-[#71819B]">
+                  Guru Pamong: {activeStudent.guruPamong}
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end border-t border-[#DCE7F8] px-5 py-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsPrasyaratOpen(false);
+                  setActiveStudent(null);
+                }}
+                className="rounded-md bg-[#3569F6] px-4 py-1.5 text-[11px] font-semibold text-white hover:bg-[#2857E4]"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

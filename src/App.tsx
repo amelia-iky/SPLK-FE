@@ -124,6 +124,7 @@ import DashboardGuruAM from './pages/AM/GuruAM/Dashboard/DashboardGuruAM';
 import LinkVicongur from './pages/AM/GuruAM/LinkVicong/LinkVicong.tsx';
 import RiwayatBimbinganGuruAM from './pages/AM/GuruAM/RiwayatBimbingan/RiwayatBimbingan';
 import Profilgur from './pages/AM/GuruAM/Profilgur/Profilgur';
+import UnduhPiagam from './pages/AM/GuruAM/UnduhPiagam/UnduhPiagam';
 
 // ======================================================
 // MAHASISWA - KKN
@@ -1021,6 +1022,7 @@ function AppContent() {
             element={<RiwayatBimbinganGuruAM />}
           />
           <Route path="link-vicon" element={<LinkVicongur />} />
+          <Route path="Unduh-Piagam" element={<UnduhPiagam />} />
           <Route
             path="*"
             element={<Navigate to="/am/guru/dashboard" replace />}

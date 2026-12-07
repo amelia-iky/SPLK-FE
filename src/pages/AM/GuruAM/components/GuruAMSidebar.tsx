@@ -1,4 +1,5 @@
 import {
+  Award,
   Briefcase,
   ChevronDown,
   ChevronRight,
@@ -50,6 +51,11 @@ export default function GuruAMSidebar({ isOpen = true }: GuruAMSidebarProps) {
   // 4. LINK VICON
   const isLinkViconActive = isCurrentActive('/am/guru/link-vicon');
 
+  // 5. UNDUH PIAGAM
+  const isUnduhPiagamActive =
+    isCurrentActive('/am/guru/unduh-piagam') ||
+    isCurrentActive('/am/guru/Unduh-Piagam');
+
   // EXPAND / COLLAPSE STATE UNTUK AKTIVITAS BIMBINGAN
   const [isAktivitasExpanded, setIsAktivitasExpanded] = useState<boolean>(true);
 
@@ -64,6 +70,7 @@ export default function GuruAMSidebar({ isOpen = true }: GuruAMSidebarProps) {
       active = false;
     };
   }, [isAnyAktivitasActive]);
+
   const guruName =
     sessionStorage.getItem('user-name') || 'Dra. Ni Ketut Sekarini, M.Pd.';
 
@@ -274,6 +281,27 @@ export default function GuruAMSidebar({ isOpen = true }: GuruAMSidebarProps) {
             {isOpen && (
               <span className="min-w-0 flex-1 py-2 leading-normal">
                 Link Vicon
+              </span>
+            )}
+          </button>
+
+          {/* 5. UNDUH PIAGAM */}
+          <button
+            type="button"
+            title={!isOpen ? 'Unduh Piagam' : undefined}
+            onClick={() => navigate('/am/guru/unduh-piagam')}
+            className={`group flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-xs transition-colors ${
+              !isOpen ? 'justify-center' : ''
+            } ${
+              isUnduhPiagamActive
+                ? 'bg-[#7297C6] font-medium text-white shadow-sm'
+                : 'font-normal text-white hover:bg-white/10'
+            }`}
+          >
+            <Award className="h-4 w-4 shrink-0 text-white" />
+            {isOpen && (
+              <span className="min-w-0 flex-1 py-2 leading-normal">
+                Unduh Piagam
               </span>
             )}
           </button>
