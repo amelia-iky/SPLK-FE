@@ -820,7 +820,7 @@ function AppContent() {
           <Route path="penilaian" element={<PenilaianMagangPIC />} />
           <Route path="dokumen" element={<DokumenPIC />} />
           <Route path="jurnal" element={<JurnalHarianPIC />} />
-          <Route path="jurnal/:nim" element={<DetailJurnalPIC />} />
+          <Route path="jurnal-harian/:nim" element={<DetailJurnalPIC />} />
           <Route path="logbook" element={<LogbookBimbinganPIC />} />
           <Route path="logbook/:nim" element={<DetailLogbookBimbinganPIC />} />
           <Route path="logbook-bimbingan" element={<LogbookBimbinganPIC />} />

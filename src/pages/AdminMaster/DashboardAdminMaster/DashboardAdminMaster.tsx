@@ -3,6 +3,8 @@ import {
   BookOpen,
   BriefcaseBusiness,
   Building2,
+  ChevronLeft,
+  ChevronRight,
   Clock3,
   GraduationCap,
   History,
@@ -13,7 +15,7 @@ import {
   UserRoundCheck,
   Users,
 } from 'lucide-react';
-import type { ElementType } from 'react';
+import { useMemo, useState, type ElementType } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 type StatCardProps = {
@@ -75,45 +77,76 @@ function StatCard({
   );
 }
 
+const RECENT_ACTIVITIES = [
+  {
+    id: 1,
+    judul: 'Memperbarui Data Operator Program',
+    deskripsi:
+      'Mengaktifkan akun Operator KKN dan menyesuaikan penugasan program.',
+    pengguna: 'Administrator Master Data',
+    waktu: '06 Des 2026, 18:40',
+    to: '/admin/master-data/operator',
+  },
+  {
+    id: 2,
+    judul: 'Sinkronisasi Data Mahasiswa Baru',
+    deskripsi:
+      'Menambahkan data mahasiswa peserta Asistensi Mengajar, KKN, dan Magang semester ganjil.',
+    pengguna: 'Administrator Master Data',
+    waktu: '05 Des 2026, 14:20',
+    to: '/admin/master-data/mahasiswa',
+  },
+  {
+    id: 3,
+    judul: 'Pembaruan Data Fakultas & Prodi',
+    deskripsi:
+      'Memperbarui daftar program studi aktif pada Fakultas Teknik dan Kejuruan.',
+    pengguna: 'Administrator Master Data',
+    waktu: '04 Des 2026, 09:15',
+    to: '/admin/master-data/prodi',
+  },
+  {
+    id: 4,
+    judul: 'Verifikasi Data Dosen Pembimbing',
+    deskripsi:
+      'Memeriksa kelengkapan NIP dan penugasan pembimbingan akademik mahasiswa.',
+    pengguna: 'Administrator Master Data',
+    waktu: '03 Des 2026, 16:05',
+    to: '/admin/master-data/dosen',
+  },
+  {
+    id: 5,
+    judul: 'Penambahan Lokasi Mitra Sekolah & Desa',
+    deskripsi:
+      'Menambahkan sekolah sasaran Asistensi Mengajar dan lokasi KKN baru.',
+    pengguna: 'Administrator Master Data',
+    waktu: '02 Des 2026, 11:30',
+    to: '/admin/master-data/pendamping/guru',
+  },
+];
+
 export default function DashboardAdminMaster() {
   const navigate = useNavigate();
+  const [limit, setLimit] = useState<number | 'all'>(3);
+  const [currentPage, setCurrentPage] = useState(1);
 
-  const recentActivities = [
-    {
-      id: 1,
-      judul: 'Memperbarui Data Operator Program',
-      deskripsi:
-        'Mengaktifkan akun Operator KKN dan menyesuaikan penugasan program.',
-      pengguna: 'Administrator Master Data',
-      waktu: '06 Des 2026, 18:40',
-      to: '/admin/master-data/operator',
-    },
-    {
-      id: 2,
-      judul: 'Sinkronisasi Data Mahasiswa Baru',
-      deskripsi:
-        'Menambahkan data mahasiswa peserta Asistensi Mengajar, KKN, dan Magang semester ganjil.',
-      pengguna: 'Administrator Master Data',
-      waktu: '05 Des 2026, 14:20',
-      to: '/admin/master-data/mahasiswa',
-    },
-    {
-      id: 3,
-      judul: 'Pembaruan Data Fakultas & Prodi',
-      deskripsi:
-        'Memperbarui daftar program studi aktif pada Fakultas Teknik dan Kejuruan.',
-      pengguna: 'Administrator Master Data',
-      waktu: '04 Des 2026, 09:15',
-      to: '/admin/master-data/prodi',
-    },
-  ];
+  const totalPages =
+    limit === 'all'
+      ? 1
+      : Math.max(1, Math.ceil(RECENT_ACTIVITIES.length / (limit as number)));
+
+  const paginatedActivities = useMemo(() => {
+    if (limit === 'all') return RECENT_ACTIVITIES;
+    const start = (currentPage - 1) * (limit as number);
+    return RECENT_ACTIVITIES.slice(start, start + (limit as number));
+  }, [currentPage, limit]);
 
   const progressCardClass =
     'flex cursor-pointer items-center gap-3 rounded-[10px] border border-[#B8CCFF] bg-white p-4 text-left shadow-[0_2px_5px_rgba(31,52,80,0.06)] transition hover:border-[#3569F6] hover:shadow-md';
 
   return (
-    <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] px-6 py-6 sm:px-10 lg:px-12 lg:py-8">
-      <div className="w-full space-y-5">
+    <div className="min-h-screen bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
+      <div className="w-full space-y-5 p-7">
         {/* Header */}
         <header>
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
@@ -252,7 +285,7 @@ export default function DashboardAdminMaster() {
 
         {/* Aktivitas Terbaru */}
         <section className="overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
-          <div className="flex items-center justify-between gap-3 border-b border-[#E8EEF7] px-5 py-4">
+          <div className="flex flex-col gap-3 border-b border-[#DCE7F8] bg-[#EEF4FF]/50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-[13px] font-bold text-[#172943]">
                 Aktivitas Terbaru
@@ -262,29 +295,51 @@ export default function DashboardAdminMaster() {
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => navigate('/admin/master-data/operator')}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-[11px] font-semibold text-[#3569F6] transition hover:bg-[#EEF4FF]"
-            >
-              Lihat semua
-              <ArrowRight size={14} />
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-2 text-[11px] text-[#71819B]">
+                <span>Tampilkan:</span>
+                <select
+                  value={limit}
+                  onChange={(e) => {
+                    setLimit(
+                      e.target.value === 'all' ? 'all' : Number(e.target.value),
+                    );
+                    setCurrentPage(1);
+                  }}
+                  className="h-8 rounded-md border border-[#B8CCFF] bg-white px-2.5 text-[11px] font-medium text-[#34445E] outline-none"
+                >
+                  <option value={3}>3</option>
+                  <option value={5}>5</option>
+                  <option value={10}>10</option>
+                  <option value="all">Semua</option>
+                </select>
+                <span>data</span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => navigate('/admin/master-data/operator')}
+                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#B8CCFF] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#3569F6] transition hover:bg-[#EEF4FF]"
+              >
+                Lihat semua
+                <ArrowRight size={13} />
+              </button>
+            </div>
           </div>
 
-          <div className="divide-y divide-[#EDF1F7]">
-            {recentActivities.map((item) => (
+          <div className="divide-y divide-[#DCE7F8]">
+            {paginatedActivities.map((item) => (
               <div
                 key={item.id}
                 onClick={() => navigate(item.to)}
-                className="flex cursor-pointer items-start gap-3 px-5 py-4 transition hover:bg-[#FAFBFE]"
+                className="flex cursor-pointer items-start gap-3 px-5 py-4 transition hover:bg-[#FAFBFF]"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF4FF] text-[#3569F6]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E7F0FC] text-[#3569F6]">
                   <History size={18} />
                 </span>
 
                 <div className="min-w-0 flex-1">
-                  <p className="wrap-break-word text-xs font-semibold text-[#273750]">
+                  <p className="wrap-break-word text-xs font-semibold text-[#172943]">
                     {item.judul}
                   </p>
 
@@ -306,6 +361,69 @@ export default function DashboardAdminMaster() {
                 </div>
               </div>
             ))}
+          </div>
+
+          {/* Pagination Bar */}
+          <div className="flex flex-col items-center justify-between gap-3 border-t border-[#DCE7F8] px-4 py-3 text-[11px] text-[#71819B] sm:flex-row">
+            <div>
+              Menampilkan{' '}
+              <span className="font-semibold text-[#172943]">
+                {RECENT_ACTIVITIES.length === 0
+                  ? 0
+                  : (currentPage - 1) *
+                      (limit === 'all' ? RECENT_ACTIVITIES.length : limit) +
+                    1}
+              </span>{' '}
+              sampai{' '}
+              <span className="font-semibold text-[#172943]">
+                {limit === 'all'
+                  ? RECENT_ACTIVITIES.length
+                  : Math.min(
+                      currentPage * (limit as number),
+                      RECENT_ACTIVITIES.length,
+                    )}
+              </span>{' '}
+              dari{' '}
+              <span className="font-semibold text-[#172943]">
+                {RECENT_ACTIVITIES.length}
+              </span>{' '}
+              data
+            </div>
+
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                disabled={currentPage <= 1}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#B8CCFF] text-[#52627A] transition hover:bg-[#EEF4FF] disabled:opacity-40"
+              >
+                <ChevronLeft size={13} />
+              </button>
+              {Array.from({ length: totalPages }).map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setCurrentPage(i + 1)}
+                  className={`flex h-7 w-7 items-center justify-center rounded-md text-[11px] font-semibold transition ${
+                    currentPage === i + 1
+                      ? 'bg-[#3569F6] text-white'
+                      : 'border border-[#B8CCFF] text-[#52627A] hover:bg-[#EEF4FF]'
+                  }`}
+                >
+                  {i + 1}
+                </button>
+              ))}
+              <button
+                type="button"
+                disabled={currentPage >= totalPages}
+                onClick={() =>
+                  setCurrentPage((p) => Math.min(totalPages, p + 1))
+                }
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#B8CCFF] text-[#52627A] transition hover:bg-[#EEF4FF] disabled:opacity-40"
+              >
+                <ChevronRight size={13} />
+              </button>
+            </div>
           </div>
         </section>
       </div>
