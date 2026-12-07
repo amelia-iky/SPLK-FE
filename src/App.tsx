@@ -34,6 +34,7 @@ import GuruMaster from './pages/AdminMaster/Pendamping/Guru';
 import KepalaDesaMaster from './pages/AdminMaster/Pendamping/KepalaDesa';
 import MentorMaster from './pages/AdminMaster/Pendamping/Mentor';
 import DashboardAdminMaster from './pages/AdminMaster/DashboardAdminMaster/DashboardAdminMaster.tsx';
+import ProfileAdmin from './pages/ProfilAdmin/ProfilAdmin';
 
 // ======================================================
 // MAHASISWA - MAGANG
@@ -575,6 +576,7 @@ function AppContent() {
           <Route path="prodi" element={<ProdiMaster />} />
           <Route path="akademik/prodi" element={<ProdiMaster />} />
           <Route path="dashboard" element={<DashboardAdminMaster />} />
+          <Route path="profil" element={<ProfileAdmin />} />
           <Route
             path="*"
             element={<Navigate to="/admin/master-data/mahasiswa" replace />}

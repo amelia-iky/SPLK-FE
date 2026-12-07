@@ -1,6 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
-import { UserRound, Mail, ShieldCheck, Pencil, Check, X, Upload, CheckCircle2, RefreshCw, Phone, GraduationCap, Building2, AlertCircle, Hash } from 'lucide-react';
+import {
+  UserRound,
+  Mail,
+  ShieldCheck,
+  Pencil,
+  Check,
+  X,
+  Upload,
+  CheckCircle2,
+  RefreshCw,
+  Phone,
+  GraduationCap,
+  Building2,
+  AlertCircle,
+  Hash,
+} from 'lucide-react';
 import {
   DEFAULT_DOSEN_KKN_PROFILE,
   type DosenKKNProfile,
@@ -34,7 +49,8 @@ const getInitialData = (): DosenKKNProfile => {
 
 export default function ProfileDosenKKN() {
   const [dosenInfo, setDosenInfo] = useState<DosenKKNProfile>(getInitialData);
-  const [savedProfile, setSavedProfile] = useState<DosenKKNProfile>(getInitialData);
+  const [savedProfile, setSavedProfile] =
+    useState<DosenKKNProfile>(getInitialData);
   const [isEditing, setIsEditing] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const [message, setMessage] = useState('');
@@ -126,7 +142,10 @@ export default function ProfileDosenKKN() {
 
       // Simpan ke localStorage dan sessionStorage agar konsisten di seluruh role
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(updatedProfile));
-      sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(updatedProfile));
+      sessionStorage.setItem(
+        SESSION_STORAGE_KEY,
+        JSON.stringify(updatedProfile),
+      );
       sessionStorage.setItem('user-name', updatedProfile.fullName);
       sessionStorage.setItem('user-email', updatedProfile.email);
 
@@ -175,7 +194,32 @@ export default function ProfileDosenKKN() {
   };
 
   useEffect(() => {
-    void syncFromApi(false);
+    let active = true;
+
+    const loadInitialProfile = async () => {
+      try {
+        const me = await authService.getMe();
+        if (!active) return;
+
+        setDosenInfo((prev) => {
+          const next: DosenKKNProfile = {
+            ...prev,
+            fullName: prev.fullName || me.username,
+            email: me.email || prev.email,
+          };
+          setSavedProfile(next);
+          return next;
+        });
+      } catch {
+        // Abaikan jika gagal saat mount awal
+      }
+    };
+
+    void loadInitialProfile();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSync = () => {
@@ -191,7 +235,8 @@ export default function ProfileDosenKKN() {
             Profil Saya
           </h1>
           <p className="mt-1 text-sm text-[#71819B]">
-            Lihat dan kelola informasi profil Dosen Pembimbing Kuliah Kerja Nyata (KKN).
+            Lihat dan kelola informasi profil Dosen Pembimbing Kuliah Kerja
+            Nyata (KKN).
           </p>
         </header>
 
@@ -247,7 +292,8 @@ export default function ProfileDosenKKN() {
                   Informasi Profil Dosen KKN
                 </h2>
                 <p className="mt-1 text-xs text-[#71819B]">
-                  Data diri, identitas akademik, dan kontak Dosen Pembimbing KKN.
+                  Data diri, identitas akademik, dan kontak Dosen Pembimbing
+                  KKN.
                 </p>
               </div>
 
@@ -440,7 +486,9 @@ export default function ProfileDosenKKN() {
                       id="dosen-studyProgram"
                       type="text"
                       value={dosenInfo.studyProgram}
-                      onChange={(e) => handleChange('studyProgram', e.target.value)}
+                      onChange={(e) =>
+                        handleChange('studyProgram', e.target.value)
+                      }
                       placeholder="Contoh: S1 Sistem Informasi"
                       className="w-full rounded-lg border border-blue-200 px-3.5 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                     />
@@ -532,9 +580,7 @@ export default function ProfileDosenKKN() {
 
                 {/* Peran Sistem (Read-Only) */}
                 <div>
-                  <label
-                    className="mb-2 flex items-center gap-2 text-xs font-semibold text-slate-600"
-                  >
+                  <label className="mb-2 flex items-center gap-2 text-xs font-semibold text-slate-600">
                     <ShieldCheck size={15} className="text-blue-500" />
                     Peran Penugasan
                   </label>

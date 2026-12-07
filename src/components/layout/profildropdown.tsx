@@ -61,6 +61,9 @@ export default function ProfileDropdown({
 
     const currentRole =
       localStorage.getItem('user-role') || sessionStorage.getItem('user-role');
+    const activeProgram =
+      sessionStorage.getItem('operator-program') ||
+      sessionStorage.getItem('admin-program');
     const isMasterAdmin =
       currentRole === 'admin' ||
       location.pathname.startsWith('/admin/master-data');
@@ -85,6 +88,7 @@ export default function ProfileDropdown({
       navigate('/am/dosen/profile');
       return;
     }
+
     const isOperator =
       currentRole === 'operator' ||
       location.pathname.startsWith('/operator') ||
@@ -94,17 +98,17 @@ export default function ProfileDropdown({
           location.pathname.startsWith('/admin/magang')));
 
     if (isMasterAdmin) {
-      navigate('/admin/master-data/mahasiswa');
+      navigate('/admin/master-data/profil');
       return;
     }
 
     if (isOperator) {
-      if (location.pathname.includes('/am')) {
+      if (location.pathname.includes('/am') || activeProgram === 'am') {
         navigate('/operator/am/profil');
         return;
       }
 
-      if (location.pathname.includes('/kkn')) {
+      if (location.pathname.includes('/kkn') || activeProgram === 'kkn') {
         navigate('/operator/kkn/profil');
         return;
       }
