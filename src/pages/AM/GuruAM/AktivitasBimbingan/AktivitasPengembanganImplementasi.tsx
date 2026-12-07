@@ -1,6 +1,5 @@
 import {
   BookOpen,
-  Check,
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
@@ -14,8 +13,12 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
-import React, { useEffect, useMemo, useState } from 'react';
-import { jurnalService, pendaftaranService } from '../../../../services';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  jurnalService,
+  pendaftaranService,
+  penilaianService,
+} from '../../../../services';
 import {
   INITIAL_STUDENTS_GURU_AM,
   type MahasiswaGuruAM,
@@ -23,57 +26,100 @@ import {
 import ModalDiskusiGuru from '../components/ModalDiskusiGuru';
 import ModalJurnalGuru from '../components/ModalJurnalGuru';
 import ModalKonfirmasiTagihanGuru from '../components/ModalKonfirmasiTagihanGuru';
+import ModalPenilaianGuru from '../components/ModalPenilaianGuru';
 import ModalProkerGuru from '../components/ModalProkerGuru';
 
 export default function AktivitasPengembanganImplementasi() {
   const [students, setStudents] = useState<MahasiswaGuruAM[]>([]);
+  const [pendaftaranIdByNim, setPendaftaranIdByNim] = useState<
+    Record<string, number>
+  >({});
   const [searchTerm, setSearchTerm] = useState('');
+
+  const loadStudents = useCallback(async () => {
+    try {
+      const res = await pendaftaranService.list({
+        jenis_program: 'asistensi_mengajar',
+        limit: 100,
+      });
+      const idMap: Record<string, number> = {};
+      const rows = await Promise.all(
+        res.data.map(async (item) => {
+          const [detail, , nilai] = await Promise.all([
+            pendaftaranService.getById(item.id).catch(() => null),
+            jurnalService.list(item.id, { limit: 50 }).catch(() => null),
+            penilaianService.getNilai(item.id).catch(() => null),
+          ]);
+          const nim = detail?.mahasiswa.nim || item.nim_mahasiswa;
+          idMap[nim] = item.id;
+          const nilaiItems = Array.isArray(nilai?.items) ? nilai.items : [];
+          const dosenScores = nilaiItems.filter(
+            (n) => n.role_penilai === 'dosen_pembimbing',
+          );
+          const pamongScores = nilaiItems.filter(
+            (n) => n.role_penilai === 'pembimbing_lapangan',
+          );
+          const avgDosen =
+            dosenScores.length > 0
+              ? Number(
+                  (
+                    dosenScores.reduce((a, b) => a + b.nilai, 0) /
+                    dosenScores.length
+                  ).toFixed(1),
+                )
+              : undefined;
+          const avgPamong =
+            pamongScores.length > 0
+              ? Number(
+                  (
+                    pamongScores.reduce((a, b) => a + b.nilai, 0) /
+                    pamongScores.length
+                  ).toFixed(1),
+                )
+              : undefined;
+          return {
+            nim,
+            nama: detail?.mahasiswa.nama || item.nama_mahasiswa,
+            prodi: detail?.mahasiswa.prodi || '-',
+            sekolah: detail?.tempat_program?.nama || '-',
+            kelompok: 'Kelompok 34',
+            pembimbing: detail?.dosen_pembimbing?.nama || '-',
+            guruPamong:
+              detail?.pembimbing_lapangan?.nama ||
+              'Dra. Ni Ketut Sekarini, M.Pd.',
+            kontak: '-',
+            statusTagihan: 'Belum Lengkap',
+            statusPenilaian:
+              avgPamong != null ? 'Sudah Dinilai' : 'Belum Dinilai',
+            nilaiDosen: avgDosen,
+            nilaiPamong: avgPamong,
+            nilaiAkhir: nilai?.nilai_akhir ?? undefined,
+          } as MahasiswaGuruAM;
+        }),
+      );
+      setPendaftaranIdByNim(idMap);
+      const existingNims = new Set(rows.map((r) => r.nim));
+      setStudents([
+        ...rows,
+        ...INITIAL_STUDENTS_GURU_AM.filter((s) => !existingNims.has(s.nim)),
+      ]);
+    } catch {
+      setStudents(INITIAL_STUDENTS_GURU_AM);
+    }
+  }, []);
 
   useEffect(() => {
     let active = true;
-    void (async () => {
-      try {
-        const res = await pendaftaranService.list({
-          jenis_program: 'asistensi_mengajar',
-          limit: 100,
-        });
-        const rows = await Promise.all(
-          res.data.map(async (item) => {
-            const [detail] = await Promise.all([
-              pendaftaranService.getById(item.id).catch(() => null),
-              jurnalService.list(item.id, { limit: 50 }).catch(() => null),
-            ]);
-            return {
-              nim: detail?.mahasiswa.nim || item.nim_mahasiswa,
-              nama: detail?.mahasiswa.nama || item.nama_mahasiswa,
-              prodi: detail?.mahasiswa.prodi || '-',
-              sekolah: detail?.tempat_program?.nama || '-',
-              kelompok: 'Kelompok 34',
-              pembimbing: detail?.dosen_pembimbing?.nama || '-',
-              guruPamong:
-                detail?.pembimbing_lapangan?.nama ||
-                'Dra. Ni Ketut Sekarini, M.Pd.',
-              kontak: '-',
-              statusTagihan: 'Belum Lengkap',
-              statusPenilaian: 'Belum Dinilai',
-            } as MahasiswaGuruAM;
-          }),
-        );
-        if (!active) return;
-        const existingNims = new Set(rows.map((r) => r.nim));
-        setStudents([
-          ...rows,
-          ...INITIAL_STUDENTS_GURU_AM.filter((s) => !existingNims.has(s.nim)),
-        ]);
-      } catch {
-        if (!active) return;
-        setStudents(INITIAL_STUDENTS_GURU_AM);
+    void Promise.resolve().then(() => {
+      if (active) {
+        return loadStudents();
       }
-    })();
+      return undefined;
+    });
     return () => {
       active = false;
     };
-  }, []);
+  }, [loadStudents]);
 
   const [limit, setLimit] = useState<number | 'all'>(10);
   const [currentPage, setCurrentPage] = useState(1);
@@ -83,13 +129,12 @@ export default function AktivitasPengembanganImplementasi() {
   const [activeStudent, setActiveStudent] = useState<MahasiswaGuruAM | null>(
     null,
   );
+  const [isPenilaianOpen, setIsPenilaianOpen] = useState(false);
   const [isJurnalOpen, setIsJurnalOpen] = useState(false);
   const [isProkerOpen, setIsProkerOpen] = useState(false);
   const [isDiskusiOpen, setIsDiskusiOpen] = useState(false);
   const [isTagihanOpen, setIsTagihanOpen] = useState(false);
   const [isPrasyaratOpen, setIsPrasyaratOpen] = useState(false);
-  const [isPenilaianOpen, setIsPenilaianOpen] = useState(false);
-  const [nilaiInput, setNilaiInput] = useState('0');
 
   const toggleRow = (nim: string) => {
     setExpandedRows((prev) => ({
@@ -119,6 +164,41 @@ export default function AktivitasPengembanganImplementasi() {
     return filteredStudents.slice(start, start + (limit as number));
   }, [filteredStudents, currentPage, limit]);
 
+  const handleSaveNilai = async (nim: string, nilaiPamong: number) => {
+    const pId = pendaftaranIdByNim[nim];
+    if (pId) {
+      try {
+        const formRes = await penilaianService.getFormPenilaian(pId);
+        if (formRes.items.length > 0) {
+          await penilaianService.submitPenilaian(pId, {
+            items: formRes.items.map((inst) => ({
+              id_instrumen: inst.id_instrumen,
+              nilai: nilaiPamong,
+            })),
+          });
+          await loadStudents();
+          return;
+        }
+      } catch {
+        // fallback ke update state lokal jika instrumen belum ada
+      }
+    }
+    setStudents((prev) =>
+      prev.map((s) =>
+        s.nim === nim
+          ? {
+              ...s,
+              nilaiPamong: nilaiPamong,
+              nilaiAkhir: Number(
+                (nilaiPamong * 0.5 + (s.nilaiDosen || 0) * 0.5).toFixed(1),
+              ),
+              statusPenilaian: 'Sudah Dinilai',
+            }
+          : s,
+      ),
+    );
+  };
+
   const handleUpdateTagihan = (
     nim: string,
     status: 'Lengkap' | 'Belum Lengkap',
@@ -126,34 +206,6 @@ export default function AktivitasPengembanganImplementasi() {
     setStudents((prev) =>
       prev.map((s) => (s.nim === nim ? { ...s, statusTagihan: status } : s)),
     );
-  };
-
-  const handleSimpanPenilaian = () => {
-    if (!activeStudent) return;
-    const parsedNilai = Number(nilaiInput);
-    const validNilai = Number.isNaN(parsedNilai)
-      ? activeStudent.nilaiPamong
-      : Math.max(0, Math.min(100, parsedNilai));
-
-    setStudents((prev) =>
-      prev.map((s) =>
-        s.nim === activeStudent.nim
-          ? {
-              ...s,
-              nilaiPamong: validNilai,
-              nilaiAkhir:
-                validNilai != null
-                  ? Number(
-                      (validNilai * 0.5 + (s.nilaiDosen || 0) * 0.5).toFixed(1),
-                    )
-                  : s.nilaiAkhir,
-              statusPenilaian: 'Sudah Dinilai',
-            }
-          : s,
-      ),
-    );
-    setIsPenilaianOpen(false);
-    setActiveStudent(null);
   };
 
   return (
@@ -355,9 +407,6 @@ export default function AktivitasPengembanganImplementasi() {
                                 type="button"
                                 onClick={() => {
                                   setActiveStudent(student);
-                                  setNilaiInput(
-                                    String(student.nilaiPamong ?? 0),
-                                  );
                                   setIsPenilaianOpen(true);
                                 }}
                                 className="flex h-7 w-7 items-center justify-center rounded-md bg-[#3569F6] text-white transition hover:bg-[#2857E4] shadow-sm"
@@ -531,6 +580,16 @@ export default function AktivitasPengembanganImplementasi() {
       </div>
 
       {/* Modals */}
+      <ModalPenilaianGuru
+        isOpen={isPenilaianOpen}
+        onClose={() => {
+          setIsPenilaianOpen(false);
+          setActiveStudent(null);
+        }}
+        student={activeStudent}
+        onSaveNilai={handleSaveNilai}
+      />
+
       <ModalJurnalGuru
         isOpen={isJurnalOpen}
         onClose={() => {
@@ -633,74 +692,6 @@ export default function AktivitasPengembanganImplementasi() {
                 className="rounded-md bg-[#3569F6] px-4 py-1.5 text-[11px] font-semibold text-white hover:bg-[#2857E4]"
               >
                 Tutup
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {isPenilaianOpen && activeStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-md overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#DCE7F8] bg-[#EEF4FF] px-5 py-3.5">
-              <div>
-                <h3 className="text-[13px] font-bold text-[#172943]">
-                  Penilaian Guru Pamong
-                </h3>
-                <p className="text-[11px] text-[#71819B]">
-                  {activeStudent.nama} ({activeStudent.nim})
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsPenilaianOpen(false);
-                  setActiveStudent(null);
-                }}
-                className="rounded-md p-1 text-[#52627A] hover:bg-white/70"
-              >
-                <X size={16} />
-              </button>
-            </div>
-            <div className="space-y-3 p-5 text-[11px]">
-              <div>
-                <label className="mb-1.5 block font-semibold text-[#172943]">
-                  Nilai Implementasi (0 - 100)
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={nilaiInput}
-                  onChange={(e) => setNilaiInput(e.target.value)}
-                  className="h-9 w-full rounded-md border border-[#B8CCFF] px-3 text-[12px] text-[#172943] outline-none focus:border-[#3569F6]"
-                />
-              </div>
-              <p className="text-[10px] text-[#71819B]">
-                Status saat ini:{' '}
-                <span className="font-semibold text-[#172943]">
-                  {activeStudent.statusPenilaian}
-                </span>
-              </p>
-            </div>
-            <div className="flex justify-end gap-2 border-t border-[#DCE7F8] px-5 py-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsPenilaianOpen(false);
-                  setActiveStudent(null);
-                }}
-                className="rounded-md border border-[#B8CCFF] px-3.5 py-1.5 text-[11px] font-semibold text-[#52627A] hover:bg-[#F8FAFD]"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                onClick={handleSimpanPenilaian}
-                className="inline-flex items-center gap-1 rounded-md bg-[#3569F6] px-4 py-1.5 text-[11px] font-semibold text-white hover:bg-[#2857E4]"
-              >
-                <Check size={13} />
-                Simpan Nilai
               </button>
             </div>
           </div>
