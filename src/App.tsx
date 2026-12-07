@@ -122,6 +122,7 @@ import GuruAMLayout from './pages/AM/GuruAM/components/GuruAMLayout';
 import DashboardGuruAM from './pages/AM/GuruAM/Dashboard/DashboardGuruAM';
 import LinkVicongur from './pages/AM/GuruAM/LinkVicong/LinkVicong.tsx';
 import RiwayatBimbinganGuruAM from './pages/AM/GuruAM/RiwayatBimbingan/RiwayatBimbingan';
+import Profilgur from './pages/AM/GuruAM/Profilgur/Profilgur';
 
 // ======================================================
 // MAHASISWA - KKN
@@ -1022,6 +1023,7 @@ function AppContent() {
             path="*"
             element={<Navigate to="/am/guru/dashboard" replace />}
           />
+          <Route path="profile" element={<Profilgur />} />
         </Route>
         <Route
           path="*"

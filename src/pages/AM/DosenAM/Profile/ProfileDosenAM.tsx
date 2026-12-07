@@ -1,6 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
-import { UserRound, Mail, ShieldCheck, Pencil, Check, X, Upload, CheckCircle2, RefreshCw, Phone, GraduationCap, Building2, AlertCircle, Hash } from 'lucide-react';
+import {
+  UserRound,
+  Mail,
+  ShieldCheck,
+  Pencil,
+  Check,
+  X,
+  Upload,
+  CheckCircle2,
+  RefreshCw,
+  Phone,
+  GraduationCap,
+  Building2,
+  AlertCircle,
+  Hash,
+} from 'lucide-react';
 import type { DosenAMProfileData } from '../Dashboard/DashboardDosenAM';
 import { ApiError, authService } from '../../../../services';
 
@@ -41,8 +56,10 @@ const getInitialData = (): DosenAMProfileData => {
 };
 
 export default function ProfileDosenAM() {
-  const [dosenInfo, setDosenInfo] = useState<DosenAMProfileData>(getInitialData);
-  const [savedProfile, setSavedProfile] = useState<DosenAMProfileData>(getInitialData);
+  const [dosenInfo, setDosenInfo] =
+    useState<DosenAMProfileData>(getInitialData);
+  const [savedProfile, setSavedProfile] =
+    useState<DosenAMProfileData>(getInitialData);
   const [isEditing, setIsEditing] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const [message, setMessage] = useState('');
@@ -134,7 +151,10 @@ export default function ProfileDosenAM() {
 
       // Simpan ke localStorage dan sessionStorage agar tersinkronisasi
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(updatedProfile));
-      sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(updatedProfile));
+      sessionStorage.setItem(
+        SESSION_STORAGE_KEY,
+        JSON.stringify(updatedProfile),
+      );
       sessionStorage.setItem('user-name', updatedProfile.fullName);
       sessionStorage.setItem('user-email', updatedProfile.email);
 
@@ -142,14 +162,16 @@ export default function ProfileDosenAM() {
       setSavedProfile({ ...updatedProfile });
       setIsEditing(false);
       setError('');
-      setMessage('Profil Dosen Pembimbing Asistensi Mengajar berhasil diperbarui.');
+      setMessage(
+        'Profil Dosen Pembimbing Asistensi Mengajar berhasil diperbarui.',
+      );
     } catch (err) {
       console.error('Gagal menyimpan profil dosen AM:', err);
       setError('Gagal menyimpan profil. Silakan coba kembali.');
     }
   };
 
-  const syncFromApi = async (notifyOnDone = false) => {
+  const syncFromApi = useCallback(async (notifyOnDone = false) => {
     setIsSyncing(true);
     if (notifyOnDone) {
       setMessage('');
@@ -180,11 +202,19 @@ export default function ProfileDosenAM() {
     } finally {
       setIsSyncing(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    void syncFromApi(false);
-  }, []);
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) {
+        return syncFromApi(false);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [syncFromApi]);
 
   const handleSync = () => {
     void syncFromApi(true);
@@ -195,11 +225,12 @@ export default function ProfileDosenAM() {
       <div className="w-full space-y-6">
         {/* Judul Halaman */}
         <header>
-          <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943] mt-2">
+          <h1 className="mt-2 text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
             Profil Saya
           </h1>
           <p className="mt-1 text-sm text-[#71819B]">
-            Lihat dan kelola informasi profil Dosen Pembimbing Asistensi Mengajar (AM).
+            Lihat dan kelola informasi profil Dosen Pembimbing Asistensi
+            Mengajar (AM).
           </p>
         </header>
 
@@ -448,7 +479,9 @@ export default function ProfileDosenAM() {
                       id="dosen-studyProgram"
                       type="text"
                       value={dosenInfo.studyProgram}
-                      onChange={(e) => handleChange('studyProgram', e.target.value)}
+                      onChange={(e) =>
+                        handleChange('studyProgram', e.target.value)
+                      }
                       placeholder="Contoh: S1 Sistem Informasi"
                       className="w-full rounded-lg border border-blue-200 px-3.5 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                     />
@@ -540,9 +573,7 @@ export default function ProfileDosenAM() {
 
                 {/* Peran Sistem (Read-Only) */}
                 <div>
-                  <label
-                    className="mb-2 flex items-center gap-2 text-xs font-semibold text-slate-600"
-                  >
+                  <label className="mb-2 flex items-center gap-2 text-xs font-semibold text-slate-600">
                     <ShieldCheck size={15} className="text-blue-500" />
                     Peran Penugasan
                   </label>
@@ -566,7 +597,7 @@ export default function ProfileDosenAM() {
 
                   <button
                     type="submit"
-                    className="inline-flex items-center justify-center rounded-lg bg-[#3569F6] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#2857E4] gap-1.5"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#3569F6] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#2857E4]"
                   >
                     <Check size={14} />
                     Simpan Perubahan

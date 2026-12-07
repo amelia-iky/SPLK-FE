@@ -65,14 +65,11 @@ export default function ProfileDropdown({
       currentRole === 'admin' ||
       location.pathname.startsWith('/admin/master-data');
     const isDosenKKN =
-      currentRole === 'dosen_kkn' ||
-      location.pathname.startsWith('/kkn/dosen');
+      currentRole === 'dosen_kkn' || location.pathname.startsWith('/kkn/dosen');
     const isGuruAM =
-      currentRole === 'guru_am' ||
-      location.pathname.startsWith('/am/guru');
+      currentRole === 'guru_am' || location.pathname.startsWith('/am/guru');
     const isDosenAM =
-      currentRole === 'dosen_am' ||
-      location.pathname.startsWith('/am/dosen');
+      currentRole === 'dosen_am' || location.pathname.startsWith('/am/dosen');
 
     if (isDosenKKN) {
       navigate('/kkn/dosen/profile');
@@ -80,7 +77,7 @@ export default function ProfileDropdown({
     }
 
     if (isGuruAM) {
-      navigate('/am/guru/dashboard');
+      navigate('/am/guru/profile');
       return;
     }
 
