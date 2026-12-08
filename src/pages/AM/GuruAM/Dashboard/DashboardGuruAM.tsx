@@ -194,7 +194,7 @@ export const DashboardGuruAM: React.FC = () => {
         {/* ================================================================= */}
         <div>
           <h1 className="text-[22px] font-bold tracking-[-0.4px] text-[#172943]">
-            Dashboard Maming Asistensi Mengajar
+            Dashboard Guru Asistensi Mengajar
           </h1>
           <p className="mt-2 text-[12px] leading-5 text-[#71819B]">
             Kelola dan pantau seluruh kegiatan bimbingan Asistensi Mengajar
