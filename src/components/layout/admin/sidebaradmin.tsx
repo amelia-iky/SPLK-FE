@@ -93,13 +93,15 @@ const menuPathsAM: Record<string, string> = {
 
   // MASTER DATA
   'Prasyarat Asistensi Mengajar': '/operator/am/Prasyarat-Asistensi-Mengajar',
-  'Jenis Berkas Asistensi Mengajar': '/operator/am/Jenis-Berkas-Asistensi-Mengajar',
+  'Jenis Berkas Asistensi Mengajar':
+    '/operator/am/Jenis-Berkas-Asistensi-Mengajar',
   'Surat Perjalanan Dinas': '/operator/am/Surat-Perjalanan-Dinas',
   'Periode Asistensi Mengajar': '/operator/am/periode-asistensi-mengajar',
   'Pemetaan Sekolah': '/operator/am/pemetaan-sekolah',
 
   'Pengaturan Indikator': '/operator/am/pengaturan-penilaian/indikator',
-  'Instrumen Penilaian Asistensi Mengajar': '/operator/am/pengaturan-penilaian/instrumen',
+  'Instrumen Penilaian Asistensi Mengajar':
+    '/operator/am/pengaturan-penilaian/instrumen',
 };
 
 // ==========================================
@@ -129,7 +131,11 @@ export default function SidebarAdmin({
 
   // PILIH ROUTE BERDASARKAN PROGRAM
   const menuPaths: Record<string, string | string[]> =
-    program === 'kkn' ? menuPathsKKN : program === 'am' ? menuPathsAM : menuPathsMagang;
+    program === 'kkn'
+      ? menuPathsKKN
+      : program === 'am'
+        ? menuPathsAM
+        : menuPathsMagang;
 
   // RESET SCROLL SAAT PROGRAM BERUBAH
   useEffect(() => {
@@ -200,7 +206,7 @@ export default function SidebarAdmin({
       setCollapsedMenus((current) =>
         current.includes(item.label)
           ? current.filter((label) => label !== item.label)
-          : [...current, item.label]
+          : [...current, item.label],
       );
       return;
     }
@@ -208,7 +214,7 @@ export default function SidebarAdmin({
     setExpandedMenus((current) =>
       current.includes(item.label)
         ? current.filter((label) => label !== item.label)
-        : [...current, item.label]
+        : [...current, item.label],
     );
   };
 
@@ -240,13 +246,14 @@ export default function SidebarAdmin({
       const hasChildren = Boolean(children?.length);
       const isExpanded = isMenuExpanded(item);
 
-      const isActive = isMenuActive(item.label) || (hasChildren && hasActiveChild(item));
+      const isActive =
+        isMenuActive(item.label) || (hasChildren && hasActiveChild(item));
 
       return (
         <div key={`${program}-${item.label}-${level}`}>
           {/* MENU UTAMA DAN SUBMENU */}
           <button
-            type='button'
+            type="button"
             title={!isOpen ? item.label : undefined}
             onClick={() => {
               if (hasChildren) {
@@ -262,19 +269,23 @@ export default function SidebarAdmin({
                 ? 'bg-[#7297C6] font-medium text-white shadow-sm'
                 : 'font-normal text-white hover:bg-white/10'
             }`}
-            style={level > 0 ? { paddingLeft: `${12 + level * 16}px` } : undefined}
+            style={
+              level > 0 ? { paddingLeft: `${12 + level * 16}px` } : undefined
+            }
           >
-            <Icon className='h-4 w-4 shrink-0 text-white' />
+            <Icon className="h-4 w-4 shrink-0 text-white" />
 
             {isOpen && (
               <>
-                <span className='min-w-0 flex-1 py-2 leading-normal'>{item.label}</span>
+                <span className="min-w-0 flex-1 py-2 leading-normal">
+                  {item.label}
+                </span>
 
                 {hasChildren &&
                   (isExpanded ? (
-                    <ChevronDown className='h-4 w-4 shrink-0' />
+                    <ChevronDown className="h-4 w-4 shrink-0" />
                   ) : (
-                    <ChevronRight className='h-4 w-4 shrink-0' />
+                    <ChevronRight className="h-4 w-4 shrink-0" />
                   ))}
               </>
             )}
@@ -282,7 +293,7 @@ export default function SidebarAdmin({
 
           {/* SUBMENU BERTINGKAT */}
           {hasChildren && isExpanded && isOpen && (
-            <div className='mt-1 space-y-1'>
+            <div className="mt-1 space-y-1">
               {children!.map((child) => {
                 const childItem: MenuItem =
                   typeof child === 'string'
@@ -309,7 +320,9 @@ export default function SidebarAdmin({
   const otherItems = menuItems.filter((item) => item.label !== 'Dashboard');
 
   const groupedSections =
-    program === 'am' ? ['MAIN', 'MASTER DATA', 'MASTER SEKOLAH', 'PENGATURAN'] : ['MAIN', 'LOKASI'];
+    program === 'am'
+      ? ['MAIN', 'MASTER DATA', 'MASTER SEKOLAH', 'PENGATURAN']
+      : ['MAIN', 'LOKASI'];
 
   return (
     <aside
@@ -323,44 +336,46 @@ export default function SidebarAdmin({
           isOpen ? 'px-4' : 'justify-center px-2'
         }`}
       >
-        <div className='flex h-10 w-10 shrink-0 items-center justify-center'>
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center">
           <img
-            src='/logo-undiksha.png'
-            alt='Logo Universitas Pendidikan Ganesha'
-            className='h-full w-full object-contain'
+            src="/logo-undiksha.png"
+            alt="Logo Universitas Pendidikan Ganesha"
+            className="h-full w-full object-contain"
           />
         </div>
 
         {isOpen && (
-          <div className='min-w-0 leading-tight'>
-            <h1 className='truncate text-xs font-bold tracking-wide text-white'>
+          <div className="min-w-0 leading-tight">
+            <h1 className="truncate text-xs font-bold tracking-wide text-white">
               Sistem Pembelajaran
             </h1>
 
-            <p className='truncate text-xs text-blue-100'>Luar Kampus</p>
+            <p className="truncate text-xs text-blue-100">Luar Kampus</p>
           </div>
         )}
       </div>
 
       {/* PROFIL OPERATOR */}
-      <div className='relative isolate shrink-0 overflow-hidden px-4 py-4'>
+      <div className="relative isolate shrink-0 overflow-hidden px-4 py-4">
         <img
-          src='/sidebar.png'
-          alt=''
-          aria-hidden='true'
-          className='pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover'
+          src="/sidebar.png"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover"
         />
 
-        <div className='pointer-events-none absolute inset-0 -z-10 bg-[#093060]/20' />
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[#093060]/20" />
 
-        <div className={`relative flex items-center gap-3 ${!isOpen ? 'justify-center' : ''}`}>
-          <div className='flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm'>
-            <UserRound className='h-7 w-7 text-[#093060]' />
+        <div
+          className={`relative flex items-center gap-3 ${!isOpen ? 'justify-center' : ''}`}
+        >
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm">
+            <UserRound className="h-7 w-7 text-[#093060]" />
           </div>
 
           {isOpen && (
-            <div className='min-w-0'>
-              <p className='truncate text-xs font-bold text-white'>
+            <div className="min-w-0">
+              <p className="truncate text-xs font-bold text-white">
                 {program === 'kkn'
                   ? 'Operator KKN'
                   : program === 'am'
@@ -368,7 +383,7 @@ export default function SidebarAdmin({
                     : 'Operator Magang'}
               </p>
 
-              <p className='truncate text-[11px] text-blue-200'>Operator</p>
+              <p className="truncate text-[11px] text-blue-200">Operator</p>
             </div>
           )}
         </div>
@@ -377,15 +392,15 @@ export default function SidebarAdmin({
       {/* DAFTAR MENU */}
       <nav
         ref={menuScrollRef}
-        className='sidebar-menu-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain px-3 pb-4 pt-2'
+        className="sidebar-menu-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain px-3 pb-4 pt-2"
       >
         {program === 'magang' ? (
           <>
-            <div className='space-y-1.5'>{renderMenu(dashboardItems)}</div>
+            <div className="space-y-1.5">{renderMenu(dashboardItems)}</div>
 
-            <div className='mt-4 space-y-1.5'>
+            <div className="mt-4 space-y-1.5">
               {isOpen && (
-                <p className='px-1 pb-1 text-[10px] font-semibold uppercase tracking-widest text-white/40'>
+                <p className="px-1 pb-1 text-[10px] font-semibold uppercase tracking-widest text-white/40">
                   Manajemen Magang
                 </p>
               )}
@@ -394,21 +409,23 @@ export default function SidebarAdmin({
             </div>
           </>
         ) : (
-          <div className='space-y-4'>
+          <div className="space-y-4">
             {groupedSections.map((section) => {
-              const sectionItems = menuItems.filter((item) => item.section === section);
+              const sectionItems = menuItems.filter(
+                (item) => item.section === section,
+              );
 
               if (sectionItems.length === 0) return null;
 
               return (
                 <div key={section}>
                   {isOpen && (
-                    <p className='px-1 pb-2 text-[10px] font-semibold uppercase tracking-widest text-white/40'>
+                    <p className="px-1 pb-2 text-[10px] font-semibold uppercase tracking-widest text-white/40">
                       {section}
                     </p>
                   )}
 
-                  <div className='space-y-1.5'>{renderMenu(sectionItems)}</div>
+                  <div className="space-y-1.5">{renderMenu(sectionItems)}</div>
                 </div>
               );
             })}
