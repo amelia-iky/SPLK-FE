@@ -1,82 +1,84 @@
-import { ApiError, tokenStorage } from './api';
-import { getDummyDB, nextId, paginate, saveDummyDB, triggerDummyFileDownload } from './dummyStore';
 import type { DokumenItem } from '../types/api';
+import { apiDownload, apiFetch, apiFetchList } from './api';
+import { getDummyDB } from './dummyStore';
+import { assertRealId, mergeWithDummy } from './hybrid';
 
 export const dokumenService = {
-  uploadForPendaftaran: async (pendaftaranId: number, jenisDokumen: string, file: File): Promise<DokumenItem> => {
-    const db = getDummyDB();
-    const user = tokenStorage.getUser();
-    const created: DokumenItem = {
-      id: nextId(db.dokumen),
-      id_peserta_program: pendaftaranId,
-      id_kelompok_kkn: null,
-      jenis_dokumen: jenisDokumen,
-      nama_file: file.name,
-      ukuran_file: file.size || 102400,
-      mime_type: file.type || 'application/pdf',
-      diunggah_oleh: user?.id ?? 5,
-      uploaded_at: new Date().toISOString(),
-      is_verified: false,
-      verified_by: null,
-      verified_at: null,
-    };
-    db.dokumen.unshift(created);
-    saveDummyDB(db);
-    return created;
+  uploadForPendaftaran: async (
+    pendaftaranId: number,
+    jenisDokumen: string,
+    file: File,
+  ): Promise<DokumenItem> => {
+    assertRealId(pendaftaranId);
+    const formData = new FormData();
+    formData.append('jenis_dokumen', jenisDokumen);
+    formData.append('file', file);
+    return apiFetch<DokumenItem>(`/pendaftaran/${pendaftaranId}/dokumen`, {
+      method: 'POST',
+      body: formData,
+    });
   },
 
   listForPendaftaran: async (pendaftaranId: number) => {
-    const db = getDummyDB();
-    return paginate(db.dokumen.filter((d) => d.id_peserta_program === pendaftaranId));
+    if (pendaftaranId < 0) {
+      return { data: [], meta: { page: 1, limit: 50, total: 0, total_pages: 1 } };
+    }
+    const res = await apiFetchList<DokumenItem>(`/pendaftaran/${pendaftaranId}/dokumen`, {
+      method: 'GET',
+    });
+    const dummyList = getDummyDB().dokumen.filter(
+      (d) => d.id_peserta_program === pendaftaranId,
+    );
+    const merged = mergeWithDummy(res.data, dummyList);
+    return {
+      data: merged,
+      meta: res.meta ?? { page: 1, limit: merged.length, total: merged.length, total_pages: 1 },
+    };
   },
 
-  uploadForKKNKelompok: async (kelompokId: number, jenisDokumen: string, file: File): Promise<DokumenItem> => {
-    const db = getDummyDB();
-    const user = tokenStorage.getUser();
-    const created: DokumenItem = {
-      id: nextId(db.dokumen),
-      id_peserta_program: null,
-      id_kelompok_kkn: kelompokId,
-      jenis_dokumen: jenisDokumen,
-      nama_file: file.name,
-      ukuran_file: file.size || 102400,
-      mime_type: file.type || 'application/pdf',
-      diunggah_oleh: user?.id ?? 5,
-      uploaded_at: new Date().toISOString(),
-      is_verified: false,
-      verified_by: null,
-      verified_at: null,
-    };
-    db.dokumen.unshift(created);
-    saveDummyDB(db);
-    return created;
+  uploadForKKNKelompok: async (
+    kelompokId: number,
+    jenisDokumen: string,
+    file: File,
+  ): Promise<DokumenItem> => {
+    assertRealId(kelompokId);
+    const formData = new FormData();
+    formData.append('jenis_dokumen', jenisDokumen);
+    formData.append('file', file);
+    return apiFetch<DokumenItem>(`/kkn/kelompok/${kelompokId}/dokumen`, {
+      method: 'POST',
+      body: formData,
+    });
   },
 
   listForKKNKelompok: async (kelompokId: number) => {
-    const db = getDummyDB();
-    return paginate(db.dokumen.filter((d) => d.id_kelompok_kkn === kelompokId));
+    if (kelompokId < 0) {
+      return { data: [], meta: { page: 1, limit: 50, total: 0, total_pages: 1 } };
+    }
+    const res = await apiFetchList<DokumenItem>(`/kkn/kelompok/${kelompokId}/dokumen`, {
+      method: 'GET',
+    });
+    const dummyList = getDummyDB().dokumen.filter(
+      (d) => d.id_kelompok_kkn === kelompokId,
+    );
+    const merged = mergeWithDummy(res.data, dummyList);
+    return {
+      data: merged,
+      meta: res.meta ?? { page: 1, limit: merged.length, total: merged.length, total_pages: 1 },
+    };
   },
 
   download: async (dokumenId: number, fallbackFilename = 'dokumen.pdf'): Promise<void> => {
-    const doc = getDummyDB().dokumen.find((d) => d.id === dokumenId);
-    const filename = doc?.nama_file || fallbackFilename;
-    triggerDummyFileDownload(filename, `Simulasi file dokumen SPLK: ${filename}`);
+    assertRealId(dokumenId);
+    await apiDownload(`/dokumen/${dokumenId}/download`, fallbackFilename);
   },
 
-  updateKomentar: async (dokumenId: number, komentar: string): Promise<DokumenItem> => {
-    const db = getDummyDB();
-    const doc = db.dokumen.find((d) => d.id === dokumenId);
-    if (!doc) {
-      throw new ApiError(404, 'NOT_FOUND', 'Dokumen tidak ditemukan.');
-    }
-    doc.komentar = komentar.trim();
-    saveDummyDB(db);
-    return { ...doc };
+  updateKomentar: async (_dokumenId: number, _komentar: string): Promise<DokumenItem> => {
+    throw new Error('Endpoint komentar dokumen belum tersedia di Backend.');
   },
 
   delete: async (dokumenId: number): Promise<void> => {
-    const db = getDummyDB();
-    db.dokumen = db.dokumen.filter((d) => d.id !== dokumenId);
-    saveDummyDB(db);
+    assertRealId(dokumenId);
+    await apiFetch<void>(`/dokumen/${dokumenId}`, { method: 'DELETE' });
   },
 };

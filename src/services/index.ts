@@ -14,3 +14,4 @@ export { userService } from './user.service';
 export { kknService } from './kkn.service';
 export { dashboardService } from './dashboard.service';
 export { logaktivitasService } from './logaktivitas.service';
+export { amService } from './am.service';

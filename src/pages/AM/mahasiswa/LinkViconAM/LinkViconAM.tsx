@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { amService } from '../../../../services';
 
 type ViconStatus = 'Aktif' | 'Tidak Aktif';
 
@@ -101,14 +102,32 @@ export default function LinkViconAM() {
   const pageSize = 4;
 
   useEffect(() => {
-    const syncFromStorage = () => {
-      setMeetings(loadStoredVicon());
-    };
-    window.addEventListener('storage', syncFromStorage);
-    window.addEventListener('focus', syncFromStorage);
+    let active = true;
+    amService
+      .listVicon()
+      .then((res) => {
+        if (!active) return;
+        const mapped: ViconItem[] = res.data.map((v) => ({
+          id: v.id,
+          namaKegiatan: v.nama,
+          tanggal: v.tanggal_jadwal,
+          linkVicon: v.link_vicon,
+          linkRekaman: v.link_recording || '',
+          status: 'Aktif',
+          deskripsi: '',
+          foto: null,
+        }));
+        const isolatedDummy = INITIAL_VICON_DATA.map((d) => ({
+          ...d,
+          id: -(10000 + d.id),
+        }));
+        setMeetings([...mapped, ...isolatedDummy]);
+      })
+      .catch(() => {
+        // Pertahankan data lokal jika gagal memuat
+      });
     return () => {
-      window.removeEventListener('storage', syncFromStorage);
-      window.removeEventListener('focus', syncFromStorage);
+      active = false;
     };
   }, []);
 

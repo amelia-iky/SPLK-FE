@@ -15,8 +15,10 @@ import {
   UserRoundCheck,
   Users,
 } from 'lucide-react';
-import { useMemo, useState, type ElementType } from 'react';
+import { useEffect, useMemo, useState, type ElementType } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { dashboardService } from '../../../services';
+import type { DashboardStatsResponse } from '../../../types/api';
 
 type StatCardProps = {
   title: string;
@@ -129,6 +131,22 @@ export default function DashboardAdminMaster() {
   const navigate = useNavigate();
   const [limit, setLimit] = useState<number | 'all'>(3);
   const [currentPage, setCurrentPage] = useState(1);
+  const [stats, setStats] = useState<DashboardStatsResponse | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    dashboardService
+      .getStats()
+      .then((res) => {
+        if (active) setStats(res);
+      })
+      .catch(() => {
+        // Pertahankan tampilan jika gagal memuat
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const totalPages =
     limit === 'all'
@@ -163,7 +181,12 @@ export default function DashboardAdminMaster() {
           <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 xl:grid-cols-4">
             <StatCard
               title="Total Operator"
-              value={12}
+              value={
+                stats?.ringkasan_pengguna
+                  ? stats.ringkasan_pengguna.total_admin +
+                    stats.ringkasan_pengguna.total_pegawai
+                  : 12
+              }
               description="Operator AM, KKN & Magang"
               icon={ShieldCheck}
               color="#3569F6"
@@ -172,7 +195,7 @@ export default function DashboardAdminMaster() {
 
             <StatCard
               title="Total Mahasiswa"
-              value={1248}
+              value={stats?.ringkasan_pengguna?.total_mahasiswa ?? 1248}
               description="Mahasiswa terdaftar aktif"
               icon={GraduationCap}
               color="#7C3AED"
@@ -181,7 +204,7 @@ export default function DashboardAdminMaster() {
 
             <StatCard
               title="Total Dosen"
-              value={142}
+              value={stats?.ringkasan_pengguna?.total_dosen ?? 142}
               description="Dosen pembimbing terdaftar"
               icon={Users}
               color="#0D9488"
@@ -190,7 +213,7 @@ export default function DashboardAdminMaster() {
 
             <StatCard
               title="Total Pendamping"
-              value={86}
+              value={stats?.ringkasan_pengguna?.total_pembimbing_lapangan ?? 86}
               description="Mentor, Kepala Desa & Guru"
               icon={UserRoundCheck}
               color="#D97706"

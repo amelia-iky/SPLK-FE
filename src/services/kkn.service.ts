@@ -1,102 +1,236 @@
-import { ApiError } from './api';
-import { getDummyDB, nextId, paginate, saveDummyDB, type DummyKelompokKKN } from './dummyStore';
+import { apiDownload, apiFetch, apiFetchList } from './api';
+import type { DummyKelompokKKN } from './dummyStore';
+import { getDummyDB } from './dummyStore';
+import { assertRealId, mergeWithDummy, sortNewestFirst } from './hybrid';
+
+export interface BlogKKNItem {
+  id: number;
+  id_kelompok_kkn?: number | null;
+  nama_kelompok?: string | null;
+  id_tempat_program?: number | null;
+  nama_desa?: string | null;
+  id_user: number;
+  penulis: string;
+  judul: string;
+  isi: string;
+  lokasi?: string | null;
+  foto_url?: string | null;
+  foto_nama?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RunningTextKKNItem {
+  id: number;
+  teks: string;
+  is_aktif: boolean;
+  urutan: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface KabupatenItem {
+  id: number;
+  nama: string;
+  kode?: string | null;
+}
+
+export interface KecamatanItem {
+  id: number;
+  id_kabupaten: number;
+  nama_kabupaten?: string;
+  nama: string;
+  kode?: string | null;
+}
+
+export interface DesaItem {
+  id: number;
+  id_kecamatan: number;
+  nama_kecamatan?: string;
+  id_kabupaten?: number;
+  nama_kabupaten?: string;
+  nama: string;
+  kode?: string | null;
+}
+
+export interface PemonevKKNItem {
+  id: number;
+  id_periode: number;
+  id_kelompok_kkn: number;
+  nama_kelompok?: string;
+  nama_desa?: string;
+  id_dosen: number;
+  nama_dosen?: string;
+  nip_dosen?: string;
+  catatan?: string | null;
+  created_at: string;
+}
+
+export interface KuotaProdiKKNItem {
+  id: number;
+  id_periode: number;
+  id_tempat_program: number;
+  nama_desa?: string;
+  id_prodi: number;
+  nama_prodi?: string;
+  kuota: number;
+  terisi: number;
+  sisa_kuota: number;
+  updated_at: string;
+}
 
 export const kknService = {
   getKelompok: async (id: number): Promise<DummyKelompokKKN> => {
-    const item = getDummyDB().kknKelompok.find((k) => k.id === id);
-    if (!item) throw new ApiError(404, 'NOT_FOUND', 'Kelompok KKN tidak ditemukan.');
-    return item;
+    assertRealId(id);
+    return apiFetch<DummyKelompokKKN>(`/kkn/kelompok/${id}`, { method: 'GET' });
   },
+
+  listBlog: async (params?: { id_kelompok_kkn?: number; page?: number; limit?: number }) => {
+    const res = await apiFetchList<BlogKKNItem>('/kkn/blog', {
+      method: 'GET',
+      params: {
+        id_kelompok_kkn: params?.id_kelompok_kkn,
+        page: params?.page ?? 1,
+        limit: params?.limit ?? 100,
+      },
+    });
+    return { ...res, data: sortNewestFirst(res.data) };
+  },
+
+  createBlog: async (
+    payload: {
+      judul: string;
+      isi: string;
+      lokasi?: string;
+      id_kelompok_kkn?: number;
+      id_tempat_program?: number;
+    },
+    foto?: File,
+  ): Promise<BlogKKNItem> => {
+    if (foto) {
+      const formData = new FormData();
+      formData.append('judul', payload.judul);
+      formData.append('isi', payload.isi);
+      if (payload.lokasi) formData.append('lokasi', payload.lokasi);
+      if (payload.id_kelompok_kkn) formData.append('id_kelompok_kkn', String(payload.id_kelompok_kkn));
+      if (payload.id_tempat_program) formData.append('id_tempat_program', String(payload.id_tempat_program));
+      formData.append('foto', foto);
+      return apiFetch<BlogKKNItem>('/kkn/blog', { method: 'POST', body: formData });
+    }
+    return apiFetch<BlogKKNItem>('/kkn/blog', { method: 'POST', body: payload });
+  },
+
+  updateBlog: async (
+    id: number,
+    payload: { judul: string; isi: string; lokasi?: string },
+  ): Promise<BlogKKNItem> => {
+    assertRealId(id);
+    return apiFetch<BlogKKNItem>(`/kkn/blog/${id}`, { method: 'PUT', body: payload });
+  },
+
+  deleteBlog: async (id: number): Promise<void> => {
+    assertRealId(id);
+    await apiFetch<void>(`/kkn/blog/${id}`, { method: 'DELETE' });
+  },
+
+  downloadBlogFoto: async (id: number, fallbackFilename = 'foto-blog.jpg'): Promise<void> => {
+    assertRealId(id);
+    await apiDownload(`/kkn/blog/${id}/foto`, fallbackFilename);
+  },
+
+  listRunningText: async () => {
+    const res = await apiFetchList<RunningTextKKNItem>('/kkn/running-text', { method: 'GET' });
+    return { ...res, data: sortNewestFirst(res.data) };
+  },
+
+  listKabupaten: async () => apiFetchList<KabupatenItem>('/kkn/wilayah/kabupaten', { method: 'GET' }),
+  listKecamatan: async (idKabupaten?: number) =>
+    apiFetchList<KecamatanItem>('/kkn/wilayah/kecamatan', {
+      method: 'GET',
+      params: { id_kabupaten: idKabupaten },
+    }),
+  listDesa: async (idKecamatan?: number) =>
+    apiFetchList<DesaItem>('/kkn/wilayah/desa', {
+      method: 'GET',
+      params: { id_kecamatan: idKecamatan },
+    }),
+
+  listPemonev: async (params?: { id_periode?: number }) =>
+    apiFetchList<PemonevKKNItem>('/kkn/pemonev', { method: 'GET', params }),
+
+  listKuotaProdi: async (params?: { id_periode?: number; id_tempat_program?: number }) =>
+    apiFetchList<KuotaProdiKKNItem>('/kkn/kuota-prodi', { method: 'GET', params }),
 
   admin: {
     listKelompok: async (params?: { id_periode?: number; page?: number; limit?: number }) => {
-      let list = [...getDummyDB().kknKelompok];
-      if (params?.id_periode) {
-        list = list.filter((k) => k.id_periode === params.id_periode);
-      }
-      return paginate(list, params?.page, params?.limit);
-    },
-
-    getKelompok: async (id: number): Promise<DummyKelompokKKN> => {
-      const item = getDummyDB().kknKelompok.find((k) => k.id === id);
-      if (!item) throw new ApiError(404, 'NOT_FOUND', 'Kelompok KKN tidak ditemukan.');
-      return item;
-    },
-
-    createKelompok: async (body: Record<string, unknown>): Promise<DummyKelompokKKN> => {
-      const db = getDummyDB();
-      const created: DummyKelompokKKN = {
-        id: nextId(db.kknKelompok),
-        id_periode: Number(body.id_periode || 2),
-        nama_kelompok: String(body.nama_kelompok || 'Kelompok KKN Baru'),
-        desa: String(body.desa || 'Desa Baru'),
-        kecamatan: String(body.kecamatan || '-'),
-        kabupaten: String(body.kabupaten || '-'),
-        id_dosen: null,
-        nama_dosen: null,
-        id_pembimbing_lapangan: null,
-        nama_pembimbing_lapangan: null,
-        anggota: [],
+      const res = await apiFetchList<DummyKelompokKKN>('/admin/kkn/kelompok', {
+        method: 'GET',
+        params: {
+          id_periode: params?.id_periode,
+          page: params?.page ?? 1,
+          limit: params?.limit ?? 100,
+        },
+      });
+      const dummyList = params?.id_periode
+        ? getDummyDB().kelompokKKN.filter((k) => k.id_periode === params.id_periode)
+        : getDummyDB().kelompokKKN;
+      const merged = mergeWithDummy(res.data, dummyList);
+      return {
+        data: merged,
+        meta: res.meta ?? { page: 1, limit: merged.length, total: merged.length, total_pages: 1 },
       };
-      db.kknKelompok.push(created);
-      saveDummyDB(db);
-      return created;
+    },
+
+    getKelompok: async (id: number): Promise<DummyKelompokKKN> => kknService.getKelompok(id),
+
+    createKelompok: async (body: {
+      id_periode: number;
+      id_tempat_program: number;
+      nama_kelompok: string;
+    }): Promise<DummyKelompokKKN> => {
+      assertRealId(body.id_periode);
+      assertRealId(body.id_tempat_program);
+      return apiFetch<DummyKelompokKKN>('/admin/kkn/kelompok', { method: 'POST', body });
     },
 
     addAnggota: async (
       kelompokId: number,
-      body: { id_peserta_program: number; is_ketua?: boolean },
+      body: { id_peserta_program: number[]; id_ketua?: number },
     ): Promise<DummyKelompokKKN> => {
-      const db = getDummyDB();
-      const idx = db.kknKelompok.findIndex((k) => k.id === kelompokId);
-      if (idx === -1) throw new ApiError(404, 'NOT_FOUND', 'Kelompok KKN tidak ditemukan.');
-      const reg = db.pendaftaran.find((p) => p.id === body.id_peserta_program);
-      if (reg && !db.kknKelompok[idx].anggota.some((a) => a.id_peserta_program === reg.id)) {
-        db.kknKelompok[idx].anggota.push({
-          id_peserta_program: reg.id,
-          nim: reg.mahasiswa.nim,
-          nama: reg.mahasiswa.nama,
-          prodi: reg.mahasiswa.prodi,
-          is_ketua: Boolean(body.is_ketua),
-        });
-      }
-      saveDummyDB(db);
-      return db.kknKelompok[idx];
+      assertRealId(kelompokId);
+      return apiFetch<DummyKelompokKKN>(`/admin/kkn/kelompok/${kelompokId}/anggota`, {
+        method: 'POST',
+        body,
+      });
     },
 
     removeAnggota: async (kelompokId: number, pesertaId: number): Promise<void> => {
-      const db = getDummyDB();
-      const idx = db.kknKelompok.findIndex((k) => k.id === kelompokId);
-      if (idx === -1) return;
-      db.kknKelompok[idx].anggota = db.kknKelompok[idx].anggota.filter(
-        (a) => a.id_peserta_program !== pesertaId,
-      );
-      saveDummyDB(db);
+      assertRealId(kelompokId);
+      assertRealId(pesertaId);
+      await apiFetch<void>(`/admin/kkn/kelompok/${kelompokId}/anggota/${pesertaId}`, {
+        method: 'DELETE',
+      });
     },
 
     setDosenPembimbing: async (kelompokId: number, idDosen: number): Promise<DummyKelompokKKN> => {
-      const db = getDummyDB();
-      const idx = db.kknKelompok.findIndex((k) => k.id === kelompokId);
-      if (idx === -1) throw new ApiError(404, 'NOT_FOUND', 'Kelompok KKN tidak ditemukan.');
-      const dosen = db.dosen.find((d) => d.id === idDosen);
-      db.kknKelompok[idx].id_dosen = idDosen;
-      db.kknKelompok[idx].nama_dosen = dosen?.nama ?? null;
-      saveDummyDB(db);
-      return db.kknKelompok[idx];
+      assertRealId(kelompokId);
+      assertRealId(idDosen);
+      return apiFetch<DummyKelompokKKN>(
+        `/admin/kkn/kelompok/${kelompokId}/dosen-pembimbing`,
+        { method: 'PUT', body: { id_dosen: idDosen } },
+      );
     },
 
     setPembimbingLapangan: async (
       kelompokId: number,
-      idPembimbing: number,
+      idPembimbingLapangan: number,
     ): Promise<DummyKelompokKKN> => {
-      const db = getDummyDB();
-      const idx = db.kknKelompok.findIndex((k) => k.id === kelompokId);
-      if (idx === -1) throw new ApiError(404, 'NOT_FOUND', 'Kelompok KKN tidak ditemukan.');
-      const pl = db.pembimbingLapangan.find((p) => p.id === idPembimbing);
-      db.kknKelompok[idx].id_pembimbing_lapangan = idPembimbing;
-      db.kknKelompok[idx].nama_pembimbing_lapangan = pl?.nama ?? null;
-      saveDummyDB(db);
-      return db.kknKelompok[idx];
+      assertRealId(kelompokId);
+      assertRealId(idPembimbingLapangan);
+      return apiFetch<DummyKelompokKKN>(
+        `/admin/kkn/kelompok/${kelompokId}/pembimbing-lapangan`,
+        { method: 'PUT', body: { id_pembimbing_lapangan: idPembimbingLapangan } },
+      );
     },
   },
 };

@@ -31,6 +31,8 @@ export interface ApiErrorResponse {
 // ======================================================
 
 export type BackendRole = 'admin' | 'pegawai' | 'mahasiswa' | 'dosen' | 'pembimbing_lapangan';
+export type AccountType = 'admin_utama' | 'operator' | 'pic' | 'pic_magang';
+export type AssignedProgram = 'magang' | 'kkn' | 'am';
 
 export interface LoginRequest {
   username?: string;
@@ -43,6 +45,8 @@ export interface UserSummary {
   username: string;
   email: string;
   roles: BackendRole[];
+  account_type?: AccountType | string | null;
+  assigned_program?: AssignedProgram | string | null;
 }
 
 export interface LoginResponse {
@@ -71,6 +75,8 @@ export interface MeResponse {
   username: string;
   email: string;
   roles: BackendRole[];
+  account_type?: AccountType | string | null;
+  assigned_program?: AssignedProgram | string | null;
   profiles: UserProfiles;
 }
 

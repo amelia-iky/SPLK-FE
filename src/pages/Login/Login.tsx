@@ -43,11 +43,26 @@ function resolveSessionFromJabatan(
 function resolveFrontendSession(
   roles: BackendRole[],
   identifier: string,
-  jabatan?: string
+  jabatan?: string,
+  accountType?: string | null,
+  assignedProgram?: string | null
 ): { userRole: string; redirectTo: string; operatorProgram?: 'magang' | 'kkn' | 'am' } {
   const primaryRole = roles[0];
 
   if (roles.includes('admin') || primaryRole === 'admin') {
+    if (accountType === 'operator') {
+      const prog: 'magang' | 'kkn' | 'am' =
+        assignedProgram === 'kkn'
+          ? 'kkn'
+          : assignedProgram === 'am'
+            ? 'am'
+            : 'magang';
+      return {
+        userRole: 'operator',
+        operatorProgram: prog,
+        redirectTo: `/operator/${prog}/dashboard`,
+      };
+    }
     return {
       userRole: 'admin',
       redirectTo: '/admin/master-data/mahasiswa',
@@ -61,14 +76,19 @@ function resolveFrontendSession(
     };
   }
 
-  if (primaryRole === 'pegawai') {
+  if (primaryRole === 'pegawai' || roles.includes('pegawai')) {
+    if (accountType === 'pic' || accountType === 'pic_magang') {
+      return {
+        userRole: 'pic_magang',
+        redirectTo: '/magang/pic/dashboard',
+      };
+    }
     const byJabatan = resolveSessionFromJabatan(jabatan);
     if (byJabatan) return byJabatan;
 
     return {
-      userRole: 'operator',
-      operatorProgram: 'magang',
-      redirectTo: '/operator/magang/dashboard',
+      userRole: 'pic_magang',
+      redirectTo: '/magang/pic/dashboard',
     };
   }
 
@@ -143,7 +163,9 @@ export default function Login() {
       const resolved = resolveFrontendSession(
         me?.roles ?? loginRes.user.roles,
         loginRes.user.username || normalizedEmail,
-        jabatan
+        jabatan,
+        me?.account_type ?? loginRes.user.account_type,
+        me?.assigned_program ?? loginRes.user.assigned_program
       );
 
       localStorage.removeItem('user-role');

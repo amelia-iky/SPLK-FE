@@ -1,5 +1,3 @@
-import { ApiError } from './api';
-import { getDummyDB, nextId, paginate, saveDummyDB } from './dummyStore';
 import type {
   CreatePeriodeRequest,
   JenisProgram,
@@ -7,6 +5,9 @@ import type {
   StatusPeriode,
   UpdatePeriodeRequest,
 } from '../types/api';
+import { apiFetch, apiFetchList } from './api';
+import { getDummyDB } from './dummyStore';
+import { assertRealId, mergeWithDummy } from './hybrid';
 
 export interface PeriodeFilterParams {
   jenis_program?: JenisProgram;
@@ -15,77 +16,59 @@ export interface PeriodeFilterParams {
   limit?: number;
 }
 
-function filterPeriode(params?: PeriodeFilterParams): Periode[] {
-  const db = getDummyDB();
-  let list = [...db.periode];
-  if (params?.jenis_program) {
-    list = list.filter((p) => p.jenis_program === params.jenis_program);
-  }
-  if (params?.status) {
-    list = list.filter((p) => p.status === params.status);
-  }
-  return list;
-}
-
 export const periodeService = {
-  list: async (params?: PeriodeFilterParams) =>
-    paginate(filterPeriode(params), params?.page, params?.limit),
+  list: async (params?: PeriodeFilterParams) => {
+    const res = await apiFetchList<Periode>('/periode', {
+      method: 'GET',
+      params: {
+        jenis_program: params?.jenis_program,
+        status: params?.status,
+        page: params?.page ?? 1,
+        limit: params?.limit ?? 100,
+      },
+    });
+    let dummyList = [...getDummyDB().periode];
+    if (params?.jenis_program) {
+      dummyList = dummyList.filter((p) => p.jenis_program === params.jenis_program);
+    }
+    if (params?.status) {
+      dummyList = dummyList.filter((p) => p.status === params.status);
+    }
+    const merged = mergeWithDummy(res.data, dummyList);
+    return {
+      data: merged,
+      meta: res.meta ?? { page: 1, limit: merged.length, total: merged.length, total_pages: 1 },
+    };
+  },
 
   getById: async (id: number): Promise<Periode> => {
-    const item = getDummyDB().periode.find((p) => p.id === id);
-    if (!item) throw new ApiError(404, 'NOT_FOUND', 'Periode tidak ditemukan.');
-    return item;
+    assertRealId(id);
+    return apiFetch<Periode>(`/periode/${id}`, { method: 'GET' });
   },
 
   admin: {
-    list: async (params?: PeriodeFilterParams) =>
-      paginate(filterPeriode(params), params?.page, params?.limit),
-
-    getById: async (id: number): Promise<Periode> => {
-      const item = getDummyDB().periode.find((p) => p.id === id);
-      if (!item) throw new ApiError(404, 'NOT_FOUND', 'Periode tidak ditemukan.');
-      return item;
-    },
-
+    list: async (params?: PeriodeFilterParams) => periodeService.list(params),
+    getById: async (id: number): Promise<Periode> => periodeService.getById(id),
     create: async (body: CreatePeriodeRequest): Promise<Periode> => {
-      const db = getDummyDB();
-      const created: Periode = {
-        id: nextId(db.periode),
-        ...body,
-        status: 'draft',
-        dibuat_oleh: 1,
-        created_at: new Date().toISOString(),
-      };
-      db.periode.unshift(created);
-      saveDummyDB(db);
-      return created;
+      return apiFetch<Periode>('/admin/periode', {
+        method: 'POST',
+        body,
+      });
     },
-
     update: async (id: number, body: UpdatePeriodeRequest): Promise<Periode> => {
-      const db = getDummyDB();
-      const idx = db.periode.findIndex((p) => p.id === id);
-      if (idx === -1) throw new ApiError(404, 'NOT_FOUND', 'Periode tidak ditemukan.');
-      db.periode[idx] = { ...db.periode[idx], ...body };
-      saveDummyDB(db);
-      return db.periode[idx];
+      assertRealId(id);
+      return apiFetch<Periode>(`/admin/periode/${id}`, {
+        method: 'PUT',
+        body,
+      });
     },
-
     aktifkan: async (id: number): Promise<Periode> => {
-      const db = getDummyDB();
-      const idx = db.periode.findIndex((p) => p.id === id);
-      if (idx === -1) throw new ApiError(404, 'NOT_FOUND', 'Periode tidak ditemukan.');
-      db.periode[idx] = { ...db.periode[idx], status: 'aktif' };
-      saveDummyDB(db);
-      return db.periode[idx];
+      assertRealId(id);
+      return apiFetch<Periode>(`/admin/periode/${id}/aktifkan`, { method: 'POST' });
     },
-
     selesaikan: async (id: number): Promise<Periode> => {
-      const db = getDummyDB();
-      const idx = db.periode.findIndex((p) => p.id === id);
-      if (idx === -1) throw new ApiError(404, 'NOT_FOUND', 'Periode tidak ditemukan.');
-      db.periode[idx] = { ...db.periode[idx], status: 'selesai' };
-      saveDummyDB(db);
-      return db.periode[idx];
+      assertRealId(id);
+      return apiFetch<Periode>(`/admin/periode/${id}/selesaikan`, { method: 'POST' });
     },
   },
 };

@@ -455,7 +455,7 @@ function isRoleConsistentWithUser(
   if (userRole === 'mahasiswa') return roles.includes('mahasiswa');
   if (userRole === 'operator') {
     return (
-      roles.includes('pegawai') &&
+      (roles.includes('admin') || roles.includes('pegawai')) &&
       (operatorProgram === 'magang' ||
         operatorProgram === 'kkn' ||
         operatorProgram === 'am')

@@ -1,78 +1,96 @@
-import { ApiError } from './api';
-import { getDummyDB, nextId, paginate, saveDummyDB } from './dummyStore';
 import type { PengumumanItem } from '../types/api';
-
-function filterPengumuman(params?: { target_role?: string; search?: string }): PengumumanItem[] {
-  let list = [...getDummyDB().pengumuman];
-  if (params?.target_role) {
-    list = list.filter((p) => p.target_role === params.target_role);
-  }
-  if (params?.search) {
-    const s = params.search.toLowerCase();
-    list = list.filter(
-      (p) => p.judul.toLowerCase().includes(s) || p.isi.toLowerCase().includes(s),
-    );
-  }
-  return list;
-}
+import { apiDownload, apiFetch, apiFetchList } from './api';
+import { getDummyDB } from './dummyStore';
+import { assertRealId, mergeWithDummy } from './hybrid';
 
 export const pengumumanService = {
-  list: async (params?: { search?: string; page?: number; limit?: number }) =>
-    paginate(filterPengumuman(params), params?.page, params?.limit),
+  list: async (params?: { search?: string; page?: number; limit?: number }) => {
+    const res = await apiFetchList<PengumumanItem>('/pengumuman', {
+      method: 'GET',
+      params: {
+        search: params?.search,
+        page: params?.page ?? 1,
+        limit: params?.limit ?? 100,
+      },
+    });
+    let dummyList = [...getDummyDB().pengumuman];
+    if (params?.search) {
+      const q = params.search.toLowerCase();
+      dummyList = dummyList.filter(
+        (p) => p.judul.toLowerCase().includes(q) || p.isi.toLowerCase().includes(q),
+      );
+    }
+    const merged = mergeWithDummy(res.data, dummyList);
+    return {
+      data: merged,
+      meta: res.meta ?? { page: 1, limit: merged.length, total: merged.length, total_pages: 1 },
+    };
+  },
 
   getById: async (id: number): Promise<PengumumanItem> => {
-    const item = getDummyDB().pengumuman.find((p) => p.id === id);
-    if (!item) throw new ApiError(404, 'NOT_FOUND', 'Pengumuman tidak ditemukan.');
-    return item;
+    assertRealId(id);
+    return apiFetch<PengumumanItem>(`/pengumuman/${id}`, { method: 'GET' });
+  },
+
+  downloadLampiran: async (id: number, fallbackFilename = 'lampiran'): Promise<void> => {
+    assertRealId(id);
+    await apiDownload(`/pengumuman/${id}/lampiran`, fallbackFilename);
   },
 
   admin: {
-    list: async (params?: { target_role?: string; search?: string; page?: number; limit?: number }) =>
-      paginate(filterPengumuman(params), params?.page, params?.limit),
-
-    getById: async (id: number): Promise<PengumumanItem> => {
-      const item = getDummyDB().pengumuman.find((p) => p.id === id);
-      if (!item) throw new ApiError(404, 'NOT_FOUND', 'Pengumuman tidak ditemukan.');
-      return item;
+    list: async (params?: { target_role?: string; search?: string; page?: number; limit?: number }) => {
+      const res = await apiFetchList<PengumumanItem>('/admin/pengumuman', {
+        method: 'GET',
+        params: {
+          target_role: params?.target_role,
+          search: params?.search,
+          page: params?.page ?? 1,
+          limit: params?.limit ?? 100,
+        },
+      });
+      const merged = mergeWithDummy(res.data, [...getDummyDB().pengumuman]);
+      return {
+        data: merged,
+        meta: res.meta ?? { page: 1, limit: merged.length, total: merged.length, total_pages: 1 },
+      };
     },
 
-    create: async (body: { judul: string; isi: string; target_role?: string | null }): Promise<PengumumanItem> => {
-      const db = getDummyDB();
-      const created: PengumumanItem = {
-        id: nextId(db.pengumuman),
-        judul: body.judul,
-        isi: body.isi,
-        dibuat_oleh: 1,
-        nama_pembuat: 'Operator SPLK Undiksha',
-        tanggal_terbit: new Date().toISOString(),
-        target_role: body.target_role ?? null,
-      };
-      db.pengumuman.unshift(created);
-      saveDummyDB(db);
-      return created;
+    getById: async (id: number): Promise<PengumumanItem> => {
+      assertRealId(id);
+      return apiFetch<PengumumanItem>(`/admin/pengumuman/${id}`, { method: 'GET' });
+    },
+
+    create: async (body: {
+      judul: string;
+      isi: string;
+      status?: string;
+      target_role?: string | null;
+    }): Promise<PengumumanItem> => {
+      return apiFetch<PengumumanItem>('/admin/pengumuman', {
+        method: 'POST',
+        body,
+      });
     },
 
     update: async (
       id: number,
-      body: { judul: string; isi: string; target_role?: string | null },
+      body: {
+        judul: string;
+        isi: string;
+        status?: string;
+        target_role?: string | null;
+      },
     ): Promise<PengumumanItem> => {
-      const db = getDummyDB();
-      const idx = db.pengumuman.findIndex((p) => p.id === id);
-      if (idx === -1) throw new ApiError(404, 'NOT_FOUND', 'Pengumuman tidak ditemukan.');
-      db.pengumuman[idx] = {
-        ...db.pengumuman[idx],
-        judul: body.judul,
-        isi: body.isi,
-        target_role: body.target_role ?? null,
-      };
-      saveDummyDB(db);
-      return db.pengumuman[idx];
+      assertRealId(id);
+      return apiFetch<PengumumanItem>(`/admin/pengumuman/${id}`, {
+        method: 'PUT',
+        body,
+      });
     },
 
     delete: async (id: number): Promise<void> => {
-      const db = getDummyDB();
-      db.pengumuman = db.pengumuman.filter((p) => p.id !== id);
-      saveDummyDB(db);
+      assertRealId(id);
+      await apiFetch<void>(`/admin/pengumuman/${id}`, { method: 'DELETE' });
     },
   },
 };
