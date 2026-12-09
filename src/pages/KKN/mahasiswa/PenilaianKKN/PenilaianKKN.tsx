@@ -8,7 +8,9 @@ import {
   Users,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import HybridDataBanner from '../../../../components/common/HybridDataBanner';
 import { kknService, pendaftaranService } from '../../../../services';
+import { getDummyDB } from '../../../../services/dummyStore';
 
 type AssessmentType = 'peer' | 'village';
 
@@ -53,7 +55,24 @@ export default function PenilaianKKN() {
 
   const [savedStudents, setSavedStudents] = useState<Student[]>([]);
 
+  const [isDummyFallback, setIsDummyFallback] = useState(false);
+
   useEffect(() => {
+    const loadDummyAnggota = () => {
+      const dummyAnggota = getDummyDB().kknKelompok[0]?.anggota ?? [];
+      const mappedDummy: Student[] = dummyAnggota.map((a, idx) => ({
+        id: -(10000 + idx + 1),
+        nim: a.nim,
+        name: a.nama,
+        prodi: a.prodi || '-',
+        faculty: a.fakultas || '-',
+        scores: [0, 0, 0, 0, 0],
+      }));
+      setStudents(mappedDummy);
+      setSavedStudents(mappedDummy);
+      setIsDummyFallback(true);
+    };
+
     void (async () => {
       try {
         const res = await pendaftaranService.list({
@@ -61,10 +80,20 @@ export default function PenilaianKKN() {
           limit: 10,
         });
         const first = res.data[0];
-        if (!first) return;
+        if (!first) {
+          loadDummyAnggota();
+          return;
+        }
         const detail = await pendaftaranService.getById(first.id);
-        if (!detail.kelompok_kkn?.id) return;
+        if (!detail.kelompok_kkn?.id) {
+          loadDummyAnggota();
+          return;
+        }
         const klp = await kknService.getKelompok(detail.kelompok_kkn.id);
+        if (!klp.anggota || klp.anggota.length === 0) {
+          loadDummyAnggota();
+          return;
+        }
         const mapped: Student[] = klp.anggota.map((a, idx) => ({
           id: a.id_pendaftaran ?? a.id_peserta_program ?? idx + 1,
           nim: a.nim,
@@ -75,9 +104,9 @@ export default function PenilaianKKN() {
         }));
         setStudents(mapped);
         setSavedStudents(mapped);
+        setIsDummyFallback(false);
       } catch {
-        setStudents([]);
-        setSavedStudents([]);
+        loadDummyAnggota();
       }
     })();
   }, []);
@@ -163,6 +192,8 @@ export default function PenilaianKKN() {
             Kelola dan berikan penilaian selama pelaksanaan program KKN.
           </p>
         </div>
+
+        <HybridDataBanner visible={isDummyFallback} />
 
         {/* TAB SWITCHER */}
         <div className='flex flex-wrap gap-2'>

@@ -27,7 +27,10 @@ export const jurnalService = {
         limit: params?.limit ?? 100,
       },
     });
-    let dummyList = getDummyDB().jurnal.filter((j) => j.id_peserta_program === pendaftaranId);
+    const matchedDummy = getDummyDB().jurnal.filter(
+      (j) => j.id_peserta_program === pendaftaranId,
+    );
+    let dummyList = matchedDummy.length > 0 ? matchedDummy : [...getDummyDB().jurnal];
     if (params?.status) {
       dummyList = dummyList.filter((j) => j.status === params.status);
     }

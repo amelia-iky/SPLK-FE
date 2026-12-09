@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ProfileContext } from './ProfileContextValue';
 import type { ProfileData } from './ProfileContextValue';
 import {
@@ -37,6 +37,8 @@ function loadCachedProfile(): ProfileData {
 
 export function ProfileProvider({ children }: { children: ReactNode }) {
   const [profile, setProfileState] = useState<ProfileData>(loadCachedProfile);
+  const lastSyncedUserIdRef = useRef<number | null>(null);
+  const isSyncingRef = useRef(false);
 
   const setProfile = (updated: ProfileData) => {
     setProfileState(updated);
@@ -47,32 +49,46 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const syncFromBackend = useCallback(async () => {
-    if (!tokenStorage.getAccessToken()) {
+  const syncFromBackend = useCallback(async (force = false) => {
+    const token = tokenStorage.getAccessToken();
+    const currentUser = tokenStorage.getUser();
+    if (!token || !currentUser) {
+      lastSyncedUserIdRef.current = null;
       setProfileState(emptyProfile);
       return;
     }
 
+    if (
+      !force &&
+      (isSyncingRef.current || lastSyncedUserIdRef.current === currentUser.id)
+    ) {
+      return;
+    }
+
+    isSyncingRef.current = true;
     try {
       const me = await authService.getMe();
+      lastSyncedUserIdRef.current = me.user_id;
       let nextProfile: ProfileData = {
         ...emptyProfile,
         fullName: me.username || me.email,
       };
 
       if (me.profiles.id_mahasiswa) {
-        try {
-          const mhsDetail = await userService.admin.getMahasiswa(me.profiles.id_mahasiswa);
-          nextProfile = {
-            ...nextProfile,
-            fullName: mhsDetail.nama || nextProfile.fullName,
-            nim: mhsDetail.nim || '',
-            semester: mhsDetail.semester_sekarang ? `Semester ${mhsDetail.semester_sekarang}` : '',
-            faculty: 'Fakultas Teknik dan Kejuruan',
-            studyProgram: mhsDetail.nama_prodi || '',
-          };
-        } catch {
-          // Abaikan jika profil mahasiswa belum tersedia
+        if (me.roles.includes('admin')) {
+          try {
+            const mhsDetail = await userService.admin.getMahasiswa(me.profiles.id_mahasiswa);
+            nextProfile = {
+              ...nextProfile,
+              fullName: mhsDetail.nama || nextProfile.fullName,
+              nim: mhsDetail.nim || '',
+              semester: mhsDetail.semester_sekarang ? `Semester ${mhsDetail.semester_sekarang}` : '',
+              faculty: 'Fakultas Teknik dan Kejuruan',
+              studyProgram: mhsDetail.nama_prodi || '',
+            };
+          } catch {
+            // Abaikan jika profil mahasiswa belum tersedia
+          }
         }
 
         try {
@@ -101,6 +117,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       }
     } catch {
       setProfileState(loadCachedProfile());
+    } finally {
+      isSyncingRef.current = false;
     }
   }, []);
 
@@ -111,11 +129,9 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       void syncFromBackend();
     };
 
-    window.addEventListener('storage', handleSync);
     window.addEventListener('auth:updated', handleSync);
 
     return () => {
-      window.removeEventListener('storage', handleSync);
       window.removeEventListener('auth:updated', handleSync);
     };
   }, [syncFromBackend]);

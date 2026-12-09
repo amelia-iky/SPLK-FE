@@ -26,9 +26,10 @@ export const dokumenService = {
     const res = await apiFetchList<DokumenItem>(`/pendaftaran/${pendaftaranId}/dokumen`, {
       method: 'GET',
     });
-    const dummyList = getDummyDB().dokumen.filter(
+    const matchedDummy = getDummyDB().dokumen.filter(
       (d) => d.id_peserta_program === pendaftaranId,
     );
+    const dummyList = matchedDummy.length > 0 ? matchedDummy : [...getDummyDB().dokumen];
     const merged = mergeWithDummy(res.data, dummyList);
     return {
       data: merged,

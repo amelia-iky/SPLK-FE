@@ -1,5 +1,6 @@
 import { Download, Eye, FileCheck2, FileText, Info, Trash2, Upload } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import HybridDataBanner from '../../../../components/common/HybridDataBanner';
 import { ApiError, dokumenService, pendaftaranService } from '../../../../services';
 
 type DocumentItem = {
@@ -161,6 +162,8 @@ export default function DokumenMagang() {
             Unggah dan kelola dokumen magang Anda dengan mudah.
           </p>
         </div>
+
+        <HybridDataBanner />
 
         {/* Panduan Dokumen */}
         <div className='mb-5 rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>

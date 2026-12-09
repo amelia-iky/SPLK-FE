@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
+import HybridDataBanner from '../../../../components/common/HybridDataBanner';
 import { ApiError, jurnalService, pendaftaranService } from '../../../../services';
 
 interface Journal {
@@ -181,6 +182,8 @@ export default function JurnalMagang() {
             Catat kegiatan Anda selama pelaksanaan Magang.
           </p>
         </div>
+
+        <HybridDataBanner />
 
         {/* Informasi Magang */}
         <div className='mb-5 overflow-hidden rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>

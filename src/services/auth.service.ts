@@ -25,7 +25,11 @@ export const authService = {
       tokenStorage.setProfiles(me.profiles);
     }
     const existingUser = tokenStorage.getUser();
-    if (existingUser) {
+    if (
+      existingUser &&
+      (existingUser.account_type !== (me.account_type ?? existingUser.account_type) ||
+        existingUser.assigned_program !== (me.assigned_program ?? existingUser.assigned_program))
+    ) {
       tokenStorage.setUser({
         ...existingUser,
         id: me.user_id,

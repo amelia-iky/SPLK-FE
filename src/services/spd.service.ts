@@ -1,121 +1,100 @@
 import type { SPDItem } from '../types/api';
-import { ApiError } from './api';
-import { getDummyDB, nextId, paginate, saveDummyDB, triggerDummyFileDownload } from './dummyStore';
-
-export interface CreateSPDRequest {
-  id_dosen: number;
-  id_peserta_program: number;
-  tujuan: string;
-  tanggal_berangkat: string;
-  tanggal_kembali: string;
-}
+import { apiDownload, apiFetch, apiFetchList } from './api';
+import { getDummyDB } from './dummyStore';
+import { assertRealId, mergeWithDummy } from './hybrid';
 
 export const spdService = {
   list: async (params?: {
     id_dosen?: number;
-    id_peserta_program?: number;
-    search?: string;
+    jenis_program?: string;
+    jenis_surat?: string;
     page?: number;
     limit?: number;
   }) => {
-    let list = [...getDummyDB().spd];
-    if (params?.id_dosen) list = list.filter((s) => s.id_dosen === params.id_dosen);
-    if (params?.id_peserta_program) {
-      list = list.filter((s) => s.id_peserta_program === params.id_peserta_program);
+    const res = await apiFetchList<SPDItem>('/spd', {
+      method: 'GET',
+      params: {
+        id_dosen: params?.id_dosen,
+        jenis_program: params?.jenis_program,
+        jenis_surat: params?.jenis_surat,
+        page: params?.page ?? 1,
+        limit: params?.limit ?? 100,
+      },
+    });
+    let dummyList = [...getDummyDB().spd];
+    if (params?.id_dosen) {
+      dummyList = dummyList.filter((s) => s.id_dosen === params.id_dosen);
     }
-    if (params?.search) {
-      const q = params.search.toLowerCase();
-      list = list.filter(
-        (s) =>
-          s.nama_dosen.toLowerCase().includes(q) ||
-          s.nama_mahasiswa.toLowerCase().includes(q) ||
-          s.tujuan.toLowerCase().includes(q)
-      );
+    if (params?.jenis_program) {
+      dummyList = dummyList.filter((s) => s.jenis_program === params.jenis_program);
     }
-    return paginate(list, params?.page, params?.limit);
+    const merged = mergeWithDummy(res.data, dummyList);
+    return {
+      data: merged,
+      meta: res.meta ?? { page: 1, limit: merged.length, total: merged.length, total_pages: 1 },
+    };
   },
 
   getById: async (id: number): Promise<SPDItem> => {
-    const item = getDummyDB().spd.find((s) => s.id === id);
-    if (!item) throw new ApiError(404, 'NOT_FOUND', 'Data SPD tidak ditemukan.');
-    return item;
+    assertRealId(id);
+    return apiFetch<SPDItem>(`/spd/${id}`, { method: 'GET' });
   },
 
-  create: async (body: CreateSPDRequest): Promise<SPDItem> => {
-    const db = getDummyDB();
-    const dosen = db.dosen.find((d) => d.id === body.id_dosen) ?? db.dosen[0];
-    const reg = db.pendaftaran.find((p) => p.id === body.id_peserta_program) ?? db.pendaftaran[0];
-    const created: SPDItem = {
-      id: nextId(db.spd),
-      id_dosen: body.id_dosen,
-      nama_dosen: dosen?.nama ?? 'Dosen Pembimbing',
-      nip_dosen: dosen?.nip ?? '-',
-      id_peserta_program: body.id_peserta_program,
-      nama_mahasiswa: reg?.mahasiswa.nama ?? 'Mahasiswa',
-      nim_mahasiswa: reg?.mahasiswa.nim ?? '-',
-      jenis_program: reg?.jenis_program ?? 'magang',
-      tujuan: body.tujuan,
-      tanggal_berangkat: body.tanggal_berangkat,
-      tanggal_kembali: body.tanggal_kembali,
-      file_url: null,
-      dibuat_oleh: 1,
-      nama_pegawai: 'Operator SPLK Undiksha',
-      created_at: new Date().toISOString(),
-    };
-    db.spd.unshift(created);
-    saveDummyDB(db);
-    return created;
+  create: async (body: {
+    id_dosen: number;
+    id_peserta_program: number;
+    tujuan: string;
+    tanggal_berangkat: string;
+    tanggal_kembali: string;
+    jenis_surat?: string;
+    nomor_surat?: string;
+    tahun_semester?: string;
+    uraian?: string;
+    tanggal_surat?: string;
+  }): Promise<SPDItem> => {
+    assertRealId(body.id_dosen);
+    assertRealId(body.id_peserta_program);
+    return apiFetch<SPDItem>('/spd', { method: 'POST', body });
   },
 
-  update: async (id: number, body: Partial<CreateSPDRequest>): Promise<SPDItem> => {
-    const db = getDummyDB();
-    const idx = db.spd.findIndex((s) => s.id === id);
-    if (idx === -1) throw new ApiError(404, 'NOT_FOUND', 'Data SPD tidak ditemukan.');
-
-    const current = db.spd[idx];
-    const nextIdDosen = body.id_dosen ?? current.id_dosen;
-    const nextIdPeserta = body.id_peserta_program ?? current.id_peserta_program;
-
-    const dosen = db.dosen.find((d) => d.id === nextIdDosen);
-    const reg = db.pendaftaran.find((p) => p.id === nextIdPeserta);
-
-    db.spd[idx] = {
-      ...current,
-      id_dosen: nextIdDosen,
-      nama_dosen: dosen?.nama ?? current.nama_dosen,
-      nip_dosen: dosen?.nip ?? current.nip_dosen,
-      id_peserta_program: nextIdPeserta,
-      nama_mahasiswa: reg?.mahasiswa.nama ?? current.nama_mahasiswa,
-      nim_mahasiswa: reg?.mahasiswa.nim ?? current.nim_mahasiswa,
-      tujuan: body.tujuan ?? current.tujuan,
-      tanggal_berangkat: body.tanggal_berangkat ?? current.tanggal_berangkat,
-      tanggal_kembali: body.tanggal_kembali ?? current.tanggal_kembali,
-    };
-    saveDummyDB(db);
-    return db.spd[idx];
+  update: async (
+    id: number,
+    body: {
+      id_dosen: number;
+      id_peserta_program: number;
+      tujuan: string;
+      tanggal_berangkat: string;
+      tanggal_kembali: string;
+      jenis_surat?: string;
+      nomor_surat?: string;
+      tahun_semester?: string;
+      uraian?: string;
+      tanggal_surat?: string;
+    },
+  ): Promise<SPDItem> => {
+    assertRealId(id);
+    assertRealId(body.id_dosen);
+    assertRealId(body.id_peserta_program);
+    return apiFetch<SPDItem>(`/spd/${id}`, { method: 'PUT', body });
   },
 
   delete: async (id: number): Promise<void> => {
-    const db = getDummyDB();
-    db.spd = db.spd.filter((s) => s.id !== id);
-    saveDummyDB(db);
+    assertRealId(id);
+    await apiFetch<void>(`/spd/${id}`, { method: 'DELETE' });
   },
 
   uploadFile: async (id: number, file: File): Promise<SPDItem> => {
-    const db = getDummyDB();
-    const idx = db.spd.findIndex((s) => s.id === id);
-    if (idx === -1) throw new ApiError(404, 'NOT_FOUND', 'Data SPD tidak ditemukan.');
-    db.spd[idx] = { ...db.spd[idx], file_url: file.name };
-    saveDummyDB(db);
-    return db.spd[idx];
+    assertRealId(id);
+    const formData = new FormData();
+    formData.append('file', file);
+    return apiFetch<SPDItem>(`/spd/${id}/file`, {
+      method: 'POST',
+      body: formData,
+    });
   },
 
-  download: async (id: number, fallbackFilename = `spd-${id}.pdf`): Promise<void> => {
-    const item = getDummyDB().spd.find((s) => s.id === id);
-    const filename = item?.file_url || fallbackFilename;
-    triggerDummyFileDownload(
-      filename,
-      `SURAT PERJALANAN DINAS (SIMULASI)\nDosen: ${item?.nama_dosen || '-'}\nTujuan: ${item?.tujuan || '-'}`
-    );
+  downloadFile: async (id: number, fallbackFilename = 'spd.pdf'): Promise<void> => {
+    assertRealId(id);
+    await apiDownload(`/spd/${id}/download`, fallbackFilename);
   },
 };

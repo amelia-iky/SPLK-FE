@@ -47,7 +47,9 @@ export default function PendaftaranProgram() {
       const periodMap: Record<string, Periode> = {};
       periodeRes.data.forEach((p) => {
         const label = PROGRAM_LABELS[p.jenis_program];
-        if (label) periodMap[label] = p;
+        if (label && p.id > 0 && !periodMap[label]) {
+          periodMap[label] = p;
+        }
       });
       setActivePeriods(periodMap);
 

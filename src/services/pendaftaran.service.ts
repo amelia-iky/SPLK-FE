@@ -5,8 +5,7 @@ import type {
   StatusPeserta,
 } from '../types/api';
 import { apiFetch, apiFetchList } from './api';
-import { getDummyDB } from './dummyStore';
-import { assertRealId, mergeWithDummy } from './hybrid';
+import { assertRealId, sortNewestFirst } from './hybrid';
 
 export interface PendaftaranFilterParams {
   id_periode?: number;
@@ -38,28 +37,10 @@ export const pendaftaranService = {
         limit: params?.limit ?? 100,
       },
     });
-    let dummyList = [...getDummyDB().pendaftaran] as unknown as PendaftaranListItem[];
-    if (params?.id_periode) {
-      dummyList = dummyList.filter((p) => p.periode?.id === params.id_periode);
-    }
-    if (params?.jenis_program) {
-      dummyList = dummyList.filter((p) => p.jenis_program === params.jenis_program);
-    }
-    if (params?.status) {
-      dummyList = dummyList.filter((p) => p.status === params.status);
-    }
-    if (params?.q) {
-      const q = params.q.toLowerCase();
-      dummyList = dummyList.filter(
-        (p) =>
-          p.mahasiswa.nama.toLowerCase().includes(q) ||
-          p.mahasiswa.nim.toLowerCase().includes(q),
-      );
-    }
-    const merged = mergeWithDummy(res.data, dummyList);
+    const sorted = sortNewestFirst(res.data);
     return {
-      data: merged,
-      meta: res.meta ?? { page: 1, limit: merged.length, total: merged.length, total_pages: 1 },
+      data: sorted,
+      meta: res.meta ?? { page: 1, limit: sorted.length, total: sorted.length, total_pages: 1 },
     };
   },
 

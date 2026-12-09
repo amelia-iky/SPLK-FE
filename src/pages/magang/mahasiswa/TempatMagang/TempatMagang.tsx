@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
+import HybridDataBanner from '../../../../components/common/HybridDataBanner';
 import { ApiError, pendaftaranService, tempatService } from '../../../../services';
 
 interface InternshipPlace {
@@ -373,6 +374,8 @@ export default function TempatMagang() {
             Cari atau tambahkan tempat pelaksanaan program Magang Anda.
           </p>
         </div>
+
+        <HybridDataBanner />
 
         {fixedPlace ? (
           <div className='mb-5 rounded-[10px] border border-[#B8CCFF] bg-white p-5 shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>

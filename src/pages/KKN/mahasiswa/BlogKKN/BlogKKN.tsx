@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
+import HybridDataBanner from '../../../../components/common/HybridDataBanner';
 import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
 
 interface BlogPost {
@@ -324,6 +325,8 @@ export default function BlogKKN() {
             Kelola dan dokumentasikan kegiatan selama KKN.
           </p>
         </div>
+
+        <HybridDataBanner />
 
         {/* NOTIFIKASI TOAST */}
         {notice && (

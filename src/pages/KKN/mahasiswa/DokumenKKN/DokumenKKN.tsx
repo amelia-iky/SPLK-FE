@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import HybridDataBanner from '../../../../components/common/HybridDataBanner';
 import { ApiError, dokumenService, pendaftaranService } from '../../../../services';
 
 interface DocumentData {
@@ -163,6 +164,8 @@ export default function DokumenKKN() {
             Kelola dokumen yang diperlukan selama program KKN.
           </p>
         </div>
+
+        <HybridDataBanner />
 
         {/* NOTIFIKASI TOAST */}
         {notice && (

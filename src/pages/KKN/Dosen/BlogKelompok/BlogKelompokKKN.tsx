@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import HybridDataBanner from '../../../../components/common/HybridDataBanner';
 
 import { INITIAL_BLOG_KKN, type BlogKKNItem } from '../components/dosenKKNData';
 
@@ -86,6 +87,8 @@ export default function BlogKelompokKKN() {
             </span>
           </div>
         </div>
+
+        <HybridDataBanner />
 
         {/* CARD PENCARIAN */}
         <div className='rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>

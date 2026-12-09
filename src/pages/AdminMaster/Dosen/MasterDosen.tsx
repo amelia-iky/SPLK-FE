@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import DeleteConfirmModal from '../../../components/common/DeleteConfirmModal';
+import HybridDataBanner from '../../../components/common/HybridDataBanner';
 import { ApiError, akademikService, userService } from '../../../services';
 
 export type DosenJenis = 'Dosen Pembimbing (Dosbing)' | 'Dosen Penguji (Dosji)';
@@ -216,6 +217,8 @@ export default function MasterDosen() {
             Kelola master data dosen pembimbing dan dosen penguji Universitas Pendidikan Ganesha.
           </p>
         </header>
+
+        <HybridDataBanner />
 
         {/* INFO BANNER */}
         <div className='mb-6 flex items-start gap-3 rounded-[10px] border border-[#B8CCFF] bg-[#EEF4FF] p-4'>

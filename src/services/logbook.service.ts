@@ -15,9 +15,10 @@ export const logbookService = {
         limit: params?.limit ?? 100,
       },
     });
-    const dummyList = getDummyDB().logbook.filter(
+    const matchedDummy = getDummyDB().logbook.filter(
       (l) => l.id_peserta_program === pendaftaranId,
     );
+    const dummyList = matchedDummy.length > 0 ? matchedDummy : [...getDummyDB().logbook];
     const merged = mergeWithDummy(res.data, dummyList);
     return {
       data: merged,

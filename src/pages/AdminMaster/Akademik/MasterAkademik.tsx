@@ -1,5 +1,6 @@
 import { BookOpen, Building2, Info, Layers, Search, ShieldAlert } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import HybridDataBanner from '../../../components/common/HybridDataBanner';
 import { ApiError, akademikService } from '../../../services';
 
 type FakultasItem = {
@@ -145,6 +146,8 @@ export default function MasterAkademik() {
           <span>Hanya Baca (Read-Only)</span>
         </div>
       </div>
+
+      <HybridDataBanner />
 
       {/* BANNER INFORMASI */}
       <div className='flex items-start gap-3 rounded-xl border border-[#B8CCFF] bg-[#EEF4FF] p-4 text-xs text-[#093060]'>

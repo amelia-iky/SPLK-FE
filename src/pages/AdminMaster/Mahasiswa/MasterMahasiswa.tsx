@@ -13,6 +13,7 @@ import {
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import DeleteConfirmModal from '../../../components/common/DeleteConfirmModal';
 import AdminAutocompleteInput from '../../../components/layout/adminmaster/AdminAutocompleteInput';
+import HybridDataBanner from '../../../components/common/HybridDataBanner';
 import { ApiError, akademikService, userService } from '../../../services';
 import type { Fakultas, Jurusan, ProgramStudi } from '../../../types/api';
 
@@ -314,6 +315,8 @@ export default function MasterMahasiswa() {
             program.
           </p>
         </header>
+
+        <HybridDataBanner />
 
         {/* INFO BANNER */}
         <div className='mb-6 flex items-start gap-3 rounded-[10px] border border-[#B8CCFF] bg-[#EEF4FF] p-4'>

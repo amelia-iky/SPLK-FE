@@ -1,5 +1,6 @@
 import { FileText, MessageSquare, Paperclip, Send, UserRound } from 'lucide-react';
 import { useRef, useState, type KeyboardEvent } from 'react';
+import HybridDataBanner from '../../../../components/common/HybridDataBanner';
 
 type Participant = {
   id: number;
@@ -115,6 +116,8 @@ export default function RuangKolaboratifAM() {
             Mengajar.
           </p>
         </div>
+
+        <HybridDataBanner />
 
         {/* DAFTAR PESERTA */}
         <div className='mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4'>

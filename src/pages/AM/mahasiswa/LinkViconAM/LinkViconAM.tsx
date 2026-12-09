@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import HybridDataBanner from '../../../../components/common/HybridDataBanner';
 import { amService } from '../../../../services';
 
 type ViconStatus = 'Aktif' | 'Tidak Aktif';
@@ -174,6 +175,8 @@ export default function LinkViconAM() {
             Lihat jadwal pertemuan virtual dan akses rekaman kegiatan program Asistensi Mengajar.
           </p>
         </div>
+
+        <HybridDataBanner />
 
         {/* CARD PERTAMA: PENCARIAN & RINGKASAN */}
         <div className='mb-5 rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>

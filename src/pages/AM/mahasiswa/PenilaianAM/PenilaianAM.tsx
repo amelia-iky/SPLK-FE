@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import HybridDataBanner from '../../../../components/common/HybridDataBanner';
 
 type LatihanObservasiItem = {
   id: number;
@@ -132,6 +133,8 @@ export default function PenilaianAM() {
             Asistensi Mengajar.
           </p>
         </div>
+
+        <HybridDataBanner />
 
         {/* CARD PERTAMA: RINGKASAN NILAI */}
         <div className='mb-5 rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>

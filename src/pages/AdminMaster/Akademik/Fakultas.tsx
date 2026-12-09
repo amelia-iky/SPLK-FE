@@ -1,5 +1,6 @@
 import { Check, ChevronLeft, ChevronRight, Info, RefreshCw, Search, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import HybridDataBanner from '../../../components/common/HybridDataBanner';
 import { ApiError, akademikService } from '../../../services';
 
 export type FakultasItem = {
@@ -119,6 +120,8 @@ export default function MasterFakultas() {
             akademik).
           </p>
         </header>
+
+        <HybridDataBanner />
 
         {/* INFO BANNER */}
         <div className='mb-6 flex items-start gap-3 rounded-[10px] border border-[#B8CCFF] bg-[#EEF4FF] p-4'>

@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import HybridDataBanner from '../../../../components/common/HybridDataBanner';
 import { ApiError, dokumenService, pendaftaranService } from '../../../../services';
 
 interface DocumentData {
@@ -199,6 +200,8 @@ export default function DokumenAM() {
             Kelola dokumen yang diperlukan selama program Asistensi Mengajar.
           </p>
         </div>
+
+        <HybridDataBanner />
 
         {/* CARD DOKUMEN */}
         <div className='rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>

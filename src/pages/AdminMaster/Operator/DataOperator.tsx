@@ -15,6 +15,7 @@ import {
   useState,
   type FormEvent,
 } from 'react';
+import HybridDataBanner from '../../../components/common/HybridDataBanner';
 import { ApiError, userService } from '../../../services';
 
 export type OperatorJenis = 'AM' | 'KKN' | 'Magang';
@@ -212,6 +213,8 @@ export default function DataOperator() {
             (Asistensi Mengajar, KKN, dan Magang).
           </p>
         </header>
+
+        <HybridDataBanner />
 
         {/* INFO BANNER */}
         <div className="mb-6 flex items-start gap-3 rounded-[10px] border border-[#B8CCFF] bg-[#EEF4FF] p-4">
