@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import HybridDataBanner from '../../../../components/common/HybridDataBanner';
 import {
   Award,
   CheckCircle2,
@@ -264,6 +265,8 @@ export default function UnduhPiagamGuru() {
             Mengajar untuk Guru Pamong.
           </p>
         </div>
+
+        <HybridDataBanner message="Menunggu endpoint piagam dari Backend. Tombol unduh dinonaktifkan sementara." />
 
         {/* RINGKASAN SINGKAT */}
         <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-3">

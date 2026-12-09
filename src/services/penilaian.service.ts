@@ -42,12 +42,16 @@ export const penilaianService = {
     });
   },
 
-  getVerifikasiPenguji: async (pendaftaranId: number): Promise<VerifikasiPengujiResponse> => {
+  getVerifikasiPenguji: async (pendaftaranId: number): Promise<VerifikasiPengujiResponse | null> => {
     assertRealId(pendaftaranId);
-    return apiFetch<VerifikasiPengujiResponse>(
-      `/pendaftaran/${pendaftaranId}/verifikasi-penguji`,
-      { method: 'GET' },
-    );
+    try {
+      return await apiFetch<VerifikasiPengujiResponse>(
+        `/pendaftaran/${pendaftaranId}/verifikasi-penguji`,
+        { method: 'GET' },
+      );
+    } catch {
+      return null;
+    }
   },
 
   submitVerifikasiPenguji: async (

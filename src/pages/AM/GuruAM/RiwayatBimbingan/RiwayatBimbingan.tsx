@@ -1,5 +1,6 @@
 import { Calendar, CheckCircle2, ChevronLeft, ChevronRight, Search } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import HybridDataBanner from '../../../../components/common/HybridDataBanner';
 import { logbookService, pendaftaranService } from '../../../../services';
 import { INITIAL_STUDENTS_GURU_AM } from '../components/guruAMData';
 
@@ -20,7 +21,11 @@ export default function RiwayatBimbinganGuru() {
   const [limit, setLimit] = useState<number | 'all'>(10);
   const [currentPage, setCurrentPage] = useState(1);
 
+  const didInitialLoadRef = useRef(false);
+
   useEffect(() => {
+    if (didInitialLoadRef.current) return;
+    didInitialLoadRef.current = true;
     void (async () => {
       try {
         const daftarRes = await pendaftaranService.list({
@@ -125,6 +130,11 @@ export default function RiwayatBimbinganGuru() {
             Pamong.
           </p>
         </div>
+
+        <HybridDataBanner
+          beCount={riwayatData.filter((r) => r.id > 0).length}
+          dummyCount={riwayatData.filter((r) => r.id < 0).length}
+        />
 
         {/* CARD PENCARIAN DAN SUBJUDUL */}
         <div className='mb-5 rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>

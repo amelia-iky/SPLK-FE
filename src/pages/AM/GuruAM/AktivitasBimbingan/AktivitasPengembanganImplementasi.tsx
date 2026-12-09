@@ -13,7 +13,8 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import HybridDataBanner from '../../../../components/common/HybridDataBanner';
 import {
   jurnalService,
   pendaftaranService,
@@ -108,17 +109,12 @@ export default function AktivitasPengembanganImplementasi() {
     }
   }, []);
 
+  const didInitialLoadRef = useRef(false);
+
   useEffect(() => {
-    let active = true;
-    void Promise.resolve().then(() => {
-      if (active) {
-        return loadStudents();
-      }
-      return undefined;
-    });
-    return () => {
-      active = false;
-    };
+    if (didInitialLoadRef.current) return;
+    didInitialLoadRef.current = true;
+    void loadStudents();
   }, [loadStudents]);
 
   const [limit, setLimit] = useState<number | 'all'>(10);
@@ -223,6 +219,11 @@ export default function AktivitasPengembanganImplementasi() {
             program strategis mahasiswa Asistensi Mengajar oleh Guru Pamong.
           </p>
         </div>
+
+        <HybridDataBanner
+          beCount={students.filter((s) => Boolean(s.pendaftaranId && s.pendaftaranId > 0)).length}
+          dummyCount={students.filter((s) => !s.pendaftaranId || s.pendaftaranId < 0).length}
+        />
 
         {/* CARD PENCARIAN DAN SUBJUDUL */}
         <div className="mb-5 rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">

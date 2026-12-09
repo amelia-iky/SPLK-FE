@@ -21,7 +21,7 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
-import React, { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ApiError,
   authService,
@@ -167,7 +167,11 @@ export default function PenilaianDosen() {
     }
   }, []);
 
+  const didInitialLoadRef = useRef(false);
+
   useEffect(() => {
+    if (didInitialLoadRef.current) return;
+    didInitialLoadRef.current = true;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadData(false);
   }, [loadData]);

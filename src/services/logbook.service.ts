@@ -8,21 +8,29 @@ export const logbookService = {
     if (pendaftaranId < 0) {
       return { data: [], meta: { page: 1, limit: 50, total: 0, total_pages: 1 } };
     }
-    const res = await apiFetchList<LogbookItem>(`/pendaftaran/${pendaftaranId}/logbook`, {
-      method: 'GET',
-      params: {
-        page: params?.page ?? 1,
-        limit: params?.limit ?? 100,
-      },
-    });
+    let beData: LogbookItem[] = [];
+    let meta: { page: number; limit: number; total: number; total_pages: number } | undefined;
+    try {
+      const res = await apiFetchList<LogbookItem>(`/pendaftaran/${pendaftaranId}/logbook`, {
+        method: 'GET',
+        params: {
+          page: params?.page ?? 1,
+          limit: params?.limit ?? 100,
+        },
+      });
+      beData = res.data;
+      meta = res.meta;
+    } catch {
+      beData = [];
+    }
     const matchedDummy = getDummyDB().logbook.filter(
       (l) => l.id_peserta_program === pendaftaranId,
     );
     const dummyList = matchedDummy.length > 0 ? matchedDummy : [...getDummyDB().logbook];
-    const merged = mergeWithDummy(res.data, dummyList);
+    const merged = mergeWithDummy(beData, dummyList);
     return {
       data: merged,
-      meta: res.meta ?? { page: 1, limit: merged.length, total: merged.length, total_pages: 1 },
+      meta: meta ?? { page: 1, limit: merged.length, total: merged.length, total_pages: 1 },
     };
   },
 
