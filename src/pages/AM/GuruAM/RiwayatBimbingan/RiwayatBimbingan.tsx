@@ -249,12 +249,13 @@ export default function RiwayatBimbinganGuru() {
       try {
         const formRes = await penilaianService.getFormPenilaian(pId);
         if (formRes.items.length > 0) {
-          await penilaianService.submitPenilaian(pId, {
-            items: formRes.items.map((inst) => ({
+          await penilaianService.submitPenilaian(
+            pId,
+            formRes.items.map((inst) => ({
               id_instrumen: inst.id_instrumen,
               nilai: nilaiPamong,
             })),
-          });
+          );
           await loadStudents(selectedPeriode);
           return;
         }
