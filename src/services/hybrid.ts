@@ -23,12 +23,14 @@ export function mergeWithDummy<T extends SortableItem>(
   dummyItems: T[],
   offset = 10000,
 ): T[] {
-  const sortedBe = sortNewestFirst(beItems);
-  const isolatedDummy = dummyItems.map((item) => ({
+  if (beItems.length > 0) {
+    return sortNewestFirst(beItems);
+  }
+  return dummyItems.map((item) => ({
     ...item,
     id: -(offset + Math.abs(item.id)),
+    isDummy: true,
   }));
-  return [...sortedBe, ...isolatedDummy];
 }
 
 export function assertRealId(id: number): void {

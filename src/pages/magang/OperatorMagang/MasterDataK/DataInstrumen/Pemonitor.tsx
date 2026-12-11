@@ -1,6 +1,7 @@
 import { Check, Info, Pencil, Plus, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import DeleteConfirmModal from '../../../../../components/common/DeleteConfirmModal';
+import HybridDataBanner from '../../../../../components/common/HybridDataBanner';
 
 type Instrumen = {
   id: number;
@@ -160,6 +161,8 @@ export default function Pemonitor() {
             Kelola instrumen penilaian yang digunakan oleh dosen pemonitor dalam program magang.
           </p>
         </header>
+
+        <HybridDataBanner message="Menunggu konfirmasi dukungan role_penilai pemonitor di Backend. Tombol simpan dinonaktifkan sementara." />
 
         <section className='mb-6 flex items-start gap-3 rounded-[10px] border border-[#B8CCFF] bg-[#EEF4FF] p-4'>
           <Info size={19} className='mt-0.5 shrink-0 text-[#3569F6]' />
@@ -429,7 +432,9 @@ export default function Pemonitor() {
                 </button>
                 <button
                   type='submit'
-                  className='inline-flex h-9 items-center rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4] justify-center gap-1.5'
+                  disabled
+                  title='Menunggu konfirmasi dukungan role_penilai pemonitor di Backend'
+                  className='inline-flex h-9 cursor-not-allowed items-center justify-center gap-1.5 rounded-md bg-slate-300 px-4 text-[11px] font-semibold text-slate-600'
                 >
                   <Check size={14} />
                   Simpan Data

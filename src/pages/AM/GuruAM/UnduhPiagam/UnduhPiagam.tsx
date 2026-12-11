@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import HybridDataBanner from '../../../../components/common/HybridDataBanner';
+import { amService } from '../../../../services';
 import {
   Award,
   CheckCircle2,
@@ -11,6 +12,7 @@ import {
 
 export interface PiagamGuruItem {
   id: string;
+  beId?: number;
   judulPiagam: string;
   nomorPiagam: string;
   periode: string;
@@ -18,6 +20,8 @@ export interface PiagamGuruItem {
   tanggalTerbit: string;
   status: 'Tersedia' | 'Menunggu Terbit';
   namaGuru: string;
+  canDownload?: boolean;
+  fileNama?: string | null;
 }
 
 const DEFAULT_PIAGAM_GURU: PiagamGuruItem[] = [
@@ -66,12 +70,59 @@ function escapeHtml(text: string): string {
 }
 
 export default function UnduhPiagamGuru() {
-  const [piagamList] = useState<PiagamGuruItem[]>(DEFAULT_PIAGAM_GURU);
+  const [piagamList, setPiagamList] = useState<PiagamGuruItem[]>(
+    DEFAULT_PIAGAM_GURU.map((d, idx) => ({ ...d, beId: -(10000 + idx + 1) })),
+  );
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<
     'all' | 'Tersedia' | 'Menunggu Terbit'
   >('all');
   const [downloadedId, setDownloadedId] = useState<string | null>(null);
+  const didFetchRef = useRef(false);
+
+  useEffect(() => {
+    if (didFetchRef.current) return;
+    didFetchRef.current = true;
+    void (async () => {
+      try {
+        const res = await amService.listPiagam();
+        const guruName = sessionStorage.getItem('user-name') || 'Guru Pamong AM';
+        const beItems: PiagamGuruItem[] = (res.items || []).map((item) => ({
+          id: `BE-${item.id}`,
+          beId: item.id,
+          judulPiagam: item.judul,
+          nomorPiagam: item.nomor_piagam,
+          periode: item.periode,
+          sekolahMitra: item.sekolah_mitra,
+          tanggalTerbit: item.tanggal_terbit || 'Menunggu Penetapan',
+          status: item.status === 'tersedia' ? 'Tersedia' : 'Menunggu Terbit',
+          namaGuru: guruName,
+          canDownload: item.can_download,
+          fileNama: item.file_nama,
+        }));
+        if (beItems.length > 0) {
+          setPiagamList(beItems);
+        } else {
+          const isolatedDummy: PiagamGuruItem[] = DEFAULT_PIAGAM_GURU.map((d, idx) => ({
+            ...d,
+            beId: -(10000 + idx + 1),
+          }));
+          setPiagamList(isolatedDummy);
+        }
+      } catch {
+        // Pertahankan data contoh jika endpoint gagal dimuat
+      }
+    })();
+  }, []);
+
+  const beCount = useMemo(
+    () => piagamList.filter((p) => (p.beId ?? -1) > 0).length,
+    [piagamList],
+  );
+  const dummyCount = useMemo(
+    () => piagamList.filter((p) => (p.beId ?? -1) < 0).length,
+    [piagamList],
+  );
 
   const filteredPiagam = useMemo(() => {
     return piagamList.filter((item) => {
@@ -98,8 +149,21 @@ export default function UnduhPiagamGuru() {
     [piagamList],
   );
 
-  const handleDownloadPiagam = (item: PiagamGuruItem) => {
+  const handleDownloadPiagam = async (item: PiagamGuruItem) => {
     if (item.status !== 'Tersedia') return;
+
+    if (item.beId && item.beId > 0 && item.canDownload) {
+      try {
+        await amService.downloadPiagam(
+          item.beId,
+          item.fileNama || `${item.nomorPiagam || item.id}.pdf`,
+        );
+        setDownloadedId(item.id);
+        return;
+      } catch {
+        // Fallback ke generator HTML jika file fisik belum tersedia
+      }
+    }
 
     const certificateHtml = `<!DOCTYPE html>
 <html lang="id">
@@ -266,7 +330,7 @@ export default function UnduhPiagamGuru() {
           </p>
         </div>
 
-        <HybridDataBanner message="Menunggu endpoint piagam dari Backend. Tombol unduh dinonaktifkan sementara." />
+        <HybridDataBanner beCount={beCount} dummyCount={dummyCount} />
 
         {/* RINGKASAN SINGKAT */}
         <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-3">

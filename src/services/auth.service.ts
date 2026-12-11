@@ -6,6 +6,15 @@ import type {
 } from '../types/api';
 import { apiFetch, tokenStorage } from './api';
 
+type ExtendedAccountFields = {
+  account_type?: string;
+  assigned_program?: string;
+};
+
+let inFlightMe: Promise<MeResponse> | null = null;
+let lastMeData: MeResponse | null = null;
+let lastMeAt = 0;
+
 export const authService = {
   async login(payload: LoginRequest): Promise<LoginResponse> {
     const res = await apiFetch<LoginResponse>('/auth/login', {
@@ -14,33 +23,71 @@ export const authService = {
       skipAuth: true,
     });
 
+    inFlightMe = null;
+    lastMeData = null;
+    lastMeAt = 0;
+
     tokenStorage.setTokens(res.token, res.refresh_token);
     tokenStorage.setUser(res.user);
     return res;
   },
 
-  async getMe(): Promise<MeResponse> {
-    const me = await apiFetch<MeResponse>('/auth/me', { method: 'GET' });
-    if (me.profiles) {
-      tokenStorage.setProfiles(me.profiles);
+  async getMe(force = false): Promise<MeResponse> {
+    const now = Date.now();
+    if (!force && lastMeData && now - lastMeAt < 5000) {
+      return lastMeData;
     }
-    const existingUser = tokenStorage.getUser();
-    if (
-      existingUser &&
-      (existingUser.account_type !== (me.account_type ?? existingUser.account_type) ||
-        existingUser.assigned_program !== (me.assigned_program ?? existingUser.assigned_program))
-    ) {
-      tokenStorage.setUser({
-        ...existingUser,
-        id: me.user_id,
-        username: me.username,
-        email: me.email,
-        roles: me.roles,
-        account_type: me.account_type ?? existingUser.account_type,
-        assigned_program: me.assigned_program ?? existingUser.assigned_program,
-      });
+    if (inFlightMe) {
+      return inFlightMe;
     }
-    return me;
+
+    inFlightMe = (async () => {
+      try {
+        const me = await apiFetch<MeResponse>('/auth/me', { method: 'GET' });
+        lastMeData = me;
+        lastMeAt = Date.now();
+
+        const existingProfiles = tokenStorage.getProfiles();
+        if (
+          me.profiles &&
+          JSON.stringify(existingProfiles) !== JSON.stringify(me.profiles)
+        ) {
+          tokenStorage.setProfiles(me.profiles);
+        }
+
+        const existingUser = tokenStorage.getUser();
+        if (existingUser) {
+          const extUser = existingUser as typeof existingUser & ExtendedAccountFields;
+          const extMe = me as MeResponse & ExtendedAccountFields;
+
+          const nextAccountType = extMe.account_type ?? extUser.account_type;
+          const nextAssignedProgram =
+            extMe.assigned_program ?? extUser.assigned_program;
+
+          if (
+            extUser.account_type !== nextAccountType ||
+            extUser.assigned_program !== nextAssignedProgram
+          ) {
+            const updatedUser = {
+              ...existingUser,
+              id: me.user_id,
+              username: me.username,
+              email: me.email,
+              roles: me.roles,
+              account_type: nextAccountType,
+              assigned_program: nextAssignedProgram,
+            };
+            tokenStorage.setUser(updatedUser as typeof existingUser);
+          }
+        }
+
+        return me;
+      } finally {
+        inFlightMe = null;
+      }
+    })();
+
+    return inFlightMe;
   },
 
   async me(): Promise<MeResponse> {
@@ -49,6 +96,9 @@ export const authService = {
 
   async logout(): Promise<void> {
     const refreshToken = tokenStorage.getRefreshToken();
+    inFlightMe = null;
+    lastMeData = null;
+    lastMeAt = 0;
     try {
       if (refreshToken) {
         await apiFetch<void>('/auth/logout', {

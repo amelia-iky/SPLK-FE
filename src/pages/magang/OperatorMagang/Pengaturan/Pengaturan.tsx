@@ -20,7 +20,8 @@ import {
   Unlink,
   X,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { ApiError, pengaturanService } from '../../../../services';
 
 export default function Pengaturan() {
   const [usernameEmail, setUsernameEmail] = useState(
@@ -53,9 +54,40 @@ Universitas Pendidikan Ganesha`,
     document.execCommand(command, false, value);
   }
 
-  function handleSave() {
-    // Simpan ke backend perlu dihubungkan dengan API pengaturan.
-    setNotice('Perubahan pengaturan berhasil disimpan.');
+  useEffect(() => {
+    let active = true;
+    pengaturanService
+      .getMagang()
+      .then((res) => {
+        if (!active) return;
+        if (res.username_email) setUsernameEmail(res.username_email);
+        if (res.isi_pesan_email) setIsiPesan(res.isi_pesan_email);
+        if (res.batas_input_jurnal) setBatasJurnal(res.batas_input_jurnal);
+      })
+      .catch(() => {
+        // Pertahankan nilai default jika gagal memuat
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function handleSave() {
+    try {
+      await pengaturanService.updateMagang({
+        username_email: usernameEmail,
+        password_email: passwordEmail || undefined,
+        isi_pesan_email: isiPesan,
+        batas_input_jurnal: batasJurnal,
+      });
+      setNotice('Perubahan pengaturan berhasil disimpan ke server.');
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menyimpan pengaturan ke server.',
+      );
+    }
   }
 
   return (

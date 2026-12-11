@@ -46,6 +46,33 @@ export interface DokumenInstrumenAMItem {
   updated_at: string;
 }
 
+export interface PiagamAMItem {
+  id: number;
+  id_pembimbing_lapangan?: number | null;
+  id_tempat_program?: number | null;
+  id_periode?: number | null;
+  judul: string;
+  nomor_piagam: string;
+  sekolah_mitra: string;
+  periode: string;
+  tanggal_terbit?: string | null;
+  status: 'tersedia' | 'menunggu_terbit' | string;
+  file_url?: string | null;
+  file_nama?: string | null;
+  can_download: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ListPiagamResponse {
+  summary: {
+    total_piagam: number;
+    siap_diunduh: number;
+    menunggu_terbit: number;
+  };
+  items: PiagamAMItem[];
+}
+
 export const amService = {
   listVicon: async (params?: { id_periode?: number }) => {
     const res = await apiFetchList<ViconAMItem>('/am/vicon', { method: 'GET', params });
@@ -114,5 +141,21 @@ export const amService = {
   downloadDokumenInstrumen: async (id: number, fallbackFilename = 'instrumen.pdf'): Promise<void> => {
     assertRealId(id);
     await apiDownload(`/am/dokumen-instrumen/${id}/download`, fallbackFilename);
+  },
+
+  listPiagam: async (params?: { status?: string; search?: string }): Promise<ListPiagamResponse> => {
+    const res = await apiFetch<ListPiagamResponse>('/am/piagam', {
+      method: 'GET',
+      params,
+    });
+    return {
+      summary: res.summary ?? { total_piagam: 0, siap_diunduh: 0, menunggu_terbit: 0 },
+      items: sortNewestFirst(res.items ?? []),
+    };
+  },
+
+  downloadPiagam: async (id: number, fallbackFilename = 'piagam.pdf'): Promise<void> => {
+    assertRealId(id);
+    await apiDownload(`/am/piagam/${id}/download`, fallbackFilename);
   },
 };

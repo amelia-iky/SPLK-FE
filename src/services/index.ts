@@ -15,3 +15,4 @@ export { kknService } from './kkn.service';
 export { dashboardService } from './dashboard.service';
 export { logaktivitasService } from './logaktivitas.service';
 export { amService } from './am.service';
+export { pengaturanService } from './pengaturan.service';

@@ -22,7 +22,7 @@ import {
   Undo2,
   X,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
 import { ApiError, pengumumanService } from '../../../../services';
 
@@ -77,12 +77,13 @@ export default function Pengumuman() {
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
 
+  const editorRef = useRef<HTMLDivElement | null>(null);
+
   const pageSize = 10;
 
   const loadData = useCallback(async () => {
     try {
       const res = await pengumumanService.admin.list({
-        // jenis_program: 'kkn',
         limit: 100,
       });
       setData(
@@ -110,6 +111,14 @@ export default function Pengumuman() {
 
     return () => window.clearTimeout(timer);
   }, [notice]);
+
+  useEffect(() => {
+    if (formOpen && editorRef.current) {
+      editorRef.current.innerHTML = form.isi || '';
+    }
+    // Hanya sinkronkan HTML awal saat modal dibuka atau berpindah item edit
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formOpen, editingId]);
 
   const filteredData = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -187,7 +196,10 @@ export default function Pengumuman() {
   async function saveData(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!form.judul.trim() || !form.isi.replace(/<[^>]*>/g, '').trim()) {
+    const currentHtml = editorRef.current ? editorRef.current.innerHTML : form.isi;
+    const plainText = (editorRef.current ? editorRef.current.textContent : currentHtml.replace(/<[^>]*>/g, '')) || '';
+
+    if (!form.judul.trim() || !plainText.trim()) {
       setError('Judul dan isi pengumuman wajib diisi.');
       return;
     }
@@ -196,15 +208,13 @@ export default function Pengumuman() {
       if (editingId !== null) {
         await pengumumanService.admin.update(editingId, {
           judul: form.judul.trim(),
-          isi: form.isi,
+          isi: currentHtml,
         });
         setNotice('Pengumuman berhasil diperbarui.');
       } else {
         await pengumumanService.admin.create({
           judul: form.judul.trim(),
-          isi: form.isi,
-          jenis_program: 'kkn',
-          is_published: true,
+          isi: currentHtml,
         });
         setPage(1);
         setNotice('Pengumuman berhasil ditambahkan.');
@@ -235,12 +245,18 @@ export default function Pengumuman() {
   }
 
   function formatText(command: string, value?: string) {
+    editorRef.current?.focus();
     document.execCommand(command, false, value);
+    if (editorRef.current) {
+      const html = editorRef.current.innerHTML;
+      setForm((current) => ({ ...current, isi: html }));
+    }
   }
 
   function refreshData() {
     setSearch('');
     setPage(1);
+    void loadData();
     setNotice('Daftar pengumuman berhasil diperbarui.');
   }
 
@@ -440,11 +456,10 @@ export default function Pengumuman() {
                   key={number}
                   type='button'
                   onClick={() => setPage(number)}
-                  className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${
-                    safePage === number
+                  className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${safePage === number
                       ? 'bg-[#3569F6] text-white'
                       : 'border border-[#DCE5F1] text-[#71819B] hover:bg-[#F4F7FC]'
-                  }`}
+                    }`}
                 >
                   {number}
                 </button>
@@ -618,20 +633,22 @@ export default function Pengumuman() {
                   </div>
 
                   <div
+                    ref={editorRef}
                     key={editingId ?? 'new'}
                     contentEditable
                     suppressContentEditableWarning
                     role='textbox'
                     aria-multiline='true'
+                    translate='no'
                     data-placeholder='Tuliskan isi pengumuman...'
-                    onInput={(event) =>
+                    onInput={(event) => {
+                      const html = event.currentTarget.innerHTML;
                       setForm((current) => ({
                         ...current,
-                        isi: event.currentTarget.innerHTML,
-                      }))
-                    }
-                    dangerouslySetInnerHTML={{ __html: form.isi }}
-                    className='min-h-33.75 px-3 py-2.5 text-[11px] leading-5 text-[#354760] outline-none [&_a]:text-blue-600 [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5'
+                        isi: html,
+                      }));
+                    }}
+                    className='notranslate min-h-33.75 px-3 py-2.5 text-[11px] leading-5 text-[#354760] outline-none [&_a]:text-blue-600 [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5'
                   />
                 </div>
               </div>
