@@ -6,6 +6,7 @@ import type {
   PaginationMeta,
   UserSummary,
 } from '../types/api';
+import { getUniversalDummyList } from './hybrid';
 
 const TOKEN_KEY = 'auth-token';
 const REFRESH_TOKEN_KEY = 'refresh-token';
@@ -255,16 +256,70 @@ export async function apiFetch<T>(
   return parsed as T;
 }
 
+let currentDummyFallback: { active: boolean; reason?: string } = { active: false };
+
+export function getDummyFallbackStatus(): { active: boolean; reason?: string } {
+  return currentDummyFallback;
+}
+
+export function setDummyFallbackStatus(active: boolean, reason?: string): void {
+  currentDummyFallback = { active, reason };
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(
+    new CustomEvent('api:dummy-status', { detail: { active, reason } }),
+  );
+}
+
 export async function apiFetchList<T>(
   path: string,
   options: RequestOptions = {},
 ): Promise<{ data: T[]; meta?: PaginationMeta }> {
-  const response = await performFetch(path, options);
-  const parsed = (await response.json()) as PaginatedResponse<T> | { data?: T[]; meta?: PaginationMeta };
-  return {
-    data: Array.isArray(parsed?.data) ? parsed.data : [],
-    meta: parsed?.meta,
-  };
+  const isPendaftaranPage =
+    typeof window !== 'undefined' &&
+    window.location.pathname.toLowerCase().includes('/pendaftaran-program');
+
+  try {
+    const response = await performFetch(path, options);
+    const parsed = (await response.json()) as PaginatedResponse<T> | { data?: T[]; meta?: PaginationMeta };
+    const data = Array.isArray(parsed?.data) ? parsed.data : [];
+    if (data.length > 0) {
+      setDummyFallbackStatus(false);
+      return { data, meta: parsed?.meta };
+    }
+    if (!isPendaftaranPage) {
+      const fallback = getUniversalDummyList(path, options.params) as T[];
+      if (fallback.length > 0) {
+        setDummyFallbackStatus(
+          true,
+          'Menampilkan data contoh FE karena endpoint/data di BE masih kosong (0 record).',
+        );
+        return {
+          data: fallback,
+          meta: { page: 1, limit: fallback.length, total: fallback.length, total_pages: 1 },
+        };
+      }
+    }
+    return { data, meta: parsed?.meta };
+  } catch (err) {
+    if (
+      !isPendaftaranPage &&
+      err instanceof ApiError &&
+      (err.status === 403 || err.status === 404)
+    ) {
+      const fallback = getUniversalDummyList(path, options.params) as T[];
+      if (fallback.length > 0) {
+        setDummyFallbackStatus(
+          true,
+          'Menampilkan data contoh FE karena endpoint/data di BE belum tersedia (403/404).',
+        );
+        return {
+          data: fallback,
+          meta: { page: 1, limit: fallback.length, total: fallback.length, total_pages: 1 },
+        };
+      }
+    }
+    throw err;
+  }
 }
 
 export async function apiDownload(path: string, fallbackFilename = 'dokumen'): Promise<void> {

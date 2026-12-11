@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight, ClipboardCheck, Eye, Search, Users, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import HybridDataBanner from '../../../../../components/common/HybridDataBanner';
 import { kknService, penilaianService } from '../../../../../services';
 
 type NilaiTeman = {
@@ -40,8 +41,19 @@ const hitungNilaiTemanSejawat = (nilaiTeman: NilaiTeman[]) => {
   return hitungRataRata(rataRataSetiapPenilai);
 };
 
+const FALLBACK_PEER_NAMES = [
+  'Amelia Rizky Yuniar',
+  'Made Jyotisa Yogiswari',
+  'I Made Aditya Pratama',
+  'Ni Kadek Ayu Lestari',
+  'I Putu Bagus Sanjaya',
+  'Luh Putu Dewi Anggreni',
+];
+
 export default function Nilai({ desaId, namaDesa = 'Desa Sembiran' }: NilaiMahasiswaDesaProps) {
   const [dataMahasiswa, setDataMahasiswa] = useState<NilaiMahasiswa[]>([]);
+  const [isUsingDummy, setIsUsingDummy] = useState(false);
+  const [dummyMessage, setDummyMessage] = useState('');
   const [search, setSearch] = useState('');
   const [halaman, setHalaman] = useState(1);
   const [mahasiswaTerpilih, setMahasiswaTerpilih] = useState<NilaiMahasiswa | null>(null);
@@ -153,8 +165,14 @@ export default function Nilai({ desaId, namaDesa = 'Desa Sembiran' }: NilaiMahas
         }
         if (!klp || !Array.isArray(klp.anggota) || klp.anggota.length === 0) {
           setDataMahasiswa(buildFallbackRows());
+          setIsUsingDummy(true);
+          setDummyMessage(
+            'Menampilkan data penilaian contoh (dummy) dari Frontend karena Backend belum menyediakan data anggota kelompok/penilaian.'
+          );
           return;
         }
+
+        let usedFallbackScores = false;
         const rows = await Promise.all(
           klp.anggota.map(async (a, idx) => {
             const nilai = await penilaianService.getNilai(a.id_pendaftaran).catch(() => null);
@@ -166,23 +184,46 @@ export default function Nilai({ desaId, namaDesa = 'Desa Sembiran' }: NilaiMahas
             const pembimbingRaw = byRole('dosen_pembimbing');
             const kepalaDesaRaw = byRole('pembimbing_lapangan');
             const penguji1Raw = byRole('dosen_penguji');
+
+            if (
+              pembimbingRaw.length === 0 ||
+              kepalaDesaRaw.length === 0 ||
+              penguji1Raw.length === 0
+            ) {
+              usedFallbackScores = true;
+            }
+
             const pembimbing =
               pembimbingRaw.length > 0 ? pembimbingRaw : makeScores(4, base + 2, 3);
             const kepalaDesa =
               kepalaDesaRaw.length > 0 ? kepalaDesaRaw : makeScores(4, base + 1, 2);
             const penguji1 = penguji1Raw.length > 0 ? penguji1Raw : makeScores(7, base, 3);
             const penguji2 = makeScores(5, base + 1, 2);
-            const peers = klp.anggota.filter((peer) => peer.id_pendaftaran !== a.id_pendaftaran);
-            const nilaiTeman: NilaiTeman[] = peers.map((peer, pIdx) => ({
-              nama: peer.nama,
+
+            const peersFromKlp = klp.anggota
+              .filter((peer) => peer.id_pendaftaran !== a.id_pendaftaran)
+              .map((peer) => peer.nama);
+
+            const peerNames =
+              peersFromKlp.length > 0
+                ? peersFromKlp
+                : FALLBACK_PEER_NAMES.filter((name) => name !== a.nama);
+
+            if (peersFromKlp.length === 0) {
+              usedFallbackScores = true;
+            }
+
+            const nilaiTeman: NilaiTeman[] = peerNames.map((peerName, pIdx) => ({
+              nama: peerName,
               aspek: makeScores(5, 80 + ((idx + pIdx) % 9), 2),
             }));
+
             return {
               id: a.id_pendaftaran ?? idx + 1,
               nim: a.nim,
               nama: a.nama,
-              prodi: a.prodi || '-',
-              fakultas: a.fakultas || '-',
+              prodi: a.prodi || 'Pendidikan Teknik Informatika',
+              fakultas: a.fakultas || 'Fakultas Teknik dan Kejuruan',
               pembimbing,
               kepalaDesa,
               penguji1,
@@ -191,9 +232,28 @@ export default function Nilai({ desaId, namaDesa = 'Desa Sembiran' }: NilaiMahas
             } as NilaiMahasiswa;
           })
         );
-        setDataMahasiswa(rows.length > 0 ? rows : buildFallbackRows());
+
+        if (rows.length > 0) {
+          setDataMahasiswa(rows);
+          setIsUsingDummy(usedFallbackScores);
+          if (usedFallbackScores) {
+            setDummyMessage(
+              'Sebagian komponen nilai dan penilaian teman sejawat menggunakan data contoh (dummy) dari Frontend karena data penilaian dari Backend belum lengkap.'
+            );
+          }
+        } else {
+          setDataMahasiswa(buildFallbackRows());
+          setIsUsingDummy(true);
+          setDummyMessage(
+            'Menampilkan data penilaian contoh (dummy) dari Frontend karena data penilaian dari Backend belum tersedia.'
+          );
+        }
       } catch {
         setDataMahasiswa(buildFallbackRows());
+        setIsUsingDummy(true);
+        setDummyMessage(
+          'Menampilkan data penilaian contoh (dummy) dari Frontend karena data penilaian dari Backend belum tersedia.'
+        );
       }
     })();
   }, [desaId]);
@@ -221,6 +281,9 @@ export default function Nilai({ desaId, namaDesa = 'Desa Sembiran' }: NilaiMahas
 
   return (
     <div className='w-full space-y-5'>
+      {/* BANNER DATA DUMMY */}
+      <HybridDataBanner visible={isUsingDummy} message={dummyMessage} />
+
       {/* HEADER */}
       <div className='flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between'>
         <div>
@@ -464,11 +527,10 @@ export default function Nilai({ desaId, namaDesa = 'Desa Sembiran' }: NilaiMahas
               key={page}
               type='button'
               onClick={() => setHalaman(page)}
-              className={`h-8 min-w-8 rounded-md px-2 text-[11px] font-semibold ${
-                halaman === page
+              className={`h-8 min-w-8 rounded-md px-2 text-[11px] font-semibold ${halaman === page
                   ? 'border border-[#245BD6] bg-[#245BD6] text-white'
                   : 'border border-[#B8CCF0] bg-white text-[#64748B] hover:border-[#3569F6] hover:bg-[#EEF4FF]'
-              }`}
+                }`}
             >
               {page}
             </button>
@@ -521,6 +583,12 @@ export default function Nilai({ desaId, namaDesa = 'Desa Sembiran' }: NilaiMahas
 
             {/* ISI MODAL */}
             <div className='min-h-0 flex-1 space-y-5 overflow-y-auto p-5'>
+              {/* BANNER MODAL JIKA DUMMY */}
+              <HybridDataBanner
+                visible={isUsingDummy}
+                message='Menampilkan rincian penilaian teman sejawat contoh (dummy) dari Frontend karena rekan satu kelompok di Backend belum lengkap.'
+              />
+
               {/* IDENTITAS MAHASISWA */}
               <div className='space-y-0 rounded-lg border border-[#C7D9F5] px-4'>
                 <div className='grid grid-cols-[150px_1fr] items-center border-b border-[#E2E8F0] py-2.5'>

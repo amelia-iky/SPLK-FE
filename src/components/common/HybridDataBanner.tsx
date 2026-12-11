@@ -1,4 +1,6 @@
 import { Info } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { getDummyFallbackStatus } from '../../services/api';
 
 interface HybridDataBannerProps {
   visible?: boolean;
@@ -13,9 +15,24 @@ export default function HybridDataBanner({
   dummyCount,
   message,
 }: HybridDataBannerProps) {
-  let resolvedVisible = visible ?? true;
+  const [globalDummy, setGlobalDummy] = useState<{ active: boolean; reason?: string }>(() =>
+    getDummyFallbackStatus(),
+  );
+
+  useEffect(() => {
+    if (beCount !== undefined || dummyCount !== undefined || visible !== undefined) return;
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent<{ active: boolean; reason?: string }>).detail;
+      if (detail) setGlobalDummy(detail);
+    };
+    window.addEventListener('api:dummy-status', handler);
+    return () => window.removeEventListener('api:dummy-status', handler);
+  }, [beCount, dummyCount, visible]);
+
+  let resolvedVisible = visible ?? (beCount === undefined && dummyCount === undefined ? globalDummy.active : true);
   let resolvedMessage =
     message ||
+    globalDummy.reason ||
     'Sebagian/seluruh data di bawah ini turut menampilkan data contoh (dummy) dari Frontend karena Backend belum menyediakan data seeder lengkap untuk tabel ini.';
 
   if (beCount !== undefined && dummyCount !== undefined) {
@@ -31,7 +48,7 @@ export default function HybridDataBanner({
       resolvedVisible = true;
       if (!message) {
         resolvedMessage =
-          'Seluruh data pada tabel ini merupakan data contoh (dummy) dari Frontend karena Backend belum menyediakan data atau endpoint untuk tabel ini.';
+          'Menampilkan data dummy dari FE karena endpoint/data di BE belum tersedia (0 data).';
       }
     }
   }

@@ -16,6 +16,35 @@ export type AdminUserQuery = {
 };
 
 export const userService = {
+  listPembimbingLapangan: async (params?: AdminUserQuery & { jenis?: string }) => {
+    const res = await apiFetchList<PembimbingLapanganDetail>('/pembimbing-lapangan', {
+      method: 'GET',
+      params: {
+        page: params?.page ?? 1,
+        limit: params?.limit ?? 100,
+        q: params?.q,
+        jenis: params?.jenis,
+      },
+    });
+    let dummyList = [...getDummyDB().pembimbingLapanganDetail];
+    if (params?.jenis) {
+      dummyList = dummyList.filter((p) => p.jenis === params.jenis);
+    }
+    if (params?.q) {
+      const q = params.q.toLowerCase();
+      dummyList = dummyList.filter(
+        (p) =>
+          p.nama.toLowerCase().includes(q) ||
+          (p.nama_tempat || '').toLowerCase().includes(q),
+      );
+    }
+    const merged = mergeWithDummy(res.data, dummyList);
+    return {
+      data: merged,
+      meta: res.meta ?? { page: 1, limit: merged.length, total: merged.length, total_pages: 1 },
+    };
+  },
+
   admin: {
     listUsers: async (params?: AdminUserQuery & { role?: string }) => {
       const res = await apiFetchList<UserListItem>('/admin/users', {

@@ -73,7 +73,7 @@ export default function ManajemenMagang() {
         periodeService.list({ jenis_program: 'magang', limit: 50 }),
         akademikService.listProgramStudi(),
         tempatService.list({ jenis_program: 'magang', limit: 100 }).catch(() => null),
-        userService.admin.listPembimbingLapangan({ limit: 100 }).catch(() => null),
+        userService.listPembimbingLapangan({ limit: 100 }).catch(() => null),
       ]);
       setPeriodeOptions(periodeRes.data.map((p) => p.nama));
       setProdiOptions(prodiRes.data.map((p) => p.nama));
@@ -251,7 +251,7 @@ export default function ManajemenMagang() {
       const targetMentor = mentorOptions.find(
         (m) => m.nama.toLowerCase() === editMentor.trim().toLowerCase()
       );
-      await pendaftaranService.admin.setPenempatan(editTarget.id, {
+      await pendaftaranService.setPenempatanMagang(editTarget.id, {
         id_tempat_program: targetTempat.id,
         id_pembimbing_lapangan: targetMentor?.id,
       });

@@ -1,4 +1,4 @@
-import { apiDownload, apiFetch, apiFetchList } from './api';
+import { apiDownload, apiFetch, apiFetchList, tokenStorage } from './api';
 import type { DummyKelompokKKN } from './dummyStore';
 import { getDummyDB } from './dummyStore';
 import { assertRealId, mergeWithDummy, sortNewestFirst } from './hybrid';
@@ -163,6 +163,16 @@ export const kknService = {
 
   admin: {
     listKelompok: async (params?: { id_periode?: number; page?: number; limit?: number }) => {
+      const dummyList = params?.id_periode
+        ? getDummyDB().kelompokKKN.filter((k) => k.id_periode === params.id_periode)
+        : getDummyDB().kelompokKKN;
+      if (!tokenStorage.getUser()?.roles?.includes('admin')) {
+        const fallback = mergeWithDummy([], dummyList);
+        return {
+          data: fallback,
+          meta: { page: 1, limit: fallback.length, total: fallback.length, total_pages: 1 },
+        };
+      }
       const res = await apiFetchList<DummyKelompokKKN>('/admin/kkn/kelompok', {
         method: 'GET',
         params: {
@@ -171,9 +181,6 @@ export const kknService = {
           limit: params?.limit ?? 100,
         },
       });
-      const dummyList = params?.id_periode
-        ? getDummyDB().kelompokKKN.filter((k) => k.id_periode === params.id_periode)
-        : getDummyDB().kelompokKKN;
       const merged = mergeWithDummy(res.data, dummyList);
       return {
         data: merged,

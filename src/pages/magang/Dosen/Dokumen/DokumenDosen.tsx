@@ -11,7 +11,9 @@ import {
   Search,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import HybridDataBanner from '../../../../components/common/HybridDataBanner';
 import { ApiError, dokumenService, pendaftaranService, periodeService } from '../../../../services';
+import { getDummyBimbinganList } from '../../../../services/hybrid';
 
 type DokumenMahasiswa = {
   id: number;
@@ -54,16 +56,20 @@ export default function DokumenDosen() {
         periodeService.list({ jenis_program: 'magang', limit: 50 }),
       ]);
       setPeriods(['Semua Periode', ...periodeRes.data.map((p) => p.nama)]);
+      const sourceList =
+        daftarRes.data.length > 0 ? daftarRes.data : getDummyBimbinganList('magang');
       const details = await Promise.all(
-        daftarRes.data.map((item) =>
-          Promise.all([
-            pendaftaranService.getById(item.id).catch(() => null),
-            dokumenService.listForPendaftaran(item.id).catch(() => null),
-          ])
-        )
+        sourceList.map((item) =>
+          item.id > 0
+            ? Promise.all([
+                pendaftaranService.getById(item.id).catch(() => null),
+                dokumenService.listForPendaftaran(item.id).catch(() => null),
+              ])
+            : Promise.resolve([null, null] as const),
+        ),
       );
       setData(
-        daftarRes.data.map((item, idx) => {
+        sourceList.map((item, idx) => {
           const [d, docs] = details[idx];
           const docList =
             docs?.data.map((doc) => ({
@@ -203,6 +209,11 @@ export default function DokumenDosen() {
                 Kelola dan periksa kelengkapan dokumen mahasiswa peserta magang.
               </p>
             </header>
+
+            <HybridDataBanner
+              beCount={data.filter((d) => d.id > 0).length}
+              dummyCount={data.filter((d) => d.id < 0).length}
+            />
 
             {/* Card 1: title, search, period filter and sync */}
             <section className='mb-4 rounded-[10px] border border-[#B8CCFF] bg-white p-4 shadow-[0_2px_5px_rgba(31,52,80,0.04)]'>

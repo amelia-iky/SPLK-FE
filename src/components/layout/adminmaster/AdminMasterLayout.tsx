@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
+import HybridDataBanner from '../../common/HybridDataBanner';
 import { Footer } from '../footer';
 import Header from '../header';
 import AdminMasterSidebar from './AdminMasterSidebar';
@@ -19,9 +20,8 @@ export default function AdminMasterLayout() {
       )}
 
       <div
-        className={`fixed inset-y-0 left-0  z-30 shrink-0 overflow-hidden transition-all duration-300 lg:relative lg:inset-auto lg:z-auto lg:translate-x-0 ${
-          sidebarOpen ? 'w-61.25 translate-x-0' : '-translate-x-full lg:w-19'
-        }`}
+        className={`fixed inset-y-0 left-0  z-30 shrink-0 overflow-hidden transition-all duration-300 lg:relative lg:inset-auto lg:z-auto lg:translate-x-0 ${sidebarOpen ? 'w-61.25 translate-x-0' : '-translate-x-full lg:w-19'
+          }`}
       >
         <AdminMasterSidebar isOpen={sidebarOpen} />
       </div>
@@ -30,6 +30,9 @@ export default function AdminMasterLayout() {
         <Header onToggleSidebar={() => setSidebarOpen((prev) => !prev)} />
 
         <main className='hide-scrollbar flex-1 overflow-y-auto'>
+          <div className='px-4 pt-6 sm:px-8 sm:pt-8'>
+            <HybridDataBanner />
+          </div>
           <Outlet />
         </main>
 

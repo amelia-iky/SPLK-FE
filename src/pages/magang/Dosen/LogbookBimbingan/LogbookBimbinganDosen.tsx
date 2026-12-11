@@ -11,7 +11,9 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import SuggestionInput from '../../../../components/common/SuggestionInput';
+import HybridDataBanner from '../../../../components/common/HybridDataBanner';
 import { ApiError, logbookService, pendaftaranService } from '../../../../services';
+import { getDummyBimbinganList } from '../../../../services/hybrid';
 import type { MahasiswaBimbingan } from '../../OperatorMagang/LogbookBimbingan/dataLogbookBimbingan';
 
 type DosenLogbookRow = MahasiswaBimbingan & { id?: number };
@@ -38,11 +40,14 @@ export default function LogbookBimbinganDosen() {
         jenis_program: 'magang',
         limit: 100,
       });
+      const sourceList = res.data.length > 0 ? res.data : getDummyBimbinganList('magang');
       const details = await Promise.all(
-        res.data.map((item) => pendaftaranService.getById(item.id).catch(() => null))
+        sourceList.map((item) =>
+          item.id > 0 ? pendaftaranService.getById(item.id).catch(() => null) : Promise.resolve(null),
+        ),
       );
       setRows(
-        res.data.map((item, idx) => {
+        sourceList.map((item, idx) => {
           const det = details[idx];
           return {
             id: item.id,
@@ -114,6 +119,11 @@ export default function LogbookBimbinganDosen() {
                 Kelola dan pantau riwayat logbook bimbingan mahasiswa selama program magang.
               </p>
             </header>
+
+            <HybridDataBanner
+              beCount={rows.filter((r) => (r.id ?? -1) > 0).length}
+              dummyCount={rows.filter((r) => (r.id ?? -1) < 0).length}
+            />
 
             {/* Card 1: Pencarian */}
             <section className='mb-5 rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]'>

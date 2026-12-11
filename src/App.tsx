@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   BrowserRouter,
   Navigate,
@@ -14,7 +14,8 @@ import SidebarAdmin from './components/layout/admin/sidebaradmin';
 import Header from './components/layout/header';
 import Sidebar from './components/layout/sidebar';
 import { ProfileProvider } from './context/ProfileContext';
-import { tokenStorage } from './services';
+import HybridDataBanner from './components/common/HybridDataBanner';
+import { setDummyFallbackStatus, tokenStorage } from './services/api';
 
 import Login from './pages/Login/Login';
 
@@ -362,6 +363,7 @@ function AdminLayout({ program }: AdminLayoutProps) {
 
         <main className="hide-scrollbar flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8">
           <div className="w-full">
+            <HybridDataBanner />
             <Outlet />
           </div>
         </main>
@@ -409,7 +411,10 @@ function MahasiswaLayout({ children }: { children: React.ReactNode }) {
         <Header onToggleSidebar={() => setSidebarOpen((prev) => !prev)} />
 
         <main className="hide-scrollbar flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8">
-          <div className="w-full">{children}</div>
+          <div className="w-full">
+            <HybridDataBanner />
+            {children}
+          </div>
         </main>
 
         <Footer />
@@ -483,6 +488,9 @@ function isRoleConsistentWithUser(
 
 function AppContent() {
   const location = useLocation();
+  useEffect(() => {
+    setDummyFallbackStatus(false);
+  }, [location.pathname]);
   tokenStorage.syncLocalToSession();
 
   const accessToken = tokenStorage.getAccessToken();

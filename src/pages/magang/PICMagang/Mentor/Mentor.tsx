@@ -76,7 +76,7 @@ export default function DataMentor() {
   const loadData = useCallback(async (notifyOnDone = false) => {
     try {
       const [mentorRes, tempatRes] = await Promise.all([
-        userService.admin.listPembimbingLapangan({ limit: 100 }),
+        userService.listPembimbingLapangan({ limit: 100 }),
         tempatService.list({ jenis_program: 'magang', limit: 100 }),
       ]);
       const tempatMap = new Map(tempatRes.data.map((t) => [t.id, t]));

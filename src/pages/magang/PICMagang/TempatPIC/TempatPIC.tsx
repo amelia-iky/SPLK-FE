@@ -155,7 +155,7 @@ export default function TempatMagang() {
         });
         setNotice('Data tempat magang berhasil diperbarui.');
       } else {
-        await tempatService.admin.create({
+        await tempatService.create({
           nama: form.nama.trim(),
           jenis_program: 'magang',
           alamat: form.alamatTempat.trim() || form.lokasi.trim() || '-',
