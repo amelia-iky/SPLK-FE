@@ -4,89 +4,103 @@ import { useNavigate } from 'react-router-dom';
 import { ApiError, authService, userService } from '../../services';
 import type { BackendRole, MeResponse } from '../../types/api';
 
-function resolveSessionFromJabatan(
+function resolveOperatorProgram(
+  assignedProgram?: string,
+  identifier?: string,
   jabatan?: string
-): { userRole: string; redirectTo: string; operatorProgram?: 'magang' | 'kkn' | 'am' } | null {
-  const j = (jabatan || '').trim().toLowerCase();
-  if (!j) return null;
+): 'magang' | 'kkn' | 'am' {
+  const prog = (assignedProgram || '').trim().toLowerCase();
+  if (prog === 'kkn') return 'kkn';
+  if (prog === 'am' || prog.includes('asistensi')) return 'am';
+  if (prog === 'magang') return 'magang';
 
-  if (j.includes('pic') || j.includes('kejur')) {
-    return {
-      userRole: 'pic_magang',
-      redirectTo: '/magang/pic/dashboard',
-    };
-  }
-  if (j.includes('kkn')) {
-    return {
-      userRole: 'operator',
-      operatorProgram: 'kkn',
-      redirectTo: '/operator/kkn/dashboard',
-    };
-  }
-  if (j.includes('asistensi') || /\bam\b/.test(j)) {
-    return {
-      userRole: 'operator',
-      operatorProgram: 'am',
-      redirectTo: '/operator/am/dashboard',
-    };
-  }
-  if (j.includes('magang') || j.includes('operator')) {
-    return {
-      userRole: 'operator',
-      operatorProgram: 'magang',
-      redirectTo: '/operator/magang/dashboard',
-    };
-  }
-  return null;
+  const id = (identifier || '').trim().toLowerCase();
+  if (id.includes('kkn')) return 'kkn';
+  if (id === 'op_am' || id.endsWith('_am') || id.includes('asistensi')) return 'am';
+  if (id.includes('magang')) return 'magang';
+
+  const j = (jabatan || '').trim().toLowerCase();
+  if (j.includes('kkn')) return 'kkn';
+  if (j.includes('asistensi') || /\bam\b/.test(j)) return 'am';
+  return 'magang';
 }
 
 function resolveFrontendSession(
   roles: BackendRole[],
   identifier: string,
+  accountType?: string,
+  assignedProgram?: string,
   jabatan?: string
 ): { userRole: string; redirectTo: string; operatorProgram?: 'magang' | 'kkn' | 'am' } {
-  const primaryRole = roles[0];
+  const type = (accountType || '').trim().toLowerCase();
+  const j = (jabatan || '').trim().toLowerCase();
+  const lower = identifier.trim().toLowerCase();
 
-  if (roles.includes('admin') || primaryRole === 'admin') {
+  // 1. OPERATOR (di BE dikirim dengan roles: ['admin'] + account_type: 'operator')
+  if (type === 'operator' || lower.startsWith('op_')) {
+    const program = resolveOperatorProgram(assignedProgram, identifier, jabatan);
+    return {
+      userRole: 'operator',
+      operatorProgram: program,
+      redirectTo: `/operator/${program}/dashboard`,
+    };
+  }
+
+  // 2. ADMIN UTAMA (roles: ['admin'] dan bukan operator)
+  if (roles.includes('admin')) {
     return {
       userRole: 'admin',
       redirectTo: '/admin/master-data/mahasiswa',
     };
   }
 
-  if (roles.includes('mahasiswa') || primaryRole === 'mahasiswa') {
-    return {
-      userRole: 'mahasiswa',
-      redirectTo: '/pendaftaran-program',
-    };
-  }
+  // 3. PIC MAGANG / PEGAWAI
+  if (roles.includes('pegawai') || type === 'pic') {
+    if (
+      type === 'pic' ||
+      j.includes('pic') ||
+      j.includes('kejur') ||
+      lower.includes('pic')
+    ) {
+      return {
+        userRole: 'pic_magang',
+        redirectTo: '/magang/pic/dashboard',
+      };
+    }
 
-  if (primaryRole === 'pegawai') {
-    const byJabatan = resolveSessionFromJabatan(jabatan);
-    if (byJabatan) return byJabatan;
-
+    const program = resolveOperatorProgram(assignedProgram, identifier, jabatan);
     return {
       userRole: 'operator',
-      operatorProgram: 'magang',
-      redirectTo: '/operator/magang/dashboard',
+      operatorProgram: program,
+      redirectTo: `/operator/${program}/dashboard`,
     };
   }
 
-  if (primaryRole === 'dosen') {
-    const lower = identifier.toLowerCase();
-    if (lower.includes('kkn')) {
+  // 4. GURU PAMONG AM (di BE roles: ['pembimbing_lapangan'])
+  if (roles.includes('pembimbing_lapangan')) {
+    return {
+      userRole: 'guru_am',
+      redirectTo: '/am/guru/dashboard',
+    };
+  }
+
+  // 5. DOSEN (Magang / KKN / AM)
+  if (roles.includes('dosen')) {
+    const prog = (assignedProgram || '').trim().toLowerCase();
+    if (prog === 'kkn' || lower.includes('kkn')) {
       return { userRole: 'dosen_kkn', redirectTo: '/kkn/dosen/dashboard' };
     }
-    if (lower.includes('am')) {
+    if (prog === 'am' || lower.endsWith('_am') || lower.includes('am')) {
       return { userRole: 'dosen_am', redirectTo: '/am/dosen/dashboard' };
     }
     return { userRole: 'dosen', redirectTo: '/magang/dosen/dashboard' };
   }
 
-  if (primaryRole === 'pembimbing_lapangan') {
+  // 6. MAHASISWA
+  if (roles.includes('mahasiswa')) {
     return {
-      userRole: 'guru_am',
-      redirectTo: '/am/guru/dashboard',
+      userRole: 'mahasiswa',
+      redirectTo: '/pendaftaran-program',
     };
   }
 
@@ -140,9 +154,20 @@ export default function Login() {
         // Profil tambahan opsional; sesi login tetap valid
       }
 
+      const loginUserExt = loginRes.user as {
+        account_type?: string;
+        assigned_program?: string;
+      };
+      const meExt = me as {
+        account_type?: string;
+        assigned_program?: string;
+      } | null;
+
       const resolved = resolveFrontendSession(
         me?.roles ?? loginRes.user.roles,
         loginRes.user.username || normalizedEmail,
+        meExt?.account_type ?? loginUserExt.account_type,
+        meExt?.assigned_program ?? loginUserExt.assigned_program,
         jabatan
       );
 
@@ -295,9 +320,8 @@ export default function Login() {
               {/* USERNAME */}
               <div className='mb-4'>
                 <div
-                  className={`rounded-lg border px-4 pb-2 pt-2 transition-all ${
-                    email.length > 0 ? 'border-[#93B8F5] bg-[#E8F0FD]' : 'border-[#C8D5E8] bg-white'
-                  } focus-within:border-[#4D8AF0] focus-within:ring-2 focus-within:ring-[#C2D9FF]`}
+                  className={`rounded-lg border px-4 pb-2 pt-2 transition-all ${email.length > 0 ? 'border-[#93B8F5] bg-[#E8F0FD]' : 'border-[#C8D5E8] bg-white'
+                    } focus-within:border-[#4D8AF0] focus-within:ring-2 focus-within:ring-[#C2D9FF]`}
                   style={{ minHeight: '63px' }}
                 >
                   <label
@@ -333,11 +357,10 @@ export default function Login() {
               {/* PASSWORD */}
               <div className='mb-3'>
                 <div
-                  className={`flex items-center rounded-lg border px-4 pb-2 pt-2 transition-all ${
-                    password.length > 0
+                  className={`flex items-center rounded-lg border px-4 pb-2 pt-2 transition-all ${password.length > 0
                       ? 'border-[#93B8F5] bg-[#E8F0FD]'
                       : 'border-[#C8D5E8] bg-white'
-                  } focus-within:border-[#4D8AF0] focus-within:ring-2 focus-within:ring-[#C2D9FF]`}
+                    } focus-within:border-[#4D8AF0] focus-within:ring-2 focus-within:ring-[#C2D9FF]`}
                   style={{ minHeight: '63px' }}
                 >
                   <div className='min-w-0 flex-1'>

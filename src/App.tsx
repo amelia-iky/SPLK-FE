@@ -351,9 +351,8 @@ function AdminLayout({ program }: AdminLayoutProps) {
       )}
 
       <div
-        className={`fixed inset-y-0 left-0 z-30 shrink-0 overflow-hidden transition-all duration-300 lg:relative lg:inset-auto lg:z-auto lg:translate-x-0 ${
-          sidebarOpen ? 'w-61.25 translate-x-0' : '-translate-x-full lg:w-19'
-        }`}
+        className={`fixed inset-y-0 left-0 z-30 shrink-0 overflow-hidden transition-all duration-300 lg:relative lg:inset-auto lg:z-auto lg:translate-x-0 ${sidebarOpen ? 'w-61.25 translate-x-0' : '-translate-x-full lg:w-19'
+          }`}
       >
         <SidebarAdmin isOpen={sidebarOpen} program={program} />
       </div>
@@ -400,9 +399,8 @@ function MahasiswaLayout({ children }: { children: React.ReactNode }) {
       )}
 
       <div
-        className={`fixed inset-y-0 left-0 z-30 shrink-0 overflow-hidden transition-transform duration-300 lg:relative lg:inset-auto lg:z-auto lg:translate-x-0 ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-        }`}
+        className={`fixed inset-y-0 left-0 z-30 shrink-0 overflow-hidden transition-transform duration-300 lg:relative lg:inset-auto lg:z-auto lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+          }`}
       >
         <Sidebar isOpen={sidebarOpen} />
       </div>
@@ -449,20 +447,28 @@ function isRoleConsistentWithUser(
   userRole: string | null,
   roles: string[] | undefined,
   operatorProgram: string | null,
+  accountType?: string,
 ): boolean {
   if (!userRole || !roles || roles.length === 0) return false;
-  if (userRole === 'admin') return roles.includes('admin');
+  if (userRole === 'admin') {
+    return roles.includes('admin') && accountType !== 'operator';
+  }
   if (userRole === 'mahasiswa') return roles.includes('mahasiswa');
   if (userRole === 'operator') {
+    const isOperatorAccount =
+      accountType === 'operator' ||
+      roles.includes('admin') ||
+      roles.includes('pegawai');
     return (
-      roles.includes('pegawai') &&
+      isOperatorAccount &&
       (operatorProgram === 'magang' ||
         operatorProgram === 'kkn' ||
         operatorProgram === 'am')
     );
   }
-  if (userRole === 'pic_magang' || userRole === 'kejur')
-    return roles.includes('pegawai');
+  if (userRole === 'pic_magang' || userRole === 'kejur') {
+    return roles.includes('pegawai') || accountType === 'pic';
+  }
   if (
     userRole === 'dosen' ||
     userRole === 'dosen_magang' ||
@@ -490,7 +496,12 @@ function AppContent() {
   const isSessionValid =
     Boolean(accessToken) &&
     Boolean(authUser) &&
-    isRoleConsistentWithUser(userRole, authUser?.roles, operatorProgram);
+    isRoleConsistentWithUser(
+      userRole,
+      authUser?.roles,
+      operatorProgram,
+      (authUser as { account_type?: string } | null)?.account_type
+    );
 
   if (!isSessionValid) {
     if (accessToken || authUser || userRole) {

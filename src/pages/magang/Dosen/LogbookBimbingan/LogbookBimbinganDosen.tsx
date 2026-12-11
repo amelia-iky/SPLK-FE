@@ -3,22 +3,33 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardList,
+  Plus,
   RefreshCw,
   Search,
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ApiError, pendaftaranService } from '../../../../services';
+import SuggestionInput from '../../../../components/common/SuggestionInput';
+import { ApiError, logbookService, pendaftaranService } from '../../../../services';
 import type { MahasiswaBimbingan } from '../../OperatorMagang/LogbookBimbingan/dataLogbookBimbingan';
+
+type DosenLogbookRow = MahasiswaBimbingan & { id?: number };
 
 export default function LogbookBimbinganDosen() {
   const navigate = useNavigate();
 
-  const [rows, setRows] = useState<MahasiswaBimbingan[]>([]);
+  const [rows, setRows] = useState<DosenLogbookRow[]>([]);
   const [search, setSearch] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [addOpen, setAddOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [formPendaftaranId, setFormPendaftaranId] = useState<number>(0);
+  const [formTanggal, setFormTanggal] = useState(() => new Date().toISOString().slice(0, 10));
+  const [formTopik, setFormTopik] = useState('');
+  const [formCatatan, setFormCatatan] = useState('');
+  const [formBerikutnya, setFormBerikutnya] = useState('');
   const PAGE_SIZE = 10;
 
   const fetchList = useCallback(async (notifyOnDone = false) => {
@@ -34,6 +45,7 @@ export default function LogbookBimbinganDosen() {
         res.data.map((item, idx) => {
           const det = details[idx];
           return {
+            id: item.id,
             nama: det?.mahasiswa.nama || item.nama_mahasiswa,
             nim: det?.mahasiswa.nim || item.nim_mahasiswa,
             pembimbing: det?.dosen_pembimbing?.nama || '-',
@@ -125,7 +137,22 @@ export default function LogbookBimbinganDosen() {
                   />
                 </div>
 
-                <div className='flex shrink-0 items-center justify-end'>
+                <div className='flex shrink-0 items-center justify-end gap-2'>
+                  <button
+                    type='button'
+                    onClick={() => {
+                      const firstReal = rows.find((r) => (r.id ?? 0) > 0);
+                      setFormPendaftaranId(firstReal?.id ?? 0);
+                      setFormTopik('');
+                      setFormCatatan('');
+                      setFormBerikutnya('');
+                      setAddOpen(true);
+                    }}
+                    className='inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-3.5 text-[11px] font-semibold text-white transition hover:bg-[#2857E4]'
+                  >
+                    <Plus size={14} />
+                    Tambah Logbook
+                  </button>
                   <button
                     type='button'
                     onClick={resetSearch}
@@ -262,7 +289,131 @@ export default function LogbookBimbinganDosen() {
           </div>
 
           {/* Notifikasi Sinkronisasi */}
-          {notice && (
+          {addOpen && (
+        <div className='fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4'>
+          <div className='w-full max-w-md rounded-xl border border-[#B8CCFF] bg-white p-5 shadow-xl'>
+            <div className='mb-4 flex items-center justify-between'>
+              <h3 className='text-sm font-bold text-[#172943]'>Tambah Logbook Bimbingan</h3>
+              <button
+                type='button'
+                onClick={() => setAddOpen(false)}
+                className='rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600'
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!formPendaftaranId || !formTopik.trim() || !formTanggal) return;
+                setSaving(true);
+                try {
+                  await logbookService.create(formPendaftaranId, {
+                    tanggal: formTanggal,
+                    topik_bimbingan: formTopik.trim(),
+                    catatan: formCatatan.trim() || undefined,
+                    pertemuan_berikutnya: formBerikutnya || undefined,
+                  });
+                  setAddOpen(false);
+                  setNotice('Logbook bimbingan berhasil ditambahkan.');
+                } catch (err) {
+                  setNotice(
+                    err instanceof ApiError ? err.message : 'Gagal menyimpan logbook bimbingan.',
+                  );
+                } finally {
+                  setSaving(false);
+                }
+              }}
+              className='space-y-3'
+            >
+              <div>
+                <label className='text-[11px] font-semibold text-[#354760]'>Mahasiswa Bimbingan</label>
+                <select
+                  value={formPendaftaranId}
+                  onChange={(e) => setFormPendaftaranId(Number(e.target.value))}
+                  required
+                  className='mt-1 h-9 w-full rounded-md border border-[#D6E0EF] bg-white px-3 text-[12px] text-[#354760]'
+                >
+                  <option value={0}>-- Pilih Mahasiswa --</option>
+                  {rows
+                    .filter((r) => (r.id ?? 0) > 0)
+                    .map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.nim} - {r.nama}
+                      </option>
+                    ))}
+                </select>
+              </div>
+              <div>
+                <label className='text-[11px] font-semibold text-[#354760]'>Tanggal Bimbingan</label>
+                <input
+                  type='date'
+                  value={formTanggal}
+                  onChange={(e) => setFormTanggal(e.target.value)}
+                  required
+                  className='mt-1 h-9 w-full rounded-md border border-[#D6E0EF] bg-white px-3 text-[12px] text-[#354760]'
+                />
+              </div>
+              <div>
+                <label className='text-[11px] font-semibold text-[#354760]'>Topik Bimbingan</label>
+                <SuggestionInput
+                  value={formTopik}
+                  onChange={setFormTopik}
+                  suggestions={[
+                    'Review Proposal & Rencana Kerja',
+                    'Monitoring Pelaksanaan Mingguan',
+                    'Evaluasi Jurnal Harian',
+                    'Bimbingan Laporan Akhir',
+                  ]}
+                  placeholder='Ketik topik bimbingan...'
+                  required
+                  className='mt-1 h-9 w-full rounded-md border border-[#D6E0EF] bg-white px-3 text-[12px] text-[#354760]'
+                />
+              </div>
+              <div>
+                <label className='text-[11px] font-semibold text-[#354760]'>Catatan</label>
+                <textarea
+                  value={formCatatan}
+                  onChange={(e) => setFormCatatan(e.target.value)}
+                  rows={2}
+                  placeholder='Catatan hasil bimbingan (opsional)...'
+                  className='mt-1 w-full rounded-md border border-[#D6E0EF] bg-white p-2.5 text-[12px] text-[#354760]'
+                />
+              </div>
+              <div>
+                <label className='text-[11px] font-semibold text-[#354760]'>
+                  Pertemuan Berikutnya (Opsional)
+                </label>
+                <input
+                  type='date'
+                  value={formBerikutnya}
+                  onChange={(e) => setFormBerikutnya(e.target.value)}
+                  className='mt-1 h-9 w-full rounded-md border border-[#D6E0EF] bg-white px-3 text-[12px] text-[#354760]'
+                />
+              </div>
+              <div className='flex justify-end gap-2 pt-2'>
+                <button
+                  type='button'
+                  onClick={() => setAddOpen(false)}
+                  className='h-9 rounded-md border border-[#D6E0EF] bg-white px-4 text-[11px] font-medium text-[#52627A]'
+                >
+                  Batal
+                </button>
+                <button
+                  type='submit'
+                  disabled={saving}
+                  className='inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white hover:bg-[#2857E4] disabled:opacity-50'
+                >
+                  <Check size={14} />
+                  {saving ? 'Menyimpan...' : 'Simpan'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {notice && (
             <div
               role='status'
               aria-live='polite'
