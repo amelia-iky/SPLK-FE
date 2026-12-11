@@ -32,6 +32,7 @@ import ModalProkerGuru from '../components/ModalProkerGuru';
 
 export default function AktivitasOrientasiObservasi() {
   const [students, setStudents] = useState<MahasiswaGuruAM[]>([]);
+  const [usedFallbackData, setUsedFallbackData] = useState(false);
   const [pendaftaranIdByNim, setPendaftaranIdByNim] = useState<
     Record<string, number>
   >({});
@@ -43,6 +44,11 @@ export default function AktivitasOrientasiObservasi() {
         jenis_program: 'asistensi_mengajar',
         limit: 100,
       });
+      if (!Array.isArray(res.data) || res.data.length === 0) {
+        setStudents(INITIAL_STUDENTS_GURU_AM);
+        setUsedFallbackData(true);
+        return;
+      }
       const idMap: Record<string, number> = {};
       const rows = await Promise.all(
         res.data.map(async (item) => {
@@ -63,20 +69,20 @@ export default function AktivitasOrientasiObservasi() {
           const avgDosen =
             dosenScores.length > 0
               ? Number(
-                  (
-                    dosenScores.reduce((a, b) => a + b.nilai, 0) /
-                    dosenScores.length
-                  ).toFixed(1),
-                )
+                (
+                  dosenScores.reduce((a, b) => a + b.nilai, 0) /
+                  dosenScores.length
+                ).toFixed(1),
+              )
               : undefined;
           const avgPamong =
             pamongScores.length > 0
               ? Number(
-                  (
-                    pamongScores.reduce((a, b) => a + b.nilai, 0) /
-                    pamongScores.length
-                  ).toFixed(1),
-                )
+                (
+                  pamongScores.reduce((a, b) => a + b.nilai, 0) /
+                  pamongScores.length
+                ).toFixed(1),
+              )
               : undefined;
           return {
             nim,
@@ -104,8 +110,10 @@ export default function AktivitasOrientasiObservasi() {
         ...rows,
         ...INITIAL_STUDENTS_GURU_AM.filter((s) => !existingNims.has(s.nim)),
       ]);
+      setUsedFallbackData(false);
     } catch {
       setStudents(INITIAL_STUDENTS_GURU_AM);
+      setUsedFallbackData(true);
     }
   }, []);
 
@@ -166,12 +174,13 @@ export default function AktivitasOrientasiObservasi() {
       try {
         const formRes = await penilaianService.getFormPenilaian(pId);
         if (formRes.items.length > 0) {
-          await penilaianService.submitPenilaian(pId, {
-            items: formRes.items.map((inst) => ({
+          await penilaianService.submitPenilaian(
+            pId,
+            formRes.items.map((inst) => ({
               id_instrumen: inst.id_instrumen,
               nilai: nilaiPamong,
             })),
-          });
+          );
           await loadStudents();
           return;
         }
@@ -183,13 +192,13 @@ export default function AktivitasOrientasiObservasi() {
       prev.map((s) =>
         s.nim === nim
           ? {
-              ...s,
-              nilaiPamong: nilaiPamong,
-              nilaiAkhir: Number(
-                (nilaiPamong * 0.5 + (s.nilaiDosen || 0) * 0.5).toFixed(1),
-              ),
-              statusPenilaian: 'Sudah Dinilai',
-            }
+            ...s,
+            nilaiPamong: nilaiPamong,
+            nilaiAkhir: Number(
+              (nilaiPamong * 0.5 + (s.nilaiDosen || 0) * 0.5).toFixed(1),
+            ),
+            statusPenilaian: 'Sudah Dinilai',
+          }
           : s,
       ),
     );
@@ -220,10 +229,7 @@ export default function AktivitasOrientasiObservasi() {
           </p>
         </div>
 
-        <HybridDataBanner
-          beCount={students.filter((s) => Boolean(s.pendaftaranId && s.pendaftaranId > 0)).length}
-          dummyCount={students.filter((s) => !s.pendaftaranId || s.pendaftaranId < 0).length}
-        />
+        <HybridDataBanner visible={usedFallbackData} />
 
         {/* CARD PENCARIAN DAN SUBJUDUL */}
         <div className="mb-5 rounded-[10px] border border-[#B8CCFF] bg-white shadow-[0_2px_5px_rgba(31,52,80,0.06)]">
@@ -305,11 +311,10 @@ export default function AktivitasOrientasiObservasi() {
                             <button
                               type="button"
                               onClick={() => toggleRow(student.nim)}
-                              className={`inline-flex h-6 w-6 items-center justify-center rounded-md border text-[11px] font-bold transition ${
-                                isExpanded
+                              className={`inline-flex h-6 w-6 items-center justify-center rounded-md border text-[11px] font-bold transition ${isExpanded
                                   ? 'border-rose-200 bg-rose-50 text-rose-600'
                                   : 'border-[#B8CCFF] bg-[#E7F0FC] text-[#3569F6] hover:bg-blue-100'
-                              }`}
+                                }`}
                               title={
                                 isExpanded ? 'Tutup rincian' : 'Buka rincian'
                               }
@@ -523,17 +528,17 @@ export default function AktivitasOrientasiObservasi() {
                 {filteredStudents.length === 0
                   ? 0
                   : (currentPage - 1) *
-                      (limit === 'all' ? filteredStudents.length : limit) +
-                    1}
+                  (limit === 'all' ? filteredStudents.length : limit) +
+                  1}
               </span>{' '}
               sampai{' '}
               <span className="font-semibold text-[#172943]">
                 {limit === 'all'
                   ? filteredStudents.length
                   : Math.min(
-                      currentPage * (limit as number),
-                      filteredStudents.length,
-                    )}
+                    currentPage * (limit as number),
+                    filteredStudents.length,
+                  )}
               </span>{' '}
               dari{' '}
               <span className="font-semibold text-[#172943]">
@@ -556,11 +561,10 @@ export default function AktivitasOrientasiObservasi() {
                   key={i}
                   type="button"
                   onClick={() => setCurrentPage(i + 1)}
-                  className={`flex h-7 w-7 items-center justify-center rounded-md text-[11px] font-semibold transition ${
-                    currentPage === i + 1
+                  className={`flex h-7 w-7 items-center justify-center rounded-md text-[11px] font-semibold transition ${currentPage === i + 1
                       ? 'bg-[#3569F6] text-white'
                       : 'border border-[#B8CCFF] text-[#52627A] hover:bg-[#EEF4FF]'
-                  }`}
+                    }`}
                 >
                   {i + 1}
                 </button>
