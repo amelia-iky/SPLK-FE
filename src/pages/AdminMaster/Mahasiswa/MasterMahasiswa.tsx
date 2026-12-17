@@ -27,6 +27,7 @@ export type MahasiswaMasterItem = {
   jurusan: string;
   prodi: string;
   telepon: string;
+  isActive: boolean;
 };
 
 const emptyForm = {
@@ -102,6 +103,7 @@ export default function MasterMahasiswa() {
             jurusan: p ? p.nama_jurusan || jurMap.get(p.id_jurusan) || '-' : '-',
             prodi: m.nama_prodi || p?.nama || '-',
             telepon: m.no_hp || '-',
+            isActive: m.is_active ?? true,
           };
         })
       );
@@ -133,9 +135,9 @@ export default function MasterMahasiswa() {
     const jurQuery = formData.jurusan.trim().toLowerCase();
     const matchedByJurusan = jurQuery
       ? prodiList.filter((p) => {
-          const jurNama = jurusanById.get(p.id_jurusan)?.nama || p.nama_jurusan || '';
-          return jurNama.toLowerCase().includes(jurQuery);
-        })
+        const jurNama = jurusanById.get(p.id_jurusan)?.nama || p.nama_jurusan || '';
+        return jurNama.toLowerCase().includes(jurQuery);
+      })
       : prodiList;
 
     const source = matchedByJurusan.length > 0 ? matchedByJurusan : prodiList;
@@ -202,6 +204,30 @@ export default function MasterMahasiswa() {
     setIsModalOpen(true);
   };
 
+  const handleToggleActive = async (item: MahasiswaMasterItem) => {
+    if (!item.userId) {
+      setError('ID user mahasiswa tidak ditemukan.');
+      return;
+    }
+
+    const nextStatus = !item.isActive;
+    try {
+      await userService.admin.toggleStatus(item.userId, nextStatus);
+      setData((prev) =>
+        prev.map((row) => (row.id === item.id ? { ...row, isActive: nextStatus } : row))
+      );
+      showNotice(
+        `Akun mahasiswa ${item.nama} berhasil ${nextStatus ? 'diaktifkan' : 'dinonaktifkan'}.`
+      );
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : `Gagal ${nextStatus ? 'mengaktifkan' : 'menonaktifkan'} akun mahasiswa.`
+      );
+    }
+  };
+
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
     setModalError(null);
@@ -211,7 +237,7 @@ export default function MasterMahasiswa() {
       (selectedProdiId ? prodiList.find((p) => p.id === selectedProdiId) : undefined) ||
       (prodiQuery
         ? prodiList.find((p) => p.nama.toLowerCase() === prodiQuery) ||
-          prodiList.find((p) => p.nama.toLowerCase().includes(prodiQuery))
+        prodiList.find((p) => p.nama.toLowerCase().includes(prodiQuery))
         : undefined);
 
     if (editingId) {
@@ -454,6 +480,9 @@ export default function MasterMahasiswa() {
                   <th className='px-3 py-3 text-[9px] font-bold tracking-wide text-[#52627A]'>
                     TELEPON
                   </th>
+                  <th className='px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
+                    STATUS
+                  </th>
                   <th className='w-20 px-3 py-3 text-center text-[9px] font-bold tracking-wide text-[#52627A]'>
                     AKSI
                   </th>
@@ -462,19 +491,19 @@ export default function MasterMahasiswa() {
               <tbody>
                 {isLoading ? (
                   <tr>
-                    <td colSpan={7} className='px-4 py-12 text-center text-[12px] text-[#8A99B0]'>
+                    <td colSpan={8} className='px-4 py-12 text-center text-[12px] text-[#8A99B0]'>
                       Memuat data mahasiswa...
                     </td>
                   </tr>
                 ) : error ? (
                   <tr>
-                    <td colSpan={7} className='px-4 py-12 text-center text-[12px] text-red-600'>
+                    <td colSpan={8} className='px-4 py-12 text-center text-[12px] text-red-600'>
                       {error}
                     </td>
                   </tr>
                 ) : paginatedData.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className='px-4 py-12 text-center text-[12px] text-[#8A99B0]'>
+                    <td colSpan={8} className='px-4 py-12 text-center text-[12px] text-[#8A99B0]'>
                       Tidak ada data mahasiswa yang sesuai dengan pencarian atau filter.
                     </td>
                   </tr>
@@ -495,6 +524,34 @@ export default function MasterMahasiswa() {
                       <td className='px-3 py-3 text-[10px] text-[#465670]'>{item.prodi}</td>
                       <td className='px-3 py-3 text-[10px] text-[#52627A]'>{item.telepon}</td>
                       <td className='px-3 py-3 text-center'>
+                        <div className='inline-flex items-center justify-center gap-2'>
+                          <button
+                            type='button'
+                            role='switch'
+                            aria-checked={item.isActive}
+                            onClick={() => handleToggleActive(item)}
+                            title={
+                              item.isActive
+                                ? 'Klik untuk nonaktifkan akun'
+                                : 'Klik untuk aktifkan akun'
+                            }
+                            className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors ${item.isActive ? 'bg-[#3569F6]' : 'bg-slate-300'
+                              }`}
+                          >
+                            <span
+                              className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${item.isActive ? 'translate-x-4.5' : 'translate-x-1'
+                                }`}
+                            />
+                          </button>
+                          <span
+                            className={`text-[10px] font-semibold ${item.isActive ? 'text-[#3569F6]' : 'text-slate-500'
+                              }`}
+                          >
+                            {item.isActive ? 'Aktif' : 'Nonaktif'}
+                          </span>
+                        </div>
+                      </td>
+                      <td className='px-3 py-3 text-center'>
                         <div className='flex items-center justify-center gap-1.5'>
                           <button
                             type='button'
@@ -507,7 +564,7 @@ export default function MasterMahasiswa() {
                           <button
                             type='button'
                             onClick={() => setDeletingItem(item)}
-                            title='Hapus mahasiswa'
+                            title='Nonaktifkan mahasiswa'
                             className='flex h-7 w-7 items-center justify-center rounded-md border border-red-200 text-red-500 transition hover:bg-red-50'
                           >
                             <Trash2 size={12} />
@@ -705,8 +762,8 @@ export default function MasterMahasiswa() {
         {/* MODAL KONFIRMASI HAPUS */}
         <DeleteConfirmModal
           isOpen={Boolean(deletingItem)}
-          title='Konfirmasi Hapus'
-          description='Apakah Anda yakin ingin menghapus data ini?'
+          title='Konfirmasi Nonaktifkan'
+          description='Apakah Anda yakin ingin menonaktifkan akun mahasiswa ini?'
           onClose={() => setDeletingItem(null)}
           onConfirm={handleDelete}
         />

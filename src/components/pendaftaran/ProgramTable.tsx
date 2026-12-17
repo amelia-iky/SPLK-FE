@@ -144,9 +144,8 @@ export default function ProgramTable({ programs, onSelect, onEnter, onView }: Pr
 
                   <td className='px-3 py-3 sm:px-4 sm:py-4'>
                     <span
-                      className={`inline-block rounded-sm px-2 py-1 text-[10px] font-semibold leading-4 sm:px-3 sm:text-xs ${
-                        isActive ? 'bg-[#D5F8D9] text-[#087D36]' : 'bg-[#FBDCDC] text-[#B91C1C]'
-                      }`}
+                      className={`inline-block rounded-sm px-2 py-1 text-[10px] font-semibold leading-4 sm:px-3 sm:text-xs ${isActive ? 'bg-[#D5F8D9] text-[#087D36]' : 'bg-[#FBDCDC] text-[#B91C1C]'
+                        }`}
                     >
                       {isActive ? 'Sedang Berlangsung' : 'Riwayat'}
                     </span>
@@ -181,11 +180,10 @@ export default function ProgramTable({ programs, onSelect, onEnter, onView }: Pr
                             ? 'Selesaikan program yang sedang berlangsung terlebih dahulu.'
                             : 'Pilih program'
                         }
-                        className={`font-semibold ${
-                          isBlocked
+                        className={`font-semibold ${isBlocked
                             ? 'cursor-not-allowed text-slate-300'
                             : 'text-black hover:text-blue-600'
-                        }`}
+                          }`}
                       >
                         Pilih
                       </button>

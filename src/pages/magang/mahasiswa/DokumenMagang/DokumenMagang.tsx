@@ -54,25 +54,35 @@ export default function DokumenMagang() {
     setErrorMsg(null);
     try {
       const daftarRes = await pendaftaranService.list({ jenis_program: 'magang', limit: 10 });
+      const daftarList = Array.isArray(daftarRes?.data) ? daftarRes.data : [];
+
       const isReadOnlyMode =
         localStorage.getItem('program-readonly') === 'true' ||
         sessionStorage.getItem('program-readonly') === 'true';
+
       const active = isReadOnlyMode
-        ? (daftarRes.data.find((d) => d.status === 'selesai') ?? daftarRes.data[0])
-        : (daftarRes.data.find((d) => d.status !== 'selesai') ?? null);
+        ? (daftarList.find((d) => d.status === 'selesai') ?? daftarList[0])
+        : (daftarList.find((d) => d.status !== 'selesai') ?? null);
+
       if (!active) {
         setPendaftaranId(null);
         return;
       }
+
       setPendaftaranId(active.id);
       setIsReadOnly(
-        active.status === 'selesai' || localStorage.getItem('program-readonly') === 'true'
+        active.status === 'selesai' ||
+        localStorage.getItem('program-readonly') === 'true' ||
+        sessionStorage.getItem('program-readonly') === 'true'
       );
+
       const docRes = await dokumenService.listForPendaftaran(active.id);
+      const docList = Array.isArray(docRes?.data) ? docRes.data : [];
+
       setDocuments(
         documentSlots.map((slot) => {
-          const found = docRes.data.find(
-            (d) => d.jenis_dokumen.toLowerCase() === slot.jenisDokumen
+          const found = docList.find(
+            (d) => (d.jenis_dokumen ?? '').toLowerCase() === slot.jenisDokumen
           );
           return {
             ...slot,
@@ -244,11 +254,12 @@ export default function DokumenMagang() {
                   </div>
 
                   <span
-                    className={`inline-flex shrink-0 rounded-full px-2.5 py-1 text-[9px] font-semibold ${
-                      doc.file ? 'bg-emerald-50 text-emerald-600' : 'bg-[#F4F7FC] text-[#71819B]'
-                    }`}
+                    className={`inline-flex shrink-0 rounded-full px-2.5 py-1 text-[9px] font-semibold ${doc.remoteId || doc.file
+                        ? 'bg-emerald-50 text-emerald-600'
+                        : 'bg-[#F4F7FC] text-[#71819B]'
+                      }`}
                   >
-                    {doc.file ? 'Sudah diunggah' : 'Belum diunggah'}
+                    {doc.remoteId || doc.file ? 'Sudah diunggah' : 'Belum diunggah'}
                   </span>
                 </div>
 

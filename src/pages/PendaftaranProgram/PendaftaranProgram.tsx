@@ -290,13 +290,15 @@ export default function PendaftaranProgram() {
             <button
               type="button"
               onClick={() => bukaModal()}
-              disabled={Boolean(activeProgram)}
               title={
                 activeProgram
                   ? `Kamu sedang mengikuti program ${activeProgram.nama}.`
                   : 'Daftar program'
               }
-              className="inline-flex items-center gap-2 rounded-lg bg-[#2453E6] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#2857E4] disabled:cursor-not-allowed disabled:bg-slate-300 sm:text-sm"
+              className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold transition sm:text-sm ${activeProgram
+                  ? 'border border-blue-200 bg-blue-50 text-[#2453E6] hover:bg-blue-100'
+                  : 'bg-[#2453E6] text-white hover:bg-[#2857E4]'
+                }`}
             >
               <ClipboardList size={16} />
               {activeProgram ? 'Program Sudah Terdaftar' : 'Daftar Program'}

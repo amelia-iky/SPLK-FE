@@ -160,6 +160,34 @@ export default function DataOperator() {
     setIsEditModalOpen(true);
   };
 
+  const handleToggleActive = async (item: OperatorItem) => {
+    if (!item.userId) {
+      setError('ID user operator tidak ditemukan.');
+      return;
+    }
+
+    const nextIsActive = item.status !== 'Aktif';
+    const nextStatus: OperatorStatus = nextIsActive ? 'Aktif' : 'Tidak Aktif';
+
+    try {
+      await userService.admin.toggleStatus(item.userId, nextIsActive);
+      setData((prev) =>
+        prev.map((row) =>
+          row.id === item.id ? { ...row, status: nextStatus } : row,
+        ),
+      );
+      showNotice(
+        `Akun operator ${item.nama} berhasil ${nextIsActive ? 'diaktifkan' : 'dinonaktifkan'}.`,
+      );
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : `Gagal ${nextIsActive ? 'mengaktifkan' : 'menonaktifkan'} akun operator.`,
+      );
+    }
+  };
+
   const handleSaveEdit = async (e: FormEvent) => {
     e.preventDefault();
     if (!selectedOperator) return;
@@ -297,7 +325,7 @@ export default function DataOperator() {
                     setFilterStatus(e.target.value as 'Semua' | OperatorStatus);
                     setCurrentPage(1);
                   }}
-                  className="h-9 rounded-md border border-[#B8CCFF] bg-white px-2.5 text-[11px] text-[#273750] outline-none focus:border-[#3569F6]"
+                  className="h-9 rounded-md border border-[#B8CCFF] bg-white px-2.5 py-1 text-[11px] text-[#273750] outline-none focus:border-[#3569F6]"
                 >
                   <option value="Semua">Semua Status</option>
                   <option value="Aktif">Aktif</option>
@@ -421,25 +449,41 @@ export default function DataOperator() {
                           {item.email}
                         </td>
                         <td className="px-3 py-3 text-center">
-                          {isAktif ? (
-                            <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[9px] font-semibold text-emerald-700">
-                              Aktif
+                          <div className="inline-flex items-center justify-center gap-2">
+                            <button
+                              type="button"
+                              role="switch"
+                              aria-checked={isAktif}
+                              onClick={() => handleToggleActive(item)}
+                              title={
+                                isAktif
+                                  ? 'Klik untuk nonaktifkan akun'
+                                  : 'Klik untuk aktifkan akun'
+                              }
+                              className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors ${isAktif ? 'bg-[#3569F6]' : 'bg-slate-300'
+                                }`}
+                            >
+                              <span
+                                className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${isAktif ? 'translate-x-4.5' : 'translate-x-1'
+                                  }`}
+                              />
+                            </button>
+                            <span
+                              className={`text-[10px] font-semibold ${isAktif ? 'text-[#3569F6]' : 'text-slate-500'
+                                }`}
+                            >
+                              {isAktif ? 'Aktif' : 'Nonaktif'}
                             </span>
-                          ) : (
-                            <span className="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-[9px] font-semibold text-rose-600">
-                              Tidak Aktif
-                            </span>
-                          )}
+                          </div>
                         </td>
                         <td className="px-3 py-3 text-center">
                           <span
-                            className={`inline-block rounded px-2 py-0.5 text-[9px] font-semibold ${
-                              item.jenis === 'AM'
+                            className={`inline-block rounded px-2 py-0.5 text-[9px] font-semibold ${item.jenis === 'AM'
                                 ? 'bg-purple-50 text-purple-700'
                                 : item.jenis === 'KKN'
                                   ? 'bg-amber-50 text-amber-700'
                                   : 'bg-blue-50 text-blue-700'
-                            }`}
+                              }`}
                           >
                             {item.jenis}
                           </span>
@@ -490,11 +534,10 @@ export default function DataOperator() {
                     key={pageNum}
                     type="button"
                     onClick={() => setCurrentPage(pageNum)}
-                    className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${
-                      pageNum === safePage
+                    className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${pageNum === safePage
                         ? 'bg-[#3569F6] text-white'
                         : 'border border-[#DCE5F1] text-[#52627A] hover:bg-[#F4F7FC]'
-                    }`}
+                      }`}
                   >
                     {pageNum}
                   </button>
