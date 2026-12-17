@@ -77,9 +77,6 @@ import JurnalHarianDosenMagang from './pages/magang/Dosen/JurnalHarian/JurnalHar
 import PenilaianDosenMagang from './pages/magang/Dosen/Penilaian/PenilaianDosen';
 import SPDDosenMagang from './pages/magang/Dosen/SPD/SPDDosen';
 
-import DetailLogbookDosenMagang from './pages/magang/Dosen/Logbook/DetailLogbookDosen';
-
-import DetailBimbinganDosenMagang from './pages/magang/Dosen/Bimbingan/DetailBimbinganDosen';
 import DetailLogbookBimbinganDosenMagang from './pages/magang/Dosen/LogbookBimbingan/DetailLogbookBimbinganDosen';
 import LogbookBimbinganDosenMagang from './pages/magang/Dosen/LogbookBimbingan/LogbookBimbinganDosen';
 import ProfileDosenMagang from './pages/magang/Dosen/Profile/ProfileDosen';
@@ -352,8 +349,9 @@ function AdminLayout({ program }: AdminLayoutProps) {
       )}
 
       <div
-        className={`fixed inset-y-0 left-0 z-30 shrink-0 overflow-hidden transition-all duration-300 lg:relative lg:inset-auto lg:z-auto lg:translate-x-0 ${sidebarOpen ? 'w-61.25 translate-x-0' : '-translate-x-full lg:w-19'
-          }`}
+        className={`fixed inset-y-0 left-0 z-30 shrink-0 overflow-hidden transition-all duration-300 lg:relative lg:inset-auto lg:z-auto lg:translate-x-0 ${
+          sidebarOpen ? 'w-61.25 translate-x-0' : '-translate-x-full lg:w-19'
+        }`}
       >
         <SidebarAdmin isOpen={sidebarOpen} program={program} />
       </div>
@@ -401,8 +399,9 @@ function MahasiswaLayout({ children }: { children: React.ReactNode }) {
       )}
 
       <div
-        className={`fixed inset-y-0 left-0 z-30 shrink-0 overflow-hidden transition-transform duration-300 lg:relative lg:inset-auto lg:z-auto lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-          }`}
+        className={`fixed inset-y-0 left-0 z-30 shrink-0 overflow-hidden transition-transform duration-300 lg:relative lg:inset-auto lg:z-auto lg:translate-x-0 ${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        }`}
       >
         <Sidebar isOpen={sidebarOpen} />
       </div>
@@ -508,7 +507,7 @@ function AppContent() {
       userRole,
       authUser?.roles,
       operatorProgram,
-      (authUser as { account_type?: string } | null)?.account_type
+      (authUser as { account_type?: string } | null)?.account_type,
     );
 
   if (!isSessionValid) {
@@ -889,11 +888,14 @@ function AppContent() {
             element={<DetailJurnalDosenMagang />}
           />
           <Route path="logbook" element={<LogbookBimbinganDosenMagang />} />
-          <Route path="logbook/:nim" element={<DetailLogbookDosenMagang />} />
+          <Route
+            path="logbook/:nim"
+            element={<DetailLogbookBimbinganDosenMagang />}
+          />
           <Route path="bimbingan" element={<LogbookBimbinganDosenMagang />} />
           <Route
             path="bimbingan/:nim"
-            element={<DetailBimbinganDosenMagang />}
+            element={<DetailLogbookBimbinganDosenMagang />}
           />
           <Route
             path="logbook-bimbingan"

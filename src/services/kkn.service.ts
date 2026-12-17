@@ -85,7 +85,11 @@ export const kknService = {
     return apiFetch<DummyKelompokKKN>(`/kkn/kelompok/${id}`, { method: 'GET' });
   },
 
-  listBlog: async (params?: { id_kelompok_kkn?: number; page?: number; limit?: number }) => {
+  listBlog: async (params?: {
+    id_kelompok_kkn?: number;
+    page?: number;
+    limit?: number;
+  }) => {
     const res = await apiFetchList<BlogKKNItem>('/kkn/blog', {
       method: 'GET',
       params: {
@@ -112,12 +116,20 @@ export const kknService = {
       formData.append('judul', payload.judul);
       formData.append('isi', payload.isi);
       if (payload.lokasi) formData.append('lokasi', payload.lokasi);
-      if (payload.id_kelompok_kkn) formData.append('id_kelompok_kkn', String(payload.id_kelompok_kkn));
-      if (payload.id_tempat_program) formData.append('id_tempat_program', String(payload.id_tempat_program));
+      if (payload.id_kelompok_kkn)
+        formData.append('id_kelompok_kkn', String(payload.id_kelompok_kkn));
+      if (payload.id_tempat_program)
+        formData.append('id_tempat_program', String(payload.id_tempat_program));
       formData.append('foto', foto);
-      return apiFetch<BlogKKNItem>('/kkn/blog', { method: 'POST', body: formData });
+      return apiFetch<BlogKKNItem>('/kkn/blog', {
+        method: 'POST',
+        body: formData,
+      });
     }
-    return apiFetch<BlogKKNItem>('/kkn/blog', { method: 'POST', body: payload });
+    return apiFetch<BlogKKNItem>('/kkn/blog', {
+      method: 'POST',
+      body: payload,
+    });
   },
 
   updateBlog: async (
@@ -125,7 +137,10 @@ export const kknService = {
     payload: { judul: string; isi: string; lokasi?: string },
   ): Promise<BlogKKNItem> => {
     assertRealId(id);
-    return apiFetch<BlogKKNItem>(`/kkn/blog/${id}`, { method: 'PUT', body: payload });
+    return apiFetch<BlogKKNItem>(`/kkn/blog/${id}`, {
+      method: 'PUT',
+      body: payload,
+    });
   },
 
   deleteBlog: async (id: number): Promise<void> => {
@@ -133,17 +148,23 @@ export const kknService = {
     await apiFetch<void>(`/kkn/blog/${id}`, { method: 'DELETE' });
   },
 
-  downloadBlogFoto: async (id: number, fallbackFilename = 'foto-blog.jpg'): Promise<void> => {
+  downloadBlogFoto: async (
+    id: number,
+    fallbackFilename = 'foto-blog.jpg',
+  ): Promise<void> => {
     assertRealId(id);
     await apiDownload(`/kkn/blog/${id}/foto`, fallbackFilename);
   },
 
   listRunningText: async () => {
-    const res = await apiFetchList<RunningTextKKNItem>('/kkn/running-text', { method: 'GET' });
+    const res = await apiFetchList<RunningTextKKNItem>('/kkn/running-text', {
+      method: 'GET',
+    });
     return { ...res, data: sortNewestFirst(res.data) };
   },
 
-  listKabupaten: async () => apiFetchList<KabupatenItem>('/kkn/wilayah/kabupaten', { method: 'GET' }),
+  listKabupaten: async () =>
+    apiFetchList<KabupatenItem>('/kkn/wilayah/kabupaten', { method: 'GET' }),
   listKecamatan: async (idKabupaten?: number) =>
     apiFetchList<KecamatanItem>('/kkn/wilayah/kecamatan', {
       method: 'GET',
@@ -158,19 +179,39 @@ export const kknService = {
   listPemonev: async (params?: { id_periode?: number }) =>
     apiFetchList<PemonevKKNItem>('/kkn/pemonev', { method: 'GET', params }),
 
-  listKuotaProdi: async (params?: { id_periode?: number; id_tempat_program?: number }) =>
-    apiFetchList<KuotaProdiKKNItem>('/kkn/kuota-prodi', { method: 'GET', params }),
+  listKuotaProdi: async (params?: {
+    id_periode?: number;
+    id_tempat_program?: number;
+  }) =>
+    apiFetchList<KuotaProdiKKNItem>('/kkn/kuota-prodi', {
+      method: 'GET',
+      params,
+    }),
 
   admin: {
-    listKelompok: async (params?: { id_periode?: number; page?: number; limit?: number }) => {
+    listKelompok: async (params?: {
+      id_periode?: number;
+      page?: number;
+      limit?: number;
+    }) => {
+      const allDummyKelompok =
+        (getDummyDB() as unknown as { kelompokKKN?: DummyKelompokKKN[] })
+          .kelompokKKN ?? [];
       const dummyList = params?.id_periode
-        ? getDummyDB().kelompokKKN.filter((k) => k.id_periode === params.id_periode)
-        : getDummyDB().kelompokKKN;
+        ? allDummyKelompok.filter(
+            (k: DummyKelompokKKN) => k.id_periode === params.id_periode,
+          )
+        : allDummyKelompok;
       if (!tokenStorage.getUser()?.roles?.includes('admin')) {
         const fallback = mergeWithDummy([], dummyList);
         return {
           data: fallback,
-          meta: { page: 1, limit: fallback.length, total: fallback.length, total_pages: 1 },
+          meta: {
+            page: 1,
+            limit: fallback.length,
+            total: fallback.length,
+            total_pages: 1,
+          },
         };
       }
       const res = await apiFetchList<DummyKelompokKKN>('/admin/kkn/kelompok', {
@@ -184,11 +225,17 @@ export const kknService = {
       const merged = mergeWithDummy(res.data, dummyList);
       return {
         data: merged,
-        meta: res.meta ?? { page: 1, limit: merged.length, total: merged.length, total_pages: 1 },
+        meta: res.meta ?? {
+          page: 1,
+          limit: merged.length,
+          total: merged.length,
+          total_pages: 1,
+        },
       };
     },
 
-    getKelompok: async (id: number): Promise<DummyKelompokKKN> => kknService.getKelompok(id),
+    getKelompok: async (id: number): Promise<DummyKelompokKKN> =>
+      kknService.getKelompok(id),
 
     createKelompok: async (body: {
       id_periode: number;
@@ -197,7 +244,10 @@ export const kknService = {
     }): Promise<DummyKelompokKKN> => {
       assertRealId(body.id_periode);
       assertRealId(body.id_tempat_program);
-      return apiFetch<DummyKelompokKKN>('/admin/kkn/kelompok', { method: 'POST', body });
+      return apiFetch<DummyKelompokKKN>('/admin/kkn/kelompok', {
+        method: 'POST',
+        body,
+      });
     },
 
     addAnggota: async (
@@ -205,21 +255,33 @@ export const kknService = {
       body: { id_peserta_program: number[]; id_ketua?: number },
     ): Promise<DummyKelompokKKN> => {
       assertRealId(kelompokId);
-      return apiFetch<DummyKelompokKKN>(`/admin/kkn/kelompok/${kelompokId}/anggota`, {
-        method: 'POST',
-        body,
-      });
+      return apiFetch<DummyKelompokKKN>(
+        `/admin/kkn/kelompok/${kelompokId}/anggota`,
+        {
+          method: 'POST',
+          body,
+        },
+      );
     },
 
-    removeAnggota: async (kelompokId: number, pesertaId: number): Promise<void> => {
+    removeAnggota: async (
+      kelompokId: number,
+      pesertaId: number,
+    ): Promise<void> => {
       assertRealId(kelompokId);
       assertRealId(pesertaId);
-      await apiFetch<void>(`/admin/kkn/kelompok/${kelompokId}/anggota/${pesertaId}`, {
-        method: 'DELETE',
-      });
+      await apiFetch<void>(
+        `/admin/kkn/kelompok/${kelompokId}/anggota/${pesertaId}`,
+        {
+          method: 'DELETE',
+        },
+      );
     },
 
-    setDosenPembimbing: async (kelompokId: number, idDosen: number): Promise<DummyKelompokKKN> => {
+    setDosenPembimbing: async (
+      kelompokId: number,
+      idDosen: number,
+    ): Promise<DummyKelompokKKN> => {
       assertRealId(kelompokId);
       assertRealId(idDosen);
       return apiFetch<DummyKelompokKKN>(
@@ -236,7 +298,10 @@ export const kknService = {
       assertRealId(idPembimbingLapangan);
       return apiFetch<DummyKelompokKKN>(
         `/admin/kkn/kelompok/${kelompokId}/pembimbing-lapangan`,
-        { method: 'PUT', body: { id_pembimbing_lapangan: idPembimbingLapangan } },
+        {
+          method: 'PUT',
+          body: { id_pembimbing_lapangan: idPembimbingLapangan },
+        },
       );
     },
   },
