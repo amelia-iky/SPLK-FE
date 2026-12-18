@@ -1,6 +1,14 @@
+import { useEffect, type ReactElement } from 'react';
 import SuratTugasDosen from '../Periode/SuratTugas';
+import { setDummyFallbackStatus } from '../../../../services/api';
 
-export default function SPDKKN() {
+export default function SPDKKN(): ReactElement {
+  useEffect(() => {
+    return () => {
+      setDummyFallbackStatus(false);
+    };
+  }, []);
+
   return (
     <div className="min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7">
       <div className="w-full">

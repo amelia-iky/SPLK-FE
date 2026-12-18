@@ -15,10 +15,23 @@ import {
   logbookService,
   pendaftaranService,
 } from '../../../../services';
+import {
+  getDummyBimbinganList,
+  getUniversalDummyList,
+} from '../../../../services/hybrid';
 import type {
   LogBimbingan,
   MahasiswaBimbingan,
 } from '../../OperatorMagang/LogbookBimbingan/dataLogbookBimbingan';
+
+type DummyLogbookRow = {
+  id: number;
+  nim?: string;
+  tanggal?: string;
+  topik_bimbingan?: string;
+  materi?: string;
+  catatan?: string;
+};
 
 function formatTanggal(tanggal?: string | null) {
   if (!tanggal || typeof tanggal !== 'string') return '-';
@@ -53,13 +66,61 @@ export default function DetailLogbookBimbinganDosen() {
           q: nim,
           limit: 10,
         });
+        const listData =
+          (listRes.data ?? []).length > 0
+            ? listRes.data
+            : getDummyBimbinganList('magang');
         const matched =
-          listRes.data.find((d) => d.nim_mahasiswa === nim) || listRes.data[0];
+          listData.find((d) => d.nim_mahasiswa === nim) ||
+          getDummyBimbinganList('magang').find(
+            (d) => d.nim_mahasiswa === nim,
+          ) ||
+          listData[0];
+
         if (!matched) {
           setMahasiswa(null);
           setData([]);
           return;
         }
+
+        const rawMatched = matched as typeof matched & {
+          prodi?: string;
+          nama_prodi?: string;
+          tempat?: string;
+          nama_tempat?: string;
+        };
+
+        if (matched.id < 0) {
+          const dummyLogbooks = getUniversalDummyList(
+            '/logbook',
+          ) as DummyLogbookRow[];
+          const matchedLogbooks = dummyLogbooks.filter((l) => l.nim === nim);
+          const finalDummy =
+            matchedLogbooks.length > 0 ? matchedLogbooks : dummyLogbooks;
+
+          setMahasiswa({
+            nama: matched.nama_mahasiswa,
+            nim: matched.nim_mahasiswa,
+            pembimbing: '-',
+            tempatMagang: rawMatched.tempat || rawMatched.nama_tempat || '-',
+            jurusan: rawMatched.prodi || rawMatched.nama_prodi || '-',
+          });
+          setData(
+            finalDummy.map((l) => ({
+              id: l.id,
+              tanggal: l.tanggal || '2026-09-10',
+              judul: l.topik_bimbingan || l.materi || '-',
+              isi: l.catatan || '-',
+            })),
+          );
+          if (notifyOnDone) {
+            setNotification(
+              'Data logbook bimbingan dummy berhasil dimuat ulang.',
+            );
+          }
+          return;
+        }
+
         const [detail, lbRes] = await Promise.all([
           pendaftaranService.getById(matched.id),
           logbookService.list(matched.id, { limit: 100 }),

@@ -1,5 +1,13 @@
-import { useRef, useState, type ChangeEvent } from 'react';
-import { ClipboardCheck, FileText, Upload, CheckCircle2, Download, Check } from 'lucide-react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import {
+  ClipboardCheck,
+  FileText,
+  Upload,
+  CheckCircle2,
+  Download,
+  Check,
+} from 'lucide-react';
+import { setDummyFallbackStatus } from '../../../../services/api';
 
 type PrasyaratItem = {
   id: number;
@@ -108,6 +116,16 @@ export default function PrasyaratBerkas() {
   const [pesan, setPesan] = useState('');
 
   const inputRefs = useRef<Record<number, HTMLInputElement | null>>({});
+
+  useEffect(() => {
+    setDummyFallbackStatus(
+      true,
+      'Menampilkan data dummy dari FE karena endpoint Prasyarat & Berkas di BE belum tersedia.',
+    );
+    return () => {
+      setDummyFallbackStatus(false);
+    };
+  }, []);
 
   const togglePrasyarat = (id: number) => {
     setPrasyaratTerpilih((current) =>

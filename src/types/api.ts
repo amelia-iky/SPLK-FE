@@ -30,7 +30,12 @@ export interface ApiErrorResponse {
 // AUTH & USER
 // ======================================================
 
-export type BackendRole = 'admin' | 'pegawai' | 'mahasiswa' | 'dosen' | 'pembimbing_lapangan';
+export type BackendRole =
+  | 'admin'
+  | 'pegawai'
+  | 'mahasiswa'
+  | 'dosen'
+  | 'pembimbing_lapangan';
 export type AccountType = 'admin_utama' | 'operator' | 'pic' | 'pic_magang';
 export type AssignedProgram = 'magang' | 'kkn' | 'am';
 
@@ -346,19 +351,25 @@ export interface SPDItem {
   created_at: string;
 }
 
+export type RolePenilai =
+  | 'pembimbing_lapangan'
+  | 'dosen_pembimbing'
+  | 'dosen_penguji'
+  | string;
+
 export interface InstrumenPenilaian {
   id: number;
   jenis_program: JenisProgram;
   nama_aspek: string;
   bobot: number;
-  role_penilai: string;
+  role_penilai: RolePenilai;
 }
 
 export interface FormPenilaianItem {
   id_instrumen: number;
   nama_aspek: string;
   bobot: number;
-  role_penilai: string;
+  role_penilai: RolePenilai;
   nilai: number | null;
   catatan: string | null;
   sudah_dinilai: boolean;
@@ -367,7 +378,7 @@ export interface FormPenilaianItem {
 export interface FormPenilaianResponse {
   pendaftaran_id: number;
   jenis_program: JenisProgram;
-  role_penilai: string;
+  role_penilai: RolePenilai;
   terkunci: boolean;
   nilai_akhir?: number | null;
   grade_huruf?: string | null;
@@ -384,7 +395,7 @@ export interface RincianNilaiResponse {
     id_instrumen: number;
     nama_aspek: string;
     bobot: number;
-    role_penilai: string;
+    role_penilai: RolePenilai;
     nilai: number;
     catatan: string | null;
     nama_penilai: string;
@@ -482,7 +493,12 @@ export interface DashboardAktivitasRingkas {
   judul: string;
   deskripsi: string;
 }
-
+export type StatusJurnal =
+  | 'draft'
+  | 'diajukan'
+  | 'disetujui'
+  | 'ditolak'
+  | 'revisi';
 export interface DashboardAdminMagangResponse {
   total_mahasiswa: number;
   tempat_magang: number;
@@ -535,6 +551,7 @@ export interface DashboardStatsResponse {
     total_sudah_dinilai: number;
     total_belum_dinilai: number;
   };
+
   periode_aktif: Array<{
     id: number;
     nama: string;
