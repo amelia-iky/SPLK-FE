@@ -1,7 +1,7 @@
+import GroupMembersTable from '../../../../components/program/GroupMembersTable';
 import ProgramStepper from '../../../../components/program/ProgramStepper';
 import StudentInfoCard from '../../../../components/program/StudentInfoCard';
 import SupervisorsCardAM from '../../../../components/program/SupervisorsCardAM';
-import GroupMembersTable from '../../../../components/program/GroupMembersTable';
 
 export default function DashboardAM() {
   return (
@@ -20,24 +20,16 @@ export default function DashboardAM() {
         </div>
 
         {/* Tahapan program */}
-        <div className="rounded-xl border border-blue-300 bg-white shadow-sm">
-          <ProgramStepper />
-        </div>
+        <ProgramStepper />
 
         {/* Informasi mahasiswa */}
-        <div className="rounded-xl border border-blue-300 bg-white shadow-sm">
-          <StudentInfoCard />
-        </div>
+        <StudentInfoCard />
 
         {/* Dosen pembimbing dan guru pamong */}
-        <div className="rounded-xl border border-blue-300 bg-white p-4 shadow-sm sm:p-5">
-          <SupervisorsCardAM />
-        </div>
+        <SupervisorsCardAM />
 
         {/* Anggota kelompok */}
-        <div className="rounded-xl border border-blue-300 bg-white shadow-sm">
-          <GroupMembersTable />
-        </div>
+        <GroupMembersTable />
       </div>
     </div>
   );

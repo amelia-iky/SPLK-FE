@@ -362,9 +362,15 @@ export default function Pemetaanprodi({ periodeId, desaId, namaDesa }: PemetaanP
               >
                 Batal
               </button>
+              <p className='w-full text-xs text-amber-700'>
+                Penyimpanan kuota prodi belum aktif karena layanan data kuota desa di server belum terhubung.
+              </p>
               <button
                 type='submit'
-                className='inline-flex items-center rounded-md bg-[#2860E8] px-5 py-3 text-sm font-semibold text-white hover:bg-[#194DBD] justify-center gap-1.5'
+                disabled
+                aria-disabled='true'
+                title='Penyimpanan kuota prodi belum aktif karena layanan data kuota desa di server belum terhubung.'
+                className='inline-flex cursor-not-allowed items-center justify-center gap-1.5 rounded-md bg-[#2860E8] px-5 py-3 text-sm font-semibold text-white opacity-50'
               >
                 <Check size={14} /> Simpan Ploting
               </button>

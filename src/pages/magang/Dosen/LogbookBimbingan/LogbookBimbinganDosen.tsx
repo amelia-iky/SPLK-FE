@@ -27,10 +27,13 @@ export default function LogbookBimbinganDosen() {
   const [rows, setRows] = useState<DosenLogbookRow[]>([]);
   const [search, setSearch] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
+  const [noticeType, setNoticeType] = useState<'success' | 'error'>('success');
   const [currentPage, setCurrentPage] = useState(1);
   const [addOpen, setAddOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formPendaftaranId, setFormPendaftaranId] = useState<number>(0);
+  const [formNamaMahasiswa, setFormNamaMahasiswa] = useState('');
+  const [studentDropdownOpen, setStudentDropdownOpen] = useState(false);
   const [formTanggal, setFormTanggal] = useState(() =>
     new Date().toISOString().slice(0, 10),
   );
@@ -39,60 +42,75 @@ export default function LogbookBimbinganDosen() {
   const [formBerikutnya, setFormBerikutnya] = useState('');
   const PAGE_SIZE = 10;
 
-  const fetchList = useCallback(async (notifyOnDone = false) => {
-    try {
-      const res = await pendaftaranService.list({
-        jenis_program: 'magang',
-        limit: 100,
-      });
-      const listData = res.data ?? [];
-      const sourceList =
-        listData.length > 0 ? listData : getDummyBimbinganList('magang');
-      const details = await Promise.all(
-        sourceList.map((item) =>
-          item.id > 0
-            ? pendaftaranService.getById(item.id).catch(() => null)
-            : Promise.resolve(null),
-        ),
-      );
-      setRows(
-        sourceList.map((item, idx) => {
-          const det = details[idx];
-          const rawItem = item as typeof item & {
-            prodi?: string;
-            nama_prodi?: string;
-            tempat?: string;
-            nama_tempat?: string;
-          };
-          return {
-            id: item.id,
-            nama: det?.mahasiswa.nama || item.nama_mahasiswa,
-            nim: det?.mahasiswa.nim || item.nim_mahasiswa,
-            pembimbing: det?.dosen_pembimbing?.nama || '-',
-            tempatMagang:
-              det?.tempat_program?.nama ||
-              rawItem.tempat ||
-              rawItem.nama_tempat ||
-              '-',
-            jurusan:
-              det?.mahasiswa.prodi ||
-              rawItem.prodi ||
-              rawItem.nama_prodi ||
-              '-',
-          };
-        }),
-      );
-      if (notifyOnDone) {
-        setNotice('Data logbook bimbingan berhasil dimuat ulang dari server.');
+  const showNotice = useCallback(
+    (message: string, type: 'success' | 'error' = 'success') => {
+      setNoticeType(type);
+      setNotice(message);
+    },
+    [],
+  );
+
+  const fetchList = useCallback(
+    async (notifyOnDone = false) => {
+      try {
+        const res = await pendaftaranService.list({
+          jenis_program: 'magang',
+          limit: 100,
+        });
+        const listData = res.data ?? [];
+        const sourceList =
+          listData.length > 0 ? listData : getDummyBimbinganList('magang');
+        const details = await Promise.all(
+          sourceList.map((item) =>
+            item.id > 0
+              ? pendaftaranService.getById(item.id).catch(() => null)
+              : Promise.resolve(null),
+          ),
+        );
+        setRows(
+          sourceList.map((item, idx) => {
+            const det = details[idx];
+            const rawItem = item as typeof item & {
+              prodi?: string;
+              nama_prodi?: string;
+              tempat?: string;
+              nama_tempat?: string;
+            };
+            return {
+              id: item.id,
+              nama: det?.mahasiswa.nama || item.nama_mahasiswa,
+              nim: det?.mahasiswa.nim || item.nim_mahasiswa,
+              pembimbing: det?.dosen_pembimbing?.nama || '-',
+              tempatMagang:
+                det?.tempat_program?.nama ||
+                rawItem.tempat ||
+                rawItem.nama_tempat ||
+                '-',
+              jurusan:
+                det?.mahasiswa.prodi ||
+                rawItem.prodi ||
+                rawItem.nama_prodi ||
+                '-',
+            };
+          }),
+        );
+        if (notifyOnDone) {
+          showNotice(
+            'Data logbook bimbingan berhasil dimuat ulang dari server.',
+            'success',
+          );
+        }
+      } catch (err) {
+        showNotice(
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal memuat daftar mahasiswa bimbingan dari server.',
+          'error',
+        );
       }
-    } catch (err) {
-      setNotice(
-        err instanceof ApiError
-          ? err.message
-          : 'Gagal memuat daftar mahasiswa bimbingan dari server.',
-      );
-    }
-  }, []);
+    },
+    [showNotice],
+  );
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -130,6 +148,17 @@ export default function LogbookBimbinganDosen() {
     (safePage - 1) * PAGE_SIZE,
     safePage * PAGE_SIZE,
   );
+
+  const selectableStudents = useMemo(
+    () => rows.filter((r) => (r.id ?? 0) > 0),
+    [rows],
+  );
+
+  const matchedStudentSuggestions = useMemo(() => {
+    const q = formNamaMahasiswa.trim().toLowerCase();
+    if (!q) return selectableStudents;
+    return selectableStudents.filter((r) => r.nama.toLowerCase().includes(q));
+  }, [selectableStudents, formNamaMahasiswa]);
 
   return (
     <div className="px-4 py-6 sm:px-8 sm:py-8">
@@ -176,8 +205,9 @@ export default function LogbookBimbinganDosen() {
                   <button
                     type="button"
                     onClick={() => {
-                      const firstReal = rows.find((r) => (r.id ?? 0) > 0);
-                      setFormPendaftaranId(firstReal?.id ?? 0);
+                      setFormPendaftaranId(0);
+                      setFormNamaMahasiswa('');
+                      setStudentDropdownOpen(false);
                       setFormTopik('');
                       setFormCatatan('');
                       setFormBerikutnya('');
@@ -352,7 +382,10 @@ export default function LogbookBimbinganDosen() {
                   </h3>
                   <button
                     type="button"
-                    onClick={() => setAddOpen(false)}
+                    onClick={() => {
+                      setStudentDropdownOpen(false);
+                      setAddOpen(false);
+                    }}
                     className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
                   >
                     <X size={16} />
@@ -361,23 +394,49 @@ export default function LogbookBimbinganDosen() {
                 <form
                   onSubmit={async (e) => {
                     e.preventDefault();
-                    if (!formPendaftaranId || !formTopik.trim() || !formTanggal)
+                    if (!formTopik.trim() || !formTanggal) return;
+
+                    const namaClean = formNamaMahasiswa.trim();
+                    if (!namaClean) {
+                      showNotice('Nama mahasiswa wajib diisi.', 'error');
                       return;
+                    }
+
+                    const matched = selectableStudents.find(
+                      (r) => r.nama.toLowerCase() === namaClean.toLowerCase(),
+                    );
+
+                    const targetPendaftaranId =
+                      matched?.id ?? formPendaftaranId;
+
+                    if (!targetPendaftaranId || targetPendaftaranId <= 0) {
+                      showNotice(
+                        `Gagal menyimpan: "${namaClean}" belum terdaftar di pendaftaran magang aktif. Backend mewajibkan ID pendaftaran yang valid.`,
+                        'error',
+                      );
+                      return;
+                    }
+
                     setSaving(true);
                     try {
-                      await logbookService.create(formPendaftaranId, {
+                      await logbookService.create(targetPendaftaranId, {
                         tanggal: formTanggal,
                         topik_bimbingan: formTopik.trim(),
                         catatan: formCatatan.trim() || undefined,
                         pertemuan_berikutnya: formBerikutnya || undefined,
                       });
+                      setStudentDropdownOpen(false);
                       setAddOpen(false);
-                      setNotice('Logbook bimbingan berhasil ditambahkan.');
+                      showNotice(
+                        'Logbook bimbingan berhasil ditambahkan.',
+                        'success',
+                      );
                     } catch (err) {
-                      setNotice(
+                      showNotice(
                         err instanceof ApiError
                           ? err.message
                           : 'Gagal menyimpan logbook bimbingan.',
+                        'error',
                       );
                     } finally {
                       setSaving(false);
@@ -385,27 +444,63 @@ export default function LogbookBimbinganDosen() {
                   }}
                   className="space-y-3"
                 >
-                  <div>
+                  <div className="relative">
                     <label className="text-[11px] font-semibold text-[#354760]">
-                      Mahasiswa Bimbingan
+                      Nama Mahasiswa
                     </label>
-                    <select
-                      value={formPendaftaranId}
-                      onChange={(e) =>
-                        setFormPendaftaranId(Number(e.target.value))
-                      }
+                    <input
+                      type="text"
+                      value={formNamaMahasiswa}
+                      onFocus={() => setStudentDropdownOpen(true)}
+                      onBlur={() => {
+                        window.setTimeout(
+                          () => setStudentDropdownOpen(false),
+                          150,
+                        );
+                      }}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setFormNamaMahasiswa(val);
+                        setStudentDropdownOpen(true);
+                        const match = selectableStudents.find(
+                          (r) =>
+                            r.nama.toLowerCase() === val.trim().toLowerCase(),
+                        );
+                        setFormPendaftaranId(match?.id ?? 0);
+                      }}
+                      placeholder="Ketik nama mahasiswa..."
                       required
-                      className="mt-1 h-9 w-full rounded-md border border-[#D6E0EF] bg-white px-3 text-[12px] text-[#354760]"
-                    >
-                      <option value={0}>-- Pilih Mahasiswa --</option>
-                      {rows
-                        .filter((r) => (r.id ?? 0) > 0)
-                        .map((r) => (
-                          <option key={r.id} value={r.id}>
-                            {r.nim} - {r.nama}
-                          </option>
-                        ))}
-                    </select>
+                      className="mt-1 h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
+                    />
+                    <p className="mt-1 text-[10px] text-[#71819B]">
+                      Pilih mahasiswa dari daftar yang muncul agar terhubung ke
+                      ID pendaftaran aktif di server.
+                    </p>
+                    {studentDropdownOpen &&
+                      matchedStudentSuggestions.length > 0 && (
+                        <div className="absolute left-0 right-0 top-[62px] z-20 max-h-44 overflow-y-auto rounded-md border border-[#B8CCFF] bg-white shadow-lg">
+                          {matchedStudentSuggestions.map((student) => (
+                            <button
+                              key={student.id ?? student.nama}
+                              type="button"
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                setFormNamaMahasiswa(student.nama);
+                                setFormPendaftaranId(student.id ?? 0);
+                                setStudentDropdownOpen(false);
+                              }}
+                              className="flex w-full items-center justify-between px-3 py-2 text-left text-[12px] text-[#273750] hover:bg-[#EEF4FF]"
+                            >
+                              <span className="font-medium">
+                                {student.nama}
+                              </span>
+                              {formPendaftaranId === student.id && (
+                                <Check size={13} className="text-[#3569F6]" />
+                              )}
+                            </button>
+                          ))}
+                        </div>
+                      )}
                   </div>
                   <div>
                     <label className="text-[11px] font-semibold text-[#354760]">
@@ -416,7 +511,7 @@ export default function LogbookBimbinganDosen() {
                       value={formTanggal}
                       onChange={(e) => setFormTanggal(e.target.value)}
                       required
-                      className="mt-1 h-9 w-full rounded-md border border-[#D6E0EF] bg-white px-3 text-[12px] text-[#354760]"
+                      className="mt-1 h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
                     />
                   </div>
                   <div>
@@ -434,7 +529,7 @@ export default function LogbookBimbinganDosen() {
                       ]}
                       placeholder="Ketik topik bimbingan..."
                       required
-                      className="mt-1 h-9 w-full rounded-md border border-[#D6E0EF] bg-white px-3 text-[12px] text-[#354760]"
+                      className="mt-1 h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
                     />
                   </div>
                   <div>
@@ -446,7 +541,7 @@ export default function LogbookBimbinganDosen() {
                       onChange={(e) => setFormCatatan(e.target.value)}
                       rows={2}
                       placeholder="Catatan hasil bimbingan (opsional)..."
-                      className="mt-1 w-full rounded-md border border-[#D6E0EF] bg-white p-2.5 text-[12px] text-[#354760]"
+                      className="mt-1 w-full rounded-md border border-[#B8CCFF] bg-white p-2.5 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
                     />
                   </div>
                   <div>
@@ -457,14 +552,17 @@ export default function LogbookBimbinganDosen() {
                       type="date"
                       value={formBerikutnya}
                       onChange={(e) => setFormBerikutnya(e.target.value)}
-                      className="mt-1 h-9 w-full rounded-md border border-[#D6E0EF] bg-white px-3 text-[12px] text-[#354760]"
+                      className="mt-1 h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
                     />
                   </div>
                   <div className="flex justify-end gap-2 pt-2">
                     <button
                       type="button"
-                      onClick={() => setAddOpen(false)}
-                      className="h-9 rounded-md border border-[#D6E0EF] bg-white px-4 text-[11px] font-medium text-[#52627A]"
+                      onClick={() => {
+                        setStudentDropdownOpen(false);
+                        setAddOpen(false);
+                      }}
+                      className="h-9 rounded-md border border-[#B8CCFF] bg-white px-4 text-[11px] font-medium text-[#52627A] hover:bg-[#EEF4FF]"
                     >
                       Batal
                     </button>
@@ -482,20 +580,30 @@ export default function LogbookBimbinganDosen() {
             </div>
           )}
 
-          {/* Notifikasi Sinkronisasi */}
+          {/* Notifikasi Sinkronisasi / Error */}
           {notice && (
             <div
               role="status"
               aria-live="polite"
-              className="fixed right-5 top-5 z-100 flex w-81.5 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)]"
+              className={`fixed right-5 top-5 z-100 flex w-81.5 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)] ${
+                noticeType === 'error'
+                  ? 'border-rose-200'
+                  : 'border-emerald-200'
+              }`}
             >
-              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-                <Check size={19} />
+              <span
+                className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+                  noticeType === 'error'
+                    ? 'bg-rose-50 text-rose-600'
+                    : 'bg-emerald-50 text-emerald-600'
+                }`}
+              >
+                {noticeType === 'error' ? <X size={19} /> : <Check size={19} />}
               </span>
 
               <div className="min-w-0 flex-1">
                 <p className="text-[12px] font-semibold text-[#172943]">
-                  Sinkronisasi
+                  {noticeType === 'error' ? 'Gagal Menyimpan' : 'Berhasil'}
                 </p>
                 <p className="mt-1 text-[11px] leading-4 text-[#71819B]">
                   {notice}

@@ -10,8 +10,9 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import HybridDataBanner from '../../../../components/common/HybridDataBanner';
+import { amService } from '../../../../services';
 
 type Instrument = {
   id: number;
@@ -68,6 +69,30 @@ function downloadTextFile(name: string, content: string, mimeType: string) {
 
 export default function UnduhInstrumenAM() {
   const [instruments, setInstruments] = useState(initialInstruments);
+
+  useEffect(() => {
+    let active = true;
+    amService
+      .listDokumenInstrumen()
+      .then((res) => {
+        if (!active || res.data.length === 0) return;
+        setInstruments(
+          res.data.map((d) => ({
+            id: d.id,
+            name: d.nama,
+            description: d.deskripsi || '-',
+            type: d.tipe || 'PDF',
+            status: d.status === 'aktif' || d.status === 'Tersedia' ? 'Tersedia' : 'Tidak Tersedia',
+          })),
+        );
+      })
+      .catch(() => {
+        // Pertahankan data contoh jika gagal memuat
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   const [search, setSearch] = useState('');
   const [syncing, setSyncing] = useState(false);
   const [page, setPage] = useState(1);

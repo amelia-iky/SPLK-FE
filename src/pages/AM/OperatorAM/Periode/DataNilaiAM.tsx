@@ -298,15 +298,6 @@ export default function DataNilaiAM() {
 
       {/* CARD TABEL */}
       <div className="overflow-hidden rounded-xl border border-[#B8CCFF] bg-white shadow-sm">
-        <div className="border-b border-[#E8EEF7] px-5 py-4">
-          <h2 className="text-[12px] font-bold text-[#263957]">
-            Daftar Nilai Peserta
-          </h2>
-          <p className="mt-1 text-[10px] text-[#8291A8]">
-            Menampilkan {dataFilter.length} data peserta.
-          </p>
-        </div>
-
         <div className="overflow-x-auto">
           <table className="w-full min-w-275 border-collapse text-left">
             <thead>

@@ -275,14 +275,18 @@ export default function RuangKolaboratifAM() {
 
               <button
                 type='button'
-                onClick={sendMessage}
-                disabled={!messageInput.trim() && !selectedFile}
-                className='inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2558d9] disabled:cursor-not-allowed disabled:opacity-50'
+                disabled
+                aria-disabled='true'
+                title='Fitur kirim pesan belum aktif karena format ruang diskusi pada server belum sesuai dengan tampilan chat ini.'
+                className='inline-flex h-9 shrink-0 cursor-not-allowed items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white opacity-50'
               >
                 Kirim
                 <Send size={12} />
               </button>
             </div>
+            <p className='mt-2 text-[10px] text-amber-700'>
+              Fitur kirim pesan belum aktif karena format ruang diskusi pada server belum sesuai dengan tampilan chat ini.
+            </p>
           </div>
         </div>
       </div>

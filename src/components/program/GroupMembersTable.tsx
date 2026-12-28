@@ -36,7 +36,9 @@ export default function GroupMembersTable() {
         if (!active) return;
 
         if (jenisProgram === 'kkn' && res.data[0]) {
-          const detail = await pendaftaranService.getById(res.data[0].id).catch(() => null);
+          const detail = await pendaftaranService
+            .getById(res.data[0].id)
+            .catch(() => null);
           if (!active) return;
           if (detail?.kelompok_kkn?.id) {
             const klp = await kknService.getKelompok(detail.kelompok_kkn.id);
@@ -54,22 +56,15 @@ export default function GroupMembersTable() {
           }
         }
 
-        if (jenisProgram === 'magang') {
+        if (res.data.length === 0) {
+          const fallback =
+            jenisProgram === 'magang'
+              ? DEMO_MAGANG_PARTICIPANTS
+              : jenisProgram === 'asistensi_mengajar'
+                ? DEMO_AM_PARTICIPANTS
+                : [];
           setMembers(
-            DEMO_MAGANG_PARTICIPANTS.map((m, idx) => ({
-              no: idx + 1,
-              name: m.nama,
-              nim: m.nim,
-              prodi: m.prodi,
-              phone: m.no_hp,
-            })),
-          );
-          return;
-        }
-
-        if (jenisProgram === 'asistensi_mengajar') {
-          setMembers(
-            DEMO_AM_PARTICIPANTS.map((m, idx) => ({
+            fallback.map((m, idx) => ({
               no: idx + 1,
               name: m.nama,
               nim: m.nim,
@@ -81,9 +76,11 @@ export default function GroupMembersTable() {
         }
 
         const details = await Promise.all(
-          res.data.slice(0, 10).map((item) =>
-            pendaftaranService.getById(item.id).catch(() => null),
-          ),
+          res.data
+            .slice(0, 10)
+            .map((item) =>
+              pendaftaranService.getById(item.id).catch(() => null),
+            ),
         );
         if (!active) return;
         setMembers(

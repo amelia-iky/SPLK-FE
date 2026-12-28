@@ -38,6 +38,14 @@ export default function SupervisorsCard() {
     };
   }, [jenisProgram]);
 
+  const cardTitle = isKKN
+    ? 'Pembimbing, Kepala Desa, dan Penguji'
+    : 'Pembimbing, Mentor, dan Penguji';
+
+  const cardDescription = isKKN
+    ? 'Informasi dosen pembimbing, kepala desa lokasi KKN, dan dosen penguji dalam program KKN.'
+    : 'Informasi dosen pembimbing, mentor lapangan, dan dosen penguji dalam program magang.';
+
   const supervisors = [
     {
       role: 'DOSEN PEMBIMBING',
@@ -55,9 +63,12 @@ export default function SupervisorsCard() {
       roleBadgeClass: 'bg-amber-50 text-amber-700 border-amber-200/70',
       iconBadge: MapPin,
       name: detail?.pembimbing_lapangan?.nama || 'Belum ditentukan',
-      identifier: detail?.pembimbing_lapangan?.jabatan || (isKKN ? 'Kepala Desa Lokasi KKN' : 'Pembimbing Lapangan'),
+      identifier:
+        detail?.pembimbing_lapangan?.jabatan ||
+        (isKKN ? 'Kepala Desa Lokasi KKN' : 'Pembimbing Lapangan'),
       footerIcon: Building2,
-      footerText: detail?.tempat_program?.alamat || detail?.tempat_program?.nama || '-',
+      footerText:
+        detail?.tempat_program?.alamat || detail?.tempat_program?.nama || '-',
     },
     {
       role: 'DOSEN PENGUJI',
@@ -68,7 +79,7 @@ export default function SupervisorsCard() {
         ? `NIP. ${detail.dosen_penguji.nip}`
         : 'Dosen Penguji',
       footerIcon: Mail,
-      footerText: detail?.periode?.nama_periode || '-',
+      footerText: detail?.periode?.nama || '-',
     },
   ];
 
@@ -80,13 +91,8 @@ export default function SupervisorsCard() {
         </div>
 
         <div>
-          <h3 className="text-sm font-bold text-slate-800">
-            Pembimbing, Kepala Desa, dan Penguji
-          </h3>
-          <p className="text-xs text-slate-400">
-            Informasi dosen pembimbing, kepala desa lokasi KKN, dan dosen
-            penguji dalam program KKN.
-          </p>
+          <h3 className="text-sm font-bold text-slate-800">{cardTitle}</h3>
+          <p className="text-xs text-slate-400">{cardDescription}</p>
         </div>
       </div>
 

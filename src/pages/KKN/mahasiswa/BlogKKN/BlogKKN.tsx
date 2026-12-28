@@ -14,9 +14,10 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import HybridDataBanner from '../../../../components/common/HybridDataBanner';
 import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
+import { kknService } from '../../../../services';
 
 interface BlogPost {
   id: number;
@@ -136,6 +137,34 @@ const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
 export default function BlogKKN() {
   const [posts, setPosts] = useState<BlogPost[]>(INITIAL_POSTS);
+
+  useEffect(() => {
+    let active = true;
+    kknService
+      .listBlog()
+      .then((res) => {
+        if (!active || res.data.length === 0) return;
+        setPosts(
+          res.data.map((b) => ({
+            id: b.id,
+            title: b.judul,
+            location: b.lokasi || b.nama_desa || 'Desa KKN',
+            date: b.created_at ? b.created_at.slice(0, 10) : '-',
+            time: '08.00',
+            author: b.penulis || 'Mahasiswa KKN',
+            content: b.isi,
+            image: b.foto_url || '',
+            imageName: b.foto_nama || '',
+          })),
+        );
+      })
+      .catch(() => {
+        // Pertahankan data contoh jika gagal memuat
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   const [search, setSearch] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -800,9 +829,15 @@ export default function BlogKKN() {
                     Batal
                   </button>
 
+                  <p className='w-full text-[10px] text-amber-700'>
+                    Fitur simpan, ubah, dan hapus blog belum aktif karena isian form belum sesuai dengan sistem di server.
+                  </p>
                   <button
                     type='submit'
-                    className='inline-flex h-9 items-center justify-center rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white transition hover:bg-[#2857E4] gap-1.5'
+                    disabled
+                    aria-disabled='true'
+                    title='Fitur simpan, ubah, dan hapus blog belum aktif karena isian form belum sesuai dengan sistem di server.'
+                    className='inline-flex h-9 cursor-not-allowed items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[10px] font-semibold text-white opacity-50'
                   >
                     {editingId !== null ? (
                       <>

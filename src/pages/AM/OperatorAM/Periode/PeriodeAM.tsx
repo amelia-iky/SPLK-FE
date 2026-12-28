@@ -1,4 +1,5 @@
 import {
+  Check,
   ChevronLeft,
   ChevronRight,
   Eye,
@@ -6,10 +7,17 @@ import {
   RefreshCw,
   Search,
   Trash2,
+  X,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  type FormEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { useNavigate } from 'react-router-dom';
-import { periodeService } from '../../../../services';
+import { ApiError, periodeService } from '../../../../services';
 
 type StatusPeriode = 'Aktif' | 'Tidak Aktif';
 
@@ -26,6 +34,29 @@ type PeriodeItem = {
   putaran: string;
 };
 
+type CreatePeriodeForm = {
+  nama: string;
+  tahun_semester: string;
+  tanggal_mulai: string;
+  tanggal_selesai: string;
+  tanggal_buka_daftar: string;
+  tanggal_tutup_daftar: string;
+  status: 'aktif' | 'tidak_aktif';
+};
+
+const createInitialForm = (): CreatePeriodeForm => {
+  const today = new Date().toISOString().slice(0, 10);
+  return {
+    nama: '',
+    tahun_semester: '2026/2027 Ganjil',
+    tanggal_mulai: today,
+    tanggal_selesai: today,
+    tanggal_buka_daftar: '',
+    tanggal_tutup_daftar: '',
+    status: 'aktif',
+  };
+};
+
 export default function PeriodeAM() {
   const navigate = useNavigate();
 
@@ -34,6 +65,18 @@ export default function PeriodeAM() {
   const [page, setPage] = useState(1);
   const pageSize = 10;
   const [refreshing, setRefreshing] = useState(false);
+
+  const [addOpen, setAddOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [form, setForm] = useState<CreatePeriodeForm>(() =>
+    createInitialForm(),
+  );
+
+  const [notice, setNotice] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
 
   const fetchPeriodeAM = useCallback(async () => {
     try {
@@ -61,8 +104,15 @@ export default function PeriodeAM() {
           };
         }),
       );
-    } catch {
+    } catch (err) {
       setData([]);
+      setNotice({
+        type: 'error',
+        message:
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal memuat data periode Asistensi Mengajar.',
+      });
     } finally {
       setRefreshing(false);
     }
@@ -77,6 +127,23 @@ export default function PeriodeAM() {
       active = false;
     };
   }, [fetchPeriodeAM]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  useEffect(() => {
+    if (!addOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !saving) {
+        setAddOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [addOpen, saving]);
 
   const filteredData = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -106,14 +173,86 @@ export default function PeriodeAM() {
     currentPage * pageSize,
   );
 
+  function openAddModal() {
+    setForm(createInitialForm());
+    setFormError(null);
+    setAddOpen(true);
+  }
+
+  function closeAddModal() {
+    if (saving) return;
+    setAddOpen(false);
+    setFormError(null);
+  }
+
+  async function handleCreatePeriode(e: FormEvent) {
+    e.preventDefault();
+    setFormError(null);
+
+    const namaClean = form.nama.trim();
+    const semesterClean = form.tahun_semester.trim();
+
+    if (
+      !namaClean ||
+      !semesterClean ||
+      !form.tanggal_mulai ||
+      !form.tanggal_selesai
+    ) {
+      setFormError(
+        'Nama periode, tahun semester, dan tanggal pelaksanaan wajib diisi.',
+      );
+      return;
+    }
+
+    if (form.tanggal_selesai < form.tanggal_mulai) {
+      setFormError(
+        'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.',
+      );
+      return;
+    }
+
+    setSaving(true);
+    try {
+      await periodeService.admin.create({
+        jenis_program: 'asistensi_mengajar',
+        nama: namaClean,
+        tahun_semester: semesterClean,
+        tanggal_mulai: form.tanggal_mulai,
+        tanggal_selesai: form.tanggal_selesai,
+        tanggal_buka_daftar: form.tanggal_buka_daftar || undefined,
+        tanggal_tutup_daftar: form.tanggal_tutup_daftar || undefined,
+      });
+      setAddOpen(false);
+      setPage(1);
+      await fetchPeriodeAM();
+      setNotice({
+        type: 'success',
+        message: 'Periode Asistensi Mengajar berhasil ditambahkan.',
+      });
+    } catch (err) {
+      const msg =
+        err instanceof ApiError
+          ? err.message
+          : err instanceof Error
+            ? err.message
+            : 'Gagal menambahkan periode Asistensi Mengajar.';
+      setFormError(msg);
+      setNotice({ type: 'error', message: msg });
+    } finally {
+      setSaving(false);
+    }
+  }
+
   function handleDetail(id: number) {
     navigate(`/admin/am/periode-asistensi-mengajar/${id}`);
   }
 
   function handleDelete() {
-    window.alert(
-      'Penghapusan periode tidak tersedia di server; gunakan aktivasi/penyelesaian periode.',
-    );
+    setNotice({
+      type: 'error',
+      message:
+        'Penghapusan periode tidak tersedia di server; gunakan aktivasi atau penyelesaian periode.',
+    });
   }
 
   function handleRefresh() {
@@ -165,9 +304,7 @@ export default function PeriodeAM() {
             <div className="ml-auto flex shrink-0 items-center justify-end gap-2">
               <button
                 type="button"
-                onClick={() =>
-                  navigate('/admin/am/periode-asistensi-mengajar/tambah')
-                }
+                onClick={openAddModal}
                 className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-3.5 text-[10px] font-semibold text-white transition hover:bg-[#2857E4]"
               >
                 <Plus size={15} />
@@ -363,6 +500,240 @@ export default function PeriodeAM() {
           </div>
         </div>
       </div>
+
+      {/* MODAL TAMBAH PERIODE */}
+      {addOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) closeAddModal();
+          }}
+        >
+          <div className="w-full max-w-lg rounded-xl border border-[#B8CCFF] bg-white p-5 shadow-2xl">
+            <div className="mb-4 flex items-center justify-between border-b border-[#E8EEF7] pb-3">
+              <div>
+                <h3 className="text-[14px] font-bold text-[#172943]">
+                  Tambah Periode Asistensi Mengajar
+                </h3>
+                <p className="mt-0.5 text-[11px] text-[#71819B]">
+                  Lengkapi informasi periode pelaksanaan dan pendaftaran.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={closeAddModal}
+                disabled={saving}
+                aria-label="Tutup modal"
+                className="rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 disabled:opacity-50"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <form
+              onSubmit={(e) => void handleCreatePeriode(e)}
+              className="space-y-3"
+            >
+              <div>
+                <label className="text-[11px] font-semibold text-[#354760]">
+                  Nama Periode / Tahap Aktivitas
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={form.nama}
+                  onChange={(e) =>
+                    setForm((prev) => ({ ...prev, nama: e.target.value }))
+                  }
+                  placeholder="Contoh: Gelombang 1 / Tahap 1"
+                  className="mt-1 h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="text-[11px] font-semibold text-[#354760]">
+                    Tahun Semester
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={form.tahun_semester}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        tahun_semester: e.target.value,
+                      }))
+                    }
+                    placeholder="Contoh: 2026/2027 Ganjil"
+                    className="mt-1 h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-semibold text-[#354760]">
+                    Status
+                  </label>
+                  <select
+                    value={form.status}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        status: e.target.value as 'aktif' | 'tidak_aktif',
+                      }))
+                    }
+                    className="mt-1 h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
+                  >
+                    <option value="aktif">Aktif</option>
+                    <option value="tidak_aktif">Tidak Aktif</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="text-[11px] font-semibold text-[#354760]">
+                    Tanggal Mulai
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={form.tanggal_mulai}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        tanggal_mulai: e.target.value,
+                      }))
+                    }
+                    className="mt-1 h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-semibold text-[#354760]">
+                    Tanggal Selesai
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={form.tanggal_selesai}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        tanggal_selesai: e.target.value,
+                      }))
+                    }
+                    className="mt-1 h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="text-[11px] font-semibold text-[#354760]">
+                    Buka Pendaftaran (Opsional)
+                  </label>
+                  <input
+                    type="date"
+                    value={form.tanggal_buka_daftar}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        tanggal_buka_daftar: e.target.value,
+                      }))
+                    }
+                    className="mt-1 h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-semibold text-[#354760]">
+                    Tutup Pendaftaran (Opsional)
+                  </label>
+                  <input
+                    type="date"
+                    value={form.tanggal_tutup_daftar}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        tanggal_tutup_daftar: e.target.value,
+                      }))
+                    }
+                    className="mt-1 h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
+                  />
+                </div>
+              </div>
+
+              {formError && (
+                <div
+                  role="alert"
+                  className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-medium text-rose-700"
+                >
+                  {formError}
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={closeAddModal}
+                  disabled={saving}
+                  className="h-9 rounded-md border border-[#B8CCFF] bg-white px-4 text-[11px] font-medium text-[#52627A] transition hover:bg-[#EEF4FF] disabled:opacity-50"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4] disabled:opacity-50"
+                >
+                  <Check size={14} />
+                  {saving ? 'Menyimpan...' : 'Simpan Periode'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* NOTIFIKASI */}
+      {notice && (
+        <div
+          role="status"
+          aria-live="polite"
+          className={`fixed right-5 top-5 z-100 flex w-81.5 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.12)] ${
+            notice.type === 'error' ? 'border-rose-200' : 'border-emerald-200'
+          }`}
+        >
+          <span
+            className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+              notice.type === 'error'
+                ? 'bg-rose-50 text-rose-600'
+                : 'bg-emerald-50 text-emerald-600'
+            }`}
+          >
+            {notice.type === 'error' ? <X size={19} /> : <Check size={19} />}
+          </span>
+
+          <div className="min-w-0 flex-1">
+            <p className="text-[12px] font-semibold text-[#172943]">
+              {notice.type === 'error' ? 'Gagal' : 'Berhasil'}
+            </p>
+            <p className="mt-1 text-[11px] leading-4 text-[#71819B]">
+              {notice.message}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setNotice(null)}
+            aria-label="Tutup notifikasi"
+            className="shrink-0 rounded p-0.5 text-slate-400 hover:bg-slate-100"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
