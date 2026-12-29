@@ -51,6 +51,8 @@ type ViconItem = {
 
 const STORAGE_KEY = 'dosen-am-link-vicon';
 const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2 MB
+const READ_ONLY_REASON =
+  'Mode lihat saja: hanya Admin/Operator yang dapat menambah, mengubah, atau menghapus jadwal vicon.';
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
@@ -177,14 +179,6 @@ export default function LinkVicon() {
   }, [loadFromBackend]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-    } catch {
-      // ignore storage quota errors
-    }
-  }, [items]);
-
-  useEffect(() => {
     if (!notice) return;
     const timer = window.setTimeout(() => setNotice(''), 2800);
     return () => window.clearTimeout(timer);
@@ -300,57 +294,7 @@ export default function LinkVicon() {
 
   const handleSubmitForm = (event: FormEvent) => {
     event.preventDefault();
-    if (!formNama.trim() || !formLinkVicon.trim() || !formTanggal) {
-      setFormError('Nama Kegiatan, Link Vicon, dan Tanggal Link wajib diisi.');
-      return;
-    }
-
-    const normalizedLink = /^https?:\/\//i.test(formLinkVicon.trim())
-      ? formLinkVicon.trim()
-      : `https://${formLinkVicon.trim()}`;
-    const trimmedRekaman = formLinkRekaman.trim();
-    const normalizedRekaman =
-      trimmedRekaman && !/^https?:\/\//i.test(trimmedRekaman)
-        ? `https://${trimmedRekaman}`
-        : trimmedRekaman;
-
-    if (editingId !== null) {
-      setItems((prev) =>
-        prev.map((item) =>
-          item.id === editingId
-            ? {
-                ...item,
-                namaKegiatan: formNama.trim(),
-                tanggal: formTanggal,
-                linkVicon: normalizedLink,
-                linkRekaman: normalizedRekaman,
-                status: formStatus,
-                deskripsi: formDeskripsi.trim(),
-                foto: formFoto,
-              }
-            : item,
-        ),
-      );
-      setNotice('Data Link Vicon berhasil diperbarui.');
-    } else {
-      const nextId =
-        items.reduce((max, item) => (item.id > max ? item.id : max), 0) + 1;
-      const newItem: ViconItem = {
-        id: nextId,
-        namaKegiatan: formNama.trim(),
-        tanggal: formTanggal,
-        linkVicon: normalizedLink,
-        linkRekaman: normalizedRekaman,
-        status: formStatus,
-        deskripsi: formDeskripsi.trim(),
-        foto: formFoto,
-      };
-      setItems((prev) => [newItem, ...prev]);
-      setPage(1);
-      setNotice('Data Link Vicon berhasil ditambahkan.');
-    }
-
-    setFormModalOpen(false);
+    setFormError(READ_ONLY_REASON);
   };
 
   const handleRefresh = () => {
@@ -361,10 +305,8 @@ export default function LinkVicon() {
   };
 
   const handleConfirmDelete = () => {
-    if (!deleteTarget) return;
-    setItems((prev) => prev.filter((item) => item.id !== deleteTarget.id));
     setDeleteTarget(null);
-    setNotice('Data Link Vicon berhasil dihapus.');
+    setNotice(READ_ONLY_REASON);
   };
 
   const handleDownloadFile = (foto: ViconFoto) => {
@@ -517,7 +459,7 @@ export default function LinkVicon() {
                         </button>
                         <button
                           type="button"
-                          title="Edit data"
+                          title="Edit data (pratinjau)"
                           aria-label={`Edit ${item.namaKegiatan}`}
                           onClick={() => openEditModal(item)}
                           className="flex h-7 w-7 items-center justify-center rounded-md border border-blue-200 bg-white text-blue-500 transition hover:bg-blue-50"
@@ -526,10 +468,11 @@ export default function LinkVicon() {
                         </button>
                         <button
                           type="button"
-                          title="Hapus"
+                          disabled
+                          aria-disabled="true"
+                          title={READ_ONLY_REASON}
                           aria-label={`Hapus ${item.namaKegiatan}`}
-                          onClick={() => setDeleteTarget(item)}
-                          className="flex h-7 w-7 items-center justify-center rounded-md border border-[#FECACA] bg-white text-[#DC2626] transition hover:bg-rose-50"
+                          className="flex h-7 w-7 cursor-not-allowed items-center justify-center rounded-md border border-[#FECACA] bg-white text-[#DC2626] opacity-40"
                         >
                           <Trash2 size={13} />
                         </button>
@@ -784,20 +727,29 @@ export default function LinkVicon() {
                 </p>
               )}
 
-              <footer className="flex justify-end gap-2 border-t border-[#E8EEF7] pt-3">
-                <button
-                  type="button"
-                  onClick={() => setFormModalOpen(false)}
-                  className="h-9 rounded-md border border-[#DCE5F1] bg-white px-4 text-[11px] font-semibold text-[#52627A] hover:bg-slate-50"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  className="h-9 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white hover:bg-[#2857E4]"
-                >
-                  Simpan
-                </button>
+              <footer className="space-y-2.5 border-t border-[#E8EEF7] pt-3">
+                <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-[10px] leading-4 text-amber-800">
+                  {READ_ONLY_REASON}
+                </div>
+
+                <div className="flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setFormModalOpen(false)}
+                    className="h-9 shrink-0 whitespace-nowrap rounded-md border border-[#DCE5F1] bg-white px-4 text-[11px] font-semibold text-[#52627A] hover:bg-slate-50"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    disabled
+                    aria-disabled="true"
+                    title={READ_ONLY_REASON}
+                    className="h-9 shrink-0 cursor-not-allowed whitespace-nowrap rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white opacity-50"
+                  >
+                    Simpan
+                  </button>
+                </div>
               </footer>
             </form>
           </div>

@@ -36,6 +36,9 @@ type TempatMagangItem = {
   jenis: JenisTempat;
 };
 
+const TEMPAT_ADMIN_ONLY_REASON =
+  'Mode lihat saja untuk perubahan/penghapusan: mengubah atau menghapus tempat magang di server dibatasi untuk peran admin.';
+
 const emptyForm: Omit<TempatMagangItem, 'id'> = {
   nama: '',
   unit: '',
@@ -208,36 +211,28 @@ export default function TempatPIC() {
   async function saveData(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    if (editingId !== null) {
+      setNotice(TEMPAT_ADMIN_ONLY_REASON);
+      return;
+    }
+
     try {
       const alamat = form.alamatTempat.trim() || form.lokasi.trim() || '-';
       const kota = form.wilayah.trim() || undefined;
       const bidang = form.unit.trim() || undefined;
       const kontak = form.kontak.trim() || undefined;
 
-      if (editingId !== null) {
-        await tempatService.admin.update(editingId, {
-          nama: form.nama.trim(),
-          jenis_program: 'magang',
-          alamat,
-          kota,
-          bidang,
-          kontak,
-          kuota: 0,
-        });
-        setNotice('Data tempat magang berhasil diperbarui.');
-      } else {
-        await tempatService.create({
-          nama: form.nama.trim(),
-          jenis_program: 'magang',
-          alamat,
-          kota,
-          bidang,
-          kontak,
-          kuota: 0,
-        });
-        setPage(1);
-        setNotice('Tempat magang berhasil ditambahkan.');
-      }
+      await tempatService.create({
+        nama: form.nama.trim(),
+        jenis_program: 'magang',
+        alamat,
+        kota,
+        bidang,
+        kontak,
+        kuota: 0,
+      });
+      setPage(1);
+      setNotice('Tempat magang berhasil ditambahkan.');
 
       await reloadTempat(false);
       setFormOpen(false);
@@ -250,7 +245,7 @@ export default function TempatPIC() {
     }
   }
 
-  async function deleteData(id: number) {
+  function deleteData(id: number) {
     setPendingDeleteAction(() => () => executeDeleteData(id));
   }
 
@@ -504,16 +499,18 @@ export default function TempatPIC() {
                               <button
                                 type="button"
                                 onClick={() => openEdit(item)}
-                                title="Edit tempat magang"
+                                title="Edit tempat magang (pratinjau)"
                                 className="flex h-7 w-7 items-center justify-center rounded-md border border-[#B8CCFF] text-[#3569F6] hover:bg-blue-50"
                               >
                                 <Pencil size={13} />
                               </button>
                               <button
                                 type="button"
+                                disabled
+                                aria-disabled="true"
                                 onClick={() => deleteData(item.id)}
-                                title="Hapus tempat magang"
-                                className="flex h-7 w-7 items-center justify-center rounded-md border border-red-200 text-red-500 hover:bg-red-50"
+                                title={TEMPAT_ADMIN_ONLY_REASON}
+                                className="flex h-7 w-7 cursor-not-allowed items-center justify-center rounded-md border border-red-200 text-red-500 opacity-40"
                               >
                                 <Trash2 size={13} />
                               </button>
@@ -777,21 +774,42 @@ export default function TempatPIC() {
                     </label>
                   </section>
 
-                  <div className="sticky bottom-0 flex justify-end gap-2 border-t border-[#E8EEF7] bg-white pt-3">
-                    <button
-                      type="button"
-                      onClick={() => setFormOpen(false)}
-                      className="h-9 rounded-md border border-[#DCE5F1] px-4 text-[11px] font-semibold text-[#52627A] hover:bg-slate-50"
-                    >
-                      Batal
-                    </button>
-                    <button
-                      type="submit"
-                      className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white hover:bg-[#2857E4]"
-                    >
-                      <Check size={14} strokeWidth={2.5} />
-                      {editingId !== null ? 'Simpan Perubahan' : 'Simpan Data'}
-                    </button>
+                  <div className="sticky bottom-0 space-y-2.5 border-t border-[#E8EEF7] bg-white pt-3">
+                    {editingId !== null && (
+                      <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-[10px] leading-4 text-amber-800">
+                        {TEMPAT_ADMIN_ONLY_REASON}
+                      </div>
+                    )}
+
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setFormOpen(false)}
+                        className="h-9 shrink-0 whitespace-nowrap rounded-md border border-[#DCE5F1] px-4 text-[11px] font-semibold text-[#52627A] hover:bg-slate-50"
+                      >
+                        Batal
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={editingId !== null}
+                        aria-disabled={editingId !== null}
+                        title={
+                          editingId !== null
+                            ? TEMPAT_ADMIN_ONLY_REASON
+                            : undefined
+                        }
+                        className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white hover:bg-[#2857E4] ${
+                          editingId !== null
+                            ? 'cursor-not-allowed opacity-50'
+                            : ''
+                        }`}
+                      >
+                        <Check size={14} strokeWidth={2.5} />
+                        {editingId !== null
+                          ? 'Simpan Perubahan'
+                          : 'Simpan Data'}
+                      </button>
+                    </div>
                   </div>
                 </form>
               </div>

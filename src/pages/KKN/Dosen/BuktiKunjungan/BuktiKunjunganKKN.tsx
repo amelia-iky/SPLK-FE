@@ -90,10 +90,14 @@ export default function BuktiKunjunganKKN() {
           setKunjunganList(INITIAL_BUKTI_KUNJUNGAN);
           setDummyFallbackStatus(true);
         }
-      } catch {
+      } catch (err) {
         if (active) {
-          setKunjunganList(INITIAL_BUKTI_KUNJUNGAN);
-          setDummyFallbackStatus(true);
+          setKunjunganList([]);
+          setNotice(
+            err instanceof Error && err.message
+              ? err.message
+              : 'Kelompok KKN tidak ditemukan atau akses tidak diizinkan.',
+          );
         }
       }
     })();

@@ -4,6 +4,7 @@ import {
   ChevronRight,
   Info,
   Pencil,
+  Plus,
   RefreshCw,
   Search,
   X,
@@ -31,6 +32,28 @@ export type OperatorItem = {
   jenis: OperatorJenis;
 };
 
+const emptyCreateForm: {
+  nip: string;
+  nama: string;
+  email: string;
+  password: string;
+  status: OperatorStatus;
+  jenis: OperatorJenis;
+} = {
+  nip: '',
+  nama: '',
+  email: '',
+  password: '',
+  status: 'Aktif',
+  jenis: 'Magang',
+};
+
+function buildUsernameFromEmail(email: string): string {
+  const local = email.trim().split('@')[0] || 'operator';
+  const cleaned = local.replace(/[^a-zA-Z0-9._-]/g, '_');
+  return `${cleaned}_${Date.now().toString().slice(-4)}`;
+}
+
 export default function DataOperator() {
   const [data, setData] = useState<OperatorItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -45,6 +68,11 @@ export default function DataOperator() {
   );
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
+
+  // Modal Tambah
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [addForm, setAddForm] = useState(emptyCreateForm);
+  const [isCreating, setIsCreating] = useState(false);
 
   // Modal Edit
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -148,6 +176,61 @@ export default function DataOperator() {
     const start = (safePage - 1) * itemsPerPage;
     return filteredData.slice(start, start + itemsPerPage);
   }, [filteredData, safePage, itemsPerPage]);
+
+  const handleOpenAddModal = () => {
+    setAddForm({ ...emptyCreateForm });
+    setIsAddModalOpen(true);
+  };
+
+  const handleCreateSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    const trimmedEmail = addForm.email.trim();
+    const trimmedNama = addForm.nama.trim();
+    const trimmedNip = addForm.nip.trim();
+
+    if (addForm.password.length < 8) {
+      setError('Password awal minimal 8 karakter.');
+      return;
+    }
+
+    setIsCreating(true);
+    setError(null);
+    try {
+      const created = await userService.admin.createPegawai({
+        username: buildUsernameFromEmail(trimmedEmail),
+        email: trimmedEmail,
+        password: addForm.password,
+        nip: trimmedNip || String(Date.now()),
+        nama: trimmedNama,
+        jabatan: `Operator ${addForm.jenis}`,
+        account_type: 'operator',
+        assigned_program: addForm.jenis.toLowerCase(),
+      });
+
+      const createdUserId =
+        created && typeof created === 'object' && 'id_user' in created
+          ? (created as { id_user?: number }).id_user
+          : undefined;
+
+      if (createdUserId && addForm.status === 'Tidak Aktif') {
+        await userService.admin.toggleStatus(createdUserId, false);
+      }
+
+      await fetchOperators(false);
+      setCurrentPage(1);
+      setIsAddModalOpen(false);
+      setAddForm({ ...emptyCreateForm });
+      showNotice(`Data operator ${trimmedNama} berhasil ditambahkan.`);
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menambahkan data operator.',
+      );
+    } finally {
+      setIsCreating(false);
+    }
+  };
 
   const handleEditClick = (operator: OperatorItem) => {
     setSelectedOperator(operator);
@@ -254,7 +337,7 @@ export default function DataOperator() {
             <p className="mt-1 text-[11px] leading-5 text-[#354660]">
               Data Operator mencakup seluruh penanggung jawab program AM, KKN,
               dan Magang. Kolom Jenis menunjukkan program yang dikelola, dan
-              Operator dapat diedit melalui tombol pada kolom Aksi.
+              Operator dapat ditambah atau diedit melalui tombol aksi.
             </p>
           </div>
         </div>
@@ -332,6 +415,15 @@ export default function DataOperator() {
                   <option value="Tidak Aktif">Tidak Aktif</option>
                 </select>
               </div>
+
+              <button
+                type="button"
+                onClick={handleOpenAddModal}
+                className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#3569F6] px-3.5 text-[11px] font-semibold text-white transition hover:bg-[#2857E4]"
+              >
+                <Plus size={14} />
+                Tambah Data Operator
+              </button>
 
               <button
                 type="button"
@@ -460,17 +552,20 @@ export default function DataOperator() {
                                   ? 'Klik untuk nonaktifkan akun'
                                   : 'Klik untuk aktifkan akun'
                               }
-                              className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors ${isAktif ? 'bg-[#3569F6]' : 'bg-slate-300'
-                                }`}
+                              className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
+                                isAktif ? 'bg-[#3569F6]' : 'bg-slate-300'
+                              }`}
                             >
                               <span
-                                className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${isAktif ? 'translate-x-4.5' : 'translate-x-1'
-                                  }`}
+                                className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                                  isAktif ? 'translate-x-4.5' : 'translate-x-1'
+                                }`}
                               />
                             </button>
                             <span
-                              className={`text-[10px] font-semibold ${isAktif ? 'text-[#3569F6]' : 'text-slate-500'
-                                }`}
+                              className={`text-[10px] font-semibold ${
+                                isAktif ? 'text-[#3569F6]' : 'text-slate-500'
+                              }`}
                             >
                               {isAktif ? 'Aktif' : 'Nonaktif'}
                             </span>
@@ -478,12 +573,13 @@ export default function DataOperator() {
                         </td>
                         <td className="px-3 py-3 text-center">
                           <span
-                            className={`inline-block rounded px-2 py-0.5 text-[9px] font-semibold ${item.jenis === 'AM'
+                            className={`inline-block rounded px-2 py-0.5 text-[9px] font-semibold ${
+                              item.jenis === 'AM'
                                 ? 'bg-purple-50 text-purple-700'
                                 : item.jenis === 'KKN'
                                   ? 'bg-amber-50 text-amber-700'
                                   : 'bg-blue-50 text-blue-700'
-                              }`}
+                            }`}
                           >
                             {item.jenis}
                           </span>
@@ -534,10 +630,11 @@ export default function DataOperator() {
                     key={pageNum}
                     type="button"
                     onClick={() => setCurrentPage(pageNum)}
-                    className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${pageNum === safePage
+                    className={`flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[10px] font-semibold transition ${
+                      pageNum === safePage
                         ? 'bg-[#3569F6] text-white'
                         : 'border border-[#DCE5F1] text-[#52627A] hover:bg-[#F4F7FC]'
-                      }`}
+                    }`}
                   >
                     {pageNum}
                   </button>
@@ -558,6 +655,160 @@ export default function DataOperator() {
             </div>
           </div>
         </section>
+
+        {/* MODAL TAMBAH DATA OPERATOR */}
+        {isAddModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
+            <div className="w-full max-w-lg rounded-xl border border-[#B8CCFF] bg-white p-6 shadow-2xl">
+              <div className="mb-4 flex items-center justify-between border-b border-[#EDF1F7] pb-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#3569F6]">
+                    <Plus size={17} />
+                  </div>
+                  <h3 className="text-[14px] font-bold text-[#172943]">
+                    Tambah Data Operator
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsAddModalOpen(false)}
+                  aria-label="Tutup modal tambah operator"
+                  className="rounded-md p-1 text-[#8295B0] hover:bg-slate-100 hover:text-[#172943]"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <form onSubmit={handleCreateSubmit} className="space-y-4">
+                <div>
+                  <label className="mb-1 block text-[11px] font-semibold text-[#354760]">
+                    NIP
+                  </label>
+                  <input
+                    type="text"
+                    value={addForm.nip}
+                    onChange={(e) =>
+                      setAddForm((prev) => ({ ...prev, nip: e.target.value }))
+                    }
+                    placeholder="Masukkan NIP operator"
+                    className="h-9 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-[11px] font-semibold text-[#354760]">
+                    Nama Operator <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={addForm.nama}
+                    onChange={(e) =>
+                      setAddForm((prev) => ({ ...prev, nama: e.target.value }))
+                    }
+                    placeholder="Masukkan nama operator"
+                    className="h-9 w-full rounded-md border border-[#DCE5F1] bg-white px-3 text-[12px] text-[#354760] outline-none focus:border-[#3569F6]"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-[11px] font-semibold text-[#40516A]">
+                    Email Operator <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={addForm.email}
+                    onChange={(e) =>
+                      setAddForm((prev) => ({ ...prev, email: e.target.value }))
+                    }
+                    placeholder="nama@undiksha.ac.id"
+                    className="h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[12px] text-[#34445E] outline-none focus:border-[#3569F6]"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-[11px] font-semibold text-[#40516A]">
+                    Password Awal <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    minLength={8}
+                    value={addForm.password}
+                    onChange={(e) =>
+                      setAddForm((prev) => ({
+                        ...prev,
+                        password: e.target.value,
+                      }))
+                    }
+                    placeholder="Minimal 8 karakter"
+                    className="h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[12px] text-[#34445E] outline-none focus:border-[#3569F6]"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="mb-1 block text-[11px] font-semibold text-[#40516A]">
+                      Status
+                    </label>
+                    <select
+                      value={addForm.status}
+                      onChange={(e) =>
+                        setAddForm((prev) => ({
+                          ...prev,
+                          status: e.target.value as OperatorStatus,
+                        }))
+                      }
+                      className="h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[12px] text-[#34445E] outline-none focus:border-[#3569F6]"
+                    >
+                      <option value="Aktif">Aktif</option>
+                      <option value="Tidak Aktif">Tidak Aktif</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-[11px] font-semibold text-[#40516A]">
+                      Jenis Program
+                    </label>
+                    <select
+                      value={addForm.jenis}
+                      onChange={(e) =>
+                        setAddForm((prev) => ({
+                          ...prev,
+                          jenis: e.target.value as OperatorJenis,
+                        }))
+                      }
+                      className="h-9 w-full rounded-md border border-[#B8CCFF] bg-white px-3 text-[12px] text-[#34445E] outline-none focus:border-[#3569F6]"
+                    >
+                      <option value="AM">AM</option>
+                      <option value="KKN">KKN</option>
+                      <option value="Magang">Magang</option>
+                    </select>
+                  </div>
+                </div>
+
+                <footer className="flex justify-end gap-2 border-t border-[#E8EEF7] pt-3">
+                  <button
+                    type="button"
+                    onClick={() => setIsAddModalOpen(false)}
+                    className="h-9 shrink-0 whitespace-nowrap rounded-md border border-[#DCE5F1] bg-white px-4 text-[11px] font-semibold text-[#52627A] hover:bg-slate-50"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isCreating}
+                    className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#3569F6] px-4 text-[11px] font-semibold text-white transition hover:bg-[#2857E4] disabled:opacity-50"
+                  >
+                    <Check size={14} />
+                    {isCreating ? 'Menyimpan...' : 'Simpan Data'}
+                  </button>
+                </footer>
+              </form>
+            </div>
+          </div>
+        )}
 
         {/* MODAL EDIT DATA OPERATOR */}
         {isEditModalOpen && (
