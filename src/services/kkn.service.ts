@@ -80,24 +80,6 @@ export interface KuotaProdiKKNItem {
 }
 
 export const kknService = {
-  listKuotaProdi: async (params?: {
-    id_periode?: number;
-    id_tempat_program?: number;
-    id_prodi?: number;
-  }): Promise<KuotaProdiKKNItem[]> => {
-    const res = await apiFetch<
-      KuotaProdiKKNItem[] | { data?: KuotaProdiKKNItem[] }
-    >('/kkn/kuota-prodi', {
-      method: 'GET',
-      params,
-    });
-    if (Array.isArray(res)) return res;
-    if (res && typeof res === 'object' && Array.isArray(res.data)) {
-      return res.data;
-    }
-    return [];
-  },
-
   getKelompok: async (id: number): Promise<DummyKelompokKKN> => {
     assertRealId(id);
     return apiFetch<DummyKelompokKKN>(`/kkn/kelompok/${id}`, { method: 'GET' });
@@ -200,6 +182,7 @@ export const kknService = {
   listKuotaProdi: async (params?: {
     id_periode?: number;
     id_tempat_program?: number;
+    id_prodi?: number;
   }) =>
     apiFetchList<KuotaProdiKKNItem>('/kkn/kuota-prodi', {
       method: 'GET',
@@ -339,6 +322,16 @@ export const kknService = {
       assertRealId(id);
       await apiFetch<void>(`/admin/kkn/kuota-prodi/${id}`, {
         method: 'DELETE',
+      });
+    },
+
+    createKabupaten: async (body: {
+      nama: string;
+      kode?: string;
+    }): Promise<KabupatenItem> => {
+      return apiFetch<KabupatenItem>('/admin/kkn/wilayah/kabupaten', {
+        method: 'POST',
+        body,
       });
     },
 

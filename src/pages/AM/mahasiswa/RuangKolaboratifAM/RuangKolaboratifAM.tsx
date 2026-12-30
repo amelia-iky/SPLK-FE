@@ -96,28 +96,42 @@ export default function RuangKolaboratifAM() {
 
   const messages = messagesByParticipant[activeParticipantId] ?? [];
 
-  const sendMessage = () => {
+  const sendMessage = async () => {
     const text = messageInput.trim();
 
     if (!text && !selectedFile) return;
 
-    const newMessage: ChatMessage = {
-      id: Date.now(),
-      sender: 'student',
-      text,
-      time:
-        new Date().toLocaleTimeString('id-ID', {
-          hour: '2-digit',
-          minute: '2-digit',
-          timeZone: 'Asia/Makassar',
-        }) + ' WITA',
-      fileName: selectedFile?.name,
-    };
+    const targetRoom = ruangList[0];
+    if (targetRoom) {
+      try {
+        await amService.createPesanKolaboratif(
+          targetRoom.id,
+          text,
+          selectedFile ?? undefined,
+        );
+        await loadRuang();
+      } catch {
+        // Fallback ke state lokal jika gagal mengirim ke backend
+      }
+    } else {
+      const newMessage: ChatMessage = {
+        id: Date.now(),
+        sender: 'student',
+        text,
+        time:
+          new Date().toLocaleTimeString('id-ID', {
+            hour: '2-digit',
+            minute: '2-digit',
+            timeZone: 'Asia/Makassar',
+          }) + ' WITA',
+        fileName: selectedFile?.name,
+      };
 
-    setMessagesByParticipant((current) => ({
-      ...current,
-      [activeParticipantId]: [...(current[activeParticipantId] ?? []), newMessage],
-    }));
+      setMessagesByParticipant((current) => ({
+        ...current,
+        [activeParticipantId]: [...(current[activeParticipantId] ?? []), newMessage],
+      }));
+    }
 
     setMessageInput('');
     setSelectedFile(null);

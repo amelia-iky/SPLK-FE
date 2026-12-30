@@ -17,7 +17,7 @@ import {
   type FormEvent,
 } from 'react';
 import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
-import { kknService } from '../../../../services';
+import { ApiError, kknService } from '../../../../services';
 import { setDummyFallbackStatus } from '../../../../services/api';
 
 type KecamatanData = {
@@ -156,7 +156,7 @@ export default function Kecamatan() {
     setErrorMessage('');
   }
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     if (!namaKabupaten || !namaKecamatan.trim()) {
@@ -175,33 +175,37 @@ export default function Kecamatan() {
       return;
     }
 
-    if (modalMode === 'add') {
-      const newData: KecamatanData = {
-        id: Date.now(),
-        kabupaten: namaKabupaten,
-        kecamatan: namaKecamatan.trim(),
-        isFromBackend: false,
-      };
-      setData((current) => [...current, newData]);
-      setSearch('');
-      setCurrentPage(Math.ceil((data.length + 1) / itemsPerPage));
-      setNotice('Data kecamatan berhasil ditambahkan.');
-    } else {
-      setData((current) =>
-        current.map((item) =>
-          item.id === selectedId
-            ? {
-                ...item,
-                kabupaten: namaKabupaten,
-                kecamatan: namaKecamatan.trim(),
-              }
-            : item,
-        ),
+    try {
+      const kabRes = await kknService.listKabupaten();
+      const matchedKab = (kabRes?.data ?? []).find(
+        (k) => k.nama.toLowerCase() === namaKabupaten.toLowerCase(),
       );
-      setNotice('Data kecamatan berhasil diperbarui.');
-    }
+      const idKabupaten = matchedKab?.id ?? 1;
 
-    closeModal();
+      if (modalMode === 'add') {
+        await kknService.admin.createKecamatan({
+          id_kabupaten: idKabupaten,
+          nama: namaKecamatan.trim(),
+        });
+        setSearch('');
+        setNotice('Data kecamatan berhasil ditambahkan.');
+      } else if (selectedId !== null) {
+        await kknService.admin.updateKecamatan(selectedId, {
+          id_kabupaten: idKabupaten,
+          nama: namaKecamatan.trim(),
+        });
+        setNotice('Data kecamatan berhasil diperbarui.');
+      }
+
+      await loadKecamatan();
+      closeModal();
+    } catch (err) {
+      setErrorMessage(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menyimpan data kecamatan.',
+      );
+    }
   }
 
   function deleteData(id: number) {

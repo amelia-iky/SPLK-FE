@@ -152,8 +152,6 @@ export default function Kabupaten() {
       );
     }
   }
-    closeModal();
-  }
 
   function deleteData(id: number) {
     setPendingDeleteAction(() => () => executeDeleteData(id));
