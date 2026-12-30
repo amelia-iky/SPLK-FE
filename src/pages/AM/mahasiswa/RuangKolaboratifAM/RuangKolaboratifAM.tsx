@@ -1,6 +1,8 @@
 import { FileText, MessageSquare, Paperclip, Send, UserRound } from 'lucide-react';
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import HybridDataBanner from '../../../../components/common/HybridDataBanner';
+import { amService } from '../../../../services';
+import type { PesanKolaboratifAMItem, RuangKolaboratifAMItem } from '../../../../services/am.service';
 
 type Participant = {
   id: number;
@@ -54,6 +56,39 @@ export default function RuangKolaboratifAM() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const [ruangList, setRuangList] = useState<RuangKolaboratifAMItem[]>([]);
+
+  const loadRuang = useCallback(async () => {
+    try {
+      const res = await amService.listRuangKolaboratif();
+      const rooms = Array.isArray(res?.data) ? res.data : [];
+      setRuangList(rooms);
+      if (rooms.length > 0) {
+        const firstRoom = rooms[0];
+        const msgRes = await amService.listPesanKolaboratif(firstRoom.id);
+        const msgs = Array.isArray(msgRes?.data) ? msgRes.data : [];
+        setMessagesByParticipant((prev) => ({
+          ...prev,
+          [activeParticipantId]: msgs.map((m: PesanKolaboratifAMItem) => ({
+            id: m.id,
+            sender: 'student',
+            text: m.isi_pesan,
+            time: new Date(m.created_at).toLocaleTimeString('id-ID', {
+              hour: '2-digit',
+              minute: '2-digit',
+            }),
+            fileName: m.lampiran_nama ?? undefined,
+          })),
+        }));
+      }
+    } catch {
+      // Gunakan fallback state lokal jika ruang kolaboratif belum tersedia di BE
+    }
+  }, [activeParticipantId]);
+
+  useEffect(() => {
+    void loadRuang();
+  }, [loadRuang]);
 
   const activeParticipant = participants.find(
     (participant) => participant.id === activeParticipantId

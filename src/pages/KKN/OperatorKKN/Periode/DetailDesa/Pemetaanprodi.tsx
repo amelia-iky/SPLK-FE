@@ -8,11 +8,19 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import DeleteConfirmModal from '../../../../../components/common/DeleteConfirmModal';
+import { akademikService } from '../../../../../services/akademik.service';
+import { ApiError } from '../../../../../services/api';
+import {
+  kknService,
+  type KuotaProdiKKNItem,
+} from '../../../../../services/kkn.service';
+import type { ProgramStudi } from '../../../../../types/api';
 
 type PlotingProdi = {
   id: number;
+  idProdi: number;
   prodi: string;
   jurusan: string;
   fakultas: string;
@@ -25,77 +33,24 @@ type PemetaanProdiProps = {
   namaDesa: string;
 };
 
-const DATA_AWAL: PlotingProdi[] = [
-  {
-    id: 1,
-    prodi: 'Kebidanan (S1)',
-    jurusan: 'Jurusan Kebidanan',
-    fakultas: 'Fakultas Kedokteran',
-    jumlah: 1,
-  },
-  {
-    id: 2,
-    prodi: 'Kebidanan (S1)',
-    jurusan: 'Jurusan Kebidanan',
-    fakultas: 'Fakultas Kedokteran',
-    jumlah: 1,
-  },
-  {
-    id: 3,
-    prodi: 'Kebidanan (S1)',
-    jurusan: 'Jurusan Kebidanan',
-    fakultas: 'Fakultas Kedokteran',
-    jumlah: 1,
-  },
-  {
-    id: 4,
-    prodi: 'Ilmu Hukum (S1)',
-    jurusan: 'Jurusan Hukum dan Kewarganegaraan',
-    fakultas: 'Fakultas Hukum dan Ilmu Sosial',
-    jumlah: 1,
-  },
-];
-
-const PLOT_READ_ONLY_REASON =
-  'Penyimpanan kuota prodi per desa dinonaktifkan karena method mutasinya belum tersedia di kknService.';
+type ProgramStudiWithFakultas = ProgramStudi & {
+  nama_fakultas?: string;
+  fakultas?: string;
+};
 
 export default function Pemetaanprodi({
   periodeId,
   desaId,
   namaDesa,
 }: PemetaanProdiProps) {
-  const storageKey = `kkn-ploting-prodi-${periodeId}-${String(desaId)}`;
-
-  const [plotingProdi, setPlotingProdi] = useState<PlotingProdi[]>(() => {
-    try {
-      const saved = localStorage.getItem(storageKey);
-      if (saved) {
-        const parsed = JSON.parse(saved) as PlotingProdi[];
-        return parsed.map((item) =>
-          item.prodi === 'Kebidanan (S1)'
-            ? {
-                ...item,
-                jurusan:
-                  !item.jurusan || item.jurusan === '—'
-                    ? 'Jurusan Kebidanan'
-                    : item.jurusan,
-                fakultas:
-                  !item.fakultas || item.fakultas === '—'
-                    ? 'Fakultas Kedokteran'
-                    : item.fakultas,
-              }
-            : item,
-        );
-      }
-    } catch {
-      // Gunakan data awal jika localStorage belum tersedia.
-    }
-    return DATA_AWAL;
-  });
+  const [plotingProdi, setPlotingProdi] = useState<PlotingProdi[]>([]);
+  const [prodiList, setProdiList] = useState<ProgramStudiWithFakultas[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
 
   const [modalPloting, setModalPloting] = useState(false);
   const [editPlotingId, setEditPlotingId] = useState<number | null>(null);
-  const [formPloting, setFormPloting] = useState({ prodi: '', jumlah: '' });
+  const [formPloting, setFormPloting] = useState({ prodiId: '', jumlah: '' });
   const [notice, setNotice] = useState('');
   const [plotingDilihat, setPlotingDilihat] = useState<PlotingProdi | null>(
     null,
@@ -111,9 +66,102 @@ export default function Pemetaanprodi({
   );
   const kuotaTersedia = Math.max(0, kuotaTotal - jumlahTerplot);
 
+  const fetchAndApplyData = useCallback(
+    async (isCancelled?: () => boolean) => {
+      const numericDesaId = Number(desaId);
+      const numericPeriodeId = Number(periodeId);
+
+      const [kuotaSettled, prodiSettled] = await Promise.allSettled([
+        kknService.listKuotaProdi({
+          id_periode:
+            Number.isFinite(numericPeriodeId) && numericPeriodeId > 0
+              ? numericPeriodeId
+              : undefined,
+          id_tempat_program:
+            Number.isFinite(numericDesaId) && numericDesaId > 0
+              ? numericDesaId
+              : undefined,
+        }),
+        akademikService.listProgramStudi(),
+      ]);
+
+      if (isCancelled?.()) return;
+
+      const prodiData: ProgramStudiWithFakultas[] =
+        prodiSettled.status === 'fulfilled' ? prodiSettled.value.data : [];
+      const prodiMap = new Map<number, ProgramStudiWithFakultas>(
+        prodiData.map((p) => [p.id, p]),
+      );
+      setProdiList(prodiData);
+
+      if (kuotaSettled.status === 'fulfilled') {
+        const kuotaRows = kuotaSettled.value.data;
+        setPlotingProdi(
+          kuotaRows.map((item: KuotaProdiKKNItem) => {
+            const prodiInfo = prodiMap.get(item.id_prodi);
+            const fakultasLabel =
+              prodiInfo?.nama_fakultas ?? prodiInfo?.fakultas ?? '—';
+            return {
+              id: item.id,
+              idProdi: item.id_prodi,
+              prodi:
+                item.nama_prodi || prodiInfo?.nama || `Prodi #${item.id_prodi}`,
+              jurusan: prodiInfo?.nama_jurusan || '—',
+              fakultas: fakultasLabel,
+              jumlah: item.kuota,
+            };
+          }),
+        );
+      } else {
+        const err = kuotaSettled.reason;
+        setNotice(
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal memuat data pemetaan prodi.',
+        );
+      }
+    },
+    [periodeId, desaId],
+  );
+
+  const loadData = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      await fetchAndApplyData();
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal memuat data pemetaan prodi.',
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, [fetchAndApplyData]);
+
   useEffect(() => {
-    localStorage.setItem(storageKey, JSON.stringify(plotingProdi));
-  }, [plotingProdi, storageKey]);
+    let cancelled = false;
+    Promise.resolve()
+      .then(() => {
+        if (!cancelled) setIsLoading(true);
+        return fetchAndApplyData(() => cancelled);
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        setNotice(
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal memuat data pemetaan prodi.',
+        );
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchAndApplyData]);
 
   useEffect(() => {
     if (!notice) return;
@@ -124,24 +172,59 @@ export default function Pemetaanprodi({
   const bukaFormPloting = (item?: PlotingProdi) => {
     setEditPlotingId(item?.id ?? null);
     setFormPloting({
-      prodi: item?.prodi ?? '',
+      prodiId: item ? String(item.idProdi) : '',
       jumlah: item ? String(item.jumlah) : '',
     });
     setModalPloting(true);
   };
 
-  const simpanPloting = (event: FormEvent<HTMLFormElement>) => {
+  const simpanPloting = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setNotice(PLOT_READ_ONLY_REASON);
+    const idProdi = Number(formPloting.prodiId);
+    const kuota = Number(formPloting.jumlah);
+    const idTempatProgram = Number(desaId);
+    if (!idProdi || !Number.isFinite(kuota) || kuota < 1 || !idTempatProgram) {
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      await kknService.admin.upsertKuotaProdi({
+        id_periode: periodeId,
+        id_tempat_program: idTempatProgram,
+        id_prodi: idProdi,
+        kuota,
+      });
+      await loadData();
+      setModalPloting(false);
+      setNotice('Ploting prodi berhasil disimpan.');
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menyimpan ploting prodi.',
+      );
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const hapusPloting = (item: PlotingProdi) => {
     setPendingDeleteAction(() => () => executeHapusPloting(item));
   };
 
-  const executeHapusPloting = (item: PlotingProdi) => {
-    setPlotingProdi((old) => old.filter((row) => row.id !== item.id));
-    setNotice(`Ploting ${item.prodi} berhasil dihapus.`);
+  const executeHapusPloting = async (item: PlotingProdi) => {
+    try {
+      await kknService.admin.deleteKuotaProdi(item.id);
+      await loadData();
+      setNotice(`Ploting ${item.prodi} berhasil dihapus.`);
+    } catch (err) {
+      setNotice(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menghapus ploting prodi.',
+      );
+    }
   };
 
   return (
@@ -232,7 +315,17 @@ export default function Pemetaanprodi({
                   </td>
                 </tr>
               ))}
-              {plotingProdi.length === 0 && (
+              {isLoading && (
+                <tr>
+                  <td
+                    colSpan={5}
+                    className="px-5 py-10 text-center text-xs text-[#71819B]"
+                  >
+                    Memuat data pemetaan program studi...
+                  </td>
+                </tr>
+              )}
+              {!isLoading && plotingProdi.length === 0 && (
                 <tr>
                   <td
                     colSpan={5}
@@ -291,18 +384,21 @@ export default function Pemetaanprodi({
                 </span>
                 <select
                   required
-                  value={formPloting.prodi}
+                  value={formPloting.prodiId}
                   onChange={(event) =>
                     setFormPloting((old) => ({
                       ...old,
-                      prodi: event.target.value,
+                      prodiId: event.target.value,
                     }))
                   }
                   className="h-12 w-full rounded-md border-2 border-[#A9C5F5] bg-white px-4 text-sm text-[#40516A] outline-none transition focus:border-[#3569F6] focus:ring-2 focus:ring-[#3569F6]/15"
                 >
                   <option value="">Pilih Program Studi</option>
-                  <option value="Kebidanan (S1)">Kebidanan (S1)</option>
-                  <option value="Ilmu Hukum (S1)">Ilmu Hukum (S1)</option>
+                  {prodiList.map((p) => (
+                    <option key={p.id} value={String(p.id)}>
+                      {p.nama}
+                    </option>
+                  ))}
                 </select>
               </label>
 
@@ -354,29 +450,22 @@ export default function Pemetaanprodi({
               </div>
             </div>
 
-            <div className="space-y-2.5 border-t border-[#C7D9F5] px-5 py-4">
-              <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-4 text-amber-800">
-                {PLOT_READ_ONLY_REASON}
-              </div>
-
-              <div className="flex items-center justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setModalPloting(false)}
-                  className="shrink-0 whitespace-nowrap rounded-md border border-[#DCE5F1] bg-white px-5 py-3 text-sm font-semibold text-[#52627A] hover:bg-[#F7F9FC]"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled
-                  aria-disabled="true"
-                  title={PLOT_READ_ONLY_REASON}
-                  className="inline-flex shrink-0 cursor-not-allowed items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#2860E8] px-5 py-3 text-sm font-semibold text-white opacity-50"
-                >
-                  <Check size={14} /> Simpan Ploting
-                </button>
-              </div>
+            <div className="flex items-center justify-end gap-3 border-t border-[#C7D9F5] px-5 py-4">
+              <button
+                type="button"
+                onClick={() => setModalPloting(false)}
+                className="shrink-0 whitespace-nowrap rounded-md border border-[#DCE5F1] bg-white px-5 py-3 text-sm font-semibold text-[#52627A] hover:bg-[#F7F9FC]"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={isSaving}
+                className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#2860E8] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1E4FD0] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Check size={14} />{' '}
+                {isSaving ? 'Menyimpan...' : 'Simpan Ploting'}
+              </button>
             </div>
           </form>
         </div>

@@ -17,7 +17,7 @@ import {
   type FormEvent,
 } from 'react';
 import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
-import { tempatService } from '../../../../services';
+import { kknService } from '../../../../services';
 import { setDummyFallbackStatus } from '../../../../services/api';
 
 type KecamatanData = {
@@ -80,52 +80,24 @@ export default function Kecamatan() {
 
   const loadKecamatan = useCallback(async (isActive?: () => boolean) => {
     try {
-      const res = await tempatService.list({
-        jenis_program: 'kkn',
-        page: 1,
-        limit: 100,
-      });
+      const res = await kknService.listKecamatan();
       if (isActive && !isActive()) return;
 
       const list = Array.isArray(res?.data) ? res.data : [];
-      const extracted = new Map<string, KecamatanData>();
-
-      for (const item of list) {
-        const rec = item as unknown as Record<string, unknown>;
-        const kab =
-          typeof rec.kabupaten === 'string' && rec.kabupaten.trim()
-            ? rec.kabupaten.trim()
-            : 'Kabupaten Buleleng';
-        const kec =
-          typeof rec.kecamatan === 'string' ? rec.kecamatan.trim() : '';
-        if (kec) {
-          const key = `${kab.toLowerCase()}::${kec.toLowerCase()}`;
-          if (!extracted.has(key)) {
-            extracted.set(key, {
-              id: item.id > 0 ? item.id : extracted.size + 1,
-              kabupaten: kab,
-              kecamatan: kec,
-              isFromBackend: item.id > 0,
-            });
-          }
-        }
-      }
-
-      if (extracted.size === 0) {
-        setDummyFallbackStatus(
-          true,
-          'Menampilkan daftar kecamatan contoh karena data wilayah di backend belum menyertakan kolom kecamatan.',
-        );
-        return;
-      }
-
-      setData(Array.from(extracted.values()));
+      setData(
+        list.map((item) => ({
+          id: item.id,
+          kabupaten: item.nama_kabupaten || `Kabupaten #${item.id_kabupaten}`,
+          kecamatan: item.nama,
+          isFromBackend: true,
+        })),
+      );
       setDummyFallbackStatus(false);
     } catch {
       if (isActive && !isActive()) return;
       setDummyFallbackStatus(
         true,
-        'Menampilkan daftar kecamatan contoh karena gagal memuat data dari backend.',
+        'Gagal memuat daftar kecamatan dari backend.',
       );
     }
   }, []);
@@ -236,24 +208,14 @@ export default function Kecamatan() {
     setPendingDeleteAction(() => () => executeDeleteData(id));
   }
 
-  function executeDeleteData(id: number) {
-    const updatedData = data.filter((item) => item.id !== id);
-    setData(updatedData);
-
-    const keyword = search.toLowerCase().trim();
-    const remainingData = updatedData.filter(
-      (item) =>
-        item.kabupaten.toLowerCase().includes(keyword) ||
-        item.kecamatan.toLowerCase().includes(keyword),
-    );
-
-    const lastPage = Math.max(
-      1,
-      Math.ceil(remainingData.length / itemsPerPage),
-    );
-    if (currentPage > lastPage) setCurrentPage(lastPage);
-
-    setNotice('Data kecamatan berhasil dihapus.');
+  async function executeDeleteData(id: number) {
+    try {
+      await kknService.admin.deleteKecamatan(id);
+      await loadKecamatan();
+      setNotice('Data kecamatan berhasil dihapus.');
+    } catch {
+      setErrorMessage('Gagal menghapus data kecamatan.');
+    }
   }
 
   return (

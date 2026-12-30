@@ -1,9 +1,15 @@
+import { useEffect } from 'react';
 import GroupMembersTable from '../../../../components/program/GroupMembersTable';
 import ProgramStepper from '../../../../components/program/ProgramStepper';
 import StudentInfoCard from '../../../../components/program/StudentInfoCard';
 import SupervisorsCard from '../../../../components/program/SupervisorsCard';
+import { dashboardService } from '../../../../services';
 
 export default function Dashboard() {
+  useEffect(() => {
+    void dashboardService.getStats().catch(() => undefined);
+  }, []);
+
   return (
     <div className='min-h-[calc(100vh-62px)] bg-[#F4F7FC] p-4 sm:p-6 lg:p-7'>
       <div className='w-full space-y-5'>

@@ -93,20 +93,34 @@ export default function LayoutDesa() {
   const loadDesa = useCallback(async () => {
     setIsLoading(true);
     try {
-      const [klpRes, perRes] = await Promise.allSettled([
-        kknService.getKelompok(kelompokId),
+      const numericDesaId = Number(desaId);
+      const [klpListRes, perRes] = await Promise.allSettled([
+        kknService.admin.listKelompok({
+          id_periode: periodeId,
+          id_tempat_program: Number.isFinite(numericDesaId) ? numericDesaId : undefined,
+        }),
         periodeService.getById(periodeId),
       ]);
 
-      if (klpRes.status === 'fulfilled' && klpRes.value) {
-        setKelompok(klpRes.value as unknown as KelompokApiShape);
-        dispatchDummyBanner(false);
+      const matchedKelompok =
+        klpListRes.status === 'fulfilled'
+          ? (klpListRes.value.data ?? []).find(
+              (k) => k.id_tempat_program === numericDesaId,
+            ) ?? klpListRes.value.data?.[0]
+          : undefined;
+
+      if (matchedKelompok?.id) {
+        try {
+          const detail = await kknService.getKelompok(matchedKelompok.id);
+          setKelompok(detail as unknown as KelompokApiShape);
+          dispatchDummyBanner(false);
+        } catch {
+          setKelompok(null);
+          dispatchDummyBanner(false);
+        }
       } else {
         setKelompok(null);
-        dispatchDummyBanner(
-          true,
-          'Menampilkan data contoh (dummy) dari Frontend karena data detail desa/kelompok belum tersedia di Backend.',
-        );
+        dispatchDummyBanner(false);
       }
 
       if (perRes.status === 'fulfilled' && perRes.value) {
@@ -118,14 +132,11 @@ export default function LayoutDesa() {
       }
     } catch {
       setKelompok(null);
-      dispatchDummyBanner(
-        true,
-        'Menampilkan data contoh (dummy) dari Frontend karena data detail desa/kelompok belum tersedia di Backend.',
-      );
+      dispatchDummyBanner(false);
     } finally {
       setIsLoading(false);
     }
-  }, [kelompokId, periodeId]);
+  }, [desaId, periodeId]);
 
   useEffect(() => {
     void loadDesa();

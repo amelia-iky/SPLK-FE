@@ -15,7 +15,7 @@ import {
   type FormEvent,
 } from 'react';
 import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
-import { tempatService } from '../../../../services';
+import { ApiError, kknService } from '../../../../services';
 import { setDummyFallbackStatus } from '../../../../services/api';
 
 type KabupatenItem = {
@@ -63,44 +63,23 @@ export default function Kabupaten() {
 
   const loadKabupaten = useCallback(async (isActive?: () => boolean) => {
     try {
-      const res = await tempatService.list({
-        jenis_program: 'kkn',
-        page: 1,
-        limit: 100,
-      });
+      const res = await kknService.listKabupaten();
       if (isActive && !isActive()) return;
 
       const list = Array.isArray(res?.data) ? res.data : [];
-      const extracted = new Map<string, KabupatenItem>();
-
-      for (const item of list) {
-        const rec = item as unknown as Record<string, unknown>;
-        const kab =
-          typeof rec.kabupaten === 'string' ? rec.kabupaten.trim() : '';
-        if (kab && !extracted.has(kab.toLowerCase())) {
-          extracted.set(kab.toLowerCase(), {
-            id: item.id > 0 ? item.id : extracted.size + 1,
-            nama: kab,
-            isFromBackend: item.id > 0,
-          });
-        }
-      }
-
-      if (extracted.size === 0) {
-        setDummyFallbackStatus(
-          true,
-          'Menampilkan daftar kabupaten contoh karena data wilayah di backend belum menyertakan kolom kabupaten.',
-        );
-        return;
-      }
-
-      setData(Array.from(extracted.values()));
+      setData(
+        list.map((item) => ({
+          id: item.id,
+          nama: item.nama,
+          isFromBackend: true,
+        })),
+      );
       setDummyFallbackStatus(false);
     } catch {
       if (isActive && !isActive()) return;
       setDummyFallbackStatus(
         true,
-        'Menampilkan daftar kabupaten contoh karena gagal memuat data dari backend.',
+        'Gagal memuat daftar kabupaten dari backend.',
       );
     }
   }, []);
@@ -142,7 +121,7 @@ export default function Kabupaten() {
     setError('');
   }
 
-  function saveData(event: FormEvent<HTMLFormElement>) {
+  async function saveData(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const namaKabupaten = form.nama.trim();
@@ -159,15 +138,20 @@ export default function Kabupaten() {
       return;
     }
 
-    const newItem: KabupatenItem = {
-      id: Date.now(),
-      nama: namaKabupaten,
-      isFromBackend: false,
-    };
-
-    setData((current) => [newItem, ...current]);
-    setPage(1);
-    setNotice('Data kabupaten berhasil ditambahkan.');
+    try {
+      await kknService.admin.createKabupaten({ nama: namaKabupaten });
+      await loadKabupaten();
+      setPage(1);
+      setNotice('Data kabupaten berhasil ditambahkan.');
+      closeModal();
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menambahkan data kabupaten.',
+      );
+    }
+  }
     closeModal();
   }
 

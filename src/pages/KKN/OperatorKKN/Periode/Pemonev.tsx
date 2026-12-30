@@ -18,6 +18,7 @@ import {
 } from 'react';
 import DeleteConfirmModal from '../../../../components/common/DeleteConfirmModal';
 import HybridDataBanner from '../../../../components/common/HybridDataBanner';
+import { kknService } from '../../../../services';
 import { setDummyFallbackStatus } from '../../../../services/api';
 
 type Pemonev = {
@@ -121,6 +122,34 @@ export default function DaftarPemonev({ periodeId }: Props) {
   }, [storageKey]);
 
   const [pemonev, setPemonev] = useState<Pemonev[]>(initialState.items);
+
+  useEffect(() => {
+    let active = true;
+    kknService
+      .listPemonev({ id_periode: periodeId })
+      .then((res) => {
+        if (!active) return;
+        const list = Array.isArray(res?.data) ? res.data : [];
+        if (list.length > 0) {
+          setPemonev(
+            list.map((item) => ({
+              id: item.id,
+              nip: item.nip_dosen || '—',
+              nama: item.nama_dosen || `Dosen #${item.id_dosen}`,
+              email: '—',
+              totalLaporan: 0,
+            })),
+          );
+          setDummyFallbackStatus(false);
+        }
+      })
+      .catch(() => {
+        // Fallback ke state lokal jika gagal memuat
+      });
+    return () => {
+      active = false;
+    };
+  }, [periodeId]);
   const [usedFallback, setUsedFallback] = useState<boolean>(
     initialState.usedFallback,
   );
@@ -336,9 +365,24 @@ export default function DaftarPemonev({ periodeId }: Props) {
     setPendingDeleteAction(() => () => executeHapusPemonev(item));
   };
 
-  const executeHapusPemonev = (item: Pemonev) => {
-    setPemonev((old) => old.filter((row) => row.id !== item.id));
-    setNotice('Data Pemonev berhasil dihapus.');
+  const executeHapusPemonev = async (item: Pemonev) => {
+    try {
+      await kknService.admin.deletePemonev(item.id);
+      const res = await kknService.listPemonev({ id_periode: periodeId });
+      const list = Array.isArray(res?.data) ? res.data : [];
+      setPemonev(
+        list.map((p) => ({
+          id: p.id,
+          nip: p.nip_dosen || '—',
+          nama: p.nama_dosen || `Dosen #${p.id_dosen}`,
+          email: '—',
+          totalLaporan: 0,
+        })),
+      );
+      setNotice('Data Pemonev berhasil dihapus.');
+    } catch {
+      setNotice('Gagal menghapus data Pemonev dari backend.');
+    }
   };
 
   const fieldClass =

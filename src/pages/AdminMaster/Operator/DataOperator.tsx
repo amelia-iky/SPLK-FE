@@ -7,6 +7,7 @@ import {
   Plus,
   RefreshCw,
   Search,
+  Trash2,
   X,
 } from 'lucide-react';
 import {
@@ -16,6 +17,7 @@ import {
   useState,
   type FormEvent,
 } from 'react';
+import DeleteConfirmModal from '../../../components/common/DeleteConfirmModal';
 import HybridDataBanner from '../../../components/common/HybridDataBanner';
 import { ApiError, userService } from '../../../services';
 
@@ -73,6 +75,9 @@ export default function DataOperator() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [addForm, setAddForm] = useState(emptyCreateForm);
   const [isCreating, setIsCreating] = useState(false);
+  const [pendingDeleteAction, setPendingDeleteAction] = useState<
+    (() => void | Promise<void>) | null
+  >(null);
 
   // Modal Edit
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -241,6 +246,25 @@ export default function DataOperator() {
       jenis: operator.jenis,
     });
     setIsEditModalOpen(true);
+  };
+
+  const handleDeleteClick = (operator: OperatorItem) => {
+    setPendingDeleteAction(() => () => executeDeleteOperator(operator));
+  };
+
+  const executeDeleteOperator = async (operator: OperatorItem) => {
+    setError(null);
+    try {
+      await userService.admin.deleteUser(operator.userId);
+      await fetchOperators(false);
+      showNotice(`Data operator ${operator.nama} berhasil dihapus.`);
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Gagal menghapus data operator.',
+      );
+    }
   };
 
   const handleToggleActive = async (item: OperatorItem) => {
@@ -585,7 +609,7 @@ export default function DataOperator() {
                           </span>
                         </td>
                         <td className="px-3 py-3">
-                          <div className="flex items-center justify-center">
+                          <div className="flex items-center justify-center gap-1.5">
                             <button
                               type="button"
                               onClick={() => handleEditClick(item)}
@@ -594,6 +618,15 @@ export default function DataOperator() {
                               className="flex h-7 w-7 items-center justify-center rounded-md border border-blue-200 bg-white text-blue-500 transition hover:bg-blue-50"
                             >
                               <Pencil size={13} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteClick(item)}
+                              title={`Hapus ${item.nama}`}
+                              aria-label={`Hapus ${item.nama}`}
+                              className="flex h-7 w-7 items-center justify-center rounded-md border border-[#F5BFC3] bg-white text-[#EF4444] transition hover:bg-[#FFF1F2]"
+                            >
+                              <Trash2 size={13} />
                             </button>
                           </div>
                         </td>
@@ -927,6 +960,16 @@ export default function DataOperator() {
             </div>
           </div>
         )}
+
+        <DeleteConfirmModal
+          isOpen={pendingDeleteAction !== null}
+          onClose={() => setPendingDeleteAction(null)}
+          onConfirm={async () => {
+            const action = pendingDeleteAction;
+            setPendingDeleteAction(null);
+            if (action) await action();
+          }}
+        />
       </div>
     </div>
   );

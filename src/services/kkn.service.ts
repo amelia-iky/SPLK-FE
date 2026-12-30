@@ -80,6 +80,24 @@ export interface KuotaProdiKKNItem {
 }
 
 export const kknService = {
+  listKuotaProdi: async (params?: {
+    id_periode?: number;
+    id_tempat_program?: number;
+    id_prodi?: number;
+  }): Promise<KuotaProdiKKNItem[]> => {
+    const res = await apiFetch<
+      KuotaProdiKKNItem[] | { data?: KuotaProdiKKNItem[] }
+    >('/kkn/kuota-prodi', {
+      method: 'GET',
+      params,
+    });
+    if (Array.isArray(res)) return res;
+    if (res && typeof res === 'object' && Array.isArray(res.data)) {
+      return res.data;
+    }
+    return [];
+  },
+
   getKelompok: async (id: number): Promise<DummyKelompokKKN> => {
     assertRealId(id);
     return apiFetch<DummyKelompokKKN>(`/kkn/kelompok/${id}`, { method: 'GET' });
@@ -303,6 +321,73 @@ export const kknService = {
           body: { id_pembimbing_lapangan: idPembimbingLapangan },
         },
       );
+    },
+
+    upsertKuotaProdi: async (body: {
+      id_periode: number;
+      id_tempat_program: number;
+      id_prodi: number;
+      kuota: number;
+    }): Promise<KuotaProdiKKNItem> => {
+      return apiFetch<KuotaProdiKKNItem>('/admin/kkn/kuota-prodi', {
+        method: 'POST',
+        body,
+      });
+    },
+
+    deleteKuotaProdi: async (id: number): Promise<void> => {
+      assertRealId(id);
+      await apiFetch<void>(`/admin/kkn/kuota-prodi/${id}`, {
+        method: 'DELETE',
+      });
+    },
+
+    createKecamatan: async (body: {
+      id_kabupaten: number;
+      nama: string;
+      kode?: string;
+    }): Promise<KecamatanItem> => {
+      return apiFetch<KecamatanItem>('/admin/kkn/wilayah/kecamatan', {
+        method: 'POST',
+        body,
+      });
+    },
+
+    updateKecamatan: async (
+      id: number,
+      body: { id_kabupaten: number; nama: string; kode?: string },
+    ): Promise<KecamatanItem> => {
+      assertRealId(id);
+      return apiFetch<KecamatanItem>(`/admin/kkn/wilayah/kecamatan/${id}`, {
+        method: 'PUT',
+        body,
+      });
+    },
+
+    deleteKecamatan: async (id: number): Promise<void> => {
+      assertRealId(id);
+      await apiFetch<void>(`/admin/kkn/wilayah/kecamatan/${id}`, {
+        method: 'DELETE',
+      });
+    },
+
+    createPemonev: async (body: {
+      id_periode: number;
+      id_kelompok_kkn: number;
+      id_dosen: number;
+      catatan?: string;
+    }): Promise<PemonevKKNItem> => {
+      return apiFetch<PemonevKKNItem>('/admin/kkn/pemonev', {
+        method: 'POST',
+        body,
+      });
+    },
+
+    deletePemonev: async (id: number): Promise<void> => {
+      assertRealId(id);
+      await apiFetch<void>(`/admin/kkn/pemonev/${id}`, {
+        method: 'DELETE',
+      });
     },
   },
 };
